@@ -70,8 +70,19 @@ def serve(directory,cfg,port):
                     elif parsed.path=='/api/export':
                         if not r:
                             raise Blocked('no_run')
+                        trades=store.trades()
+                        ids={key for c in r['candidates'] for key in c.get('book_ids',[])}
+                        ids.update(t[k] for t in trades for k in ('execution_snapshot_a','execution_snapshot_b') if t.get(k))
                         self.send(200,{'run':r,'markets':store.get('run_markets',r['id']),'timeline':store.timeline(r['id']),
-                                       'trades':store.trades(),'accounts':store.accounts()})
+                                       'trades':trades,'accounts':store.accounts(),'books':{key:store.get('book',key) for key in ids}})
+                    elif parsed.path=='/api/evidence':
+                        kind=q.get('kind',['book'])[0]
+                        if kind not in ('book','market'):
+                            raise Blocked('unsupported_evidence_kind')
+                        value=store.get(kind,q.get('id',[''])[0])
+                        if value is None:
+                            raise Blocked('evidence_not_found')
+                        self.send(200,value)
                     else:
                         self.send(404,{'error':'not_found'})
                 else:

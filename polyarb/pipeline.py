@@ -111,6 +111,8 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                     ba,bb=[Book.parse(records[token(m,side)],m,side) for m,side in [(a,'no'),(b,'yes')]]
                     nq=quote(a,b,ba,bb,q,client.clock if demo else time.time(),cfg)
                     plan=make_plan(run,c,c['review'],q,a,b,ba,bb,nq,cfg,is_diagnostic)
+                    plan['metadata_snapshot_a']=store.evidence('market',a)
+                    plan['metadata_snapshot_b']=store.evidence('market',b)
                     store.put('plan',plan['id'],plan);store.event(run,'planned',{'plan_id':plan['id'],'candidate':c['id'],'diagnostic':is_diagnostic})
                     # Observe a new first-leg book and then a later second-leg
                     # book. Limits stay at the original decision snapshot.
@@ -197,9 +199,14 @@ def export(store,path):
     r=latest(store)
     if not r:
         raise Blocked('no_run_to_export')
+    trades=store.trades()
+    ids={key for c in r['candidates'] for key in c.get('book_ids',[])}
+    ids.update(t[k] for t in trades for k in ('execution_snapshot_a','execution_snapshot_b') if t.get(k))
+    metadata={t['plan'][k] for t in trades for k in ('metadata_snapshot_a','metadata_snapshot_b') if t['plan'].get(k)}
     bundle={'run':r,'markets':store.get('run_markets',r['id']), 'timeline':store.timeline(r['id']),
             'trades':store.trades(),'accounts':store.accounts(),
-            'books':{key:store.get('book',key) for c in r['candidates'] for key in c.get('book_ids',[])},
+            'books':{key:store.get('book',key) for key in ids},
+            'execution_metadata':{key:store.get('market',key) for key in metadata},
             'exported_at':utc(),'data_notice':'Public metadata and limited public depth snapshots; not a historical backtest.'}
     atomic_json(path,bundle)
     return path
