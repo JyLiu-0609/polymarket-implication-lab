@@ -53,3 +53,8 @@ class PricingTests(unittest.TestCase):
     def test_invalid_market_and_mixed_origins(self):
         with self.assertRaises(Blocked):quote({**self.a,'closed':True},self.b,self.ba,self.bb,D(20),self.now,self.cfg)
         with self.assertRaises(Blocked):fresh([self.ba,replace(self.bb,origin='live')],self.now,self.cfg)
+    def test_nonfinite_and_reversed_timestamps_cannot_bypass_freshness(self):
+        for timestamp in ['NaN','Infinity','-Infinity']:
+            with self.assertRaises(Blocked):Book.parse({**self.ra,'raw':{**self.ra['raw'],'timestamp':timestamp}},self.a,'no')
+        with self.assertRaises(Blocked):fresh([replace(self.ba,exchange=float('nan')),self.bb],self.now,self.cfg)
+        with self.assertRaises(Blocked):fresh([replace(self.ba,sent=self.now+1),self.bb],self.now,self.cfg)

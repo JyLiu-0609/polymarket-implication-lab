@@ -76,6 +76,8 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
         reserved=sum(dec(t['plan']['quote']['buffer']) for t in prior if t['status'] not in ('settled_demo','canceled_unfilled'))
         if existing_exposure+exposure>dec(cfg['max_unhedged_shares']):
             raise Blocked('portfolio_unhedged_limit')
+        if existing_exposure+x['filled']>dec(cfg['max_unhedged_shares']):
+            raise Blocked('portfolio_peak_sequential_exposure_limit')
         if cash_cost+dec(plan['quote']['buffer'])+reserved>cash or cash_cost>dec(cfg['budget_per_trade']):
             raise Blocked('paper_cash_or_trade_limit')
         consumed=[]

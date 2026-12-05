@@ -122,3 +122,11 @@ class PipelineTests(unittest.TestCase):
             r=scan(self.s,NeverNetwork(),self.cfg,demo=True,paper=True)
         self.assertEqual(r['ai']['mode'],'fixed_replay_no_live_model_calls')
         self.assertEqual(r['ai']['calls_this_scan'],0)
+    def test_peak_exposure_counts_first_leg_and_existing_inventory(self):
+        p,a,b,ra,rb=self.trade_setup()
+        ra=copy.deepcopy(ra);rb=copy.deepcopy(rb)
+        ra['raw']['hash']='new-peak-A';rb['raw']['hash']='new-peak-B'
+        # Existing conservative exposure=10; new first leg=15; even a
+        # successful second leg cannot erase the temporary 25-share breach.
+        with self.assertRaisesRegex(Blocked,'peak_sequential_exposure_limit'):
+            execute(self.s,{**p,'id':'peak-check','quantity':'15'},'conservative',a,b,ra,rb,ra['received_at'],rb['received_at'],self.cfg)

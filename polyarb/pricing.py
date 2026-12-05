@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
+import math
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from .util import Blocked, dec, epoch, digest
 from .markets import token, tradable
@@ -74,6 +75,8 @@ def fresh(books,now,cfg):
     if len({b.origin for b in books})!=1:
         raise Blocked('mixed_data_origins')
     for b in books:
+        if not all(math.isfinite(t) for t in (b.sent,b.received,b.exchange)) or b.received<b.sent:
+            raise Blocked('invalid_book_timestamps')
         if b.received-b.sent>cfg['max_request_latency_seconds']:
             raise Blocked('request_latency_exceeded')
         for t in (b.sent,b.received,b.exchange):

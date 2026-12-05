@@ -1,6 +1,7 @@
 from __future__ import annotations
 import hashlib
 import json
+import math
 import os
 import time
 from datetime import datetime, timezone
@@ -36,6 +37,8 @@ def utc(ts=None):
 
 def epoch(s):
     if isinstance(s, (float, int)):
+        if not math.isfinite(s):
+            raise Blocked('non_finite_timestamp')
         return s / 1000 if s > 1e11 else float(s)
     try:
         return epoch(float(s))
