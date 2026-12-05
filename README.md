@@ -1,0 +1,104 @@
+# Implication Lab
+
+**Evidence before edge.** An auditable Polymarket research workbench: prove a relationship, price actual ask depth, then stress it with sequential paper orders.
+
+[中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md)
+
+This is research software, with real public market data and **paper trading only**. It contains no wallet integration, signing keys, or live-order endpoint. No executable positive-profit portfolio has been verified in the delivery sample. Unavailable or stale data is reported as a coverage limitation, never as proof that no opportunities exist.
+
+## Run in two commands
+
+Python 3.11+ on macOS or Linux. The basic application uses the standard library and the system TLS-verified `curl` as an optional certificate-store fallback. No account or API key is required.
+
+```bash
+python3 -m polyarb demo
+python3 -m polyarb serve
+```
+
+Open [localhost:8765](http://127.0.0.1:8765). The default view is a clearly labeled fixed synthetic replay. Switch to real data to inspect the most recent scan or start a new one. A clone starts without private runtime data; run a scan to populate that view.
+
+```bash
+# One bounded real-data scan. Only positive quotes may enter paper execution.
+python3 -m polyarb scan --paper
+
+# Continuous, restartable research worker; Ctrl-C preserves SQLite state.
+python3 -m polyarb run --paper
+
+# Explicitly permit a NEGATIVE-edge diagnostic paper cycle if no positive quote exists.
+python3 -m polyarb scan --paper --diagnostic
+
+# Regression tests, status, emergency stop, and evidence export.
+python3 -m unittest discover -s tests -v
+python3 -m polyarb status
+python3 -m polyarb stop
+python3 -m polyarb stop --resume
+python3 -m polyarb export --out runtime/export.json
+python3 -m polyarb replay-live
+
+# Verify the historical BTC 100k -> 90k extra observation interval.
+python3 -m polyarb history
+```
+
+For official WebSocket snapshots, install the optional dependencies in a virtual environment and run the same commands there:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[stream]'
+python -m polyarb scan --paper
+```
+
+`auto` transport uses full WebSocket snapshots when the optional library is available, otherwise REST. Both paths retain original exchange timestamps and enforce the same freshness limits. Reconnects start from full depth, and heartbeats never make an old book look fresh. `book_transport: "rest"` forces REST. HTTP retries, keyset pagination checkpoints, metadata caching and durable baseline/semantic rotations support recovery.
+
+## Delivery measurements
+
+Seven bounded real-data rounds ran for **392.362 seconds** of active scanning: **1,167 distinct catalog IDs**, **280 pair checks**, and **40 valid control-strategy observations**, with **zero positive quotes**. No cross-market pair passed the complete depth/size checks. Three explicitly negative-edge diagnostic paper plans exercised execution; one failed to fill its second leg. Real-data realized P&L is **$0**. See the [measured results](docs/RESULTS_zh.md) for coverage and failed checks.
+
+If this host's Python cannot validate PyPI with its CA bundle, repair the trusted CA configuration or run `python3 scripts/bootstrap_stream.py`. That optional helper uses the system's TLS-verified `curl`, pinned official PyPI wheels, SHA-256 verification, and a project-local environment; it never disables TLS verification.
+
+## What is being tested?
+
+If **A implies B**, buy equal quantities of **NO(A) + YES(B)**. For normal binary settlement, the admissible states pay:
+
+| A | B | Payment per pair |
+|---|---|---:|
+| No | No | $1 |
+| No | Yes | $2 |
+| Yes | Yes | $1 |
+| Yes | No | $0 — must be ruled out |
+
+The $1 floor requires a correct relationship and fully paired positions. It does not guarantee atomic fills or consistent exceptional/oracle resolution. Statistical correlation and information lag do not receive this floor. Same-condition YES+NO is the control strategy. Explicit, grounded duplicate rules and one narrowly recognized Binance BTC threshold template can be checked automatically; other prose remains an AI/human review hypothesis.
+
+Observation windows need **containment**, not equality. A high threshold observed inside the low threshold's window implies the low threshold. Extra past intervals require complete, original-exchange history. Extra future intervals cannot be certified with historical data.
+
+The delivery verification retrieved **106,365 contiguous Binance BTC/USDT one-minute candles** for the extra interval in the historical 100k/90k case. Maximum high: **97,924.49**, below 100,000. The old start-date-only rejection is therefore corrected to a conditional proof under the frozen rules and known history. See the [certificate](data/btc_history_certificate.json); the command re-downloads and rehashes raw chunks before they can authorize a local proof. The published certificate alone is not treated as locally verified raw data.
+
+## Costs and execution
+
+All money calculations use `Decimal`. A quote sweeps **asks**, charges each leg's own explicit market fee schedule, checks identity/tick/share precision, market state, minimum size, request latency, book age and cross-leg skew, then applies a configurable buffer. Unknown fee schedules are blocked. Category labels and metadata probability prices never supply executable costs.
+
+Defaults: 1,000 catalog markets plus explicit research seeds; 200 semantic candidates; 40 book pairs; 30-second book age; 2-second skew; 5-second request latency; $100 per trade; 20-share sequential exposure cap. Filters, protocol versions, liquidity, size, scan frequency, and model-call limits are configurable in `config.json`; use `--config overrides.json` **before** the subcommand. Negative-risk and non-YES/NO markets are counted but excluded from the current strategy.
+
+Current Gamma documentation describes its minimum in cash, while historical CLOB clients also impose a share minimum. The engine conservatively checks **both**. This can exclude otherwise valid small trades; it is an explicit research limitation. Fees are rounded upward per displayed price level; counterpart-level rounding is not reproduced. Buffers are reserved separately from spent cash. Deadlines are metadata, not guaranteed redemption dates; no annualized-return claim is made.
+
+Conservative and lenient paper accounts consume 50% and 100% of newly sampled visible depth respectively, at the original plan's limits. They observe separate first- and second-leg samples, cancel IOC remainders, retain unhedged exposure, prevent duplicate plans and reuse of the same consumed book state, and revalue open positions using bid depth. Missing fresh marks become unknown. Pending payout, bid valuation and realized P&L are separate fields. Only the synthetic demo uses a synthetic settlement; real-market paper holdings remain pending.
+
+## AI review
+
+Copy `.env.example` to `.env` and configure an OpenAI-compatible Chat Completions endpoint. Existing `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` variables are also supported. For an unauthenticated local server, explicitly set `LLM_ALLOW_NO_KEY=true`.
+
+```dotenv
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=your-model-id
+LLM_API_KEY=your-key
+```
+
+Structured results include direction, exact rule evidence, assumptions, a counterexample attempt and open questions. Cache keys include both rule hashes, provider, model and prompt version; changed rules invalidate reuse. The per-scan call/output caps are in configuration. Model-only support **does not** become a deterministic execution certificate. Without credentials the interface clearly reports replay-only status and retains the seven historical reviews. The delivery run had no live AI credential; transport/schema/cache behavior was tested with a fake transport, not a paid model invocation.
+
+## Evidence and maintenance
+
+`runtime/` contains private SQLite/WAL state, immutable book snapshots, rule versions, events, plans, paper accounts and raw historical chunks; it is ignored by Git. Keep it across worker restarts. `data/` contains a small, labeled public reproduction bundle; original archives and bulk data remain local. [Architecture and research boundaries](docs/METHOD.md) explain the trust model, counterexamples, source/version changes and what the AFT paper does and does not establish for this project.
+
+The dashboard has a dark, restrained research-workbench design, candidate filters, full-rule disclosures, size/depth curves, rejected cases, scenario accounts, a traceable timeline, and JSON export. It binds to localhost and checks action headers/origin; it is not an authenticated internet-facing service.
+
+MIT applies to original project code. Third-party rules, prices, documentation and research retain their owners' rights; see [sources and data conditions](docs/SOURCES.md). This repository is not affiliated with Polymarket or Binance.

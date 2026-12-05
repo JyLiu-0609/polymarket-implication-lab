@@ -1,0 +1,36 @@
+{
+  "archives": [
+    {
+      "file": "Semantic_Arbitrage_Lab_v0_1.zip",
+      "archive_sha256": "da5e4521b411725e191729e419d680550792b5c3bf0670f2187727b837f1b3b8",
+      "archive_bytes": 2450136,
+      "entries": 31
+    },
+    {
+      "file": "Polymarket_Arbitrage_Lab_v0_4.zip",
+      "archive_sha256": "8aba1ec062b4d612c0de3276afad117bc41b1968dff151723ed9e59001979b26",
+      "archive_bytes": 3457948,
+      "entries": 26
+    },
+    {
+      "file": "Polymarket_Arbitrage_Lab_v0_3.zip",
+      "archive_sha256": "d24c8986465796420e71a7528b66f24d3de1c3efa4b028de75e337f38b868672",
+      "archive_bytes": 1290028,
+      "entries": 24
+    },
+    {
+      "file": "Polymarket_Arbitrage_Lab_v0_2.zip",
+      "archive_sha256": "3a4d2394f78d45cdbbde41f35fb7c346875a4f6547275bf3dea2fc1e6fe518ff",
+      "archive_bytes": 585711,
+      "entries": 13
+    }
+  ],
+  "legacy_verified_counts": {
+    "markets": 2086,
+    "retrieval_candidates": 500,
+    "reviews": 7
+  },
+  "v0_7_found": false,
+  "bulk_archives_republished": false,
+  "checked_at": "2026-12-05T22:29:37.968346+00:00"
+}

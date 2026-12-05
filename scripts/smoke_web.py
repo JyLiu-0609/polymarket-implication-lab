@@ -1,0 +1,46 @@
+"""Normal localhost entry-point checks, no browser or external market requests."""
+from pathlib import Path
+import json,os,socket,subprocess,sys,tempfile,time,urllib.request,urllib.error
+root=Path(__file__).resolve().parent.parent
+with socket.socket() as sock:
+ sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+with tempfile.TemporaryDirectory(prefix='implication-web-') as directory:
+ proc=subprocess.Popen([sys.executable,'-m','polyarb','--data-dir',directory,'serve','--port',str(port)],cwd=root,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+ try:
+  base=f'http://127.0.0.1:{port}'
+  def read(path):
+   with urllib.request.urlopen(base+path,timeout=3) as r:
+    return json.loads(r.read())
+  for _ in range(60):
+   try:
+    state=read('/api/state?mode=demo');break
+   except (OSError,ValueError):
+    if proc.poll() is not None:raise RuntimeError(proc.stdout.read())
+    time.sleep(.1)
+  else:raise RuntimeError('localhost server did not become ready')
+  assert state['run']['mode']=='SYNTHETIC_DEMO'
+  assert len(state['trades'])==2
+  c=next(c for c in state['run']['candidates'] if c.get('curve'))
+  detail=read('/api/detail?mode=demo&id='+c['id']);assert len(detail['books'])==2
+  q=read('/api/quote?mode=demo&id='+c['id']+'&quantity=20')['quote']
+  assert q['net_floor']=='1.7850',q
+  bundle=read('/api/export?mode=demo');assert bundle['markets'] and bundle['timeline']
+  for trade in state['trades']:
+   assert read('/api/evidence?mode=demo&kind=book&id='+trade['execution_snapshot_a'])['raw']['asks']
+   assert bundle['books'][trade['execution_snapshot_b']]
+  for path in ['/','/app.js','/style.css']:
+   with urllib.request.urlopen(base+path,timeout=3) as r:
+    assert r.status==200 and r.headers.get('Content-Security-Policy')
+  bad=urllib.request.Request(base+'/api/stop',data=b'{"enabled":true}',headers={'Content-Type':'application/json','X-Lab-Action':'1','Origin':'https://untrusted.invalid'})
+  try:
+   urllib.request.urlopen(bad,timeout=3)
+   raise AssertionError('cross-origin action unexpectedly succeeded')
+  except urllib.error.HTTPError as e:
+   assert e.code==403
+  assert read('/api/state?mode=live')['emergency_stop'] is False
+  print('PASS: localhost entry point, demo, evidence detail, exact size calculation, export, static assets, and origin guard.')
+ finally:
+  proc.terminate()
+  try:proc.wait(timeout=5)
+  except subprocess.TimeoutExpired:
+   proc.kill();proc.wait(timeout=5)

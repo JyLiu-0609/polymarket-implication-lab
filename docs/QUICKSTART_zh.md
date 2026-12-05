@@ -1,0 +1,79 @@
+# 中文快速启动
+
+本项目用真实公开行情研究严格包含关系套利，默认只模拟交易。没有钱包、签名或真实下单接口。请先读实际结果，再决定是否扩大研究。
+
+需要 Python 3.11 以上，支持 macOS / Linux。下载 GitHub 仓库后，在项目根目录执行：
+
+```bash
+python3 -m polyarb demo
+python3 -m polyarb serve
+```
+
+打开 http://127.0.0.1:8765 。默认展示固定合成演示，明确标注 SYNTHETIC。左侧可以看机会与证据、拒绝记录、模拟账户、全流程记录。点击某一候选可展开完整规则、原始盘口、逐档费用及支付矩阵。仓位计算器按冻结采样时间重算，不能当作当前可成交报价。
+
+真实扫描与持续运行：
+
+```bash
+python3 -m polyarb scan --paper
+python3 -m polyarb run --paper
+```
+
+网页点击“扫描真实市场”执行一次真实扫描，只允许正收益快照进入模拟。网页每 5 秒读取状态，不会在后台偷偷连续抓取；持续工作需要保持 `run` 进程开启。可另开一个终端启动 `serve`。Ctrl-C 停止工作时，SQLite 和分页断点会保留，下一次运行继续使用。
+
+若希望检查无正收益时的真实行情模拟链路，显式运行：
+
+```bash
+python3 -m polyarb scan --paper --diagnostic
+```
+
+这会允许一次负收益诊断模拟，订单记录明确标识 diagnostic；不能把这笔成交解释为套利机会。保守和宽松假设分别记账，不共享资金或收益。
+
+建议安装可选 WebSocket 支持。它可以缩短采样间隔，但不会覆盖原始时间戳或放松校验：
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[stream]'
+python -m polyarb scan --paper
+python -m polyarb serve
+```
+
+没有第三方依赖时会使用官方 REST。环境存在 Python TLS 信任问题时，可使用已正常验证证书的系统 `curl`：
+
+```bash
+POLYARB_HTTP_TRANSPORT=curl python3 -m polyarb scan --paper
+```
+
+不要关闭证书验证。若 `curl` 也无法验证，应正确配置可信 CA 或系统信任链。
+
+如果可选依赖的 PyPI 安装因本机 Python CA 配置失败，而系统 `curl` 已正常验证 TLS，可运行 `python3 scripts/bootstrap_stream.py`。它通过官方 PyPI 下载已验证版本，检查 SHA-256，并只安装到项目 `.venv`，不会关闭证书校验。
+
+`config.json` 控制抓取规模、流动性、候选数、盘口预算、资金、敞口和调用上限。默认每轮 1,000 份目录合约加研究种子，200 条语义候选和 40 组盘口。它不是全市场扫描。可以创建小型覆盖配置，例如：
+
+```json
+{"max_markets": 3000, "topics": ["Bitcoin", "ceasefire"], "min_liquidity": "25", "max_book_pairs": 80}
+```
+
+```bash
+python3 -m polyarb --config my-config.json scan --paper
+```
+
+扩大范围会增加时间和网络请求；不能通过放宽逻辑证明或时间校验制造收益。
+
+模型接入使用项目 `.env`，先复制 `.env.example` 并填写 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。凭证只放本机，不上传 GitHub。没有凭证仍可运行整个项目，但 AI 栏会显示“未接入 / 历史审核回放”。实时模型接口已实现；本次没有进行真实付费调用。模型支持只是待复核假设，不会自动解除交易规则门槛。
+
+验证与证据：
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 -m polyarb replay-live
+python3 -m polyarb history
+python3 -m polyarb status
+python3 -m polyarb export --out runtime/export.json
+python3 -m polyarb stop
+python3 -m polyarb stop --resume
+```
+
+`replay-live` 只重算已保存的真实快照，`demo` 使用合成盘口，两者均不是历史回测。`history` 会下载约 10 万根 Binance 原始一分钟 K 线并验证完整性；网络中断后可重用已缓存段落。公开证书不会被直接视为已验证的本地原始数据。
+
+所有运行状态保存在 `runtime/`，原始压缩包保存在忽略的 `local/`。删除这些目录会丢失本地记录；不必为了升级代码删除它们。交付后的持续自检安排由 Codex 本机执行，不依赖别人的 GitHub 定时任务。

@@ -1,0 +1,2471 @@
+{
+  "label": "SAVED_REAL_PUBLIC_DATA_NOT_CURRENT_QUOTES",
+  "samples": [
+    {
+      "label": "HISTORICAL_CAPTURE_NOT_LIVE",
+      "run": "live-fcd73f4f4a9b",
+      "captured_at": "2026-12-05T16:38:21.125056+00:00",
+      "a": {
+        "id": "1343219",
+        "question": "Will Bitcoin dip to $20,000 by December 31, 2026?",
+        "conditionId": "0x23fb92bb72604ff35bfe591b5506de47f1bf6632ed55c388baa4843118bf69fc",
+        "slug": "will-bitcoin-dip-to-20000-by-december-31-2026-121-885-178-397-354-236-731-159-857",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "startDate": "2026-02-05T22:18:53.032Z",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "active": true,
+        "closed": false,
+        "createdAt": "2026-02-05T22:12:30.780545Z",
+        "questionID": "0xdada541aefdcf925a274437d0d8a130013d96cb228ad2ea339186d550d26c125",
+        "orderMinSize": 5,
+        "clobTokenIds": "[\"59683974246799525831244219921114455736275705032978487912646746315061494194144\", \"70122788609892424446260879453076905532394571305671141089347818483236318197772\"]",
+        "acceptingOrders": true,
+        "negRisk": false,
+        "umaResolutionStatuses": "[]",
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-05T16:37:14.901152+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset"
+      },
+      "b": {
+        "id": "1343219",
+        "question": "Will Bitcoin dip to $20,000 by December 31, 2026?",
+        "conditionId": "0x23fb92bb72604ff35bfe591b5506de47f1bf6632ed55c388baa4843118bf69fc",
+        "slug": "will-bitcoin-dip-to-20000-by-december-31-2026-121-885-178-397-354-236-731-159-857",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "startDate": "2026-02-05T22:18:53.032Z",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "active": true,
+        "closed": false,
+        "createdAt": "2026-02-05T22:12:30.780545Z",
+        "questionID": "0xdada541aefdcf925a274437d0d8a130013d96cb228ad2ea339186d550d26c125",
+        "orderMinSize": 5,
+        "clobTokenIds": "[\"59683974246799525831244219921114455736275705032978487912646746315061494194144\", \"70122788609892424446260879453076905532394571305671141089347818483236318197772\"]",
+        "acceptingOrders": true,
+        "negRisk": false,
+        "umaResolutionStatuses": "[]",
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-05T16:37:14.901152+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset"
+      },
+      "review": {
+        "a": "1343219",
+        "b": "1343219",
+        "rule_hash_a": "e171b5ac84b051049f5748e7be64cfac928225d14908f7ac7395708d315dbdbd",
+        "rule_hash_b": "e171b5ac84b051049f5748e7be64cfac928225d14908f7ac7395708d315dbdbd",
+        "direction": "A=>B",
+        "reviewer": "deterministic-checker-v1",
+        "assumptions": [
+          "Normal binary resolution follows the frozen rules consistently.",
+          "No material external clarification; onchain bulletin-board updates are not ingested."
+        ],
+        "evidence_a": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
+        "evidence_b": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
+        "status": "proven",
+        "reason": "same_condition_complement",
+        "counterexample_attempt": "The same binary condition cannot be both YES and NO."
+      },
+      "config": {
+        "max_markets": 1000,
+        "page_size": 100,
+        "catalog_ttl_seconds": 300,
+        "min_liquidity": "100",
+        "min_volume_24h": "0",
+        "topics": [],
+        "versions": [
+          "v1",
+          "v2"
+        ],
+        "candidate_limit": 200,
+        "max_book_pairs": 40,
+        "model_call_limit": 4,
+        "model_max_output_tokens": 1800,
+        "max_book_age_seconds": 30,
+        "max_book_skew_seconds": 2,
+        "max_request_latency_seconds": 5,
+        "request_timeout_seconds": 15,
+        "retries": 2,
+        "workers": 4,
+        "quantity_step": "0.01",
+        "max_shares": "1000",
+        "budget_per_trade": "100",
+        "paper_capital": "1000",
+        "max_unhedged_shares": "20",
+        "buffer_per_pair": "0.005",
+        "fixed_cost": "0.02",
+        "min_net_profit": "0.01",
+        "execution_delay_seconds": 0.5,
+        "conservative_depth_fraction": "0.5",
+        "scan_interval_seconds": 60,
+        "seed_market_ids": [
+          "701491",
+          "701496",
+          "1345531",
+          "568117",
+          "667068",
+          "2243897",
+          "2264328",
+          "1005344",
+          "1005343",
+          "4319441",
+          "2413330"
+        ]
+      },
+      "quantity": "56.82",
+      "expected_net_floor": "-0.89092",
+      "book_a": {
+        "raw": {
+          "min_order_size": "5",
+          "tick_size": "0.001",
+          "neg_risk": false,
+          "market": "0x23fb92bb72604ff35bfe591b5506de47f1bf6632ed55c388baa4843118bf69fc",
+          "asset_id": "70122788609892424446260879453076905532394571305671141089347818483236318197772",
+          "timestamp": "1796488681404",
+          "hash": "77362dccc2ff4f81808fb3e7f32fcee5991259e9",
+          "bids": [
+            {
+              "price": "0.001",
+              "size": "525310"
+            },
+            {
+              "price": "0.002",
+              "size": "16000"
+            },
+            {
+              "price": "0.003",
+              "size": "304666.64"
+            },
+            {
+              "price": "0.004",
+              "size": "101750"
+            },
+            {
+              "price": "0.005",
+              "size": "1400"
+            },
+            {
+              "price": "0.006",
+              "size": "1166.66"
+            },
+            {
+              "price": "0.007",
+              "size": "999.99"
+            },
+            {
+              "price": "0.008",
+              "size": "875"
+            },
+            {
+              "price": "0.009",
+              "size": "777.77"
+            },
+            {
+              "price": "0.01",
+              "size": "85500"
+            },
+            {
+              "price": "0.011",
+              "size": "2287.54"
+            },
+            {
+              "price": "0.012",
+              "size": "416.66"
+            },
+            {
+              "price": "0.02",
+              "size": "87500"
+            },
+            {
+              "price": "0.021",
+              "size": "18"
+            },
+            {
+              "price": "0.085",
+              "size": "20000"
+            },
+            {
+              "price": "0.089",
+              "size": "28089.85"
+            },
+            {
+              "price": "0.09",
+              "size": "904.93"
+            },
+            {
+              "price": "0.11",
+              "size": "2053.43"
+            },
+            {
+              "price": "0.112",
+              "size": "17105.71"
+            },
+            {
+              "price": "0.152",
+              "size": "13314.73"
+            },
+            {
+              "price": "0.181",
+              "size": "10223"
+            },
+            {
+              "price": "0.2",
+              "size": "22999.99"
+            },
+            {
+              "price": "0.22",
+              "size": "1363.63"
+            },
+            {
+              "price": "0.256",
+              "size": "6480"
+            },
+            {
+              "price": "0.26",
+              "size": "19.23"
+            },
+            {
+              "price": "0.268",
+              "size": "219"
+            },
+            {
+              "price": "0.29",
+              "size": "8620.66"
+            },
+            {
+              "price": "0.308",
+              "size": "5410"
+            },
+            {
+              "price": "0.309",
+              "size": "214"
+            },
+            {
+              "price": "0.391",
+              "size": "11032.32"
+            },
+            {
+              "price": "0.392",
+              "size": "1000"
+            },
+            {
+              "price": "0.4",
+              "size": "200"
+            },
+            {
+              "price": "0.41",
+              "size": "500"
+            },
+            {
+              "price": "0.46",
+              "size": "10.86"
+            },
+            {
+              "price": "0.461",
+              "size": "5"
+            },
+            {
+              "price": "0.49",
+              "size": "10535.71"
+            },
+            {
+              "price": "0.5",
+              "size": "200"
+            },
+            {
+              "price": "0.511",
+              "size": "4870"
+            },
+            {
+              "price": "0.512",
+              "size": "1000"
+            },
+            {
+              "price": "0.54",
+              "size": "9560.19"
+            },
+            {
+              "price": "0.55",
+              "size": "200"
+            },
+            {
+              "price": "0.561",
+              "size": "76"
+            },
+            {
+              "price": "0.59",
+              "size": "7000"
+            },
+            {
+              "price": "0.601",
+              "size": "8240"
+            },
+            {
+              "price": "0.611",
+              "size": "1000"
+            },
+            {
+              "price": "0.62",
+              "size": "200"
+            },
+            {
+              "price": "0.625",
+              "size": "47.11"
+            },
+            {
+              "price": "0.64",
+              "size": "200"
+            },
+            {
+              "price": "0.7",
+              "size": "200"
+            },
+            {
+              "price": "0.711",
+              "size": "1000"
+            },
+            {
+              "price": "0.72",
+              "size": "400"
+            },
+            {
+              "price": "0.725",
+              "size": "800"
+            },
+            {
+              "price": "0.726",
+              "size": "400"
+            },
+            {
+              "price": "0.73",
+              "size": "371.84"
+            },
+            {
+              "price": "0.731",
+              "size": "1000"
+            },
+            {
+              "price": "0.75",
+              "size": "2902"
+            },
+            {
+              "price": "0.784",
+              "size": "3601"
+            },
+            {
+              "price": "0.791",
+              "size": "1000"
+            },
+            {
+              "price": "0.792",
+              "size": "8170"
+            },
+            {
+              "price": "0.795",
+              "size": "400"
+            },
+            {
+              "price": "0.796",
+              "size": "125.64"
+            },
+            {
+              "price": "0.797",
+              "size": "40"
+            },
+            {
+              "price": "0.808",
+              "size": "4316"
+            },
+            {
+              "price": "0.81",
+              "size": "300"
+            },
+            {
+              "price": "0.815",
+              "size": "300"
+            },
+            {
+              "price": "0.819",
+              "size": "1200"
+            },
+            {
+              "price": "0.828",
+              "size": "73"
+            },
+            {
+              "price": "0.83",
+              "size": "621.48"
+            },
+            {
+              "price": "0.833",
+              "size": "410"
+            },
+            {
+              "price": "0.838",
+              "size": "381"
+            },
+            {
+              "price": "0.84",
+              "size": "1000"
+            },
+            {
+              "price": "0.85",
+              "size": "1798"
+            },
+            {
+              "price": "0.851",
+              "size": "1540"
+            },
+            {
+              "price": "0.852",
+              "size": "100"
+            },
+            {
+              "price": "0.87",
+              "size": "1000"
+            },
+            {
+              "price": "0.874",
+              "size": "430"
+            },
+            {
+              "price": "0.875",
+              "size": "31.82"
+            },
+            {
+              "price": "0.886",
+              "size": "500"
+            },
+            {
+              "price": "0.89",
+              "size": "150"
+            },
+            {
+              "price": "0.898",
+              "size": "599.99"
+            },
+            {
+              "price": "0.9",
+              "size": "150"
+            },
+            {
+              "price": "0.901",
+              "size": "2000"
+            },
+            {
+              "price": "0.902",
+              "size": "1106.1"
+            },
+            {
+              "price": "0.903",
+              "size": "348.16"
+            },
+            {
+              "price": "0.904",
+              "size": "804"
+            },
+            {
+              "price": "0.905",
+              "size": "100"
+            },
+            {
+              "price": "0.906",
+              "size": "200"
+            },
+            {
+              "price": "0.907",
+              "size": "100"
+            },
+            {
+              "price": "0.908",
+              "size": "105"
+            },
+            {
+              "price": "0.909",
+              "size": "1100"
+            },
+            {
+              "price": "0.91",
+              "size": "3200"
+            },
+            {
+              "price": "0.911",
+              "size": "1113.02"
+            },
+            {
+              "price": "0.912",
+              "size": "100"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.999",
+              "size": "126590.45"
+            },
+            {
+              "price": "0.998",
+              "size": "231475.25"
+            },
+            {
+              "price": "0.997",
+              "size": "5339.92"
+            },
+            {
+              "price": "0.996",
+              "size": "102250"
+            },
+            {
+              "price": "0.995",
+              "size": "2558.96"
+            },
+            {
+              "price": "0.994",
+              "size": "1266.63"
+            },
+            {
+              "price": "0.993",
+              "size": "1814.21"
+            },
+            {
+              "price": "0.992",
+              "size": "2463.33"
+            },
+            {
+              "price": "0.991",
+              "size": "9655.82"
+            },
+            {
+              "price": "0.99",
+              "size": "3975.41"
+            },
+            {
+              "price": "0.989",
+              "size": "1009"
+            },
+            {
+              "price": "0.988",
+              "size": "4235.72"
+            },
+            {
+              "price": "0.987",
+              "size": "1285.98"
+            },
+            {
+              "price": "0.986",
+              "size": "1533.62"
+            },
+            {
+              "price": "0.985",
+              "size": "1333.3"
+            },
+            {
+              "price": "0.984",
+              "size": "2070.74"
+            },
+            {
+              "price": "0.983",
+              "size": "1176.4"
+            },
+            {
+              "price": "0.982",
+              "size": "2388.8"
+            },
+            {
+              "price": "0.981",
+              "size": "1554.01"
+            },
+            {
+              "price": "0.98",
+              "size": "4230"
+            },
+            {
+              "price": "0.979",
+              "size": "250"
+            },
+            {
+              "price": "0.978",
+              "size": "204.49"
+            },
+            {
+              "price": "0.976",
+              "size": "300"
+            },
+            {
+              "price": "0.975",
+              "size": "200"
+            },
+            {
+              "price": "0.974",
+              "size": "3000"
+            },
+            {
+              "price": "0.971",
+              "size": "300"
+            },
+            {
+              "price": "0.97",
+              "size": "100"
+            },
+            {
+              "price": "0.969",
+              "size": "1000"
+            },
+            {
+              "price": "0.968",
+              "size": "2390"
+            },
+            {
+              "price": "0.966",
+              "size": "4370"
+            },
+            {
+              "price": "0.957",
+              "size": "4660"
+            },
+            {
+              "price": "0.955",
+              "size": "3446"
+            },
+            {
+              "price": "0.953",
+              "size": "1402"
+            },
+            {
+              "price": "0.952",
+              "size": "158"
+            },
+            {
+              "price": "0.95",
+              "size": "1571.2"
+            },
+            {
+              "price": "0.947",
+              "size": "250"
+            },
+            {
+              "price": "0.946",
+              "size": "27"
+            },
+            {
+              "price": "0.945",
+              "size": "2460.38"
+            },
+            {
+              "price": "0.943",
+              "size": "700"
+            },
+            {
+              "price": "0.942",
+              "size": "100"
+            },
+            {
+              "price": "0.94",
+              "size": "58"
+            },
+            {
+              "price": "0.937",
+              "size": "387"
+            },
+            {
+              "price": "0.935",
+              "size": "458"
+            },
+            {
+              "price": "0.934",
+              "size": "9991.45"
+            },
+            {
+              "price": "0.933",
+              "size": "5"
+            },
+            {
+              "price": "0.932",
+              "size": "250"
+            },
+            {
+              "price": "0.931",
+              "size": "214"
+            },
+            {
+              "price": "0.93",
+              "size": "12529.51"
+            },
+            {
+              "price": "0.929",
+              "size": "2814"
+            },
+            {
+              "price": "0.928",
+              "size": "447.77"
+            },
+            {
+              "price": "0.927",
+              "size": "448"
+            },
+            {
+              "price": "0.926",
+              "size": "100"
+            },
+            {
+              "price": "0.925",
+              "size": "300"
+            },
+            {
+              "price": "0.924",
+              "size": "100"
+            },
+            {
+              "price": "0.923",
+              "size": "100"
+            },
+            {
+              "price": "0.922",
+              "size": "533.24"
+            },
+            {
+              "price": "0.921",
+              "size": "105"
+            },
+            {
+              "price": "0.919",
+              "size": "5.93"
+            }
+          ],
+          "event_type": "book",
+          "last_trade_price": "0.087"
+        },
+        "sent_at": 1796488688.20241,
+        "received_at": 1796488689.058187,
+        "origin": "live",
+        "method": "WebSocket initial full snapshot",
+        "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+        "constraints_source_snapshot": "adbc113f018b4a270c4e2d0603a832ba4c367f65ed33bb59372c9bd606032942"
+      },
+      "book_b": {
+        "raw": {
+          "min_order_size": "5",
+          "tick_size": "0.001",
+          "neg_risk": false,
+          "market": "0x23fb92bb72604ff35bfe591b5506de47f1bf6632ed55c388baa4843118bf69fc",
+          "asset_id": "59683974246799525831244219921114455736275705032978487912646746315061494194144",
+          "timestamp": "1796488681404",
+          "hash": "fdbc7582e0e0f01d68f2d57b0155b056421b6ce1",
+          "bids": [
+            {
+              "price": "0.001",
+              "size": "126590.45"
+            },
+            {
+              "price": "0.002",
+              "size": "231475.25"
+            },
+            {
+              "price": "0.003",
+              "size": "5339.92"
+            },
+            {
+              "price": "0.004",
+              "size": "102250"
+            },
+            {
+              "price": "0.005",
+              "size": "2558.96"
+            },
+            {
+              "price": "0.006",
+              "size": "1266.63"
+            },
+            {
+              "price": "0.007",
+              "size": "1814.21"
+            },
+            {
+              "price": "0.008",
+              "size": "2463.33"
+            },
+            {
+              "price": "0.009",
+              "size": "9655.82"
+            },
+            {
+              "price": "0.01",
+              "size": "3975.41"
+            },
+            {
+              "price": "0.011",
+              "size": "1009"
+            },
+            {
+              "price": "0.012",
+              "size": "4235.72"
+            },
+            {
+              "price": "0.013",
+              "size": "1285.98"
+            },
+            {
+              "price": "0.014",
+              "size": "1533.62"
+            },
+            {
+              "price": "0.015",
+              "size": "1333.3"
+            },
+            {
+              "price": "0.016",
+              "size": "2070.74"
+            },
+            {
+              "price": "0.017",
+              "size": "1176.4"
+            },
+            {
+              "price": "0.018",
+              "size": "2388.8"
+            },
+            {
+              "price": "0.019",
+              "size": "1554.01"
+            },
+            {
+              "price": "0.02",
+              "size": "4230"
+            },
+            {
+              "price": "0.021",
+              "size": "250"
+            },
+            {
+              "price": "0.022",
+              "size": "204.49"
+            },
+            {
+              "price": "0.024",
+              "size": "300"
+            },
+            {
+              "price": "0.025",
+              "size": "200"
+            },
+            {
+              "price": "0.026",
+              "size": "3000"
+            },
+            {
+              "price": "0.029",
+              "size": "300"
+            },
+            {
+              "price": "0.03",
+              "size": "100"
+            },
+            {
+              "price": "0.031",
+              "size": "1000"
+            },
+            {
+              "price": "0.032",
+              "size": "2390"
+            },
+            {
+              "price": "0.034",
+              "size": "4370"
+            },
+            {
+              "price": "0.043",
+              "size": "4660"
+            },
+            {
+              "price": "0.045",
+              "size": "3446"
+            },
+            {
+              "price": "0.047",
+              "size": "1402"
+            },
+            {
+              "price": "0.048",
+              "size": "158"
+            },
+            {
+              "price": "0.05",
+              "size": "1571.2"
+            },
+            {
+              "price": "0.053",
+              "size": "250"
+            },
+            {
+              "price": "0.054",
+              "size": "27"
+            },
+            {
+              "price": "0.055",
+              "size": "2460.38"
+            },
+            {
+              "price": "0.057",
+              "size": "700"
+            },
+            {
+              "price": "0.058",
+              "size": "100"
+            },
+            {
+              "price": "0.06",
+              "size": "58"
+            },
+            {
+              "price": "0.063",
+              "size": "387"
+            },
+            {
+              "price": "0.065",
+              "size": "458"
+            },
+            {
+              "price": "0.066",
+              "size": "9991.45"
+            },
+            {
+              "price": "0.067",
+              "size": "5"
+            },
+            {
+              "price": "0.068",
+              "size": "250"
+            },
+            {
+              "price": "0.069",
+              "size": "214"
+            },
+            {
+              "price": "0.07",
+              "size": "12529.51"
+            },
+            {
+              "price": "0.071",
+              "size": "2814"
+            },
+            {
+              "price": "0.072",
+              "size": "447.77"
+            },
+            {
+              "price": "0.073",
+              "size": "448"
+            },
+            {
+              "price": "0.074",
+              "size": "100"
+            },
+            {
+              "price": "0.075",
+              "size": "300"
+            },
+            {
+              "price": "0.076",
+              "size": "100"
+            },
+            {
+              "price": "0.077",
+              "size": "100"
+            },
+            {
+              "price": "0.078",
+              "size": "533.24"
+            },
+            {
+              "price": "0.079",
+              "size": "105"
+            },
+            {
+              "price": "0.081",
+              "size": "5.93"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.999",
+              "size": "525310"
+            },
+            {
+              "price": "0.998",
+              "size": "16000"
+            },
+            {
+              "price": "0.997",
+              "size": "304666.64"
+            },
+            {
+              "price": "0.996",
+              "size": "101750"
+            },
+            {
+              "price": "0.995",
+              "size": "1400"
+            },
+            {
+              "price": "0.994",
+              "size": "1166.66"
+            },
+            {
+              "price": "0.993",
+              "size": "999.99"
+            },
+            {
+              "price": "0.992",
+              "size": "875"
+            },
+            {
+              "price": "0.991",
+              "size": "777.77"
+            },
+            {
+              "price": "0.99",
+              "size": "85500"
+            },
+            {
+              "price": "0.989",
+              "size": "2287.54"
+            },
+            {
+              "price": "0.988",
+              "size": "416.66"
+            },
+            {
+              "price": "0.98",
+              "size": "87500"
+            },
+            {
+              "price": "0.979",
+              "size": "18"
+            },
+            {
+              "price": "0.915",
+              "size": "20000"
+            },
+            {
+              "price": "0.911",
+              "size": "28089.85"
+            },
+            {
+              "price": "0.91",
+              "size": "904.93"
+            },
+            {
+              "price": "0.89",
+              "size": "2053.43"
+            },
+            {
+              "price": "0.888",
+              "size": "17105.71"
+            },
+            {
+              "price": "0.848",
+              "size": "13314.73"
+            },
+            {
+              "price": "0.819",
+              "size": "10223"
+            },
+            {
+              "price": "0.8",
+              "size": "22999.99"
+            },
+            {
+              "price": "0.78",
+              "size": "1363.63"
+            },
+            {
+              "price": "0.744",
+              "size": "6480"
+            },
+            {
+              "price": "0.74",
+              "size": "19.23"
+            },
+            {
+              "price": "0.732",
+              "size": "219"
+            },
+            {
+              "price": "0.71",
+              "size": "8620.66"
+            },
+            {
+              "price": "0.692",
+              "size": "5410"
+            },
+            {
+              "price": "0.691",
+              "size": "214"
+            },
+            {
+              "price": "0.609",
+              "size": "11032.32"
+            },
+            {
+              "price": "0.608",
+              "size": "1000"
+            },
+            {
+              "price": "0.6",
+              "size": "200"
+            },
+            {
+              "price": "0.59",
+              "size": "500"
+            },
+            {
+              "price": "0.54",
+              "size": "10.86"
+            },
+            {
+              "price": "0.539",
+              "size": "5"
+            },
+            {
+              "price": "0.51",
+              "size": "10535.71"
+            },
+            {
+              "price": "0.5",
+              "size": "200"
+            },
+            {
+              "price": "0.489",
+              "size": "4870"
+            },
+            {
+              "price": "0.488",
+              "size": "1000"
+            },
+            {
+              "price": "0.46",
+              "size": "9560.19"
+            },
+            {
+              "price": "0.45",
+              "size": "200"
+            },
+            {
+              "price": "0.439",
+              "size": "76"
+            },
+            {
+              "price": "0.41",
+              "size": "7000"
+            },
+            {
+              "price": "0.399",
+              "size": "8240"
+            },
+            {
+              "price": "0.389",
+              "size": "1000"
+            },
+            {
+              "price": "0.38",
+              "size": "200"
+            },
+            {
+              "price": "0.375",
+              "size": "47.11"
+            },
+            {
+              "price": "0.36",
+              "size": "200"
+            },
+            {
+              "price": "0.3",
+              "size": "200"
+            },
+            {
+              "price": "0.289",
+              "size": "1000"
+            },
+            {
+              "price": "0.28",
+              "size": "400"
+            },
+            {
+              "price": "0.275",
+              "size": "800"
+            },
+            {
+              "price": "0.274",
+              "size": "400"
+            },
+            {
+              "price": "0.27",
+              "size": "371.84"
+            },
+            {
+              "price": "0.269",
+              "size": "1000"
+            },
+            {
+              "price": "0.25",
+              "size": "2902"
+            },
+            {
+              "price": "0.216",
+              "size": "3601"
+            },
+            {
+              "price": "0.209",
+              "size": "1000"
+            },
+            {
+              "price": "0.208",
+              "size": "8170"
+            },
+            {
+              "price": "0.205",
+              "size": "400"
+            },
+            {
+              "price": "0.204",
+              "size": "125.64"
+            },
+            {
+              "price": "0.203",
+              "size": "40"
+            },
+            {
+              "price": "0.192",
+              "size": "4316"
+            },
+            {
+              "price": "0.19",
+              "size": "300"
+            },
+            {
+              "price": "0.185",
+              "size": "300"
+            },
+            {
+              "price": "0.181",
+              "size": "1200"
+            },
+            {
+              "price": "0.172",
+              "size": "73"
+            },
+            {
+              "price": "0.17",
+              "size": "621.48"
+            },
+            {
+              "price": "0.167",
+              "size": "410"
+            },
+            {
+              "price": "0.162",
+              "size": "381"
+            },
+            {
+              "price": "0.16",
+              "size": "1000"
+            },
+            {
+              "price": "0.15",
+              "size": "1798"
+            },
+            {
+              "price": "0.149",
+              "size": "1540"
+            },
+            {
+              "price": "0.148",
+              "size": "100"
+            },
+            {
+              "price": "0.13",
+              "size": "1000"
+            },
+            {
+              "price": "0.126",
+              "size": "430"
+            },
+            {
+              "price": "0.125",
+              "size": "31.82"
+            },
+            {
+              "price": "0.114",
+              "size": "500"
+            },
+            {
+              "price": "0.11",
+              "size": "150"
+            },
+            {
+              "price": "0.102",
+              "size": "599.99"
+            },
+            {
+              "price": "0.1",
+              "size": "150"
+            },
+            {
+              "price": "0.099",
+              "size": "2000"
+            },
+            {
+              "price": "0.098",
+              "size": "1106.1"
+            },
+            {
+              "price": "0.097",
+              "size": "348.16"
+            },
+            {
+              "price": "0.096",
+              "size": "804"
+            },
+            {
+              "price": "0.095",
+              "size": "100"
+            },
+            {
+              "price": "0.094",
+              "size": "200"
+            },
+            {
+              "price": "0.093",
+              "size": "100"
+            },
+            {
+              "price": "0.092",
+              "size": "105"
+            },
+            {
+              "price": "0.091",
+              "size": "1100"
+            },
+            {
+              "price": "0.09",
+              "size": "3200"
+            },
+            {
+              "price": "0.089",
+              "size": "1113.02"
+            },
+            {
+              "price": "0.088",
+              "size": "100"
+            }
+          ],
+          "event_type": "book",
+          "last_trade_price": "0.087"
+        },
+        "sent_at": 1796488688.20241,
+        "received_at": 1796488689.058182,
+        "origin": "live",
+        "method": "WebSocket initial full snapshot",
+        "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+        "constraints_source_snapshot": "852ed28f723443121ac4a129c917546a86d07d2ea6d7e6f29a54f1bd5ddfc855"
+      }
+    },
+    {
+      "label": "HISTORICAL_CAPTURE_NOT_LIVE",
+      "run": "live-fcd73f4f4a9b",
+      "captured_at": "2026-12-05T16:38:21.125056+00:00",
+      "a": {
+        "id": "7278002",
+        "question": "Will the average Ornn H100 rental price in January 2027 be above $3.20?",
+        "conditionId": "0x3e724f2473652dee8cfaa828e0509c12cca2e98c12ba1321b0ea0ec99ee906e6",
+        "slug": "h100-average-rental-price-in-january-2027-above-3pt20",
+        "resolutionSource": "https://data.ornn.com/markets/h100-sxm",
+        "endDate": "2027-02-01T04:59:00Z",
+        "startDate": "2026-11-23T03:04:01Z",
+        "description": "This market will resolve to \"Yes\" if the average Ornn H100 index value in January 2027 is above the specified price. Otherwise, this market will resolve to \"No\".\n\nThe average Ornn H100 index value in January 2027 is the arithmetic mean of the finalized daily settled values of the Ornn OCPI-H100 index dated within January 2027, as published by Ornn, rounded to the nearest cent. A daily settled value is considered finalized once the following day's settled value is published. Revisions made after a value has been finalized will not be considered.\n\nThe resolution source for this market is Ornn (data.ornn.com), specifically the Ornn Compute Price Index for the H100 (OCPI-H100), currently displayed at https://data.ornn.com/markets/h100-sxm.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the expected original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution.\n\nIf any value for January 2027 is not finalized by 11:59 PM ET on the 7th calendar day after January 2027 ends, this market will resolve using the finalized values available at that time.\n\nIf Ornn discontinues the OCPI-H100 index, the page becomes unavailable, or Ornn materially changes the index methodology or unit of measure, and as a result no finalized OCPI-H100 values dated within January 2027 are available by 11:59 PM ET on February 7, 2027, another credible source of H100 rental price data will be considered. If no such source is available, this market will resolve 50-50.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "active": true,
+        "closed": false,
+        "createdAt": "2026-11-23T03:03:39.846027Z",
+        "questionID": "0x8bd46acb0975193220d943341e2e532ebb8a2d1aa4747406dae7f086ee34bdc9",
+        "orderMinSize": 5,
+        "clobTokenIds": "[\"32814246599763170118671338160969146719675715241207086524577016758663594774746\", \"3898582009130310799494423488957720996628748311338079750497636926094762977652\"]",
+        "acceptingOrders": true,
+        "negRisk": false,
+        "umaResolutionStatuses": "[]",
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0,
+          "takerOnly": true,
+          "rebateRate": 0
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-05T16:37:14.901152+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset"
+      },
+      "b": {
+        "id": "7278002",
+        "question": "Will the average Ornn H100 rental price in January 2027 be above $3.20?",
+        "conditionId": "0x3e724f2473652dee8cfaa828e0509c12cca2e98c12ba1321b0ea0ec99ee906e6",
+        "slug": "h100-average-rental-price-in-january-2027-above-3pt20",
+        "resolutionSource": "https://data.ornn.com/markets/h100-sxm",
+        "endDate": "2027-02-01T04:59:00Z",
+        "startDate": "2026-11-23T03:04:01Z",
+        "description": "This market will resolve to \"Yes\" if the average Ornn H100 index value in January 2027 is above the specified price. Otherwise, this market will resolve to \"No\".\n\nThe average Ornn H100 index value in January 2027 is the arithmetic mean of the finalized daily settled values of the Ornn OCPI-H100 index dated within January 2027, as published by Ornn, rounded to the nearest cent. A daily settled value is considered finalized once the following day's settled value is published. Revisions made after a value has been finalized will not be considered.\n\nThe resolution source for this market is Ornn (data.ornn.com), specifically the Ornn Compute Price Index for the H100 (OCPI-H100), currently displayed at https://data.ornn.com/markets/h100-sxm.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the expected original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution.\n\nIf any value for January 2027 is not finalized by 11:59 PM ET on the 7th calendar day after January 2027 ends, this market will resolve using the finalized values available at that time.\n\nIf Ornn discontinues the OCPI-H100 index, the page becomes unavailable, or Ornn materially changes the index methodology or unit of measure, and as a result no finalized OCPI-H100 values dated within January 2027 are available by 11:59 PM ET on February 7, 2027, another credible source of H100 rental price data will be considered. If no such source is available, this market will resolve 50-50.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "active": true,
+        "closed": false,
+        "createdAt": "2026-11-23T03:03:39.846027Z",
+        "questionID": "0x8bd46acb0975193220d943341e2e532ebb8a2d1aa4747406dae7f086ee34bdc9",
+        "orderMinSize": 5,
+        "clobTokenIds": "[\"32814246599763170118671338160969146719675715241207086524577016758663594774746\", \"3898582009130310799494423488957720996628748311338079750497636926094762977652\"]",
+        "acceptingOrders": true,
+        "negRisk": false,
+        "umaResolutionStatuses": "[]",
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0,
+          "takerOnly": true,
+          "rebateRate": 0
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-05T16:37:14.901152+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset"
+      },
+      "review": {
+        "a": "7278002",
+        "b": "7278002",
+        "rule_hash_a": "15610e711fd32365d4babe9259cdb7b695e188c156bcd982a82d4d2a6f0cf310",
+        "rule_hash_b": "15610e711fd32365d4babe9259cdb7b695e188c156bcd982a82d4d2a6f0cf310",
+        "direction": "A=>B",
+        "reviewer": "deterministic-checker-v1",
+        "assumptions": [
+          "Normal binary resolution follows the frozen rules consistently.",
+          "No material external clarification; onchain bulletin-board updates are not ingested."
+        ],
+        "evidence_a": "This market will resolve to \"Yes\" if the average Ornn H100 index value in January 2027 is above the specified price. Otherwise, this market will resolve to \"No\".\n\nThe average Ornn H100 index value in January 2027 is the arithmetic mean of the finalized daily settled values of the Ornn OCPI-H100 index dated within January 2027, as published by Ornn, rounded to the nearest cent. A daily settled value is considered finalized once the following day's settled value is published. Revisions made after a value has been finalized will not be considered.\n\nThe resolution source for this market is Ornn (data.ornn.com), specifically the Ornn Compute Price Index for the H100 (OCPI-H100), currently displayed at https://data.ornn.com/markets/h100-sxm.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the expected original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution.\n\nIf any value for January 2027 is not finalized by 11:59 PM ET on the 7th calendar day after January 2027 ends, this market will resolve using the finalized values available at that time.\n\nIf Ornn discontinues the OCPI-H100 index, the page becomes unavailable, or Ornn materially changes the index methodology or unit of measure, and as a result no finalized OCPI-H100 values dated within January 2027 are available by 11:59 PM ET on February 7, 2027, another credible source of H100 rental price data will be considered. If no such source is available, this market will resolve 50-50.",
+        "evidence_b": "This market will resolve to \"Yes\" if the average Ornn H100 index value in January 2027 is above the specified price. Otherwise, this market will resolve to \"No\".\n\nThe average Ornn H100 index value in January 2027 is the arithmetic mean of the finalized daily settled values of the Ornn OCPI-H100 index dated within January 2027, as published by Ornn, rounded to the nearest cent. A daily settled value is considered finalized once the following day's settled value is published. Revisions made after a value has been finalized will not be considered.\n\nThe resolution source for this market is Ornn (data.ornn.com), specifically the Ornn Compute Price Index for the H100 (OCPI-H100), currently displayed at https://data.ornn.com/markets/h100-sxm.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the expected original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution.\n\nIf any value for January 2027 is not finalized by 11:59 PM ET on the 7th calendar day after January 2027 ends, this market will resolve using the finalized values available at that time.\n\nIf Ornn discontinues the OCPI-H100 index, the page becomes unavailable, or Ornn materially changes the index methodology or unit of measure, and as a result no finalized OCPI-H100 values dated within January 2027 are available by 11:59 PM ET on February 7, 2027, another credible source of H100 rental price data will be considered. If no such source is available, this market will resolve 50-50.",
+        "status": "proven",
+        "reason": "same_condition_complement",
+        "counterexample_attempt": "The same binary condition cannot be both YES and NO."
+      },
+      "config": {
+        "max_markets": 1000,
+        "page_size": 100,
+        "catalog_ttl_seconds": 300,
+        "min_liquidity": "100",
+        "min_volume_24h": "0",
+        "topics": [],
+        "versions": [
+          "v1",
+          "v2"
+        ],
+        "candidate_limit": 200,
+        "max_book_pairs": 40,
+        "model_call_limit": 4,
+        "model_max_output_tokens": 1800,
+        "max_book_age_seconds": 30,
+        "max_book_skew_seconds": 2,
+        "max_request_latency_seconds": 5,
+        "request_timeout_seconds": 15,
+        "retries": 2,
+        "workers": 4,
+        "quantity_step": "0.01",
+        "max_shares": "1000",
+        "budget_per_trade": "100",
+        "paper_capital": "1000",
+        "max_unhedged_shares": "20",
+        "buffer_per_pair": "0.005",
+        "fixed_cost": "0.02",
+        "min_net_profit": "0.01",
+        "execution_delay_seconds": 0.5,
+        "conservative_depth_fraction": "0.5",
+        "scan_interval_seconds": 60,
+        "seed_market_ids": [
+          "701491",
+          "701496",
+          "1345531",
+          "568117",
+          "667068",
+          "2243897",
+          "2264328",
+          "1005344",
+          "1005343",
+          "4319441",
+          "2413330"
+        ]
+      },
+      "quantity": "14.29",
+      "expected_net_floor": "-0.23435",
+      "book_a": {
+        "raw": {
+          "min_order_size": "5",
+          "tick_size": "0.01",
+          "neg_risk": false,
+          "market": "0x3e724f2473652dee8cfaa828e0509c12cca2e98c12ba1321b0ea0ec99ee906e6",
+          "asset_id": "3898582009130310799494423488957720996628748311338079750497636926094762977652",
+          "timestamp": "1796488687325",
+          "hash": "2ae81a9926cf4a204a765f10a6f6e8b67f871741",
+          "bids": [
+            {
+              "price": "0.01",
+              "size": "15.03"
+            },
+            {
+              "price": "0.02",
+              "size": "1003"
+            },
+            {
+              "price": "0.03",
+              "size": "11.38"
+            },
+            {
+              "price": "0.15",
+              "size": "240"
+            },
+            {
+              "price": "0.17",
+              "size": "1000"
+            },
+            {
+              "price": "0.19",
+              "size": "189.47"
+            },
+            {
+              "price": "0.2",
+              "size": "600"
+            },
+            {
+              "price": "0.21",
+              "size": "1000"
+            },
+            {
+              "price": "0.29",
+              "size": "124.14"
+            },
+            {
+              "price": "0.32",
+              "size": "1125.88"
+            },
+            {
+              "price": "0.33",
+              "size": "1000"
+            },
+            {
+              "price": "0.35",
+              "size": "102.85"
+            },
+            {
+              "price": "0.4",
+              "size": "995.25"
+            },
+            {
+              "price": "0.42",
+              "size": "85.72"
+            },
+            {
+              "price": "0.46",
+              "size": "481.05"
+            },
+            {
+              "price": "0.47",
+              "size": "1000"
+            },
+            {
+              "price": "0.5",
+              "size": "478.74"
+            },
+            {
+              "price": "0.54",
+              "size": "482.61"
+            },
+            {
+              "price": "0.56",
+              "size": "382"
+            },
+            {
+              "price": "0.57",
+              "size": "1684.76"
+            },
+            {
+              "price": "0.58",
+              "size": "4222.41"
+            },
+            {
+              "price": "0.59",
+              "size": "828.21"
+            },
+            {
+              "price": "0.61",
+              "size": "252.63"
+            },
+            {
+              "price": "0.62",
+              "size": "6451.61"
+            },
+            {
+              "price": "0.63",
+              "size": "29526.27"
+            },
+            {
+              "price": "0.64",
+              "size": "44860.17"
+            },
+            {
+              "price": "0.65",
+              "size": "9549.63"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.99",
+              "size": "39.2"
+            },
+            {
+              "price": "0.98",
+              "size": "5"
+            },
+            {
+              "price": "0.89",
+              "size": "4532.8"
+            },
+            {
+              "price": "0.86",
+              "size": "257.15"
+            },
+            {
+              "price": "0.83",
+              "size": "831.65"
+            },
+            {
+              "price": "0.82",
+              "size": "1000"
+            },
+            {
+              "price": "0.79",
+              "size": "710.41"
+            },
+            {
+              "price": "0.78",
+              "size": "401"
+            },
+            {
+              "price": "0.77",
+              "size": "1456.52"
+            },
+            {
+              "price": "0.76",
+              "size": "1463"
+            },
+            {
+              "price": "0.75",
+              "size": "4136.64"
+            },
+            {
+              "price": "0.74",
+              "size": "150"
+            },
+            {
+              "price": "0.72",
+              "size": "293.59"
+            },
+            {
+              "price": "0.71",
+              "size": "35"
+            },
+            {
+              "price": "0.7",
+              "size": "309.27"
+            },
+            {
+              "price": "0.69",
+              "size": "3167.2"
+            },
+            {
+              "price": "0.68",
+              "size": "39947.05"
+            },
+            {
+              "price": "0.67",
+              "size": "30029.55"
+            },
+            {
+              "price": "0.66",
+              "size": "5531.76"
+            }
+          ],
+          "event_type": "book",
+          "last_trade_price": "0.350"
+        },
+        "sent_at": 1796488688.20241,
+        "received_at": 1796488689.05819,
+        "origin": "live",
+        "method": "WebSocket initial full snapshot",
+        "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+        "constraints_source_snapshot": "9552c2860ae1b6b5c2de51ff067707b842bfa2ad776627f5e6f0cf7afb734f3e"
+      },
+      "book_b": {
+        "raw": {
+          "min_order_size": "5",
+          "tick_size": "0.01",
+          "neg_risk": false,
+          "market": "0x3e724f2473652dee8cfaa828e0509c12cca2e98c12ba1321b0ea0ec99ee906e6",
+          "asset_id": "32814246599763170118671338160969146719675715241207086524577016758663594774746",
+          "timestamp": "1796488687325",
+          "hash": "72cd6920f79facd0a810e2007dd06263354bb10c",
+          "bids": [
+            {
+              "price": "0.01",
+              "size": "39.2"
+            },
+            {
+              "price": "0.02",
+              "size": "5"
+            },
+            {
+              "price": "0.11",
+              "size": "4532.8"
+            },
+            {
+              "price": "0.14",
+              "size": "257.15"
+            },
+            {
+              "price": "0.17",
+              "size": "831.65"
+            },
+            {
+              "price": "0.18",
+              "size": "1000"
+            },
+            {
+              "price": "0.21",
+              "size": "710.41"
+            },
+            {
+              "price": "0.22",
+              "size": "401"
+            },
+            {
+              "price": "0.23",
+              "size": "1456.52"
+            },
+            {
+              "price": "0.24",
+              "size": "1463"
+            },
+            {
+              "price": "0.25",
+              "size": "4136.64"
+            },
+            {
+              "price": "0.26",
+              "size": "150"
+            },
+            {
+              "price": "0.28",
+              "size": "293.59"
+            },
+            {
+              "price": "0.29",
+              "size": "35"
+            },
+            {
+              "price": "0.3",
+              "size": "309.27"
+            },
+            {
+              "price": "0.31",
+              "size": "3167.2"
+            },
+            {
+              "price": "0.32",
+              "size": "39947.05"
+            },
+            {
+              "price": "0.33",
+              "size": "30029.55"
+            },
+            {
+              "price": "0.34",
+              "size": "5531.76"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.99",
+              "size": "15.03"
+            },
+            {
+              "price": "0.98",
+              "size": "1003"
+            },
+            {
+              "price": "0.97",
+              "size": "11.38"
+            },
+            {
+              "price": "0.85",
+              "size": "240"
+            },
+            {
+              "price": "0.83",
+              "size": "1000"
+            },
+            {
+              "price": "0.81",
+              "size": "189.47"
+            },
+            {
+              "price": "0.8",
+              "size": "600"
+            },
+            {
+              "price": "0.79",
+              "size": "1000"
+            },
+            {
+              "price": "0.71",
+              "size": "124.14"
+            },
+            {
+              "price": "0.68",
+              "size": "1125.88"
+            },
+            {
+              "price": "0.67",
+              "size": "1000"
+            },
+            {
+              "price": "0.65",
+              "size": "102.85"
+            },
+            {
+              "price": "0.6",
+              "size": "995.25"
+            },
+            {
+              "price": "0.58",
+              "size": "85.72"
+            },
+            {
+              "price": "0.54",
+              "size": "481.05"
+            },
+            {
+              "price": "0.53",
+              "size": "1000"
+            },
+            {
+              "price": "0.5",
+              "size": "478.74"
+            },
+            {
+              "price": "0.46",
+              "size": "482.61"
+            },
+            {
+              "price": "0.44",
+              "size": "382"
+            },
+            {
+              "price": "0.43",
+              "size": "1684.76"
+            },
+            {
+              "price": "0.42",
+              "size": "4222.41"
+            },
+            {
+              "price": "0.41",
+              "size": "828.21"
+            },
+            {
+              "price": "0.39",
+              "size": "252.63"
+            },
+            {
+              "price": "0.38",
+              "size": "6451.61"
+            },
+            {
+              "price": "0.37",
+              "size": "29526.27"
+            },
+            {
+              "price": "0.36",
+              "size": "44860.17"
+            },
+            {
+              "price": "0.35",
+              "size": "9549.63"
+            }
+          ],
+          "event_type": "book",
+          "last_trade_price": "0.350"
+        },
+        "sent_at": 1796488688.20241,
+        "received_at": 1796488689.0581918,
+        "origin": "live",
+        "method": "WebSocket initial full snapshot",
+        "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+        "constraints_source_snapshot": "d218f7dd65bcfe7e5e17e7cbd62c608dd633c52c799f027ea3fb1dbb2b583df8"
+      }
+    },
+    {
+      "label": "HISTORICAL_CAPTURE_NOT_LIVE",
+      "run": "live-fcd73f4f4a9b",
+      "captured_at": "2026-12-05T16:38:21.125056+00:00",
+      "a": {
+        "id": "7029325",
+        "question": "Strait of Hormuz traffic returns to normal by March 31, 2027?",
+        "conditionId": "0x607fb974de6bebe279f0bcaa7124b3dcbcaf96505447680825dc863e57d27d20",
+        "slug": "strait-of-hormuz-traffic-returns-to-normal-by-march-31-2027",
+        "resolutionSource": "https://portwatch.imf.org/pages/cb5856222a5b4105adc6ee7e880a1730",
+        "endDate": "2027-04-01T03:59:00Z",
+        "startDate": "2026-11-14T02:32:40Z",
+        "description": "This market will resolve to “Yes” if the 7-day moving average of transit calls through the Strait of Hormuz for any single date from market creation to the specified date, according to IMF PortWatch, is at least 60. Otherwise, this market will resolve to “No”.\n\nIMF PortWatch typically publishes a rounded 7-day moving average in the chart on its chokepoint page and an unrounded figure in its downloadable files. The figure shown in the chart will be used for settlement. If the chart is unavailable, the downloadable figure, rounded to the nearest whole number, will be used.\n\nThis market will resolve to “Yes” as soon as IMF PortWatch publishes a qualifying 7-day moving average, or to “No” once IMF PortWatch has published data for every date in the period with no qualifying 7-day moving average. Revisions made after that point will not be considered, unless subject to the data integrity clause below. If any data is still unpublished 14 calendar days after the period’s final date, this market will resolve on the most recent data published at that time.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution. If no corrected value is published within that period, Polymarket will issue a Clarification to determine whether the originally published value may be eligible for resolution, or whether other action is required to preserve the orderly functioning of the Market.\n\nThe resolution source for this market will be IMF PortWatch, specifically the Transit Calls data published for the Strait of Hormuz at https://portwatch.imf.org/pages/cb5856222a5b4105adc6ee7e880a1730.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "active": true,
+        "closed": false,
+        "createdAt": "2026-11-14T02:32:19.939407Z",
+        "questionID": "0x268adf7c7cce557d473f89522908d0ddd113671f11a3f34b32dc77548caf6ab3",
+        "orderMinSize": 5,
+        "clobTokenIds": "[\"16673133238829642592046258386554496223505931984618140120464454881742125122425\", \"38569973455064039792719549759603420646707348447115402405369430291241640154581\"]",
+        "acceptingOrders": true,
+        "negRisk": false,
+        "umaResolutionStatuses": "[]",
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.25
+        },
+        "fallbackResolutionType": "equal_split",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-05T16:37:14.901152+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset"
+      },
+      "b": {
+        "id": "7029325",
+        "question": "Strait of Hormuz traffic returns to normal by March 31, 2027?",
+        "conditionId": "0x607fb974de6bebe279f0bcaa7124b3dcbcaf96505447680825dc863e57d27d20",
+        "slug": "strait-of-hormuz-traffic-returns-to-normal-by-march-31-2027",
+        "resolutionSource": "https://portwatch.imf.org/pages/cb5856222a5b4105adc6ee7e880a1730",
+        "endDate": "2027-04-01T03:59:00Z",
+        "startDate": "2026-11-14T02:32:40Z",
+        "description": "This market will resolve to “Yes” if the 7-day moving average of transit calls through the Strait of Hormuz for any single date from market creation to the specified date, according to IMF PortWatch, is at least 60. Otherwise, this market will resolve to “No”.\n\nIMF PortWatch typically publishes a rounded 7-day moving average in the chart on its chokepoint page and an unrounded figure in its downloadable files. The figure shown in the chart will be used for settlement. If the chart is unavailable, the downloadable figure, rounded to the nearest whole number, will be used.\n\nThis market will resolve to “Yes” as soon as IMF PortWatch publishes a qualifying 7-day moving average, or to “No” once IMF PortWatch has published data for every date in the period with no qualifying 7-day moving average. Revisions made after that point will not be considered, unless subject to the data integrity clause below. If any data is still unpublished 14 calendar days after the period’s final date, this market will resolve on the most recent data published at that time.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution. If no corrected value is published within that period, Polymarket will issue a Clarification to determine whether the originally published value may be eligible for resolution, or whether other action is required to preserve the orderly functioning of the Market.\n\nThe resolution source for this market will be IMF PortWatch, specifically the Transit Calls data published for the Strait of Hormuz at https://portwatch.imf.org/pages/cb5856222a5b4105adc6ee7e880a1730.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "active": true,
+        "closed": false,
+        "createdAt": "2026-11-14T02:32:19.939407Z",
+        "questionID": "0x268adf7c7cce557d473f89522908d0ddd113671f11a3f34b32dc77548caf6ab3",
+        "orderMinSize": 5,
+        "clobTokenIds": "[\"16673133238829642592046258386554496223505931984618140120464454881742125122425\", \"38569973455064039792719549759603420646707348447115402405369430291241640154581\"]",
+        "acceptingOrders": true,
+        "negRisk": false,
+        "umaResolutionStatuses": "[]",
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.25
+        },
+        "fallbackResolutionType": "equal_split",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-05T16:37:14.901152+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset"
+      },
+      "review": {
+        "a": "7029325",
+        "b": "7029325",
+        "rule_hash_a": "5fe73981e4583872426e7c9dd0f8f16af2fc3bb6546a58bf8b479312d8c951f8",
+        "rule_hash_b": "5fe73981e4583872426e7c9dd0f8f16af2fc3bb6546a58bf8b479312d8c951f8",
+        "direction": "A=>B",
+        "reviewer": "deterministic-checker-v1",
+        "assumptions": [
+          "Normal binary resolution follows the frozen rules consistently.",
+          "No material external clarification; onchain bulletin-board updates are not ingested."
+        ],
+        "evidence_a": "This market will resolve to “Yes” if the 7-day moving average of transit calls through the Strait of Hormuz for any single date from market creation to the specified date, according to IMF PortWatch, is at least 60. Otherwise, this market will resolve to “No”.\n\nIMF PortWatch typically publishes a rounded 7-day moving average in the chart on its chokepoint page and an unrounded figure in its downloadable files. The figure shown in the chart will be used for settlement. If the chart is unavailable, the downloadable figure, rounded to the nearest whole number, will be used.\n\nThis market will resolve to “Yes” as soon as IMF PortWatch publishes a qualifying 7-day moving average, or to “No” once IMF PortWatch has published data for every date in the period with no qualifying 7-day moving average. Revisions made after that point will not be considered, unless subject to the data integrity clause below. If any data is still unpublished 14 calendar days after the period’s final date, this market will resolve on the most recent data published at that time.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution. If no corrected value is published within that period, Polymarket will issue a Clarification to determine whether the originally published value may be eligible for resolution, or whether other action is required to preserve the orderly functioning of the Market.\n\nThe resolution source for this market will be IMF PortWatch, specifically the Transit Calls data published for the Strait of Hormuz at https://portwatch.imf.org/pages/cb5856222a5b4105adc6ee7e880a1730.",
+        "evidence_b": "This market will resolve to “Yes” if the 7-day moving average of transit calls through the Strait of Hormuz for any single date from market creation to the specified date, according to IMF PortWatch, is at least 60. Otherwise, this market will resolve to “No”.\n\nIMF PortWatch typically publishes a rounded 7-day moving average in the chart on its chokepoint page and an unrounded figure in its downloadable files. The figure shown in the chart will be used for settlement. If the chart is unavailable, the downloadable figure, rounded to the nearest whole number, will be used.\n\nThis market will resolve to “Yes” as soon as IMF PortWatch publishes a qualifying 7-day moving average, or to “No” once IMF PortWatch has published data for every date in the period with no qualifying 7-day moving average. Revisions made after that point will not be considered, unless subject to the data integrity clause below. If any data is still unpublished 14 calendar days after the period’s final date, this market will resolve on the most recent data published at that time.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution. If no corrected value is published within that period, Polymarket will issue a Clarification to determine whether the originally published value may be eligible for resolution, or whether other action is required to preserve the orderly functioning of the Market.\n\nThe resolution source for this market will be IMF PortWatch, specifically the Transit Calls data published for the Strait of Hormuz at https://portwatch.imf.org/pages/cb5856222a5b4105adc6ee7e880a1730.",
+        "status": "proven",
+        "reason": "same_condition_complement",
+        "counterexample_attempt": "The same binary condition cannot be both YES and NO."
+      },
+      "config": {
+        "max_markets": 1000,
+        "page_size": 100,
+        "catalog_ttl_seconds": 300,
+        "min_liquidity": "100",
+        "min_volume_24h": "0",
+        "topics": [],
+        "versions": [
+          "v1",
+          "v2"
+        ],
+        "candidate_limit": 200,
+        "max_book_pairs": 40,
+        "model_call_limit": 4,
+        "model_max_output_tokens": 1800,
+        "max_book_age_seconds": 30,
+        "max_book_skew_seconds": 2,
+        "max_request_latency_seconds": 5,
+        "request_timeout_seconds": 15,
+        "retries": 2,
+        "workers": 4,
+        "quantity_step": "0.01",
+        "max_shares": "1000",
+        "budget_per_trade": "100",
+        "paper_capital": "1000",
+        "max_unhedged_shares": "20",
+        "buffer_per_pair": "0.005",
+        "fixed_cost": "0.02",
+        "min_net_profit": "0.01",
+        "execution_delay_seconds": 0.5,
+        "conservative_depth_fraction": "0.5",
+        "scan_interval_seconds": 60,
+        "seed_market_ids": [
+          "701491",
+          "701496",
+          "1345531",
+          "568117",
+          "667068",
+          "2243897",
+          "2264328",
+          "1005344",
+          "1005343",
+          "4319441",
+          "2413330"
+        ]
+      },
+      "quantity": "62.50",
+      "expected_net_floor": "-1.66380",
+      "book_a": {
+        "raw": {
+          "min_order_size": "5",
+          "tick_size": "0.01",
+          "neg_risk": false,
+          "market": "0x607fb974de6bebe279f0bcaa7124b3dcbcaf96505447680825dc863e57d27d20",
+          "asset_id": "38569973455064039792719549759603420646707348447115402405369430291241640154581",
+          "timestamp": "1796488686004",
+          "hash": "8f6341c4dcc9da1225b0353cd27cb90fea8da597",
+          "bids": [
+            {
+              "price": "0.01",
+              "size": "2060"
+            },
+            {
+              "price": "0.02",
+              "size": "2802"
+            },
+            {
+              "price": "0.15",
+              "size": "10000"
+            },
+            {
+              "price": "0.27",
+              "size": "11111"
+            },
+            {
+              "price": "0.36",
+              "size": "8333"
+            },
+            {
+              "price": "0.37",
+              "size": "1000"
+            },
+            {
+              "price": "0.41",
+              "size": "500"
+            },
+            {
+              "price": "0.46",
+              "size": "8042"
+            },
+            {
+              "price": "0.47",
+              "size": "10356.37"
+            },
+            {
+              "price": "0.48",
+              "size": "2330.18"
+            },
+            {
+              "price": "0.51",
+              "size": "8676.46"
+            },
+            {
+              "price": "0.52",
+              "size": "1952.2"
+            },
+            {
+              "price": "0.53",
+              "size": "1000"
+            },
+            {
+              "price": "0.55",
+              "size": "15398.89"
+            },
+            {
+              "price": "0.56",
+              "size": "4777.22"
+            },
+            {
+              "price": "0.59",
+              "size": "6000"
+            },
+            {
+              "price": "0.6",
+              "size": "1350"
+            },
+            {
+              "price": "0.61",
+              "size": "2564.1"
+            },
+            {
+              "price": "0.62",
+              "size": "1389.93"
+            },
+            {
+              "price": "0.63",
+              "size": "3375"
+            },
+            {
+              "price": "0.64",
+              "size": "937"
+            },
+            {
+              "price": "0.65",
+              "size": "476.38"
+            },
+            {
+              "price": "0.7",
+              "size": "1689"
+            },
+            {
+              "price": "0.75",
+              "size": "400"
+            },
+            {
+              "price": "0.76",
+              "size": "3016"
+            },
+            {
+              "price": "0.77",
+              "size": "2000"
+            },
+            {
+              "price": "0.78",
+              "size": "102"
+            },
+            {
+              "price": "0.81",
+              "size": "300"
+            },
+            {
+              "price": "0.82",
+              "size": "1000"
+            },
+            {
+              "price": "0.83",
+              "size": "300"
+            },
+            {
+              "price": "0.86",
+              "size": "136.27"
+            },
+            {
+              "price": "0.87",
+              "size": "2554.29"
+            },
+            {
+              "price": "0.88",
+              "size": "27045.87"
+            },
+            {
+              "price": "0.89",
+              "size": "8788.33"
+            },
+            {
+              "price": "0.9",
+              "size": "2984.81"
+            },
+            {
+              "price": "0.91",
+              "size": "1440.31"
+            },
+            {
+              "price": "0.92",
+              "size": "133.09"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.99",
+              "size": "37330"
+            },
+            {
+              "price": "0.98",
+              "size": "15322.04"
+            },
+            {
+              "price": "0.97",
+              "size": "9105.16"
+            },
+            {
+              "price": "0.96",
+              "size": "1994.99"
+            },
+            {
+              "price": "0.95",
+              "size": "14880.34"
+            },
+            {
+              "price": "0.94",
+              "size": "5723.56"
+            }
+          ],
+          "event_type": "book",
+          "last_trade_price": "0.070"
+        },
+        "sent_at": 1796488688.20241,
+        "received_at": 1796488689.058191,
+        "origin": "live",
+        "method": "WebSocket initial full snapshot",
+        "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+        "constraints_source_snapshot": "fdb3f47284ba4b49fb0197e9a267f2076f9ae9ae90ea0a1cb228321e4b206a86"
+      },
+      "book_b": {
+        "raw": {
+          "min_order_size": "5",
+          "tick_size": "0.01",
+          "neg_risk": false,
+          "market": "0x607fb974de6bebe279f0bcaa7124b3dcbcaf96505447680825dc863e57d27d20",
+          "asset_id": "16673133238829642592046258386554496223505931984618140120464454881742125122425",
+          "timestamp": "1796488686004",
+          "hash": "9e7843b34eddac8c5bc0e8e398636b1ab8792129",
+          "bids": [
+            {
+              "price": "0.01",
+              "size": "37330"
+            },
+            {
+              "price": "0.02",
+              "size": "15322.04"
+            },
+            {
+              "price": "0.03",
+              "size": "9105.16"
+            },
+            {
+              "price": "0.04",
+              "size": "1994.99"
+            },
+            {
+              "price": "0.05",
+              "size": "14880.34"
+            },
+            {
+              "price": "0.06",
+              "size": "5723.56"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.99",
+              "size": "2060"
+            },
+            {
+              "price": "0.98",
+              "size": "2802"
+            },
+            {
+              "price": "0.85",
+              "size": "10000"
+            },
+            {
+              "price": "0.73",
+              "size": "11111"
+            },
+            {
+              "price": "0.64",
+              "size": "8333"
+            },
+            {
+              "price": "0.63",
+              "size": "1000"
+            },
+            {
+              "price": "0.59",
+              "size": "500"
+            },
+            {
+              "price": "0.54",
+              "size": "8042"
+            },
+            {
+              "price": "0.53",
+              "size": "10356.37"
+            },
+            {
+              "price": "0.52",
+              "size": "2330.18"
+            },
+            {
+              "price": "0.49",
+              "size": "8676.46"
+            },
+            {
+              "price": "0.48",
+              "size": "1952.2"
+            },
+            {
+              "price": "0.47",
+              "size": "1000"
+            },
+            {
+              "price": "0.45",
+              "size": "15398.89"
+            },
+            {
+              "price": "0.44",
+              "size": "4777.22"
+            },
+            {
+              "price": "0.41",
+              "size": "6000"
+            },
+            {
+              "price": "0.4",
+              "size": "1350"
+            },
+            {
+              "price": "0.39",
+              "size": "2564.1"
+            },
+            {
+              "price": "0.38",
+              "size": "1389.93"
+            },
+            {
+              "price": "0.37",
+              "size": "3375"
+            },
+            {
+              "price": "0.36",
+              "size": "937"
+            },
+            {
+              "price": "0.35",
+              "size": "476.38"
+            },
+            {
+              "price": "0.3",
+              "size": "1689"
+            },
+            {
+              "price": "0.25",
+              "size": "400"
+            },
+            {
+              "price": "0.24",
+              "size": "3016"
+            },
+            {
+              "price": "0.23",
+              "size": "2000"
+            },
+            {
+              "price": "0.22",
+              "size": "102"
+            },
+            {
+              "price": "0.19",
+              "size": "300"
+            },
+            {
+              "price": "0.18",
+              "size": "1000"
+            },
+            {
+              "price": "0.17",
+              "size": "300"
+            },
+            {
+              "price": "0.14",
+              "size": "136.27"
+            },
+            {
+              "price": "0.13",
+              "size": "2554.29"
+            },
+            {
+              "price": "0.12",
+              "size": "27045.87"
+            },
+            {
+              "price": "0.11",
+              "size": "8788.33"
+            },
+            {
+              "price": "0.1",
+              "size": "2984.81"
+            },
+            {
+              "price": "0.09",
+              "size": "1440.31"
+            },
+            {
+              "price": "0.08",
+              "size": "133.09"
+            }
+          ],
+          "event_type": "book",
+          "last_trade_price": "0.070"
+        },
+        "sent_at": 1796488688.20241,
+        "received_at": 1796488689.0581918,
+        "origin": "live",
+        "method": "WebSocket initial full snapshot",
+        "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+        "constraints_source_snapshot": "03cdbc7c765c876b5320127783f359f586c64255f338dfa4f8d324ee7942e61a"
+      }
+    }
+  ]
+}

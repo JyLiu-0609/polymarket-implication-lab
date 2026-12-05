@@ -1,0 +1,450 @@
+{
+  "captured_runs": [
+    {
+      "id": "live-3196e6c5f5dd",
+      "mode": "LIVE_PUBLIC_DATA_PAPER_ONLY",
+      "started_at": "2026-12-05T16:05:28.061486+00:00",
+      "finished_at": "2026-12-05T16:06:36.328281+00:00",
+      "duration_seconds": 68.267,
+      "catalog_count": 1006,
+      "eligible_count": 140,
+      "excluded": {
+        "negative_risk_or_unknown_unsupported": 693,
+        "not_yes_no_market": 160,
+        "market_expired_or_unknown_end": 9,
+        "not_accepting_orders": 4
+      },
+      "coverage": {
+        "semantic_pairs_retrieved": 691,
+        "semantic_pairs_reviewed": 200,
+        "baselines": 140,
+        "selection_limit": 200,
+        "filter_note": "Similarity and temporal proximity retrieve candidates only."
+      },
+      "scope": "bounded liquidity-ranked public catalog plus explicit seed IDs",
+      "catalog_at": "2026-12-05T16:06:19.795441+00:00",
+      "whole_market_coverage": false,
+      "catalog_errors": [],
+      "review_counts": {
+        "needs_evidence": 14,
+        "proven": 231,
+        "needs_review": 92,
+        "rejected": 3
+      },
+      "quote_attempts": 40,
+      "valid_quotes": 0,
+      "positive_snapshot_quotes": 0,
+      "quote_reasons": {
+        "needs_evidence": 14,
+        "asynchronous_books": 15,
+        "stale_book": 11,
+        "request_latency_exceeded": 10,
+        "no_feasible_size:{'below_minimum_cash'}": 3,
+        "no_feasible_size:{'below_minimum_cash', 'over_budget'}": 1,
+        "not_sampled_in_this_round": 191,
+        "needs_review": 92,
+        "rejected": 3
+      },
+      "latest_valid_pair_at": null,
+      "trades_this_run": [],
+      "execution_errors": [],
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 4,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      }
+    },
+    {
+      "id": "live-ad64bc19992c",
+      "mode": "LIVE_PUBLIC_DATA_PAPER_ONLY",
+      "started_at": "2026-12-05T16:17:42.828895+00:00",
+      "finished_at": "2026-12-05T16:18:58.892637+00:00",
+      "duration_seconds": 76.064,
+      "catalog_count": 1006,
+      "eligible_count": 151,
+      "excluded": {
+        "negative_risk_or_unknown_unsupported": 671,
+        "not_yes_no_market": 172,
+        "market_expired_or_unknown_end": 8,
+        "not_accepting_orders": 4
+      },
+      "coverage": {
+        "semantic_pairs_retrieved": 680,
+        "semantic_pairs_reviewed": 200,
+        "baselines": 151,
+        "selection_limit": 200,
+        "filter_note": "Similarity and temporal proximity retrieve candidates only."
+      },
+      "scope": "bounded liquidity-ranked public catalog plus explicit seed IDs",
+      "catalog_at": "2026-12-05T16:18:21.670383+00:00",
+      "whole_market_coverage": false,
+      "catalog_errors": [],
+      "review_counts": {
+        "needs_evidence": 12,
+        "proven": 239,
+        "rejected": 1,
+        "needs_review": 99
+      },
+      "quote_attempts": 40,
+      "valid_quotes": 0,
+      "positive_snapshot_quotes": 0,
+      "quote_reasons": {
+        "needs_evidence": 12,
+        "request_latency_exceeded": 30,
+        "stale_book": 10,
+        "not_sampled_in_this_round": 199,
+        "rejected": 1,
+        "needs_review": 99
+      },
+      "latest_valid_pair_at": null,
+      "trades_this_run": [],
+      "execution_errors": [],
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 4,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      }
+    },
+    {
+      "id": "live-efc590728683",
+      "mode": "LIVE_PUBLIC_DATA_PAPER_ONLY",
+      "started_at": "2026-12-05T16:19:08.942386+00:00",
+      "finished_at": "2026-12-05T16:19:32.392866+00:00",
+      "duration_seconds": 23.45,
+      "catalog_count": 1006,
+      "eligible_count": 151,
+      "excluded": {
+        "negative_risk_or_unknown_unsupported": 671,
+        "not_yes_no_market": 172,
+        "market_expired_or_unknown_end": 8,
+        "not_accepting_orders": 4
+      },
+      "coverage": {
+        "semantic_pairs_retrieved": 680,
+        "semantic_pairs_reviewed": 200,
+        "baselines": 151,
+        "selection_limit": 200,
+        "filter_note": "Similarity and temporal proximity retrieve candidates only."
+      },
+      "scope": "bounded liquidity-ranked public catalog plus explicit seed IDs",
+      "catalog_at": "2026-12-05T16:18:21.670383+00:00",
+      "whole_market_coverage": false,
+      "catalog_errors": [],
+      "review_counts": {
+        "needs_evidence": 12,
+        "proven": 239,
+        "rejected": 1,
+        "needs_review": 99
+      },
+      "quote_attempts": 40,
+      "valid_quotes": 4,
+      "positive_snapshot_quotes": 0,
+      "quote_reasons": {
+        "needs_evidence": 12,
+        "not_sampled_in_this_round": 199,
+        "asynchronous_books": 14,
+        "no_feasible_size:{'below_minimum_cash'}": 2,
+        "stale_book": 7,
+        "rejected": 1,
+        "needs_review": 99,
+        "request_latency_exceeded": 10,
+        "no_feasible_size:{'over_budget', 'below_minimum_cash'}": 3,
+        "no_positive_size": 4
+      },
+      "latest_valid_pair_at": "2026-12-05T16:19:22.656597+00:00",
+      "trades_this_run": [
+        "65a78e6c057b6fc30bf1f15a8dc2addfce3b5df6ac8a875795958e69afa1d102",
+        "21036ceac8e359ca95a9da6c3e9c59a89990ade388c31b5e24c86854f7cdf090"
+      ],
+      "execution_errors": [],
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 4,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      }
+    },
+    {
+      "id": "live-469a9a5d0e64",
+      "mode": "LIVE_PUBLIC_DATA_PAPER_ONLY",
+      "started_at": "2026-12-05T16:19:42.448612+00:00",
+      "finished_at": "2026-12-05T16:20:15.904074+00:00",
+      "duration_seconds": 33.455,
+      "catalog_count": 1006,
+      "eligible_count": 151,
+      "excluded": {
+        "negative_risk_or_unknown_unsupported": 671,
+        "not_yes_no_market": 172,
+        "market_expired_or_unknown_end": 8,
+        "not_accepting_orders": 4
+      },
+      "coverage": {
+        "semantic_pairs_retrieved": 680,
+        "semantic_pairs_reviewed": 200,
+        "baselines": 151,
+        "selection_limit": 200,
+        "filter_note": "Similarity and temporal proximity retrieve candidates only."
+      },
+      "scope": "bounded liquidity-ranked public catalog plus explicit seed IDs",
+      "catalog_at": "2026-12-05T16:18:21.670383+00:00",
+      "whole_market_coverage": false,
+      "catalog_errors": [],
+      "review_counts": {
+        "needs_evidence": 12,
+        "proven": 239,
+        "rejected": 1,
+        "needs_review": 99
+      },
+      "quote_attempts": 40,
+      "valid_quotes": 7,
+      "positive_snapshot_quotes": 0,
+      "quote_reasons": {
+        "needs_evidence": 12,
+        "not_sampled_in_this_round": 199,
+        "stale_book": 7,
+        "asynchronous_books": 3,
+        "no_feasible_size:{'below_minimum_cash'}": 4,
+        "request_latency_exceeded": 10,
+        "rejected": 1,
+        "needs_review": 99,
+        "no_feasible_size:{'over_budget', 'below_minimum_cash'}": 9,
+        "no_positive_size": 7
+      },
+      "latest_valid_pair_at": "2026-12-05T16:20:01.073777+00:00",
+      "trades_this_run": [
+        "09ba7c18722b90d43bfbdcfc3abd26591c664dfca6fc2401cdf32c0d64afa4bb",
+        "0503c038f793ce8a86a1ac19f67dd7a318dc17852c3e959e7b837f055122b3c8"
+      ],
+      "execution_errors": [
+        "holding_mark_unavailable:'34052775897731270875015732402464783089791424662518634795865258455610443044584'",
+        "holding_mark_unavailable:'34052775897731270875015732402464783089791424662518634795865258455610443044584'"
+      ],
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 4,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      }
+    },
+    {
+      "id": "live-3f82e0806833",
+      "mode": "LIVE_PUBLIC_DATA_PAPER_ONLY",
+      "started_at": "2026-12-05T16:28:12.787971+00:00",
+      "finished_at": "2026-12-05T16:30:00.662145+00:00",
+      "duration_seconds": 107.874,
+      "catalog_count": 1006,
+      "eligible_count": 145,
+      "excluded": {
+        "negative_risk_or_unknown_unsupported": 673,
+        "not_yes_no_market": 176,
+        "market_expired_or_unknown_end": 8,
+        "not_accepting_orders": 4
+      },
+      "coverage": {
+        "semantic_pairs_retrieved": 642,
+        "semantic_pairs_reviewed": 200,
+        "baselines": 145,
+        "selection_limit": 200,
+        "filter_note": "Similarity and temporal proximity retrieve candidates only."
+      },
+      "scope": "bounded liquidity-ranked public catalog plus explicit seed IDs",
+      "catalog_at": "2026-12-05T16:29:04.726348+00:00",
+      "whole_market_coverage": false,
+      "catalog_errors": [],
+      "review_counts": {
+        "needs_evidence": 12,
+        "proven": 233,
+        "needs_review": 99,
+        "rejected": 1
+      },
+      "quote_attempts": 40,
+      "valid_quotes": 10,
+      "positive_snapshot_quotes": 0,
+      "quote_reasons": {
+        "needs_evidence": 12,
+        "not_sampled_in_this_round": 193,
+        "asynchronous_books": 4,
+        "stale_book": 17,
+        "no_feasible_size:{'below_minimum_cash'}": 1,
+        "no_feasible_size:{'over_budget', 'below_minimum_cash'}": 7,
+        "needs_review": 99,
+        "rejected": 1,
+        "no_positive_size": 10,
+        "empty_ask_book": 1
+      },
+      "latest_valid_pair_at": "2026-12-05T16:29:37.229531+00:00",
+      "trades_this_run": [
+        "f78d8243df990087b8b10243af7bb3e1ef846c0baabe2b6ee32295d323283780",
+        "29ba4bfdc6446da42a1121bc1addc700db6d9a327ebcba69d7cf75310d7a5563"
+      ],
+      "execution_errors": [
+        "holding_mark_unavailable:'62331129939054715776656174958711147816331430749148481920944611984618598825251'",
+        "holding_mark_unavailable:'62331129939054715776656174958711147816331430749148481920944611984618598825251'",
+        "holding_mark_unavailable:'34052775897731270875015732402464783089791424662518634795865258455610443044584'",
+        "holding_mark_unavailable:'34052775897731270875015732402464783089791424662518634795865258455610443044584'"
+      ],
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 4,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      }
+    },
+    {
+      "id": "live-1df1e9daee94",
+      "mode": "LIVE_PUBLIC_DATA_PAPER_ONLY",
+      "started_at": "2026-12-05T16:36:47.835121+00:00",
+      "finished_at": "2026-12-05T16:37:45.503208+00:00",
+      "duration_seconds": 57.668,
+      "catalog_count": 1006,
+      "eligible_count": 146,
+      "excluded": {
+        "negative_risk_or_unknown_unsupported": 670,
+        "not_yes_no_market": 178,
+        "market_expired_or_unknown_end": 8,
+        "not_accepting_orders": 4
+      },
+      "coverage": {
+        "semantic_pairs_retrieved": 645,
+        "semantic_pairs_reviewed": 200,
+        "baselines": 146,
+        "selection_limit": 200,
+        "filter_note": "Similarity and temporal proximity retrieve candidates only."
+      },
+      "scope": "bounded liquidity-ranked public catalog plus explicit seed IDs",
+      "catalog_at": "2026-12-05T16:37:19.747108+00:00",
+      "whole_market_coverage": false,
+      "catalog_errors": [],
+      "review_counts": {
+        "needs_evidence": 12,
+        "proven": 234,
+        "needs_review": 99,
+        "rejected": 1
+      },
+      "quote_attempts": 40,
+      "valid_quotes": 12,
+      "positive_snapshot_quotes": 0,
+      "quote_reasons": {
+        "needs_evidence": 12,
+        "stale_book": 10,
+        "no_feasible_size:below_minimum_cash,over_budget": 9,
+        "no_feasible_size:below_minimum_cash": 5,
+        "asynchronous_books": 4,
+        "not_sampled_in_this_round": 194,
+        "needs_review": 99,
+        "rejected": 1,
+        "no_positive_size": 12
+      },
+      "latest_valid_pair_at": "2026-12-05T16:37:41.541982+00:00",
+      "trades_this_run": [],
+      "execution_errors": [],
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 4,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      }
+    },
+    {
+      "id": "live-fcd73f4f4a9b",
+      "mode": "LIVE_PUBLIC_DATA_PAPER_ONLY",
+      "started_at": "2026-12-05T16:37:55.541538+00:00",
+      "finished_at": "2026-12-05T16:38:21.125056+00:00",
+      "duration_seconds": 25.584,
+      "catalog_count": 1006,
+      "eligible_count": 146,
+      "excluded": {
+        "negative_risk_or_unknown_unsupported": 670,
+        "not_yes_no_market": 178,
+        "market_expired_or_unknown_end": 8,
+        "not_accepting_orders": 4
+      },
+      "coverage": {
+        "semantic_pairs_retrieved": 645,
+        "semantic_pairs_reviewed": 200,
+        "baselines": 146,
+        "selection_limit": 200,
+        "filter_note": "Similarity and temporal proximity retrieve candidates only."
+      },
+      "scope": "bounded liquidity-ranked public catalog plus explicit seed IDs",
+      "catalog_at": "2026-12-05T16:37:19.747108+00:00",
+      "whole_market_coverage": false,
+      "catalog_errors": [],
+      "review_counts": {
+        "needs_evidence": 12,
+        "proven": 234,
+        "needs_review": 99,
+        "rejected": 1
+      },
+      "quote_attempts": 40,
+      "valid_quotes": 7,
+      "positive_snapshot_quotes": 0,
+      "quote_reasons": {
+        "needs_evidence": 12,
+        "not_sampled_in_this_round": 194,
+        "stale_book": 22,
+        "asynchronous_books": 1,
+        "no_feasible_size:below_minimum_cash": 3,
+        "needs_review": 99,
+        "rejected": 1,
+        "no_positive_size": 7,
+        "no_feasible_size:below_minimum_cash,over_budget": 7
+      },
+      "latest_valid_pair_at": "2026-12-05T16:38:15.910341+00:00",
+      "trades_this_run": [],
+      "execution_errors": [
+        "holding_mark_unavailable:stale_book",
+        "holding_mark_unavailable:stale_book"
+      ],
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 4,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      }
+    }
+  ],
+  "total_scanning_seconds": 392.362,
+  "book_pair_attempts": 280,
+  "valid_pair_observations": 40,
+  "positive_observations": 0,
+  "unique_catalog_ids": 1167,
+  "notice": "Short prospective sample; repeated catalogs and candidate observations are not independent opportunities."
+}

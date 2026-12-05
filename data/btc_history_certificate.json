@@ -1,0 +1,1182 @@
+{
+  "source": "Binance Spot",
+  "asset": "BTCUSDT",
+  "metric": "1m high",
+  "start": 1764010800.0,
+  "end": 1770392700.0,
+  "start_iso": "2025-11-24T19:00:00+00:00",
+  "end_exclusive_iso": "2026-02-06T15:45:00+00:00",
+  "known_at": 1796486757.904811,
+  "retrieved_at": "2026-12-05T16:05:57.904811+00:00",
+  "candle_count": 106365,
+  "max_high": "97924.49000000",
+  "max_high_at": "2026-01-14T20:11:00+00:00",
+  "complete": true,
+  "parts": [
+    {
+      "file": "BTCUSDT-1m-1764010800000-1764070800000.json",
+      "sha256": "839e01db0e4b2b9c57d0c34cf5e73451dd82a09e12b0618f21f3748fb07b29fb",
+      "start": 1764010800.0,
+      "end": 1764070800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764070800000-1764130800000.json",
+      "sha256": "30ab7da74559aed034e8fc457ae10315da0cc35a12d77c40ebf385d44edf7084",
+      "start": 1764070800.0,
+      "end": 1764130800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764130800000-1764190800000.json",
+      "sha256": "86965816aa9a20b77bbbcbee8854843e69acc658faa206323295629b8db19fc5",
+      "start": 1764130800.0,
+      "end": 1764190800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764190800000-1764250800000.json",
+      "sha256": "cf5ed8aafc4330aa4c31e167625c16c59e66db7a485d0d98d7b2ca0aab79d7bf",
+      "start": 1764190800.0,
+      "end": 1764250800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764250800000-1764310800000.json",
+      "sha256": "eba962d667944062a14cb8f0ad82e744f1bb2f7448eb1d4e5f67d9dd3a25fa33",
+      "start": 1764250800.0,
+      "end": 1764310800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764310800000-1764370800000.json",
+      "sha256": "6f1d9944cac101300b8eee14a5dcc19d8bbbfba3660d7e6c8ac690a3f82e1b70",
+      "start": 1764310800.0,
+      "end": 1764370800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764370800000-1764430800000.json",
+      "sha256": "e1320beae82edd305ff33e6b73ed65b21c2f8d82af4d908c395df0c1637f0707",
+      "start": 1764370800.0,
+      "end": 1764430800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764430800000-1764490800000.json",
+      "sha256": "8ecb395a17eb53a577adb4c902e6a6c080f29f9b74d0c9e57d949251463d7f9a",
+      "start": 1764430800.0,
+      "end": 1764490800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764490800000-1764550800000.json",
+      "sha256": "be7b349a40a052be7c010a83ffaa2a4342f74d977a2769cbf219ae2c11573836",
+      "start": 1764490800.0,
+      "end": 1764550800.0,
+      "count": 1000,
+      "source": "https://api.binance.com/api/v3/klines"
+    },
+    {
+      "file": "BTCUSDT-1m-1764550800000-1764610800000.json",
+      "sha256": "47d10b018f470bb3ff81500771fc3fd2993a81fbfe66abead2798ebf21206581",
+      "start": 1764550800.0,
+      "end": 1764610800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764610800000-1764670800000.json",
+      "sha256": "56d3bcdd2103bb50f284bf95013c2b3abd50a31f0816ca7b71c34967b52b1838",
+      "start": 1764610800.0,
+      "end": 1764670800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764670800000-1764730800000.json",
+      "sha256": "584b8633a79f736d43fe503f9988859ecd2af1735e92a79e04b6737f57e072a1",
+      "start": 1764670800.0,
+      "end": 1764730800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764730800000-1764790800000.json",
+      "sha256": "fca64b946cc3c82929b648a4c81340ea04aa6cc32adbdd208256f7f386fa14de",
+      "start": 1764730800.0,
+      "end": 1764790800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764790800000-1764850800000.json",
+      "sha256": "6b50028c8e5a462aa5fbe1ab1d0754c4da22c1bb8941c9e49401b33652f375b2",
+      "start": 1764790800.0,
+      "end": 1764850800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764850800000-1764910800000.json",
+      "sha256": "b6dfd61d0a29f18d2b8b8179e3f3894effb96522ddffec89b21e5c1667b9d62e",
+      "start": 1764850800.0,
+      "end": 1764910800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764910800000-1764970800000.json",
+      "sha256": "27686d0048434abe1b9861a6128da887dcb38024241b5e57b6f4affe2751a6e2",
+      "start": 1764910800.0,
+      "end": 1764970800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1764970800000-1765030800000.json",
+      "sha256": "5828d9d3633bffbcc8ea430e5e169eef6b764c72fccbb1c5841460e2e256311f",
+      "start": 1764970800.0,
+      "end": 1765030800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765030800000-1765090800000.json",
+      "sha256": "de07298310e56f0595bcb500e5645604fb3d29794aa07ac899b5d61b374b1432",
+      "start": 1765030800.0,
+      "end": 1765090800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765090800000-1765150800000.json",
+      "sha256": "a0597eeda9c884a2597fd15411bb01e60cb4d0444ad8a1ff9f373078945df8a7",
+      "start": 1765090800.0,
+      "end": 1765150800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765150800000-1765210800000.json",
+      "sha256": "a95482f86d4ce3e46a2e5488c0822da11c2acb1fa28aaddff53c330ece3e39ee",
+      "start": 1765150800.0,
+      "end": 1765210800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765210800000-1765270800000.json",
+      "sha256": "171c263a3aa634fd8588d850563066f0c7282de55176f6378148351f766d23ca",
+      "start": 1765210800.0,
+      "end": 1765270800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765270800000-1765330800000.json",
+      "sha256": "dcbcf5743f4d8b18f492c2ec7eb50a0b48a2371c54124615a8253c187b99f1b2",
+      "start": 1765270800.0,
+      "end": 1765330800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765330800000-1765390800000.json",
+      "sha256": "f32b1fc54141b5973324b18239c2128166ee60aed2dd239666052efaf599b29d",
+      "start": 1765330800.0,
+      "end": 1765390800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765390800000-1765450800000.json",
+      "sha256": "a0a35aa9d8cf2a3e439e1f3904a054bcbdcf386b8a8805436dec15d8cc952393",
+      "start": 1765390800.0,
+      "end": 1765450800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765450800000-1765510800000.json",
+      "sha256": "1bddcce15272c08b0e9bc7b59c864b9ab987bece9d9b33ff31e98ba97056c9a7",
+      "start": 1765450800.0,
+      "end": 1765510800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765510800000-1765570800000.json",
+      "sha256": "97a5ab1cbc66d752e1a8219aef6696bc39d038f7571027a06fa6af6b5b54b0c9",
+      "start": 1765510800.0,
+      "end": 1765570800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765570800000-1765630800000.json",
+      "sha256": "997cc358e677347d649c88d7a1b709a32e422919f02437b2959b995f555f1449",
+      "start": 1765570800.0,
+      "end": 1765630800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765630800000-1765690800000.json",
+      "sha256": "388c635cd7b74dc013e6cfd86634e5bcd9df32aa75e394b4aa3adb6fda3bd684",
+      "start": 1765630800.0,
+      "end": 1765690800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765690800000-1765750800000.json",
+      "sha256": "464995de9d03818ccff71fb2d07ad471aefdedffd8ada9225e76e70bb3819f56",
+      "start": 1765690800.0,
+      "end": 1765750800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765750800000-1765810800000.json",
+      "sha256": "a3326d0dc50e68f7a6ee69ea7ef6a83cecee6cd7910067242aafd230e0650403",
+      "start": 1765750800.0,
+      "end": 1765810800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765810800000-1765870800000.json",
+      "sha256": "ce9394620a72c41ae9c5908a2b9ffe4c607ff51c33badf401936244582948821",
+      "start": 1765810800.0,
+      "end": 1765870800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765870800000-1765930800000.json",
+      "sha256": "6fc31460d1f523b57a782268bd9dd684858bc5469ac50323361fef069bde866f",
+      "start": 1765870800.0,
+      "end": 1765930800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765930800000-1765990800000.json",
+      "sha256": "c58621c455b4eb375e1ef0f61597e8e2248e20556dafb2b0a5f59e7309185d69",
+      "start": 1765930800.0,
+      "end": 1765990800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1765990800000-1766050800000.json",
+      "sha256": "99a71aa61e627ab4b2cd260b6085843637430fc5ec6c9ba072ade05790cd8604",
+      "start": 1765990800.0,
+      "end": 1766050800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766050800000-1766110800000.json",
+      "sha256": "a073c0d54e9cb1e925b8ae3cfed9e577a5f86439d23d70cda0712d79eed7df32",
+      "start": 1766050800.0,
+      "end": 1766110800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766110800000-1766170800000.json",
+      "sha256": "031ea279cbe55b1aac62a2c58299ecb62150ad5c0a94b241efe89b709a0c4c1c",
+      "start": 1766110800.0,
+      "end": 1766170800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766170800000-1766230800000.json",
+      "sha256": "d36a2f3680770d91abca453db07f9d80abee30078ebe9bf2f196084625c95536",
+      "start": 1766170800.0,
+      "end": 1766230800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766230800000-1766290800000.json",
+      "sha256": "4dc5eddb372802ea66f7d5fc3ff415696f3bbd31fb5665627951633d28f6d2d6",
+      "start": 1766230800.0,
+      "end": 1766290800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766290800000-1766350800000.json",
+      "sha256": "19e0cb1fdef603f8285177bbd14fee8025ffe033f5c187116efb22de08936f59",
+      "start": 1766290800.0,
+      "end": 1766350800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766350800000-1766410800000.json",
+      "sha256": "fd9065dcc44ebbf0ffe2f5a6bf84c3809b27820ed469ab4910349f56cd903b75",
+      "start": 1766350800.0,
+      "end": 1766410800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766410800000-1766470800000.json",
+      "sha256": "b7b05c22e124536770e9ac7bd6df962e7e11a6fbaf29fdb19de0983c8c2c2c60",
+      "start": 1766410800.0,
+      "end": 1766470800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766470800000-1766530800000.json",
+      "sha256": "10f9ee7df48b6176abec0fcbe3d3e9bcb6abd2ba7ce87d206d36825577e71373",
+      "start": 1766470800.0,
+      "end": 1766530800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766530800000-1766590800000.json",
+      "sha256": "f38fb301b6f4db59d27f605a38a805f52fd63e11bb89bcae50244980ebb130a1",
+      "start": 1766530800.0,
+      "end": 1766590800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766590800000-1766650800000.json",
+      "sha256": "e26e82a917d45331f59c0962d4d151b443c3da28b14f9346c48d4bad7b5463b6",
+      "start": 1766590800.0,
+      "end": 1766650800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766650800000-1766710800000.json",
+      "sha256": "19bfb673a0aa4d84635ba7f711c8b0da23f664bcb3e97a50ea6735b34218c634",
+      "start": 1766650800.0,
+      "end": 1766710800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766710800000-1766770800000.json",
+      "sha256": "bb266c234852d673fcc0c6b6f5079e2120347edd66dcfe8b56577188446500dd",
+      "start": 1766710800.0,
+      "end": 1766770800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766770800000-1766830800000.json",
+      "sha256": "0c94fef65425ca02b76efd77efc5b33ea47958fa64152afa70cd05db32260699",
+      "start": 1766770800.0,
+      "end": 1766830800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766830800000-1766890800000.json",
+      "sha256": "9aca019e5aaca6cd8aaa0f3862953a2562193ded0e3ca7f8a0a61a052755a7b3",
+      "start": 1766830800.0,
+      "end": 1766890800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766890800000-1766950800000.json",
+      "sha256": "f4a9017d5e3400e0d93434f5755ecc3f8837d96ebe50ccd01aca4539276ea891",
+      "start": 1766890800.0,
+      "end": 1766950800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1766950800000-1767010800000.json",
+      "sha256": "a62bb5cd388351e63ee0c022f33f7a0d34d7c706496928f607d6be31def82c2b",
+      "start": 1766950800.0,
+      "end": 1767010800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767010800000-1767070800000.json",
+      "sha256": "8c0a237193396625f1d5bd74984e6946cfaad9b1fc3de28b55527e982d82e086",
+      "start": 1767010800.0,
+      "end": 1767070800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767070800000-1767130800000.json",
+      "sha256": "0abcb8ce96fac8bab293aff357011f763d75fbf5aee9775c0601898081056fbe",
+      "start": 1767070800.0,
+      "end": 1767130800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767130800000-1767190800000.json",
+      "sha256": "9f6e0402cb4104b542756f0faa54397aec2f7e02302421bf9ec035e058be897b",
+      "start": 1767130800.0,
+      "end": 1767190800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767190800000-1767250800000.json",
+      "sha256": "0b6801184e54043c84d91b562dd472b34d011b1688366d5eb048ad5e9e804a17",
+      "start": 1767190800.0,
+      "end": 1767250800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767250800000-1767310800000.json",
+      "sha256": "adde1f2aefcf8529fe6a24d431de1635f0801cb9983c36c64fca8d950b82741f",
+      "start": 1767250800.0,
+      "end": 1767310800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767310800000-1767370800000.json",
+      "sha256": "6020cc97bd429c1650b6789012382efa37620032309772602678305bdfa2997b",
+      "start": 1767310800.0,
+      "end": 1767370800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767370800000-1767430800000.json",
+      "sha256": "3851b2d0b1bb79c6b22516bbbbc15cc33d3e46e0cfaf368537621906b223d953",
+      "start": 1767370800.0,
+      "end": 1767430800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767430800000-1767490800000.json",
+      "sha256": "0ad0b020da599bf8db8d1636da4fe31a8ecdbaffb0f7ed94e4668f6361096a57",
+      "start": 1767430800.0,
+      "end": 1767490800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767490800000-1767550800000.json",
+      "sha256": "cf7aa63fa2446bdd7e45e106578edb855c96fc0cab6612211d88952823de01a7",
+      "start": 1767490800.0,
+      "end": 1767550800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767550800000-1767610800000.json",
+      "sha256": "a89729726f687d8c7cc489df0cb8e0320fd0428bd84e4efbf825aa7dc85441a3",
+      "start": 1767550800.0,
+      "end": 1767610800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767610800000-1767670800000.json",
+      "sha256": "80fcd2446e08f74750ee17bef264c1b41e0eb4bfe353f26b1e923146db94bc6b",
+      "start": 1767610800.0,
+      "end": 1767670800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767670800000-1767730800000.json",
+      "sha256": "18555b1363f8f3ad15a630f8e10fccdce72286ededbbb15c1c27ed81f2a28af4",
+      "start": 1767670800.0,
+      "end": 1767730800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767730800000-1767790800000.json",
+      "sha256": "eae941bb5b346f3417df6cc538e9d00bb4bbcae8240c44ad606e427f7bcc1a8d",
+      "start": 1767730800.0,
+      "end": 1767790800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767790800000-1767850800000.json",
+      "sha256": "63437e50d1d0b1eeaabd27716a6c29d9202e81cd1c06273c7594d98f4518aafa",
+      "start": 1767790800.0,
+      "end": 1767850800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767850800000-1767910800000.json",
+      "sha256": "5a8778c46926e1133b91107735933f32252aa63acc815ac0946ce530049e5f7d",
+      "start": 1767850800.0,
+      "end": 1767910800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767910800000-1767970800000.json",
+      "sha256": "d75d554a272071fe4a08c8ca49b30d7b997fdac4cf7c1cc04110fe00cbd88227",
+      "start": 1767910800.0,
+      "end": 1767970800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1767970800000-1768030800000.json",
+      "sha256": "17779034841d5fd19c50f44c750b36fa440470f2e17af0365fca64c35bb5b277",
+      "start": 1767970800.0,
+      "end": 1768030800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768030800000-1768090800000.json",
+      "sha256": "46cb34985237a89c9a4ea87ff70e19e9c7aaa58b2578127b70e39118e1f27839",
+      "start": 1768030800.0,
+      "end": 1768090800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768090800000-1768150800000.json",
+      "sha256": "57b9bf518288a57adb654b54394471d21458aba9b6d5a403ed6675c3337d2f06",
+      "start": 1768090800.0,
+      "end": 1768150800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768150800000-1768210800000.json",
+      "sha256": "1aeaad83e78d0a17ca96881ba20e9f2c348a59f95f40f1228416c524ff64502d",
+      "start": 1768150800.0,
+      "end": 1768210800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768210800000-1768270800000.json",
+      "sha256": "fcd7b04f6576cfbb0c054634487d83e00cf9768d2e79430b45358439cda7fa79",
+      "start": 1768210800.0,
+      "end": 1768270800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768270800000-1768330800000.json",
+      "sha256": "2115554e36f0709e96b1c00c71e44bcc8334afe5a042e76eeacd221d17c45a0f",
+      "start": 1768270800.0,
+      "end": 1768330800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768330800000-1768390800000.json",
+      "sha256": "2f6ec62b1668df9cc539b353e3e26d4cf52ed4fdca1dcd87bd6c9b9f92a20e32",
+      "start": 1768330800.0,
+      "end": 1768390800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768390800000-1768450800000.json",
+      "sha256": "21fc6f9ffadd6e280edddec7afa5dc3e2a72c67744c1b5c40a460384cdfd3ee2",
+      "start": 1768390800.0,
+      "end": 1768450800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768450800000-1768510800000.json",
+      "sha256": "c7bba24ededfcd830296083fea2d7cdf3a10179856e9e93c37d34e2f6145ed97",
+      "start": 1768450800.0,
+      "end": 1768510800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768510800000-1768570800000.json",
+      "sha256": "e9281fa0dd6b26c076473c51aa6ce1b3d5ab9679c5cbe1677e6db59a5ba6cee6",
+      "start": 1768510800.0,
+      "end": 1768570800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768570800000-1768630800000.json",
+      "sha256": "fe6fd2e6cff961ddd9c8eec9241821ceebad11b1de2aa6cfb5e76a20e4101511",
+      "start": 1768570800.0,
+      "end": 1768630800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768630800000-1768690800000.json",
+      "sha256": "067fb7180a2e73da6d972d8d3581d919cc05993cdd483d9e8d307205fc1625fd",
+      "start": 1768630800.0,
+      "end": 1768690800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768690800000-1768750800000.json",
+      "sha256": "f57147ff7846c168a0182c91539908c1d056f11a13a3a1b6a33f6e74b6b9424c",
+      "start": 1768690800.0,
+      "end": 1768750800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768750800000-1768810800000.json",
+      "sha256": "43f0da4c2eaecb5b8aeed5bb4c35d010607e1b6f2f7948a48ba5c224ee0dc0f9",
+      "start": 1768750800.0,
+      "end": 1768810800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768810800000-1768870800000.json",
+      "sha256": "288e4d72c0c370cdadd07da7d6aabfd3b885fc63e3d2ba139cd94ddd74887b46",
+      "start": 1768810800.0,
+      "end": 1768870800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768870800000-1768930800000.json",
+      "sha256": "b35dd72d31b4a7d369b91f36abc03451b3757400c9e5f8cca8cf41549a4273a5",
+      "start": 1768870800.0,
+      "end": 1768930800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768930800000-1768990800000.json",
+      "sha256": "6cb22a6e801c942032ed5c4581db9ae782ca4346718d50525f874ae13cda32da",
+      "start": 1768930800.0,
+      "end": 1768990800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1768990800000-1769050800000.json",
+      "sha256": "8760ddc296cf846358784fc2fe12f94c4de1860b43c2a3a39c208518b01b0e9a",
+      "start": 1768990800.0,
+      "end": 1769050800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769050800000-1769110800000.json",
+      "sha256": "68023f41c820449591949e3a989aaf61c82805c820dd9a1ff5a8bd4a0023cb92",
+      "start": 1769050800.0,
+      "end": 1769110800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769110800000-1769170800000.json",
+      "sha256": "31f7301fdb79f88be83ac2adcc9d7ea105abd5608e719a6a257206261e2915e7",
+      "start": 1769110800.0,
+      "end": 1769170800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769170800000-1769230800000.json",
+      "sha256": "090ba088ade6637d081f0c7094a4fa55179e8b234500061f02f45a8fba4b9872",
+      "start": 1769170800.0,
+      "end": 1769230800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769230800000-1769290800000.json",
+      "sha256": "689ad52568fddf8017c50e21a04d2288feaa113e9157c96417990ff78a0d428e",
+      "start": 1769230800.0,
+      "end": 1769290800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769290800000-1769350800000.json",
+      "sha256": "7896966bb752de14b74fa1b5260ecb8eb69080fa949019564352f65e9dd7dbec",
+      "start": 1769290800.0,
+      "end": 1769350800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769350800000-1769410800000.json",
+      "sha256": "377672afd625900a2e72471f54f920ef627ccdd77845011a5d7c25c77dd0d7f3",
+      "start": 1769350800.0,
+      "end": 1769410800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769410800000-1769470800000.json",
+      "sha256": "fc82b24a3a114fb7b82349788907e339442e7411b1a46c85d430afa0099abcdc",
+      "start": 1769410800.0,
+      "end": 1769470800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769470800000-1769530800000.json",
+      "sha256": "a3bd9807fcb938adc79027fc77eb872f0938f139a26dee55c5ed1cd577d8069b",
+      "start": 1769470800.0,
+      "end": 1769530800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769530800000-1769590800000.json",
+      "sha256": "be9100a0dfe4f6dd2fd4310ad3e9af07a53a3644ef256b9f989af0499320f049",
+      "start": 1769530800.0,
+      "end": 1769590800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769590800000-1769650800000.json",
+      "sha256": "c754db80bf187caab6c7a91e6588a28d55551581c0a51d2c90f533b09530eeef",
+      "start": 1769590800.0,
+      "end": 1769650800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769650800000-1769710800000.json",
+      "sha256": "5b4683052090ded585e226a3f54f753bc6331d817fe3a96153d631acf32ce4a8",
+      "start": 1769650800.0,
+      "end": 1769710800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769710800000-1769770800000.json",
+      "sha256": "fe8d6f05267049cc237c0aff29699a52e9a498b39b280dccc416685582f25093",
+      "start": 1769710800.0,
+      "end": 1769770800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769770800000-1769830800000.json",
+      "sha256": "e44230c6bfa3a7c6069a39b1fb51c1b223d2fb1f3d60c9152860a70d2a7589a7",
+      "start": 1769770800.0,
+      "end": 1769830800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769830800000-1769890800000.json",
+      "sha256": "80766c38ecce7f37c7af5a848acca6c79d0e3555e58197e7f1143f6937d4879a",
+      "start": 1769830800.0,
+      "end": 1769890800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769890800000-1769950800000.json",
+      "sha256": "958149c70921cfd4d1f9d780a1ab32f54b504539de1354d75525fd4499c053b0",
+      "start": 1769890800.0,
+      "end": 1769950800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1769950800000-1770010800000.json",
+      "sha256": "4c042e88a7e0510a6f28e438ffb79ef70552a79aaadcc62b30c0a987afac7f70",
+      "start": 1769950800.0,
+      "end": 1770010800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1770010800000-1770070800000.json",
+      "sha256": "4a4a2df00811282835b16f9485e025f5f15f9f7e77a6650619c90981a7331067",
+      "start": 1770010800.0,
+      "end": 1770070800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1770070800000-1770130800000.json",
+      "sha256": "9ecd38aa6f0f84c5bac669fea697d8363e2c606bfbb941def6c19d15b7b35a2f",
+      "start": 1770070800.0,
+      "end": 1770130800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1770130800000-1770190800000.json",
+      "sha256": "c2c8ca830206a57356f0491a0a39d578d31ada16330c658a000c7d50c4d42123",
+      "start": 1770130800.0,
+      "end": 1770190800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1770190800000-1770250800000.json",
+      "sha256": "34560349317a0e81c5bfb29a7647320adcaabfcaf2f714fa212be7ddcad6c8a7",
+      "start": 1770190800.0,
+      "end": 1770250800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1770250800000-1770310800000.json",
+      "sha256": "59e6ebc2325ba851b2fc7c3db9613c1003153a84e0de41ade0f2fc1605b1490d",
+      "start": 1770250800.0,
+      "end": 1770310800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1770310800000-1770370800000.json",
+      "sha256": "8db5ecf9072a2b022c6f0602d53a15c46288c141891c48c703fb23f950f32e97",
+      "start": 1770310800.0,
+      "end": 1770370800.0,
+      "count": 1000,
+      "source": "local cached original response"
+    },
+    {
+      "file": "BTCUSDT-1m-1770370800000-1770392700000.json",
+      "sha256": "17e2ffa77eddd46a5b9a2f7b5b28af7238721a2a26565cc6204d5135ad56b1be",
+      "start": 1770370800.0,
+      "end": 1770392700.0,
+      "count": 365,
+      "source": "local cached original response"
+    }
+  ],
+  "daily": {
+    "2025-11-24": {
+      "count": 300,
+      "max_high": "89228.00000000"
+    },
+    "2025-11-25": {
+      "count": 1440,
+      "max_high": "88519.99000000"
+    },
+    "2025-11-26": {
+      "count": 1440,
+      "max_high": "90656.08000000"
+    },
+    "2025-11-27": {
+      "count": 1440,
+      "max_high": "91950.00000000"
+    },
+    "2025-11-28": {
+      "count": 1440,
+      "max_high": "93092.00000000"
+    },
+    "2025-11-29": {
+      "count": 1440,
+      "max_high": "91165.65000000"
+    },
+    "2025-11-30": {
+      "count": 1440,
+      "max_high": "92000.01000000"
+    },
+    "2025-12-01": {
+      "count": 1440,
+      "max_high": "90417.00000000"
+    },
+    "2025-12-02": {
+      "count": 1440,
+      "max_high": "92307.65000000"
+    },
+    "2025-12-03": {
+      "count": 1440,
+      "max_high": "94150.00000000"
+    },
+    "2025-12-04": {
+      "count": 1440,
+      "max_high": "94080.00000000"
+    },
+    "2025-12-05": {
+      "count": 1440,
+      "max_high": "92692.36000000"
+    },
+    "2025-12-06": {
+      "count": 1440,
+      "max_high": "90289.97000000"
+    },
+    "2025-12-07": {
+      "count": 1440,
+      "max_high": "91760.00000000"
+    },
+    "2025-12-08": {
+      "count": 1440,
+      "max_high": "92287.15000000"
+    },
+    "2025-12-09": {
+      "count": 1440,
+      "max_high": "94588.99000000"
+    },
+    "2025-12-10": {
+      "count": 1440,
+      "max_high": "94476.00000000"
+    },
+    "2025-12-11": {
+      "count": 1440,
+      "max_high": "93555.00000000"
+    },
+    "2025-12-12": {
+      "count": 1440,
+      "max_high": "92754.00000000"
+    },
+    "2025-12-13": {
+      "count": 1440,
+      "max_high": "90634.55000000"
+    },
+    "2025-12-14": {
+      "count": 1440,
+      "max_high": "90472.40000000"
+    },
+    "2025-12-15": {
+      "count": 1440,
+      "max_high": "90052.64000000"
+    },
+    "2025-12-16": {
+      "count": 1440,
+      "max_high": "88175.98000000"
+    },
+    "2025-12-17": {
+      "count": 1440,
+      "max_high": "90365.85000000"
+    },
+    "2025-12-18": {
+      "count": 1440,
+      "max_high": "89477.61000000"
+    },
+    "2025-12-19": {
+      "count": 1440,
+      "max_high": "89399.97000000"
+    },
+    "2025-12-20": {
+      "count": 1440,
+      "max_high": "88573.07000000"
+    },
+    "2025-12-21": {
+      "count": 1440,
+      "max_high": "89081.77000000"
+    },
+    "2025-12-22": {
+      "count": 1440,
+      "max_high": "90588.23000000"
+    },
+    "2025-12-23": {
+      "count": 1440,
+      "max_high": "88940.00000000"
+    },
+    "2025-12-24": {
+      "count": 1440,
+      "max_high": "88049.89000000"
+    },
+    "2025-12-25": {
+      "count": 1440,
+      "max_high": "88592.74000000"
+    },
+    "2025-12-26": {
+      "count": 1440,
+      "max_high": "89567.75000000"
+    },
+    "2025-12-27": {
+      "count": 1440,
+      "max_high": "87984.00000000"
+    },
+    "2025-12-28": {
+      "count": 1440,
+      "max_high": "88088.75000000"
+    },
+    "2025-12-29": {
+      "count": 1440,
+      "max_high": "90406.08000000"
+    },
+    "2025-12-30": {
+      "count": 1440,
+      "max_high": "89400.00000000"
+    },
+    "2025-12-31": {
+      "count": 1440,
+      "max_high": "89200.00000000"
+    },
+    "2026-01-01": {
+      "count": 1440,
+      "max_high": "88919.45000000"
+    },
+    "2026-01-02": {
+      "count": 1440,
+      "max_high": "90961.81000000"
+    },
+    "2026-01-03": {
+      "count": 1440,
+      "max_high": "90741.16000000"
+    },
+    "2026-01-04": {
+      "count": 1440,
+      "max_high": "91810.00000000"
+    },
+    "2026-01-05": {
+      "count": 1440,
+      "max_high": "94789.08000000"
+    },
+    "2026-01-06": {
+      "count": 1440,
+      "max_high": "94444.44000000"
+    },
+    "2026-01-07": {
+      "count": 1440,
+      "max_high": "93747.97000000"
+    },
+    "2026-01-08": {
+      "count": 1440,
+      "max_high": "91687.99000000"
+    },
+    "2026-01-09": {
+      "count": 1440,
+      "max_high": "92082.55000000"
+    },
+    "2026-01-10": {
+      "count": 1440,
+      "max_high": "90832.00000000"
+    },
+    "2026-01-11": {
+      "count": 1440,
+      "max_high": "91283.89000000"
+    },
+    "2026-01-12": {
+      "count": 1440,
+      "max_high": "92519.95000000"
+    },
+    "2026-01-13": {
+      "count": 1440,
+      "max_high": "96495.00000000"
+    },
+    "2026-01-14": {
+      "count": 1440,
+      "max_high": "97924.49000000"
+    },
+    "2026-01-15": {
+      "count": 1440,
+      "max_high": "97193.34000000"
+    },
+    "2026-01-16": {
+      "count": 1440,
+      "max_high": "95871.47000000"
+    },
+    "2026-01-17": {
+      "count": 1440,
+      "max_high": "95639.45000000"
+    },
+    "2026-01-18": {
+      "count": 1440,
+      "max_high": "95531.12000000"
+    },
+    "2026-01-19": {
+      "count": 1440,
+      "max_high": "93673.14000000"
+    },
+    "2026-01-20": {
+      "count": 1440,
+      "max_high": "92870.00000000"
+    },
+    "2026-01-21": {
+      "count": 1440,
+      "max_high": "90574.00000000"
+    },
+    "2026-01-22": {
+      "count": 1440,
+      "max_high": "90359.99000000"
+    },
+    "2026-01-23": {
+      "count": 1440,
+      "max_high": "91224.99000000"
+    },
+    "2026-01-24": {
+      "count": 1440,
+      "max_high": "89957.39000000"
+    },
+    "2026-01-25": {
+      "count": 1440,
+      "max_high": "89319.13000000"
+    },
+    "2026-01-26": {
+      "count": 1440,
+      "max_high": "88860.00000000"
+    },
+    "2026-01-27": {
+      "count": 1440,
+      "max_high": "89523.16000000"
+    },
+    "2026-01-28": {
+      "count": 1440,
+      "max_high": "90600.00000000"
+    },
+    "2026-01-29": {
+      "count": 1440,
+      "max_high": "89348.00000000"
+    },
+    "2026-01-30": {
+      "count": 1440,
+      "max_high": "84735.75000000"
+    },
+    "2026-01-31": {
+      "count": 1440,
+      "max_high": "84270.02000000"
+    },
+    "2026-02-01": {
+      "count": 1440,
+      "max_high": "79424.00000000"
+    },
+    "2026-02-02": {
+      "count": 1440,
+      "max_high": "79360.00000000"
+    },
+    "2026-02-03": {
+      "count": 1440,
+      "max_high": "79186.81000000"
+    },
+    "2026-02-04": {
+      "count": 1440,
+      "max_high": "76971.52000000"
+    },
+    "2026-02-05": {
+      "count": 1440,
+      "max_high": "73341.18000000"
+    },
+    "2026-02-06": {
+      "count": 945,
+      "max_high": "68856.77000000"
+    }
+  },
+  "rule_hash_a": "36d40d6a2602cfc2d3ce8a6199a1a95d9a6cc3603baeae4ef60e7a6389798b32",
+  "rule_hash_b": "217b91a113c935fceb0662f3223594f68f56899ff05d3d002160728c85a57a7d",
+  "boundary_policy": "floor A start; ceil B creation to cover every intersecting 1m candle",
+  "verified_local_raw": false,
+  "id": "3318eb04dee2afecaaeda7149b1e0e1c20266f60493383622d8eca2cd3961db1",
+  "public_certificate_only": true,
+  "notice": "Delivery locally verified raw chunks; this compact publication is not itself a local raw-data proof. Run history to reproduce."
+}

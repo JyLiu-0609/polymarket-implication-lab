@@ -1,0 +1,4449 @@
+{
+  "label": "PAPER_FILLS_ON_REAL_DATA_NOT_REAL_TRADES",
+  "runs": [
+    "live-efc590728683",
+    "live-3f82e0806833"
+  ],
+  "trades": [
+    {
+      "id": "29ba4bfdc6446da42a1121bc1addc700db6d9a327ebcba69d7cf75310d7a5563",
+      "account": "live:lenient",
+      "plan": {
+        "run": "live-3f82e0806833",
+        "candidate_id": "d8e66f2c8b9f299d",
+        "a": "1339769",
+        "b": "1339769",
+        "quantity": "20",
+        "rule_hash_a": "029818cd575c4582c3e9c174001c7ec41afebea2a131d752dae78f1c1aa10243",
+        "rule_hash_b": "029818cd575c4582c3e9c174001c7ec41afebea2a131d752dae78f1c1aa10243",
+        "review": {
+          "a": "1339769",
+          "b": "1339769",
+          "rule_hash_a": "029818cd575c4582c3e9c174001c7ec41afebea2a131d752dae78f1c1aa10243",
+          "rule_hash_b": "029818cd575c4582c3e9c174001c7ec41afebea2a131d752dae78f1c1aa10243",
+          "direction": "A=>B",
+          "reviewer": "deterministic-checker-v1",
+          "assumptions": [
+            "Normal binary resolution follows the frozen rules consistently.",
+            "No material external clarification; onchain bulletin-board updates are not ingested."
+          ],
+          "evidence_a": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
+          "evidence_b": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
+          "status": "proven",
+          "reason": "same_condition_complement",
+          "counterexample_attempt": "The same binary condition cannot be both YES and NO."
+        },
+        "quote": {
+          "quantity": "20",
+          "a": {
+            "filled": "20",
+            "unfilled": "0",
+            "notional": "14.80",
+            "fees": "0.0385",
+            "fills": [
+              {
+                "price": "0.74",
+                "shares": "20",
+                "fee": "0.0385"
+              }
+            ],
+            "vwap": "0.74"
+          },
+          "b": {
+            "filled": "20",
+            "unfilled": "0",
+            "notional": "5.220",
+            "fees": "0.0386",
+            "fills": [
+              {
+                "price": "0.261",
+                "shares": "20",
+                "fee": "0.0386"
+              }
+            ],
+            "vwap": "0.261"
+          },
+          "fee_a": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "fee_b": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "spend": "20.0971",
+          "buffer": "0.120",
+          "capital": "20.2171",
+          "conditional_payout_floor": "20",
+          "net_floor": "-0.2171",
+          "return_on_capital": "-0.01073843429571995983598043241",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "20"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "40"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "20"
+            }
+          ],
+          "common_depth": "750958.24",
+          "snapshot_a": "88ff6aa9237a8ee38adbf5a298ab385164aa12a7b8f8418a4289d012dbdbd53a",
+          "snapshot_b": "639e872329ce8a8fa1d70446492e8ea24a9da902ee1173143483153aa8f6f8f7",
+          "age_a": 5.740871906280518,
+          "age_b": 5.740871906280518,
+          "skew_seconds": 0.0,
+          "maturity": 1798779600.0,
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-20.2171",
+          "normal_binary_assumption": true,
+          "execution_ready": false
+        },
+        "limit_a": "0.74",
+        "limit_b": "0.261",
+        "snapshot_a": "88ff6aa9237a8ee38adbf5a298ab385164aa12a7b8f8418a4289d012dbdbd53a",
+        "snapshot_b": "639e872329ce8a8fa1d70446492e8ea24a9da902ee1173143483153aa8f6f8f7",
+        "decision": "diagnostic_negative_edge_paper_only",
+        "diagnostic": true,
+        "created_at": "2026-12-05T16:29:42.192556+00:00",
+        "paper_only": true,
+        "id": "b58ceaaec5b3746640220ba31cec84404bd97a49a8f438a8d1b343a17c08c6a4"
+      },
+      "scenario": "lenient",
+      "paper_only": true,
+      "origin": "live",
+      "at": "2026-12-05T16:29:55.760686+00:00",
+      "fills_a": {
+        "filled": "20",
+        "unfilled": "0",
+        "notional": "14.80",
+        "fees": "0.0385",
+        "fills": [
+          {
+            "price": "0.74",
+            "shares": "20",
+            "fee": "0.0385"
+          }
+        ],
+        "vwap": "0.74"
+      },
+      "fills_b": {
+        "filled": "0",
+        "unfilled": "20",
+        "notional": "0",
+        "fees": "0",
+        "fills": [],
+        "vwap": null
+      },
+      "cash_spent": "14.8385",
+      "paired_shares": "0",
+      "unhedged_shares": "20",
+      "conditional_pending_payout_floor": "0",
+      "realized_pnl": "0",
+      "status": "unhedged_partial",
+      "payoff_table": [
+        {
+          "A": 0,
+          "B": 0,
+          "admissible": true,
+          "payout": "20"
+        },
+        {
+          "A": 0,
+          "B": 1,
+          "admissible": true,
+          "payout": "20"
+        },
+        {
+          "A": 1,
+          "B": 0,
+          "admissible": false,
+          "payout": "0"
+        },
+        {
+          "A": 1,
+          "B": 1,
+          "admissible": true,
+          "payout": "0"
+        }
+      ],
+      "second_leg_error": null,
+      "canceled_remainders": {
+        "a": "0",
+        "b": "20"
+      },
+      "execution_snapshot_a": "e9ec4c916868bb1d4e3307eafd8725a13db73c04b61a201a04d4840b660e26f3",
+      "execution_snapshot_b": "cc4d52904807bf1b2a0e07e2d88d0001ed19971ca3d4c69b5ba8ba9564c5b308",
+      "execution_at_a": "2026-12-05T16:29:48.400221+00:00",
+      "execution_at_b": "2026-12-05T16:29:55.755754+00:00",
+      "latency_between_legs_seconds": 7.355533123016357,
+      "assumptions": {
+        "depth_fraction": "1",
+        "limit_price_enforced": true,
+        "execution": "sequential IOC; cancel remainder; no invented hedge",
+        "fee_rounding": "ceil per price level to 0.0001",
+        "buffer_is_reserve_not_realized_expense": true
+      },
+      "mark_value": "14.7213",
+      "mark_pnl": "-0.1172",
+      "mark_at": "2026-12-05T16:38:21.117423+00:00",
+      "mark_method": "bid-depth liquidation net estimated fees; uncovered depth valued at zero"
+    },
+    {
+      "id": "f78d8243df990087b8b10243af7bb3e1ef846c0baabe2b6ee32295d323283780",
+      "account": "live:conservative",
+      "plan": {
+        "run": "live-3f82e0806833",
+        "candidate_id": "d8e66f2c8b9f299d",
+        "a": "1339769",
+        "b": "1339769",
+        "quantity": "20",
+        "rule_hash_a": "029818cd575c4582c3e9c174001c7ec41afebea2a131d752dae78f1c1aa10243",
+        "rule_hash_b": "029818cd575c4582c3e9c174001c7ec41afebea2a131d752dae78f1c1aa10243",
+        "review": {
+          "a": "1339769",
+          "b": "1339769",
+          "rule_hash_a": "029818cd575c4582c3e9c174001c7ec41afebea2a131d752dae78f1c1aa10243",
+          "rule_hash_b": "029818cd575c4582c3e9c174001c7ec41afebea2a131d752dae78f1c1aa10243",
+          "direction": "A=>B",
+          "reviewer": "deterministic-checker-v1",
+          "assumptions": [
+            "Normal binary resolution follows the frozen rules consistently.",
+            "No material external clarification; onchain bulletin-board updates are not ingested."
+          ],
+          "evidence_a": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
+          "evidence_b": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
+          "status": "proven",
+          "reason": "same_condition_complement",
+          "counterexample_attempt": "The same binary condition cannot be both YES and NO."
+        },
+        "quote": {
+          "quantity": "20",
+          "a": {
+            "filled": "20",
+            "unfilled": "0",
+            "notional": "14.80",
+            "fees": "0.0385",
+            "fills": [
+              {
+                "price": "0.74",
+                "shares": "20",
+                "fee": "0.0385"
+              }
+            ],
+            "vwap": "0.74"
+          },
+          "b": {
+            "filled": "20",
+            "unfilled": "0",
+            "notional": "5.220",
+            "fees": "0.0386",
+            "fills": [
+              {
+                "price": "0.261",
+                "shares": "20",
+                "fee": "0.0386"
+              }
+            ],
+            "vwap": "0.261"
+          },
+          "fee_a": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "fee_b": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "spend": "20.0971",
+          "buffer": "0.120",
+          "capital": "20.2171",
+          "conditional_payout_floor": "20",
+          "net_floor": "-0.2171",
+          "return_on_capital": "-0.01073843429571995983598043241",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "20"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "40"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "20"
+            }
+          ],
+          "common_depth": "750958.24",
+          "snapshot_a": "88ff6aa9237a8ee38adbf5a298ab385164aa12a7b8f8418a4289d012dbdbd53a",
+          "snapshot_b": "639e872329ce8a8fa1d70446492e8ea24a9da902ee1173143483153aa8f6f8f7",
+          "age_a": 5.740871906280518,
+          "age_b": 5.740871906280518,
+          "skew_seconds": 0.0,
+          "maturity": 1798779600.0,
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-20.2171",
+          "normal_binary_assumption": true,
+          "execution_ready": false
+        },
+        "limit_a": "0.74",
+        "limit_b": "0.261",
+        "snapshot_a": "88ff6aa9237a8ee38adbf5a298ab385164aa12a7b8f8418a4289d012dbdbd53a",
+        "snapshot_b": "639e872329ce8a8fa1d70446492e8ea24a9da902ee1173143483153aa8f6f8f7",
+        "decision": "diagnostic_negative_edge_paper_only",
+        "diagnostic": true,
+        "created_at": "2026-12-05T16:29:42.192556+00:00",
+        "paper_only": true,
+        "id": "b58ceaaec5b3746640220ba31cec84404bd97a49a8f438a8d1b343a17c08c6a4"
+      },
+      "scenario": "conservative",
+      "paper_only": true,
+      "origin": "live",
+      "at": "2026-12-05T16:29:55.757385+00:00",
+      "fills_a": {
+        "filled": "20",
+        "unfilled": "0",
+        "notional": "14.80",
+        "fees": "0.0385",
+        "fills": [
+          {
+            "price": "0.74",
+            "shares": "20",
+            "fee": "0.0385"
+          }
+        ],
+        "vwap": "0.74"
+      },
+      "fills_b": {
+        "filled": "0",
+        "unfilled": "20",
+        "notional": "0",
+        "fees": "0",
+        "fills": [],
+        "vwap": null
+      },
+      "cash_spent": "14.8385",
+      "paired_shares": "0",
+      "unhedged_shares": "20",
+      "conditional_pending_payout_floor": "0",
+      "realized_pnl": "0",
+      "status": "unhedged_partial",
+      "payoff_table": [
+        {
+          "A": 0,
+          "B": 0,
+          "admissible": true,
+          "payout": "20"
+        },
+        {
+          "A": 0,
+          "B": 1,
+          "admissible": true,
+          "payout": "20"
+        },
+        {
+          "A": 1,
+          "B": 0,
+          "admissible": false,
+          "payout": "0"
+        },
+        {
+          "A": 1,
+          "B": 1,
+          "admissible": true,
+          "payout": "0"
+        }
+      ],
+      "second_leg_error": null,
+      "canceled_remainders": {
+        "a": "0",
+        "b": "20"
+      },
+      "execution_snapshot_a": "e9ec4c916868bb1d4e3307eafd8725a13db73c04b61a201a04d4840b660e26f3",
+      "execution_snapshot_b": "cc4d52904807bf1b2a0e07e2d88d0001ed19971ca3d4c69b5ba8ba9564c5b308",
+      "execution_at_a": "2026-12-05T16:29:48.400221+00:00",
+      "execution_at_b": "2026-12-05T16:29:55.755754+00:00",
+      "latency_between_legs_seconds": 7.355533123016357,
+      "assumptions": {
+        "depth_fraction": "0.5",
+        "limit_price_enforced": true,
+        "execution": "sequential IOC; cancel remainder; no invented hedge",
+        "fee_rounding": "ceil per price level to 0.0001",
+        "buffer_is_reserve_not_realized_expense": true
+      },
+      "mark_value": "14.7213",
+      "mark_pnl": "-0.1172",
+      "mark_at": "2026-12-05T16:38:21.119251+00:00",
+      "mark_method": "bid-depth liquidation net estimated fees; uncovered depth valued at zero"
+    },
+    {
+      "id": "21036ceac8e359ca95a9da6c3e9c59a89990ade388c31b5e24c86854f7cdf090",
+      "account": "live:lenient",
+      "plan": {
+        "run": "live-efc590728683",
+        "candidate_id": "ea38cf8b6057ea65",
+        "a": "4338136",
+        "b": "4338136",
+        "quantity": "10",
+        "rule_hash_a": "0185669770bdd58bea6cc6390a992108d5e107b6a673b19ed4f06cffd9dcb507",
+        "rule_hash_b": "0185669770bdd58bea6cc6390a992108d5e107b6a673b19ed4f06cffd9dcb507",
+        "review": {
+          "a": "4338136",
+          "b": "4338136",
+          "rule_hash_a": "0185669770bdd58bea6cc6390a992108d5e107b6a673b19ed4f06cffd9dcb507",
+          "rule_hash_b": "0185669770bdd58bea6cc6390a992108d5e107b6a673b19ed4f06cffd9dcb507",
+          "direction": "A=>B",
+          "reviewer": "deterministic-checker-v1",
+          "assumptions": [
+            "Normal binary resolution follows the frozen rules consistently.",
+            "No material external clarification; onchain bulletin-board updates are not ingested."
+          ],
+          "evidence_a": "This market will resolve to “Yes” if there is a ceasefire agreement between Russia and Ukraine by the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nA ceasefire agreement refers to any mutually-agreed suspension of direct military engagement between Russia and Ukraine, which is either officially announced by both countries or confirmed by a consensus of credible reporting to have been mutually agreed by both countries.\n\nA broader peace deal, normalization agreement, political framework, truce, or humanitarian pause will qualify if it includes a mutually agreed suspension of direct military engagement, to be effective on a specified date. Agreements that outline future negotiations or de-escalation measures without an explicit, dated commitment to stop fighting will not qualify.\n\nAny form of informal understanding, backchannel communication, de-escalation without an announced agreement, or unilateral pause in hostilities will not be considered a ceasefire agreement.\n\nOnly agreements which constitute a general pause in the conflict will qualify. Agreements which only apply to specific conflict categories (e.g. restrictions on certain target categories or certain locations) will not qualify.\n\nIf a qualifying agreement is officially reached before this market’s end date, this market will resolve to “Yes,” regardless of whether the ceasefire agreement officially takes effect after that date.\n\nThe primary resolution sources for this market will be official information from the governments of Russia and Ukraine and a consensus of credible reporting.",
+          "evidence_b": "This market will resolve to “Yes” if there is a ceasefire agreement between Russia and Ukraine by the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nA ceasefire agreement refers to any mutually-agreed suspension of direct military engagement between Russia and Ukraine, which is either officially announced by both countries or confirmed by a consensus of credible reporting to have been mutually agreed by both countries.\n\nA broader peace deal, normalization agreement, political framework, truce, or humanitarian pause will qualify if it includes a mutually agreed suspension of direct military engagement, to be effective on a specified date. Agreements that outline future negotiations or de-escalation measures without an explicit, dated commitment to stop fighting will not qualify.\n\nAny form of informal understanding, backchannel communication, de-escalation without an announced agreement, or unilateral pause in hostilities will not be considered a ceasefire agreement.\n\nOnly agreements which constitute a general pause in the conflict will qualify. Agreements which only apply to specific conflict categories (e.g. restrictions on certain target categories or certain locations) will not qualify.\n\nIf a qualifying agreement is officially reached before this market’s end date, this market will resolve to “Yes,” regardless of whether the ceasefire agreement officially takes effect after that date.\n\nThe primary resolution sources for this market will be official information from the governments of Russia and Ukraine and a consensus of credible reporting.",
+          "status": "proven",
+          "reason": "same_condition_complement",
+          "counterexample_attempt": "The same binary condition cannot be both YES and NO."
+        },
+        "quote": {
+          "quantity": "10",
+          "a": {
+            "filled": "10",
+            "unfilled": "0",
+            "notional": "5.10",
+            "fees": "0.0000",
+            "fills": [
+              {
+                "price": "0.51",
+                "shares": "10",
+                "fee": "0.0000"
+              }
+            ],
+            "vwap": "0.51"
+          },
+          "b": {
+            "filled": "10",
+            "unfilled": "0",
+            "notional": "5.0",
+            "fees": "0.0000",
+            "fills": [
+              {
+                "price": "0.5",
+                "shares": "10",
+                "fee": "0.0000"
+              }
+            ],
+            "vwap": "0.5"
+          },
+          "fee_a": {
+            "rate": "0",
+            "source": "Gamma feesEnabled=false"
+          },
+          "fee_b": {
+            "rate": "0",
+            "source": "Gamma feesEnabled=false"
+          },
+          "spend": "10.1000",
+          "buffer": "0.070",
+          "capital": "10.1700",
+          "conditional_payout_floor": "10",
+          "net_floor": "-0.1700",
+          "return_on_capital": "-0.01671583087512291052114060964",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "10"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "20"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "10"
+            }
+          ],
+          "common_depth": "221400.55",
+          "snapshot_a": "be2175d3f7c01480f2b0cddf9c48c1228b599d6ddf9cbb292dcfd11b3549082f",
+          "snapshot_b": "a924c5d673b9b4c00b16ea77670b8f08fec91436ef615558affb42ce9691ddf0",
+          "age_a": 5.278609037399292,
+          "age_b": 5.278609037399292,
+          "skew_seconds": 0.0,
+          "maturity": 1811822340.0,
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-10.1700",
+          "normal_binary_assumption": true,
+          "execution_ready": false
+        },
+        "limit_a": "0.51",
+        "limit_b": "0.5",
+        "snapshot_a": "be2175d3f7c01480f2b0cddf9c48c1228b599d6ddf9cbb292dcfd11b3549082f",
+        "snapshot_b": "a924c5d673b9b4c00b16ea77670b8f08fec91436ef615558affb42ce9691ddf0",
+        "decision": "diagnostic_negative_edge_paper_only",
+        "diagnostic": true,
+        "created_at": "2026-12-05T16:19:26.028809+00:00",
+        "paper_only": true,
+        "id": "ae5fdfc911da3d70b761070a0f4b26cf878681d3e8cd90ccea9b77a30499a9ab"
+      },
+      "scenario": "lenient",
+      "paper_only": true,
+      "origin": "live",
+      "at": "2026-12-05T16:19:28.363773+00:00",
+      "fills_a": {
+        "filled": "10",
+        "unfilled": "0",
+        "notional": "5.10",
+        "fees": "0.0000",
+        "fills": [
+          {
+            "price": "0.51",
+            "shares": "10",
+            "fee": "0.0000"
+          }
+        ],
+        "vwap": "0.51"
+      },
+      "fills_b": {
+        "filled": "10",
+        "unfilled": "0",
+        "notional": "5.0",
+        "fees": "0.0000",
+        "fills": [
+          {
+            "price": "0.5",
+            "shares": "10",
+            "fee": "0.0000"
+          }
+        ],
+        "vwap": "0.5"
+      },
+      "cash_spent": "10.1000",
+      "paired_shares": "10",
+      "unhedged_shares": "0",
+      "conditional_pending_payout_floor": "10",
+      "realized_pnl": "0",
+      "status": "pending_resolution",
+      "payoff_table": [
+        {
+          "A": 0,
+          "B": 0,
+          "admissible": true,
+          "payout": "10"
+        },
+        {
+          "A": 0,
+          "B": 1,
+          "admissible": true,
+          "payout": "20"
+        },
+        {
+          "A": 1,
+          "B": 0,
+          "admissible": false,
+          "payout": "0"
+        },
+        {
+          "A": 1,
+          "B": 1,
+          "admissible": true,
+          "payout": "10"
+        }
+      ],
+      "second_leg_error": null,
+      "canceled_remainders": {
+        "a": "0",
+        "b": "0"
+      },
+      "execution_snapshot_a": "1282938e9776cf2ff4760a548db8b5fb94a95c12f14062299666dadccad933d5",
+      "execution_snapshot_b": "8bf46d740ef6be8e47bf680fd6ea9f44bedf0e5b5b5bde91b44a3898d36a117f",
+      "execution_at_a": "2026-12-05T16:19:27.237900+00:00",
+      "execution_at_b": "2026-12-05T16:19:28.360347+00:00",
+      "latency_between_legs_seconds": 1.1224467754364014,
+      "assumptions": {
+        "depth_fraction": "1",
+        "limit_price_enforced": true,
+        "execution": "sequential IOC; cancel remainder; no invented hedge",
+        "fee_rounding": "ceil per price level to 0.0001",
+        "buffer_is_reserve_not_realized_expense": true
+      },
+      "mark_value": "9.9000",
+      "mark_pnl": "-0.2000",
+      "mark_at": "2026-12-05T16:38:21.123175+00:00",
+      "mark_method": "bid-depth liquidation net estimated fees; uncovered depth valued at zero"
+    },
+    {
+      "id": "65a78e6c057b6fc30bf1f15a8dc2addfce3b5df6ac8a875795958e69afa1d102",
+      "account": "live:conservative",
+      "plan": {
+        "run": "live-efc590728683",
+        "candidate_id": "ea38cf8b6057ea65",
+        "a": "4338136",
+        "b": "4338136",
+        "quantity": "10",
+        "rule_hash_a": "0185669770bdd58bea6cc6390a992108d5e107b6a673b19ed4f06cffd9dcb507",
+        "rule_hash_b": "0185669770bdd58bea6cc6390a992108d5e107b6a673b19ed4f06cffd9dcb507",
+        "review": {
+          "a": "4338136",
+          "b": "4338136",
+          "rule_hash_a": "0185669770bdd58bea6cc6390a992108d5e107b6a673b19ed4f06cffd9dcb507",
+          "rule_hash_b": "0185669770bdd58bea6cc6390a992108d5e107b6a673b19ed4f06cffd9dcb507",
+          "direction": "A=>B",
+          "reviewer": "deterministic-checker-v1",
+          "assumptions": [
+            "Normal binary resolution follows the frozen rules consistently.",
+            "No material external clarification; onchain bulletin-board updates are not ingested."
+          ],
+          "evidence_a": "This market will resolve to “Yes” if there is a ceasefire agreement between Russia and Ukraine by the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nA ceasefire agreement refers to any mutually-agreed suspension of direct military engagement between Russia and Ukraine, which is either officially announced by both countries or confirmed by a consensus of credible reporting to have been mutually agreed by both countries.\n\nA broader peace deal, normalization agreement, political framework, truce, or humanitarian pause will qualify if it includes a mutually agreed suspension of direct military engagement, to be effective on a specified date. Agreements that outline future negotiations or de-escalation measures without an explicit, dated commitment to stop fighting will not qualify.\n\nAny form of informal understanding, backchannel communication, de-escalation without an announced agreement, or unilateral pause in hostilities will not be considered a ceasefire agreement.\n\nOnly agreements which constitute a general pause in the conflict will qualify. Agreements which only apply to specific conflict categories (e.g. restrictions on certain target categories or certain locations) will not qualify.\n\nIf a qualifying agreement is officially reached before this market’s end date, this market will resolve to “Yes,” regardless of whether the ceasefire agreement officially takes effect after that date.\n\nThe primary resolution sources for this market will be official information from the governments of Russia and Ukraine and a consensus of credible reporting.",
+          "evidence_b": "This market will resolve to “Yes” if there is a ceasefire agreement between Russia and Ukraine by the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nA ceasefire agreement refers to any mutually-agreed suspension of direct military engagement between Russia and Ukraine, which is either officially announced by both countries or confirmed by a consensus of credible reporting to have been mutually agreed by both countries.\n\nA broader peace deal, normalization agreement, political framework, truce, or humanitarian pause will qualify if it includes a mutually agreed suspension of direct military engagement, to be effective on a specified date. Agreements that outline future negotiations or de-escalation measures without an explicit, dated commitment to stop fighting will not qualify.\n\nAny form of informal understanding, backchannel communication, de-escalation without an announced agreement, or unilateral pause in hostilities will not be considered a ceasefire agreement.\n\nOnly agreements which constitute a general pause in the conflict will qualify. Agreements which only apply to specific conflict categories (e.g. restrictions on certain target categories or certain locations) will not qualify.\n\nIf a qualifying agreement is officially reached before this market’s end date, this market will resolve to “Yes,” regardless of whether the ceasefire agreement officially takes effect after that date.\n\nThe primary resolution sources for this market will be official information from the governments of Russia and Ukraine and a consensus of credible reporting.",
+          "status": "proven",
+          "reason": "same_condition_complement",
+          "counterexample_attempt": "The same binary condition cannot be both YES and NO."
+        },
+        "quote": {
+          "quantity": "10",
+          "a": {
+            "filled": "10",
+            "unfilled": "0",
+            "notional": "5.10",
+            "fees": "0.0000",
+            "fills": [
+              {
+                "price": "0.51",
+                "shares": "10",
+                "fee": "0.0000"
+              }
+            ],
+            "vwap": "0.51"
+          },
+          "b": {
+            "filled": "10",
+            "unfilled": "0",
+            "notional": "5.0",
+            "fees": "0.0000",
+            "fills": [
+              {
+                "price": "0.5",
+                "shares": "10",
+                "fee": "0.0000"
+              }
+            ],
+            "vwap": "0.5"
+          },
+          "fee_a": {
+            "rate": "0",
+            "source": "Gamma feesEnabled=false"
+          },
+          "fee_b": {
+            "rate": "0",
+            "source": "Gamma feesEnabled=false"
+          },
+          "spend": "10.1000",
+          "buffer": "0.070",
+          "capital": "10.1700",
+          "conditional_payout_floor": "10",
+          "net_floor": "-0.1700",
+          "return_on_capital": "-0.01671583087512291052114060964",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "10"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "20"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "10"
+            }
+          ],
+          "common_depth": "221400.55",
+          "snapshot_a": "be2175d3f7c01480f2b0cddf9c48c1228b599d6ddf9cbb292dcfd11b3549082f",
+          "snapshot_b": "a924c5d673b9b4c00b16ea77670b8f08fec91436ef615558affb42ce9691ddf0",
+          "age_a": 5.278609037399292,
+          "age_b": 5.278609037399292,
+          "skew_seconds": 0.0,
+          "maturity": 1811822340.0,
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-10.1700",
+          "normal_binary_assumption": true,
+          "execution_ready": false
+        },
+        "limit_a": "0.51",
+        "limit_b": "0.5",
+        "snapshot_a": "be2175d3f7c01480f2b0cddf9c48c1228b599d6ddf9cbb292dcfd11b3549082f",
+        "snapshot_b": "a924c5d673b9b4c00b16ea77670b8f08fec91436ef615558affb42ce9691ddf0",
+        "decision": "diagnostic_negative_edge_paper_only",
+        "diagnostic": true,
+        "created_at": "2026-12-05T16:19:26.028809+00:00",
+        "paper_only": true,
+        "id": "ae5fdfc911da3d70b761070a0f4b26cf878681d3e8cd90ccea9b77a30499a9ab"
+      },
+      "scenario": "conservative",
+      "paper_only": true,
+      "origin": "live",
+      "at": "2026-12-05T16:19:28.361582+00:00",
+      "fills_a": {
+        "filled": "10",
+        "unfilled": "0",
+        "notional": "5.10",
+        "fees": "0.0000",
+        "fills": [
+          {
+            "price": "0.51",
+            "shares": "10",
+            "fee": "0.0000"
+          }
+        ],
+        "vwap": "0.51"
+      },
+      "fills_b": {
+        "filled": "10",
+        "unfilled": "0",
+        "notional": "5.0",
+        "fees": "0.0000",
+        "fills": [
+          {
+            "price": "0.5",
+            "shares": "10",
+            "fee": "0.0000"
+          }
+        ],
+        "vwap": "0.5"
+      },
+      "cash_spent": "10.1000",
+      "paired_shares": "10",
+      "unhedged_shares": "0",
+      "conditional_pending_payout_floor": "10",
+      "realized_pnl": "0",
+      "status": "pending_resolution",
+      "payoff_table": [
+        {
+          "A": 0,
+          "B": 0,
+          "admissible": true,
+          "payout": "10"
+        },
+        {
+          "A": 0,
+          "B": 1,
+          "admissible": true,
+          "payout": "20"
+        },
+        {
+          "A": 1,
+          "B": 0,
+          "admissible": false,
+          "payout": "0"
+        },
+        {
+          "A": 1,
+          "B": 1,
+          "admissible": true,
+          "payout": "10"
+        }
+      ],
+      "second_leg_error": null,
+      "canceled_remainders": {
+        "a": "0",
+        "b": "0"
+      },
+      "execution_snapshot_a": "1282938e9776cf2ff4760a548db8b5fb94a95c12f14062299666dadccad933d5",
+      "execution_snapshot_b": "8bf46d740ef6be8e47bf680fd6ea9f44bedf0e5b5b5bde91b44a3898d36a117f",
+      "execution_at_a": "2026-12-05T16:19:27.237900+00:00",
+      "execution_at_b": "2026-12-05T16:19:28.360347+00:00",
+      "latency_between_legs_seconds": 1.1224467754364014,
+      "assumptions": {
+        "depth_fraction": "0.5",
+        "limit_price_enforced": true,
+        "execution": "sequential IOC; cancel remainder; no invented hedge",
+        "fee_rounding": "ceil per price level to 0.0001",
+        "buffer_is_reserve_not_realized_expense": true
+      },
+      "mark_value": "9.9000",
+      "mark_pnl": "-0.2000",
+      "mark_at": "2026-12-05T16:38:21.124208+00:00",
+      "mark_method": "bid-depth liquidation net estimated fees; uncovered depth valued at zero"
+    }
+  ],
+  "timelines": {
+    "live-efc590728683": [
+      {
+        "seq": 327,
+        "run": "live-efc590728683",
+        "stage": "started",
+        "at": 1796487548.949609,
+        "body": {
+          "mode": "LIVE",
+          "configuration": {
+            "max_markets": 1000,
+            "page_size": 100,
+            "catalog_ttl_seconds": 300,
+            "min_liquidity": "100",
+            "min_volume_24h": "0",
+            "topics": [],
+            "versions": [
+              "v1",
+              "v2"
+            ],
+            "candidate_limit": 200,
+            "max_book_pairs": 40,
+            "model_call_limit": 4,
+            "model_max_output_tokens": 1800,
+            "max_book_age_seconds": 30,
+            "max_book_skew_seconds": 2,
+            "max_request_latency_seconds": 5,
+            "request_timeout_seconds": 15,
+            "retries": 2,
+            "workers": 4,
+            "quantity_step": "0.01",
+            "max_shares": "1000",
+            "budget_per_trade": "100",
+            "paper_capital": "1000",
+            "max_unhedged_shares": "20",
+            "buffer_per_pair": "0.005",
+            "fixed_cost": "0.02",
+            "min_net_profit": "0.01",
+            "execution_delay_seconds": 0.5,
+            "conservative_depth_fraction": "0.5",
+            "scan_interval_seconds": 60,
+            "seed_market_ids": [
+              "701491",
+              "701496",
+              "1345531",
+              "568117",
+              "667068",
+              "2243897",
+              "2264328",
+              "1005344",
+              "1005343",
+              "4319441",
+              "2413330"
+            ]
+          }
+        }
+      },
+      {
+        "seq": 328,
+        "run": "live-efc590728683",
+        "stage": "discovered",
+        "at": 1796487549.112031,
+        "body": {
+          "catalog_count": 1006,
+          "eligible": 151,
+          "candidates": 351,
+          "semantic_pairs_retrieved": 680,
+          "semantic_pairs_reviewed": 200,
+          "baselines": 151,
+          "selection_limit": 200,
+          "filter_note": "Similarity and temporal proximity retrieve candidates only."
+        }
+      },
+      {
+        "seq": 329,
+        "run": "live-efc590728683",
+        "stage": "reviewed",
+        "at": 1796487549.357686,
+        "body": {
+          "counts": {
+            "needs_evidence": 12,
+            "proven": 239,
+            "rejected": 1,
+            "needs_review": 99
+          },
+          "ai": {
+            "configured": false,
+            "mode": "replay_only_missing_model_or_key",
+            "model": null,
+            "calls_this_scan": 0,
+            "call_cap": 4,
+            "max_output_tokens": 1800,
+            "last_success": null,
+            "last_error": null,
+            "auto_execute_model_only_verdicts": false
+          }
+        }
+      },
+      {
+        "seq": 331,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.783454,
+        "body": {
+          "candidate": "269b71f5c77eda37",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 332,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.784354,
+        "body": {
+          "candidate": "796cd405d568932c",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 333,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.7850702,
+        "body": {
+          "candidate": "e779bdf9a6ca8fc6",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 334,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.785759,
+        "body": {
+          "candidate": "e7c714ce4afafeb8",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 335,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.788469,
+        "body": {
+          "candidate": "0eb579a4245e5e13",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 336,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.789268,
+        "body": {
+          "candidate": "543ff1a4192a6def",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 337,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.789885,
+        "body": {
+          "candidate": "fee9ac1270696ed9",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 338,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.7904892,
+        "body": {
+          "candidate": "a886ab65fbbc6c5d",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 339,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.791927,
+        "body": {
+          "candidate": "887c3aa3d99c75e1",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 340,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487552.792562,
+        "body": {
+          "candidate": "242237c75149f473",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 342,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.423957,
+        "body": {
+          "candidate": "5c6c95f170acbea8",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 343,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.4246411,
+        "body": {
+          "candidate": "cd4fb8b0272daa87",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 344,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.4252732,
+        "body": {
+          "candidate": "e893a548832153d6",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 345,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.425907,
+        "body": {
+          "candidate": "b037e1769f63d0bd",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 346,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.426561,
+        "body": {
+          "candidate": "7b3189fdce7f6117",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 347,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.4271822,
+        "body": {
+          "candidate": "d838d7286c5763bb",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 348,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.427685,
+        "body": {
+          "candidate": "6a3e1c5ee217c93f",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 349,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.4281468,
+        "body": {
+          "candidate": "f70df9615630b750",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 350,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.428628,
+        "body": {
+          "candidate": "bd237c2bf57bf1ec",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 351,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487555.42913,
+        "body": {
+          "candidate": "a619dc300d992b1d",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 353,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.783775,
+        "body": {
+          "candidate": "e0ce1359dd50e959",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 354,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.784787,
+        "body": {
+          "candidate": "1542b59834c07d1f",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 355,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.78537,
+        "body": {
+          "candidate": "d5a6e1e5151396da",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 356,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.7860951,
+        "body": {
+          "candidate": "f2fbfdb75ce6993c",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 357,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.7869399,
+        "body": {
+          "candidate": "a47224c3d6cfa352",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 358,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.7873988,
+        "body": {
+          "candidate": "a4fd6c869abd8cfb",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 359,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.7880619,
+        "body": {
+          "candidate": "e6a959a38037cca6",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 360,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.788448,
+        "body": {
+          "candidate": "dca47b4bba802e68",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 361,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.788907,
+        "body": {
+          "candidate": "275a34743703765f",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 362,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487560.7894442,
+        "body": {
+          "candidate": "590e22076b77db5b",
+          "status": "quote_blocked",
+          "reason": "request_latency_exceeded",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 364,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.672,
+        "body": {
+          "candidate": "0a76a36ad42741f0",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 365,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.673283,
+        "body": {
+          "candidate": "1701b8a1f7f3fd69",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 366,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.673773,
+        "body": {
+          "candidate": "ce73cd0bdf26ea57",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 367,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.674966,
+        "body": {
+          "candidate": "849b1da8d5f72dde",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 368,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.6761239,
+        "body": {
+          "candidate": "d8de8b71b2c71de1",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-1.49735"
+        }
+      },
+      {
+        "seq": 369,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.676534,
+        "body": {
+          "candidate": "920ca9acc921873b",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 370,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.6778398,
+        "body": {
+          "candidate": "9504e1abd4019ddb",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.6450"
+        }
+      },
+      {
+        "seq": 371,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.67928,
+        "body": {
+          "candidate": "ea38cf8b6057ea65",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.1700"
+        }
+      },
+      {
+        "seq": 372,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.6806169,
+        "body": {
+          "candidate": "e0ea4272cf6de542",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.3950"
+        }
+      },
+      {
+        "seq": 373,
+        "run": "live-efc590728683",
+        "stage": "quoted",
+        "at": 1796487562.682142,
+        "body": {
+          "candidate": "3981357460c0d00b",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 376,
+        "run": "live-efc590728683",
+        "stage": "planned",
+        "at": 1796487566.029547,
+        "body": {
+          "plan_id": "ae5fdfc911da3d70b761070a0f4b26cf878681d3e8cd90ccea9b77a30499a9ab",
+          "candidate": "ea38cf8b6057ea65",
+          "diagnostic": true
+        }
+      },
+      {
+        "seq": 379,
+        "run": "live-efc590728683",
+        "stage": "paper_execution",
+        "at": 1796487568.3628612,
+        "body": {
+          "trade_id": "65a78e6c057b6fc30bf1f15a8dc2addfce3b5df6ac8a875795958e69afa1d102",
+          "scenario": "conservative",
+          "filled_a": "10",
+          "filled_b": "10",
+          "exposure": "0"
+        }
+      },
+      {
+        "seq": 380,
+        "run": "live-efc590728683",
+        "stage": "paper_execution",
+        "at": 1796487568.367997,
+        "body": {
+          "trade_id": "21036ceac8e359ca95a9da6c3e9c59a89990ade388c31b5e24c86854f7cdf090",
+          "scenario": "lenient",
+          "filled_a": "10",
+          "filled_b": "10",
+          "exposure": "0"
+        }
+      },
+      {
+        "seq": 382,
+        "run": "live-efc590728683",
+        "stage": "finished",
+        "at": 1796487572.409545,
+        "body": {
+          "valid_quotes": 4,
+          "positive_quotes": 0,
+          "paper_trades": 2
+        }
+      }
+    ],
+    "live-3f82e0806833": [
+      {
+        "seq": 440,
+        "run": "live-3f82e0806833",
+        "stage": "started",
+        "at": 1796488092.789526,
+        "body": {
+          "mode": "LIVE",
+          "configuration": {
+            "max_markets": 1000,
+            "page_size": 100,
+            "catalog_ttl_seconds": 300,
+            "min_liquidity": "100",
+            "min_volume_24h": "0",
+            "topics": [],
+            "versions": [
+              "v1",
+              "v2"
+            ],
+            "candidate_limit": 200,
+            "max_book_pairs": 40,
+            "model_call_limit": 4,
+            "model_max_output_tokens": 1800,
+            "max_book_age_seconds": 30,
+            "max_book_skew_seconds": 2,
+            "max_request_latency_seconds": 5,
+            "request_timeout_seconds": 15,
+            "retries": 2,
+            "workers": 4,
+            "quantity_step": "0.01",
+            "max_shares": "1000",
+            "budget_per_trade": "100",
+            "paper_capital": "1000",
+            "max_unhedged_shares": "20",
+            "buffer_per_pair": "0.005",
+            "fixed_cost": "0.02",
+            "min_net_profit": "0.01",
+            "execution_delay_seconds": 0.5,
+            "conservative_depth_fraction": "0.5",
+            "scan_interval_seconds": 60,
+            "seed_market_ids": [
+              "701491",
+              "701496",
+              "1345531",
+              "568117",
+              "667068",
+              "2243897",
+              "2264328",
+              "1005344",
+              "1005343",
+              "4319441",
+              "2413330"
+            ]
+          }
+        }
+      },
+      {
+        "seq": 442,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488095.196707,
+        "body": {
+          "page": 1,
+          "markets": 100
+        }
+      },
+      {
+        "seq": 444,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488098.430208,
+        "body": {
+          "page": 2,
+          "markets": 200
+        }
+      },
+      {
+        "seq": 446,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488100.087141,
+        "body": {
+          "page": 3,
+          "markets": 300
+        }
+      },
+      {
+        "seq": 449,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488108.561034,
+        "body": {
+          "page": 4,
+          "markets": 400
+        }
+      },
+      {
+        "seq": 451,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488110.591968,
+        "body": {
+          "page": 5,
+          "markets": 500
+        }
+      },
+      {
+        "seq": 453,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488112.79632,
+        "body": {
+          "page": 6,
+          "markets": 600
+        }
+      },
+      {
+        "seq": 456,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488121.505825,
+        "body": {
+          "page": 7,
+          "markets": 700
+        }
+      },
+      {
+        "seq": 458,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488124.8153868,
+        "body": {
+          "page": 8,
+          "markets": 800
+        }
+      },
+      {
+        "seq": 461,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488130.446812,
+        "body": {
+          "page": 9,
+          "markets": 900
+        }
+      },
+      {
+        "seq": 463,
+        "run": "live-3f82e0806833",
+        "stage": "catalog_page",
+        "at": 1796488132.367796,
+        "body": {
+          "page": 10,
+          "markets": 1000
+        }
+      },
+      {
+        "seq": 466,
+        "run": "live-3f82e0806833",
+        "stage": "discovered",
+        "at": 1796488144.958258,
+        "body": {
+          "catalog_count": 1006,
+          "eligible": 145,
+          "candidates": 345,
+          "semantic_pairs_retrieved": 642,
+          "semantic_pairs_reviewed": 200,
+          "baselines": 145,
+          "selection_limit": 200,
+          "filter_note": "Similarity and temporal proximity retrieve candidates only."
+        }
+      },
+      {
+        "seq": 467,
+        "run": "live-3f82e0806833",
+        "stage": "reviewed",
+        "at": 1796488145.283369,
+        "body": {
+          "counts": {
+            "needs_evidence": 12,
+            "proven": 233,
+            "needs_review": 99,
+            "rejected": 1
+          },
+          "ai": {
+            "configured": false,
+            "mode": "replay_only_missing_model_or_key",
+            "model": null,
+            "calls_this_scan": 0,
+            "call_cap": 4,
+            "max_output_tokens": 1800,
+            "last_success": null,
+            "last_error": null,
+            "auto_execute_model_only_verdicts": false
+          }
+        }
+      },
+      {
+        "seq": 469,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.345046,
+        "body": {
+          "candidate": "48fbfd9e93128778",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 470,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.3483741,
+        "body": {
+          "candidate": "3a52b0584b6c6fee",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 471,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.349698,
+        "body": {
+          "candidate": "8756cc1258926bbf",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 472,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.350883,
+        "body": {
+          "candidate": "95992befab1a32a7",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 473,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.352001,
+        "body": {
+          "candidate": "7113c5b78da5cf7b",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 474,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.35311,
+        "body": {
+          "candidate": "4cb93f967eb4ed36",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 475,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.354207,
+        "body": {
+          "candidate": "7f040792387ddd5c",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 476,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.355833,
+        "body": {
+          "candidate": "cdceb6a439b8d47c",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 477,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.356931,
+        "body": {
+          "candidate": "2f4d050b0b9b399d",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 478,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488161.3580549,
+        "body": {
+          "candidate": "e149dca36514e0f4",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 480,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.675442,
+        "body": {
+          "candidate": "fe12ad29cbb11145",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 481,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.6792629,
+        "body": {
+          "candidate": "565e7852e9c0fa97",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 482,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.680971,
+        "body": {
+          "candidate": "043109e8aa91a43f",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 483,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.681536,
+        "body": {
+          "candidate": "3386ea44f8c72b85",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 484,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.682055,
+        "body": {
+          "candidate": "e2c4603280a483b9",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 485,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.682521,
+        "body": {
+          "candidate": "e422b82836db5812",
+          "status": "quote_blocked",
+          "reason": "asynchronous_books",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 486,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.682923,
+        "body": {
+          "candidate": "4023e9c9366854de",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 487,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.683286,
+        "body": {
+          "candidate": "4995c71f5433eadf",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 488,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.6836538,
+        "body": {
+          "candidate": "a1c866003468daa4",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 489,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488166.684082,
+        "body": {
+          "candidate": "8b2714b88f2bd713",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 491,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.370995,
+        "body": {
+          "candidate": "167578745e76c2ee",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.3950"
+        }
+      },
+      {
+        "seq": 492,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.37457,
+        "body": {
+          "candidate": "604107846dc43e9c",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.9010"
+        }
+      },
+      {
+        "seq": 493,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.3768919,
+        "body": {
+          "candidate": "d6d534e729d8d413",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.6450"
+        }
+      },
+      {
+        "seq": 494,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.377915,
+        "body": {
+          "candidate": "ebf64c2b9e7144d9",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 495,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.381052,
+        "body": {
+          "candidate": "0f221d88910b6aee",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.3444"
+        }
+      },
+      {
+        "seq": 496,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.3831072,
+        "body": {
+          "candidate": "e75436809124a033",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 497,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.384959,
+        "body": {
+          "candidate": "1e2acefdd7774af6",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 498,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.385556,
+        "body": {
+          "candidate": "c306442ff75a0f34",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 499,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.386143,
+        "body": {
+          "candidate": "d978af5ccfcb2d56",
+          "status": "quote_blocked",
+          "reason": "stale_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 500,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488171.388082,
+        "body": {
+          "candidate": "52d8a3519a73d5c3",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.5134"
+        }
+      },
+      {
+        "seq": 502,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.697686,
+        "body": {
+          "candidate": "d3124db535bda11e",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 503,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.7168682,
+        "body": {
+          "candidate": "4056d0d4509cc27a",
+          "status": "quote_blocked",
+          "reason": "empty_ask_book",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 504,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.718736,
+        "body": {
+          "candidate": "89f905205e845f03",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-1.49735"
+        }
+      },
+      {
+        "seq": 505,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.73202,
+        "body": {
+          "candidate": "a410d2566769dd82",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 506,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.734945,
+        "body": {
+          "candidate": "d8e66f2c8b9f299d",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.2664"
+        }
+      },
+      {
+        "seq": 507,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.736088,
+        "body": {
+          "candidate": "207624ffbbc2a2dc",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 508,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.737036,
+        "body": {
+          "candidate": "9168648d11c74a91",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.9208"
+        }
+      },
+      {
+        "seq": 509,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.738066,
+        "body": {
+          "candidate": "5c371cd67165bf26",
+          "status": "quote_blocked",
+          "reason": "no_feasible_size:{'over_budget', 'below_minimum_cash'}",
+          "net_floor": null
+        }
+      },
+      {
+        "seq": 510,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.739486,
+        "body": {
+          "candidate": "6f44889fe5a59652",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.6450"
+        }
+      },
+      {
+        "seq": 511,
+        "run": "live-3f82e0806833",
+        "stage": "quoted",
+        "at": 1796488177.740532,
+        "body": {
+          "candidate": "8c78a3432cb1dfd8",
+          "status": "no_positive_size",
+          "reason": null,
+          "net_floor": "-0.3950"
+        }
+      },
+      {
+        "seq": 514,
+        "run": "live-3f82e0806833",
+        "stage": "planned",
+        "at": 1796488182.196397,
+        "body": {
+          "plan_id": "b58ceaaec5b3746640220ba31cec84404bd97a49a8f438a8d1b343a17c08c6a4",
+          "candidate": "d8e66f2c8b9f299d",
+          "diagnostic": true
+        }
+      },
+      {
+        "seq": 517,
+        "run": "live-3f82e0806833",
+        "stage": "paper_execution",
+        "at": 1796488195.759885,
+        "body": {
+          "trade_id": "f78d8243df990087b8b10243af7bb3e1ef846c0baabe2b6ee32295d323283780",
+          "scenario": "conservative",
+          "filled_a": "20",
+          "filled_b": "0",
+          "exposure": "20"
+        }
+      },
+      {
+        "seq": 518,
+        "run": "live-3f82e0806833",
+        "stage": "paper_execution",
+        "at": 1796488195.7613719,
+        "body": {
+          "trade_id": "29ba4bfdc6446da42a1121bc1addc700db6d9a327ebcba69d7cf75310d7a5563",
+          "scenario": "lenient",
+          "filled_a": "20",
+          "filled_b": "0",
+          "exposure": "20"
+        }
+      },
+      {
+        "seq": 520,
+        "run": "live-3f82e0806833",
+        "stage": "finished",
+        "at": 1796488200.67578,
+        "body": {
+          "valid_quotes": 10,
+          "positive_quotes": 0,
+          "paper_trades": 2
+        }
+      }
+    ]
+  },
+  "execution_books": {
+    "e9ec4c916868bb1d4e3307eafd8725a13db73c04b61a201a04d4840b660e26f3": {
+      "raw": {
+        "min_order_size": "5",
+        "tick_size": "0.001",
+        "neg_risk": false,
+        "market": "0x903a1387e6414be5529efc8f7757e30371e6698de9d68fa4ce33252009db69ef",
+        "asset_id": "9559276321001818883961104494552484062900112508189583684811819214039169792088",
+        "timestamp": "1796488187029",
+        "hash": "08aa365eb5eda3086a2ba75782254d66b347d5da",
+        "bids": [
+          {
+            "price": "0.001",
+            "size": "17030.48"
+          },
+          {
+            "price": "0.002",
+            "size": "8500"
+          },
+          {
+            "price": "0.003",
+            "size": "6173.32"
+          },
+          {
+            "price": "0.004",
+            "size": "1750"
+          },
+          {
+            "price": "0.005",
+            "size": "251400"
+          },
+          {
+            "price": "0.006",
+            "size": "1173.4"
+          },
+          {
+            "price": "0.007",
+            "size": "999.99"
+          },
+          {
+            "price": "0.008",
+            "size": "875"
+          },
+          {
+            "price": "0.009",
+            "size": "777.77"
+          },
+          {
+            "price": "0.01",
+            "size": "85505"
+          },
+          {
+            "price": "0.011",
+            "size": "2272.54"
+          },
+          {
+            "price": "0.012",
+            "size": "1216.66"
+          },
+          {
+            "price": "0.013",
+            "size": "6.89"
+          },
+          {
+            "price": "0.02",
+            "size": "87600"
+          },
+          {
+            "price": "0.031",
+            "size": "2062.9"
+          },
+          {
+            "price": "0.032",
+            "size": "7.52"
+          },
+          {
+            "price": "0.061",
+            "size": "350"
+          },
+          {
+            "price": "0.07",
+            "size": "5"
+          },
+          {
+            "price": "0.073",
+            "size": "20000"
+          },
+          {
+            "price": "0.09",
+            "size": "27777.75"
+          },
+          {
+            "price": "0.091",
+            "size": "5.57"
+          },
+          {
+            "price": "0.11",
+            "size": "440.14"
+          },
+          {
+            "price": "0.111",
+            "size": "16051.8"
+          },
+          {
+            "price": "0.159",
+            "size": "12372.32"
+          },
+          {
+            "price": "0.16",
+            "size": "1594.98"
+          },
+          {
+            "price": "0.171",
+            "size": "128.75"
+          },
+          {
+            "price": "0.18",
+            "size": "35972.16"
+          },
+          {
+            "price": "0.191",
+            "size": "1000"
+          },
+          {
+            "price": "0.199",
+            "size": "7020"
+          },
+          {
+            "price": "0.22",
+            "size": "13056.81"
+          },
+          {
+            "price": "0.25",
+            "size": "500"
+          },
+          {
+            "price": "0.26",
+            "size": "19826.84"
+          },
+          {
+            "price": "0.27",
+            "size": "6310"
+          },
+          {
+            "price": "0.271",
+            "size": "92"
+          },
+          {
+            "price": "0.3",
+            "size": "6737.5"
+          },
+          {
+            "price": "0.301",
+            "size": "5250"
+          },
+          {
+            "price": "0.33",
+            "size": "448.72"
+          },
+          {
+            "price": "0.34",
+            "size": "5404.41"
+          },
+          {
+            "price": "0.351",
+            "size": "1000"
+          },
+          {
+            "price": "0.36",
+            "size": "512"
+          },
+          {
+            "price": "0.371",
+            "size": "42.91"
+          },
+          {
+            "price": "0.38",
+            "size": "4835.53"
+          },
+          {
+            "price": "0.381",
+            "size": "7340"
+          },
+          {
+            "price": "0.393",
+            "size": "4820"
+          },
+          {
+            "price": "0.4",
+            "size": "200"
+          },
+          {
+            "price": "0.401",
+            "size": "5"
+          },
+          {
+            "price": "0.42",
+            "size": "3500"
+          },
+          {
+            "price": "0.421",
+            "size": "1000"
+          },
+          {
+            "price": "0.44",
+            "size": "2794.41"
+          },
+          {
+            "price": "0.49",
+            "size": "1263"
+          },
+          {
+            "price": "0.491",
+            "size": "300"
+          },
+          {
+            "price": "0.5",
+            "size": "36357.99"
+          },
+          {
+            "price": "0.506",
+            "size": "8141"
+          },
+          {
+            "price": "0.507",
+            "size": "3375"
+          },
+          {
+            "price": "0.509",
+            "size": "3375"
+          },
+          {
+            "price": "0.51",
+            "size": "4660"
+          },
+          {
+            "price": "0.512",
+            "size": "100"
+          },
+          {
+            "price": "0.517",
+            "size": "27"
+          },
+          {
+            "price": "0.519",
+            "size": "26"
+          },
+          {
+            "price": "0.52",
+            "size": "406"
+          },
+          {
+            "price": "0.524",
+            "size": "45"
+          },
+          {
+            "price": "0.529",
+            "size": "116"
+          },
+          {
+            "price": "0.571",
+            "size": "57.21"
+          },
+          {
+            "price": "0.6",
+            "size": "200"
+          },
+          {
+            "price": "0.608",
+            "size": "49"
+          },
+          {
+            "price": "0.64",
+            "size": "200"
+          },
+          {
+            "price": "0.647",
+            "size": "2919"
+          },
+          {
+            "price": "0.65",
+            "size": "14"
+          },
+          {
+            "price": "0.66",
+            "size": "3633"
+          },
+          {
+            "price": "0.663",
+            "size": "10"
+          },
+          {
+            "price": "0.67",
+            "size": "50"
+          },
+          {
+            "price": "0.679",
+            "size": "614.71"
+          },
+          {
+            "price": "0.68",
+            "size": "49.99"
+          },
+          {
+            "price": "0.69",
+            "size": "50"
+          },
+          {
+            "price": "0.7",
+            "size": "200"
+          },
+          {
+            "price": "0.703",
+            "size": "3000"
+          },
+          {
+            "price": "0.709",
+            "size": "50"
+          },
+          {
+            "price": "0.71",
+            "size": "150"
+          },
+          {
+            "price": "0.713",
+            "size": "505.01"
+          },
+          {
+            "price": "0.715",
+            "size": "163"
+          },
+          {
+            "price": "0.716",
+            "size": "214"
+          },
+          {
+            "price": "0.717",
+            "size": "214"
+          },
+          {
+            "price": "0.718",
+            "size": "39.99"
+          },
+          {
+            "price": "0.727",
+            "size": "150"
+          },
+          {
+            "price": "0.729",
+            "size": "150"
+          },
+          {
+            "price": "0.733",
+            "size": "114"
+          },
+          {
+            "price": "0.735",
+            "size": "100"
+          },
+          {
+            "price": "0.736",
+            "size": "410"
+          },
+          {
+            "price": "0.737",
+            "size": "100"
+          },
+          {
+            "price": "0.738",
+            "size": "100"
+          }
+        ],
+        "asks": [
+          {
+            "price": "0.999",
+            "size": "103954.32"
+          },
+          {
+            "price": "0.998",
+            "size": "1012076.1"
+          },
+          {
+            "price": "0.997",
+            "size": "106874.3"
+          },
+          {
+            "price": "0.996",
+            "size": "2948.72"
+          },
+          {
+            "price": "0.995",
+            "size": "1406.12"
+          },
+          {
+            "price": "0.994",
+            "size": "340.59"
+          },
+          {
+            "price": "0.993",
+            "size": "285.71"
+          },
+          {
+            "price": "0.992",
+            "size": "1917.6"
+          },
+          {
+            "price": "0.991",
+            "size": "222.22"
+          },
+          {
+            "price": "0.99",
+            "size": "85253.63"
+          },
+          {
+            "price": "0.989",
+            "size": "20.44"
+          },
+          {
+            "price": "0.985",
+            "size": "21555"
+          },
+          {
+            "price": "0.984",
+            "size": "6.09"
+          },
+          {
+            "price": "0.983",
+            "size": "203.45"
+          },
+          {
+            "price": "0.982",
+            "size": "203.66"
+          },
+          {
+            "price": "0.98",
+            "size": "5"
+          },
+          {
+            "price": "0.979",
+            "size": "157.5"
+          },
+          {
+            "price": "0.977",
+            "size": "78049.09"
+          },
+          {
+            "price": "0.973",
+            "size": "205.54"
+          },
+          {
+            "price": "0.972",
+            "size": "5.12"
+          },
+          {
+            "price": "0.971",
+            "size": "31.55"
+          },
+          {
+            "price": "0.97",
+            "size": "253.71"
+          },
+          {
+            "price": "0.967",
+            "size": "220"
+          },
+          {
+            "price": "0.96",
+            "size": "140"
+          },
+          {
+            "price": "0.958",
+            "size": "256.95"
+          },
+          {
+            "price": "0.957",
+            "size": "400"
+          },
+          {
+            "price": "0.955",
+            "size": "85.23"
+          },
+          {
+            "price": "0.953",
+            "size": "209.86"
+          },
+          {
+            "price": "0.952",
+            "size": "6.78"
+          },
+          {
+            "price": "0.941",
+            "size": "262.27"
+          },
+          {
+            "price": "0.94",
+            "size": "154.62"
+          },
+          {
+            "price": "0.933",
+            "size": "214.36"
+          },
+          {
+            "price": "0.93",
+            "size": "14"
+          },
+          {
+            "price": "0.924",
+            "size": "20000"
+          },
+          {
+            "price": "0.923",
+            "size": "1000"
+          },
+          {
+            "price": "0.92",
+            "size": "107.74"
+          },
+          {
+            "price": "0.91",
+            "size": "14"
+          },
+          {
+            "price": "0.909",
+            "size": "145"
+          },
+          {
+            "price": "0.9",
+            "size": "339.62"
+          },
+          {
+            "price": "0.892",
+            "size": "14150"
+          },
+          {
+            "price": "0.89",
+            "size": "514"
+          },
+          {
+            "price": "0.889",
+            "size": "40"
+          },
+          {
+            "price": "0.887",
+            "size": "300"
+          },
+          {
+            "price": "0.88",
+            "size": "14"
+          },
+          {
+            "price": "0.879",
+            "size": "1000"
+          },
+          {
+            "price": "0.875",
+            "size": "300"
+          },
+          {
+            "price": "0.87",
+            "size": "14"
+          },
+          {
+            "price": "0.86",
+            "size": "114"
+          },
+          {
+            "price": "0.857",
+            "size": "5100"
+          },
+          {
+            "price": "0.85",
+            "size": "15014"
+          },
+          {
+            "price": "0.845",
+            "size": "11330"
+          },
+          {
+            "price": "0.842",
+            "size": "5125.92"
+          },
+          {
+            "price": "0.84",
+            "size": "14"
+          },
+          {
+            "price": "0.839",
+            "size": "13790.26"
+          },
+          {
+            "price": "0.835",
+            "size": "2000"
+          },
+          {
+            "price": "0.83",
+            "size": "14"
+          },
+          {
+            "price": "0.82",
+            "size": "14"
+          },
+          {
+            "price": "0.81",
+            "size": "14"
+          },
+          {
+            "price": "0.802",
+            "size": "130"
+          },
+          {
+            "price": "0.801",
+            "size": "110"
+          },
+          {
+            "price": "0.8",
+            "size": "259"
+          },
+          {
+            "price": "0.79",
+            "size": "220"
+          },
+          {
+            "price": "0.78",
+            "size": "150"
+          },
+          {
+            "price": "0.776",
+            "size": "153"
+          },
+          {
+            "price": "0.774",
+            "size": "10"
+          },
+          {
+            "price": "0.773",
+            "size": "3000"
+          },
+          {
+            "price": "0.772",
+            "size": "9630"
+          },
+          {
+            "price": "0.771",
+            "size": "100"
+          },
+          {
+            "price": "0.77",
+            "size": "450"
+          },
+          {
+            "price": "0.769",
+            "size": "200"
+          },
+          {
+            "price": "0.768",
+            "size": "250"
+          },
+          {
+            "price": "0.767",
+            "size": "300"
+          },
+          {
+            "price": "0.766",
+            "size": "200"
+          },
+          {
+            "price": "0.765",
+            "size": "198"
+          },
+          {
+            "price": "0.764",
+            "size": "200"
+          },
+          {
+            "price": "0.762",
+            "size": "16"
+          },
+          {
+            "price": "0.76",
+            "size": "208"
+          },
+          {
+            "price": "0.756",
+            "size": "28"
+          },
+          {
+            "price": "0.755",
+            "size": "158"
+          },
+          {
+            "price": "0.754",
+            "size": "200"
+          },
+          {
+            "price": "0.753",
+            "size": "200"
+          },
+          {
+            "price": "0.752",
+            "size": "12439.71"
+          },
+          {
+            "price": "0.751",
+            "size": "9190"
+          },
+          {
+            "price": "0.75",
+            "size": "298.66"
+          },
+          {
+            "price": "0.749",
+            "size": "100"
+          },
+          {
+            "price": "0.748",
+            "size": "350"
+          },
+          {
+            "price": "0.747",
+            "size": "300"
+          },
+          {
+            "price": "0.746",
+            "size": "200"
+          },
+          {
+            "price": "0.745",
+            "size": "100"
+          },
+          {
+            "price": "0.74",
+            "size": "195.94"
+          }
+        ],
+        "event_type": "book",
+        "last_trade_price": "0.260"
+      },
+      "sent_at": 1796488186.04601,
+      "received_at": 1796488187.558421,
+      "origin": "live",
+      "method": "WebSocket initial full snapshot",
+      "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+      "constraints_source_snapshot": "6ba50a47414d5e10bd235e2e97128b365b031a4e8b190a1a644c06916d7696ca"
+    },
+    "cc4d52904807bf1b2a0e07e2d88d0001ed19971ca3d4c69b5ba8ba9564c5b308": {
+      "raw": {
+        "min_order_size": "5",
+        "tick_size": "0.001",
+        "neg_risk": false,
+        "market": "0x903a1387e6414be5529efc8f7757e30371e6698de9d68fa4ce33252009db69ef",
+        "asset_id": "32100646597103151520708930825184762124585961199171649862922931416837210460836",
+        "timestamp": "1796488194203",
+        "hash": "9508ab8f7b9b998aa90b483aef11dc01b7196df8",
+        "bids": [
+          {
+            "price": "0.001",
+            "size": "103954.32"
+          },
+          {
+            "price": "0.002",
+            "size": "1012076.1"
+          },
+          {
+            "price": "0.003",
+            "size": "106874.3"
+          },
+          {
+            "price": "0.004",
+            "size": "2948.72"
+          },
+          {
+            "price": "0.005",
+            "size": "1406.12"
+          },
+          {
+            "price": "0.006",
+            "size": "340.59"
+          },
+          {
+            "price": "0.007",
+            "size": "285.71"
+          },
+          {
+            "price": "0.008",
+            "size": "1917.6"
+          },
+          {
+            "price": "0.009",
+            "size": "222.22"
+          },
+          {
+            "price": "0.01",
+            "size": "85253.63"
+          },
+          {
+            "price": "0.011",
+            "size": "20.44"
+          },
+          {
+            "price": "0.015",
+            "size": "21555"
+          },
+          {
+            "price": "0.016",
+            "size": "6.09"
+          },
+          {
+            "price": "0.017",
+            "size": "203.45"
+          },
+          {
+            "price": "0.018",
+            "size": "203.66"
+          },
+          {
+            "price": "0.02",
+            "size": "5"
+          },
+          {
+            "price": "0.021",
+            "size": "157.5"
+          },
+          {
+            "price": "0.023",
+            "size": "78049.09"
+          },
+          {
+            "price": "0.027",
+            "size": "205.54"
+          },
+          {
+            "price": "0.028",
+            "size": "5.12"
+          },
+          {
+            "price": "0.029",
+            "size": "31.55"
+          },
+          {
+            "price": "0.03",
+            "size": "253.71"
+          },
+          {
+            "price": "0.033",
+            "size": "220"
+          },
+          {
+            "price": "0.04",
+            "size": "140"
+          },
+          {
+            "price": "0.042",
+            "size": "256.95"
+          },
+          {
+            "price": "0.043",
+            "size": "400"
+          },
+          {
+            "price": "0.045",
+            "size": "85.23"
+          },
+          {
+            "price": "0.047",
+            "size": "209.86"
+          },
+          {
+            "price": "0.048",
+            "size": "6.78"
+          },
+          {
+            "price": "0.059",
+            "size": "262.27"
+          },
+          {
+            "price": "0.06",
+            "size": "154.62"
+          },
+          {
+            "price": "0.067",
+            "size": "214.36"
+          },
+          {
+            "price": "0.07",
+            "size": "14"
+          },
+          {
+            "price": "0.076",
+            "size": "20000"
+          },
+          {
+            "price": "0.077",
+            "size": "1000"
+          },
+          {
+            "price": "0.08",
+            "size": "107.74"
+          },
+          {
+            "price": "0.09",
+            "size": "14"
+          },
+          {
+            "price": "0.091",
+            "size": "145"
+          },
+          {
+            "price": "0.1",
+            "size": "339.62"
+          },
+          {
+            "price": "0.108",
+            "size": "14150"
+          },
+          {
+            "price": "0.11",
+            "size": "514"
+          },
+          {
+            "price": "0.111",
+            "size": "40"
+          },
+          {
+            "price": "0.113",
+            "size": "300"
+          },
+          {
+            "price": "0.12",
+            "size": "14"
+          },
+          {
+            "price": "0.121",
+            "size": "1000"
+          },
+          {
+            "price": "0.125",
+            "size": "300"
+          },
+          {
+            "price": "0.13",
+            "size": "274"
+          },
+          {
+            "price": "0.14",
+            "size": "114"
+          },
+          {
+            "price": "0.143",
+            "size": "5100"
+          },
+          {
+            "price": "0.15",
+            "size": "15014"
+          },
+          {
+            "price": "0.155",
+            "size": "11330"
+          },
+          {
+            "price": "0.158",
+            "size": "5125.92"
+          },
+          {
+            "price": "0.16",
+            "size": "14"
+          },
+          {
+            "price": "0.161",
+            "size": "13790.26"
+          },
+          {
+            "price": "0.165",
+            "size": "2000"
+          },
+          {
+            "price": "0.17",
+            "size": "14"
+          },
+          {
+            "price": "0.18",
+            "size": "14"
+          },
+          {
+            "price": "0.19",
+            "size": "14"
+          },
+          {
+            "price": "0.198",
+            "size": "130"
+          },
+          {
+            "price": "0.199",
+            "size": "110"
+          },
+          {
+            "price": "0.2",
+            "size": "259"
+          },
+          {
+            "price": "0.21",
+            "size": "220"
+          },
+          {
+            "price": "0.22",
+            "size": "150"
+          },
+          {
+            "price": "0.224",
+            "size": "153"
+          },
+          {
+            "price": "0.226",
+            "size": "10"
+          },
+          {
+            "price": "0.227",
+            "size": "3000"
+          },
+          {
+            "price": "0.228",
+            "size": "9630"
+          },
+          {
+            "price": "0.229",
+            "size": "100"
+          },
+          {
+            "price": "0.23",
+            "size": "450"
+          },
+          {
+            "price": "0.231",
+            "size": "200"
+          },
+          {
+            "price": "0.232",
+            "size": "250"
+          },
+          {
+            "price": "0.233",
+            "size": "300"
+          },
+          {
+            "price": "0.234",
+            "size": "200"
+          },
+          {
+            "price": "0.235",
+            "size": "198"
+          },
+          {
+            "price": "0.236",
+            "size": "200"
+          },
+          {
+            "price": "0.238",
+            "size": "16"
+          },
+          {
+            "price": "0.24",
+            "size": "9098"
+          },
+          {
+            "price": "0.244",
+            "size": "28"
+          },
+          {
+            "price": "0.245",
+            "size": "158"
+          },
+          {
+            "price": "0.246",
+            "size": "200"
+          },
+          {
+            "price": "0.247",
+            "size": "200"
+          },
+          {
+            "price": "0.248",
+            "size": "9369.71"
+          },
+          {
+            "price": "0.249",
+            "size": "300"
+          },
+          {
+            "price": "0.25",
+            "size": "3368.66"
+          },
+          {
+            "price": "0.251",
+            "size": "100"
+          },
+          {
+            "price": "0.252",
+            "size": "350"
+          },
+          {
+            "price": "0.253",
+            "size": "300"
+          },
+          {
+            "price": "0.254",
+            "size": "200"
+          },
+          {
+            "price": "0.255",
+            "size": "100"
+          },
+          {
+            "price": "0.26",
+            "size": "195.94"
+          }
+        ],
+        "asks": [
+          {
+            "price": "0.999",
+            "size": "17030.48"
+          },
+          {
+            "price": "0.998",
+            "size": "8500"
+          },
+          {
+            "price": "0.997",
+            "size": "6173.32"
+          },
+          {
+            "price": "0.996",
+            "size": "1750"
+          },
+          {
+            "price": "0.995",
+            "size": "251400"
+          },
+          {
+            "price": "0.994",
+            "size": "1173.4"
+          },
+          {
+            "price": "0.993",
+            "size": "999.99"
+          },
+          {
+            "price": "0.992",
+            "size": "875"
+          },
+          {
+            "price": "0.991",
+            "size": "777.77"
+          },
+          {
+            "price": "0.99",
+            "size": "85505"
+          },
+          {
+            "price": "0.989",
+            "size": "2272.54"
+          },
+          {
+            "price": "0.988",
+            "size": "1216.66"
+          },
+          {
+            "price": "0.987",
+            "size": "6.89"
+          },
+          {
+            "price": "0.98",
+            "size": "87600"
+          },
+          {
+            "price": "0.969",
+            "size": "2062.9"
+          },
+          {
+            "price": "0.968",
+            "size": "7.52"
+          },
+          {
+            "price": "0.939",
+            "size": "350"
+          },
+          {
+            "price": "0.93",
+            "size": "5"
+          },
+          {
+            "price": "0.927",
+            "size": "20000"
+          },
+          {
+            "price": "0.91",
+            "size": "27777.75"
+          },
+          {
+            "price": "0.909",
+            "size": "5.57"
+          },
+          {
+            "price": "0.89",
+            "size": "440.14"
+          },
+          {
+            "price": "0.889",
+            "size": "16051.8"
+          },
+          {
+            "price": "0.841",
+            "size": "12372.32"
+          },
+          {
+            "price": "0.84",
+            "size": "1594.98"
+          },
+          {
+            "price": "0.829",
+            "size": "128.75"
+          },
+          {
+            "price": "0.82",
+            "size": "35972.16"
+          },
+          {
+            "price": "0.809",
+            "size": "1000"
+          },
+          {
+            "price": "0.801",
+            "size": "7020"
+          },
+          {
+            "price": "0.78",
+            "size": "13056.81"
+          },
+          {
+            "price": "0.75",
+            "size": "500"
+          },
+          {
+            "price": "0.74",
+            "size": "19826.84"
+          },
+          {
+            "price": "0.73",
+            "size": "6310"
+          },
+          {
+            "price": "0.729",
+            "size": "92"
+          },
+          {
+            "price": "0.7",
+            "size": "6737.5"
+          },
+          {
+            "price": "0.699",
+            "size": "5250"
+          },
+          {
+            "price": "0.67",
+            "size": "448.72"
+          },
+          {
+            "price": "0.66",
+            "size": "5404.41"
+          },
+          {
+            "price": "0.649",
+            "size": "1000"
+          },
+          {
+            "price": "0.64",
+            "size": "512"
+          },
+          {
+            "price": "0.629",
+            "size": "42.91"
+          },
+          {
+            "price": "0.62",
+            "size": "4835.53"
+          },
+          {
+            "price": "0.619",
+            "size": "7340"
+          },
+          {
+            "price": "0.607",
+            "size": "4820"
+          },
+          {
+            "price": "0.6",
+            "size": "200"
+          },
+          {
+            "price": "0.599",
+            "size": "5"
+          },
+          {
+            "price": "0.58",
+            "size": "3500"
+          },
+          {
+            "price": "0.579",
+            "size": "1000"
+          },
+          {
+            "price": "0.56",
+            "size": "2794.41"
+          },
+          {
+            "price": "0.51",
+            "size": "1263"
+          },
+          {
+            "price": "0.509",
+            "size": "300"
+          },
+          {
+            "price": "0.5",
+            "size": "39658.99"
+          },
+          {
+            "price": "0.494",
+            "size": "4840"
+          },
+          {
+            "price": "0.493",
+            "size": "3375"
+          },
+          {
+            "price": "0.489",
+            "size": "3375"
+          },
+          {
+            "price": "0.488",
+            "size": "4960"
+          },
+          {
+            "price": "0.48",
+            "size": "406"
+          },
+          {
+            "price": "0.478",
+            "size": "154"
+          },
+          {
+            "price": "0.476",
+            "size": "45"
+          },
+          {
+            "price": "0.472",
+            "size": "1143"
+          },
+          {
+            "price": "0.471",
+            "size": "116"
+          },
+          {
+            "price": "0.429",
+            "size": "57.21"
+          },
+          {
+            "price": "0.4",
+            "size": "200"
+          },
+          {
+            "price": "0.392",
+            "size": "49"
+          },
+          {
+            "price": "0.36",
+            "size": "200"
+          },
+          {
+            "price": "0.353",
+            "size": "2919"
+          },
+          {
+            "price": "0.35",
+            "size": "14"
+          },
+          {
+            "price": "0.34",
+            "size": "3633"
+          },
+          {
+            "price": "0.339",
+            "size": "3330"
+          },
+          {
+            "price": "0.337",
+            "size": "10"
+          },
+          {
+            "price": "0.33",
+            "size": "50"
+          },
+          {
+            "price": "0.321",
+            "size": "614.71"
+          },
+          {
+            "price": "0.32",
+            "size": "49.99"
+          },
+          {
+            "price": "0.31",
+            "size": "50"
+          },
+          {
+            "price": "0.3",
+            "size": "200"
+          },
+          {
+            "price": "0.297",
+            "size": "3000"
+          },
+          {
+            "price": "0.291",
+            "size": "50"
+          },
+          {
+            "price": "0.29",
+            "size": "150"
+          },
+          {
+            "price": "0.287",
+            "size": "505.01"
+          },
+          {
+            "price": "0.285",
+            "size": "163"
+          },
+          {
+            "price": "0.284",
+            "size": "214"
+          },
+          {
+            "price": "0.283",
+            "size": "214"
+          },
+          {
+            "price": "0.279",
+            "size": "1109.81"
+          },
+          {
+            "price": "0.278",
+            "size": "666.46"
+          },
+          {
+            "price": "0.277",
+            "size": "39.99"
+          },
+          {
+            "price": "0.273",
+            "size": "150"
+          },
+          {
+            "price": "0.271",
+            "size": "150"
+          },
+          {
+            "price": "0.267",
+            "size": "114"
+          },
+          {
+            "price": "0.265",
+            "size": "100"
+          },
+          {
+            "price": "0.264",
+            "size": "410"
+          },
+          {
+            "price": "0.263",
+            "size": "100"
+          },
+          {
+            "price": "0.262",
+            "size": "100"
+          }
+        ],
+        "event_type": "book",
+        "last_trade_price": "0.260"
+      },
+      "sent_at": 1796488194.9593549,
+      "received_at": 1796488195.3575191,
+      "origin": "live",
+      "method": "WebSocket initial full snapshot",
+      "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+      "constraints_source_snapshot": "8c7813c92d9332b2eea009b8c4d1885dd4cac593753cf960131736845f3d5209"
+    },
+    "1282938e9776cf2ff4760a548db8b5fb94a95c12f14062299666dadccad933d5": {
+      "raw": {
+        "market": "0x6160c02bc34107f6f84ad8a9f1efd42c02e607fbcc154b720949231c5558acc2",
+        "asset_id": "34052775897731270875015732402464783089791424662518634795865258455610443044584",
+        "timestamp": "1796487560750",
+        "hash": "cc61bd5d502a22b844250532ae58c026e45fd132",
+        "bids": [
+          {
+            "price": "0.01",
+            "size": "59715.78"
+          },
+          {
+            "price": "0.02",
+            "size": "2002"
+          },
+          {
+            "price": "0.03",
+            "size": "24007.63"
+          },
+          {
+            "price": "0.05",
+            "size": "17600"
+          },
+          {
+            "price": "0.06",
+            "size": "800"
+          },
+          {
+            "price": "0.08",
+            "size": "11000"
+          },
+          {
+            "price": "0.09",
+            "size": "5.53"
+          },
+          {
+            "price": "0.1",
+            "size": "8400"
+          },
+          {
+            "price": "0.11",
+            "size": "1000"
+          },
+          {
+            "price": "0.12",
+            "size": "3333.33"
+          },
+          {
+            "price": "0.13",
+            "size": "6923.07"
+          },
+          {
+            "price": "0.14",
+            "size": "2678.57"
+          },
+          {
+            "price": "0.15",
+            "size": "7200"
+          },
+          {
+            "price": "0.16",
+            "size": "6087.5"
+          },
+          {
+            "price": "0.17",
+            "size": "389.93"
+          },
+          {
+            "price": "0.18",
+            "size": "5666.66"
+          },
+          {
+            "price": "0.19",
+            "size": "1710.52"
+          },
+          {
+            "price": "0.2",
+            "size": "5534"
+          },
+          {
+            "price": "0.21",
+            "size": "2428.57"
+          },
+          {
+            "price": "0.23",
+            "size": "4956.52"
+          },
+          {
+            "price": "0.24",
+            "size": "1041.66"
+          },
+          {
+            "price": "0.26",
+            "size": "5480.76"
+          },
+          {
+            "price": "0.28",
+            "size": "5214.28"
+          },
+          {
+            "price": "0.3",
+            "size": "7.96"
+          },
+          {
+            "price": "0.31",
+            "size": "4822.57"
+          },
+          {
+            "price": "0.32",
+            "size": "1000"
+          },
+          {
+            "price": "0.33",
+            "size": "454.54"
+          },
+          {
+            "price": "0.35",
+            "size": "406.84"
+          },
+          {
+            "price": "0.36",
+            "size": "353.98"
+          },
+          {
+            "price": "0.38",
+            "size": "263.15"
+          },
+          {
+            "price": "0.39",
+            "size": "32"
+          },
+          {
+            "price": "0.4",
+            "size": "150"
+          },
+          {
+            "price": "0.41",
+            "size": "300"
+          },
+          {
+            "price": "0.43",
+            "size": "1730.13"
+          },
+          {
+            "price": "0.44",
+            "size": "1250"
+          },
+          {
+            "price": "0.45",
+            "size": "5201.48"
+          },
+          {
+            "price": "0.46",
+            "size": "5726.14"
+          },
+          {
+            "price": "0.47",
+            "size": "6607.77"
+          },
+          {
+            "price": "0.48",
+            "size": "2496.36"
+          },
+          {
+            "price": "0.49",
+            "size": "7063.45"
+          },
+          {
+            "price": "0.5",
+            "size": "357.87"
+          }
+        ],
+        "asks": [
+          {
+            "price": "0.99",
+            "size": "1135154.56"
+          },
+          {
+            "price": "0.98",
+            "size": "510000"
+          },
+          {
+            "price": "0.97",
+            "size": "35051.09"
+          },
+          {
+            "price": "0.96",
+            "size": "30005"
+          },
+          {
+            "price": "0.95",
+            "size": "53790.35"
+          },
+          {
+            "price": "0.94",
+            "size": "13752.71"
+          },
+          {
+            "price": "0.93",
+            "size": "49957.55"
+          },
+          {
+            "price": "0.92",
+            "size": "9755"
+          },
+          {
+            "price": "0.91",
+            "size": "67908.94"
+          },
+          {
+            "price": "0.9",
+            "size": "87159.81"
+          },
+          {
+            "price": "0.89",
+            "size": "28605"
+          },
+          {
+            "price": "0.88",
+            "size": "4138.33"
+          },
+          {
+            "price": "0.87",
+            "size": "15755"
+          },
+          {
+            "price": "0.86",
+            "size": "6433.57"
+          },
+          {
+            "price": "0.85",
+            "size": "27663.68"
+          },
+          {
+            "price": "0.84",
+            "size": "6005"
+          },
+          {
+            "price": "0.83",
+            "size": "11328.52"
+          },
+          {
+            "price": "0.82",
+            "size": "13893"
+          },
+          {
+            "price": "0.81",
+            "size": "14662.88"
+          },
+          {
+            "price": "0.8",
+            "size": "7130"
+          },
+          {
+            "price": "0.79",
+            "size": "6105"
+          },
+          {
+            "price": "0.78",
+            "size": "6277.72"
+          },
+          {
+            "price": "0.77",
+            "size": "5"
+          },
+          {
+            "price": "0.76",
+            "size": "8457.66"
+          },
+          {
+            "price": "0.75",
+            "size": "3192.54"
+          },
+          {
+            "price": "0.74",
+            "size": "5"
+          },
+          {
+            "price": "0.73",
+            "size": "4549.44"
+          },
+          {
+            "price": "0.72",
+            "size": "1253.57"
+          },
+          {
+            "price": "0.71",
+            "size": "5"
+          },
+          {
+            "price": "0.7",
+            "size": "24871.66"
+          },
+          {
+            "price": "0.69",
+            "size": "237"
+          },
+          {
+            "price": "0.68",
+            "size": "4130"
+          },
+          {
+            "price": "0.67",
+            "size": "1535.3"
+          },
+          {
+            "price": "0.66",
+            "size": "15126.99"
+          },
+          {
+            "price": "0.65",
+            "size": "1619.28"
+          },
+          {
+            "price": "0.64",
+            "size": "1505"
+          },
+          {
+            "price": "0.63",
+            "size": "20069"
+          },
+          {
+            "price": "0.62",
+            "size": "6408.94"
+          },
+          {
+            "price": "0.61",
+            "size": "566.41"
+          },
+          {
+            "price": "0.6",
+            "size": "589"
+          },
+          {
+            "price": "0.59",
+            "size": "5"
+          },
+          {
+            "price": "0.58",
+            "size": "2525.07"
+          },
+          {
+            "price": "0.57",
+            "size": "1000"
+          },
+          {
+            "price": "0.56",
+            "size": "274.66"
+          },
+          {
+            "price": "0.55",
+            "size": "3460.82"
+          },
+          {
+            "price": "0.54",
+            "size": "3073.51"
+          },
+          {
+            "price": "0.53",
+            "size": "5331.25"
+          },
+          {
+            "price": "0.52",
+            "size": "1193.18"
+          },
+          {
+            "price": "0.51",
+            "size": "41.57"
+          }
+        ],
+        "min_order_size": "5",
+        "tick_size": "0.01",
+        "neg_risk": false,
+        "last_trade_price": "0.500"
+      },
+      "sent_at": 1796487566.029792,
+      "received_at": 1796487567.234761,
+      "origin": "live",
+      "method": "POST /books",
+      "source": "https://clob.polymarket.com"
+    },
+    "8bf46d740ef6be8e47bf680fd6ea9f44bedf0e5b5b5bde91b44a3898d36a117f": {
+      "raw": {
+        "market": "0x6160c02bc34107f6f84ad8a9f1efd42c02e607fbcc154b720949231c5558acc2",
+        "asset_id": "70910955361418245880385726850697109099257777848321767672810061156117939339162",
+        "timestamp": "1796487560750",
+        "hash": "5434a4db51113fe18b95393f23fd83deb785947a",
+        "bids": [
+          {
+            "price": "0.01",
+            "size": "1135154.56"
+          },
+          {
+            "price": "0.02",
+            "size": "510000"
+          },
+          {
+            "price": "0.03",
+            "size": "35051.09"
+          },
+          {
+            "price": "0.04",
+            "size": "30005"
+          },
+          {
+            "price": "0.05",
+            "size": "53790.35"
+          },
+          {
+            "price": "0.06",
+            "size": "13752.71"
+          },
+          {
+            "price": "0.07",
+            "size": "49957.55"
+          },
+          {
+            "price": "0.08",
+            "size": "9755"
+          },
+          {
+            "price": "0.09",
+            "size": "67908.94"
+          },
+          {
+            "price": "0.1",
+            "size": "87159.81"
+          },
+          {
+            "price": "0.11",
+            "size": "28605"
+          },
+          {
+            "price": "0.12",
+            "size": "4138.33"
+          },
+          {
+            "price": "0.13",
+            "size": "15755"
+          },
+          {
+            "price": "0.14",
+            "size": "6433.57"
+          },
+          {
+            "price": "0.15",
+            "size": "27663.68"
+          },
+          {
+            "price": "0.16",
+            "size": "6005"
+          },
+          {
+            "price": "0.17",
+            "size": "11328.52"
+          },
+          {
+            "price": "0.18",
+            "size": "13893"
+          },
+          {
+            "price": "0.19",
+            "size": "14662.88"
+          },
+          {
+            "price": "0.2",
+            "size": "7130"
+          },
+          {
+            "price": "0.21",
+            "size": "6105"
+          },
+          {
+            "price": "0.22",
+            "size": "6277.72"
+          },
+          {
+            "price": "0.23",
+            "size": "5"
+          },
+          {
+            "price": "0.24",
+            "size": "8457.66"
+          },
+          {
+            "price": "0.25",
+            "size": "3192.54"
+          },
+          {
+            "price": "0.26",
+            "size": "5"
+          },
+          {
+            "price": "0.27",
+            "size": "4549.44"
+          },
+          {
+            "price": "0.28",
+            "size": "1253.57"
+          },
+          {
+            "price": "0.29",
+            "size": "5"
+          },
+          {
+            "price": "0.3",
+            "size": "24871.66"
+          },
+          {
+            "price": "0.31",
+            "size": "237"
+          },
+          {
+            "price": "0.32",
+            "size": "4130"
+          },
+          {
+            "price": "0.33",
+            "size": "1535.3"
+          },
+          {
+            "price": "0.34",
+            "size": "15126.99"
+          },
+          {
+            "price": "0.35",
+            "size": "1619.28"
+          },
+          {
+            "price": "0.36",
+            "size": "1505"
+          },
+          {
+            "price": "0.37",
+            "size": "20069"
+          },
+          {
+            "price": "0.38",
+            "size": "6408.94"
+          },
+          {
+            "price": "0.39",
+            "size": "566.41"
+          },
+          {
+            "price": "0.4",
+            "size": "589"
+          },
+          {
+            "price": "0.41",
+            "size": "5"
+          },
+          {
+            "price": "0.42",
+            "size": "2525.07"
+          },
+          {
+            "price": "0.43",
+            "size": "1000"
+          },
+          {
+            "price": "0.44",
+            "size": "274.66"
+          },
+          {
+            "price": "0.45",
+            "size": "3460.82"
+          },
+          {
+            "price": "0.46",
+            "size": "3073.51"
+          },
+          {
+            "price": "0.47",
+            "size": "5331.25"
+          },
+          {
+            "price": "0.48",
+            "size": "1193.18"
+          },
+          {
+            "price": "0.49",
+            "size": "41.57"
+          }
+        ],
+        "asks": [
+          {
+            "price": "0.99",
+            "size": "59715.78"
+          },
+          {
+            "price": "0.98",
+            "size": "2002"
+          },
+          {
+            "price": "0.97",
+            "size": "24007.63"
+          },
+          {
+            "price": "0.95",
+            "size": "17600"
+          },
+          {
+            "price": "0.94",
+            "size": "800"
+          },
+          {
+            "price": "0.92",
+            "size": "11000"
+          },
+          {
+            "price": "0.91",
+            "size": "5.53"
+          },
+          {
+            "price": "0.9",
+            "size": "8400"
+          },
+          {
+            "price": "0.89",
+            "size": "1000"
+          },
+          {
+            "price": "0.88",
+            "size": "3333.33"
+          },
+          {
+            "price": "0.87",
+            "size": "6923.07"
+          },
+          {
+            "price": "0.86",
+            "size": "2678.57"
+          },
+          {
+            "price": "0.85",
+            "size": "7200"
+          },
+          {
+            "price": "0.84",
+            "size": "6087.5"
+          },
+          {
+            "price": "0.83",
+            "size": "389.93"
+          },
+          {
+            "price": "0.82",
+            "size": "5666.66"
+          },
+          {
+            "price": "0.81",
+            "size": "1710.52"
+          },
+          {
+            "price": "0.8",
+            "size": "5534"
+          },
+          {
+            "price": "0.79",
+            "size": "2428.57"
+          },
+          {
+            "price": "0.77",
+            "size": "4956.52"
+          },
+          {
+            "price": "0.76",
+            "size": "1041.66"
+          },
+          {
+            "price": "0.74",
+            "size": "5480.76"
+          },
+          {
+            "price": "0.72",
+            "size": "5214.28"
+          },
+          {
+            "price": "0.7",
+            "size": "7.96"
+          },
+          {
+            "price": "0.69",
+            "size": "4822.57"
+          },
+          {
+            "price": "0.68",
+            "size": "1000"
+          },
+          {
+            "price": "0.67",
+            "size": "454.54"
+          },
+          {
+            "price": "0.65",
+            "size": "406.84"
+          },
+          {
+            "price": "0.64",
+            "size": "353.98"
+          },
+          {
+            "price": "0.62",
+            "size": "263.15"
+          },
+          {
+            "price": "0.61",
+            "size": "32"
+          },
+          {
+            "price": "0.6",
+            "size": "150"
+          },
+          {
+            "price": "0.59",
+            "size": "300"
+          },
+          {
+            "price": "0.57",
+            "size": "1730.13"
+          },
+          {
+            "price": "0.56",
+            "size": "1250"
+          },
+          {
+            "price": "0.55",
+            "size": "5201.48"
+          },
+          {
+            "price": "0.54",
+            "size": "5726.14"
+          },
+          {
+            "price": "0.53",
+            "size": "6607.77"
+          },
+          {
+            "price": "0.52",
+            "size": "2496.36"
+          },
+          {
+            "price": "0.51",
+            "size": "7063.45"
+          },
+          {
+            "price": "0.5",
+            "size": "357.87"
+          }
+        ],
+        "min_order_size": "5",
+        "tick_size": "0.01",
+        "neg_risk": false,
+        "last_trade_price": "0.500"
+      },
+      "sent_at": 1796487567.741227,
+      "received_at": 1796487568.358957,
+      "origin": "live",
+      "method": "POST /books",
+      "source": "https://clob.polymarket.com"
+    }
+  },
+  "accounts_at_export": [
+    {
+      "id": "live:conservative",
+      "cash": "954.8615",
+      "initial": "1000",
+      "reserved_buffer": "0.310",
+      "available_cash": "954.5515"
+    },
+    {
+      "id": "live:lenient",
+      "cash": "954.8615",
+      "initial": "1000",
+      "reserved_buffer": "0.310",
+      "available_cash": "954.5515"
+    }
+  ]
+}
