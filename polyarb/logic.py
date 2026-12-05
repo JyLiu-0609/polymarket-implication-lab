@@ -1,0 +1,129 @@
+"""Small, explicit theorem checker. Text parsing recognizes one frozen template.
+Other prose is reviewable but cannot become a deterministic proof by keyword match.
+"""
+from __future__ import annotations
+import re
+from dataclasses import dataclass, asdict
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from .util import Blocked, dec, epoch, digest
+from .markets import rule_hash
+
+TAIL = '''The resolution source for this market is Binance, specifically the BTC/USDT "High" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on "1m" for one-minute candles selected on the top bar.
+
+Please note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.'''
+FIRST = re.compile(r'This market will immediately resolve to "Yes" if any Binance 1 minute candle for Bitcoin \(BTC/USDT\) between (.+?) and (.+?) in the ET timezone has a final "High" price equal to or greater than the price specified in the title\. Otherwise, this market will resolve to "No\."')
+
+@dataclass(frozen=True)
+class EventSpec:
+    kind: str
+    asset: str
+    source: str
+    metric: str
+    start: float
+    end: float  # exclusive end, one minute after the final eligible candle's open
+    threshold: str
+    operator: str = '>='
+    timezone: str = 'America/New_York'
+    rule_version: str = ''
+
+
+def norm(s):
+    return ' '.join(s.split())
+
+def parse_event(m):
+    text = m.get('description','')
+    parts = text.split('\n\n',1)
+    if len(parts)!=2 or norm(parts[1]) != norm(TAIL):
+        return None
+    f = FIRST.fullmatch(parts[0].strip())
+    q = re.fullmatch(r'Will Bitcoin reach \$([\d,]+) by December 31, 2026\?',m.get('question',''))
+    if not f or not q or m.get('resolutionSource') != 'https://www.binance.com/en/trade/BTC_USDT':
+        return None
+    def date(s):
+        return datetime.strptime(s,'%B %d, %Y, %H:%M').replace(tzinfo=ZoneInfo('America/New_York')).timestamp()
+    start = epoch(m['createdAt']) if f[1]=='the creation of this market' else date(f[1])
+    return EventSpec('touch','BTCUSDT','Binance Spot','1m high',start,date(f[2])+60,
+                     str(dec(q[1].replace(',',''))),rule_version=rule_hash(m))
+
+
+def threshold_implies(a, b):
+    x,y=dec(a.threshold),dec(b.threshold)
+    if a.operator not in ('>=','>') or b.operator not in ('>=','>'):
+        return False
+    return x>y or (x==y and (a.operator=='>' or b.operator=='>='))
+
+
+def historical_no_hit(evidence,a,start,end,known_at):
+    # A compact certificate is accepted only after its raw-file hashes were
+    # verified by the historical-data command in this installation.
+    if not evidence or evidence.get('verified_local_raw') is not True or evidence.get('complete') is not True:
+        return False
+    return (evidence.get('asset')==a.asset and evidence.get('source')==a.source and evidence.get('metric')==a.metric
+            and (not a.rule_version or evidence.get('rule_hash_a')==a.rule_version)
+            and evidence.get('start',float('inf'))<=start and evidence.get('end',0)>=end
+            and evidence.get('known_at',float('inf'))<=known_at
+            and dec(evidence['max_high']) < dec(a.threshold)
+            and evidence.get('candle_count',0)>0)
+
+
+def prove(a:EventSpec,b:EventSpec,known_at,history=None):
+    common = (a.kind==b.kind and a.asset==b.asset and a.source==b.source and a.metric==b.metric and threshold_implies(a,b))
+    if not common:
+        return {'status':'rejected','reason':'predicate_source_metric_or_threshold_mismatch',
+                'counterexample':'A touch can be followed by a lower close, instantaneous price, or average; these predicates are distinct.'}
+    if a.kind=='touch':
+        # The interval of A must be contained in B. Starts need not be equal.
+        gaps=[]
+        if a.start < b.start:
+            gaps.append((a.start,min(a.end,b.start)))
+        if a.end>b.end:
+            gaps.append((max(a.start,b.end),a.end))
+        gaps=[g for g in gaps if g[0]<g[1]]
+        if not gaps:
+            return {'status':'proven','reason':'A_observation_interval_subset_of_B_and_higher_threshold','conditional_on_history':False}
+        if all(end<=known_at and historical_no_hit(history,a,start,end,known_at) for start,end in gaps):
+            return {'status':'proven','reason':'all_extra_A_intervals_are_past_and_certified_no_high_touch',
+                    'conditional_on_history':True,'history_id':history.get('id'),'checked_gaps':gaps}
+        return {'status':'needs_evidence','reason':'extra_A_interval_requires_complete_original_exchange_history',
+                'checked_gaps':gaps,'counterexample':'A reaches its threshold only outside B window, while B never reaches its lower threshold. NO(A)+YES(B) pays 0.'}
+    if a.kind in ('instant','close','average'):
+        if (a.start,a.end,a.timezone)==(b.start,b.end,b.timezone):
+            return {'status':'proven','reason':'same_measurement_function_and_higher_threshold'}
+        return {'status':'rejected','reason':'different_measurement_time_or_average_interval'}
+    return {'status':'needs_review','reason':'unknown_event_predicate'}
+
+
+def deterministic_review(a,b,known_at,history=None):
+    base={'a':str(a['id']),'b':str(b['id']),'rule_hash_a':rule_hash(a),'rule_hash_b':rule_hash(b),
+          'direction':'A=>B','reviewer':'deterministic-checker-v1','assumptions':[
+              'Normal binary resolution follows the frozen rules consistently.',
+              'No material external clarification; onchain bulletin-board updates are not ingested.'],
+          'evidence_a':a.get('description',''),'evidence_b':b.get('description','')}
+    if a['id']==b['id']:
+        return {**base,'status':'proven','reason':'same_condition_complement','counterexample_attempt':'The same binary condition cannot be both YES and NO.'}
+    sa,sb=parse_event(a),parse_event(b)
+    if sa and sb:
+        p=prove(sa,sb,known_at,history)
+        return {**base,**p,'event_a':asdict(sa),'event_b':asdict(sb),
+                'counterexample_attempt':p.get('counterexample','Any A witness also satisfies B at the same timestamp and source.')}
+    # Byte-equivalent text is insufficient when a title/date/creation placeholder
+    # changes its meaning. Only explicit, fully grounded duplicate descriptions pass.
+    text=a.get('description','')
+    placeholders = re.search(r'specified|in the title|listed date|creation|this market|following launch',text,re.I)
+    # "This market will resolve" is benign; remove it before placeholder check.
+    cleaned=re.sub(r'This market will (?:immediately )?resolve', '', text, flags=re.I)
+    placeholders=re.search(r'specified|in the title|listed date|creation|following launch',cleaned,re.I)
+    if (text and norm(text)==norm(b.get('description','')) and not placeholders
+        and a.get('resolutionSource')==b.get('resolutionSource') and a.get('endDate')==b.get('endDate')
+        and a.get('fallbackResolutionType')==b.get('fallbackResolutionType')
+        and a.get('resolutionMechanism')==b.get('resolutionMechanism')):
+        return {**base,'status':'proven','reason':'identical_explicit_full_rules_and_resolution_parameters',
+                'counterexample_attempt':'No differing normal binary state under identical grounded predicates.'}
+    return {**base,'status':'needs_review','reason':'outside_supported_exact_rule_templates'}
+
+
+def payoff(q_a,q_b, relation=True):
+    qa,qb=dec(q_a),dec(q_b)
+    return [{'A':a,'B':b,'admissible':not relation or not(a==1 and b==0),
+             'payout':qa*(1-a)+qb*b} for a in (0,1) for b in (0,1)]

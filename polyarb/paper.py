@@ -1,0 +1,133 @@
+"""Sequential IOC paper orders; no remote order submission exists in this module."""
+from __future__ import annotations
+import json
+import time
+from decimal import Decimal
+from .util import Blocked, dec, digest, dumps, utc
+from .markets import rule_hash
+from .pricing import Book, Fee, fresh, sweep
+from .logic import payoff
+
+
+def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
+    if review['status']!='proven' or review['rule_hash_a']!=rule_hash(a) or review['rule_hash_b']!=rule_hash(b):
+        raise Blocked('unproven_or_changed_rules')
+    if dec(q)>dec(cfg['max_unhedged_shares']):
+        raise Blocked('sequential_first_leg_exposure_cap')
+    if not diagnostic and quote['net_floor']<dec(cfg['min_net_profit']):
+        raise Blocked('no_positive_conditional_quote')
+    plan={'run':run,'candidate_id':candidate['id'],'a':str(a['id']),'b':str(b['id']),'quantity':str(q),
+          'rule_hash_a':rule_hash(a),'rule_hash_b':rule_hash(b),'review':review,'quote':quote,
+          'limit_a':quote['a']['fills'][-1]['price'],'limit_b':quote['b']['fills'][-1]['price'],
+          'snapshot_a':ba.snapshot_id,'snapshot_b':bb.snapshot_id,'decision':'diagnostic_negative_edge_paper_only' if diagnostic else 'positive_snapshot_paper_only',
+          'diagnostic':diagnostic,'created_at':utc(),'paper_only':True}
+    plan['id']=digest([run,candidate['id'],str(q),ba.snapshot_id,bb.snapshot_id,diagnostic])
+    return plan
+
+
+def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_second,cfg):
+    account=first_record['origin']+':'+scenario
+    trade_id=digest([plan['id'],scenario])
+    # Rule and fee metadata must have been freshly re-read by the caller.
+    if rule_hash(a)!=plan['rule_hash_a'] or rule_hash(b)!=plan['rule_hash_b']:
+        raise Blocked('rules_changed_before_execution')
+    if scenario not in ('conservative','lenient'):
+        raise Blocked('unknown_paper_scenario')
+    if store.get('control','emergency_stop',False):
+        raise Blocked('emergency_stop')
+    fraction=dec(cfg['conservative_depth_fraction']) if scenario=='conservative' else dec(1)
+    q=dec(plan['quantity']);fa,fb=Fee.market(a),Fee.market(b)
+    if q>dec(cfg['max_unhedged_shares']):
+        raise Blocked('sequential_first_leg_exposure_cap')
+    ba=Book.parse(first_record,a,'no')
+    fresh([ba],now_first,cfg)
+    x=sweep(ba,q,fa,fraction=fraction,limit=dec(plan['limit_a']),partial=True,step=dec(cfg['quantity_step']))
+    y={'filled':dec(0),'unfilled':q,'notional':dec(0),'fees':dec(0),'fills':[],'vwap':None}
+    second_error=None
+    if x['filled']:
+        try:
+            bb=Book.parse(second_record,b,'yes');fresh([bb],now_second,cfg)
+            y=sweep(bb,x['filled'],fb,fraction=fraction,limit=dec(plan['limit_b']),partial=True,step=dec(cfg['quantity_step']))
+        except (Blocked,KeyError,TypeError) as e:
+            second_error=str(e)
+    cash_cost=x['notional']+y['notional']+x['fees']+y['fees']
+    table=payoff(x['filled'],y['filled'])
+    floor=min(r['payout'] for r in table if r['admissible'])
+    exposure=abs(x['filled']-y['filled'])
+    trade={'id':trade_id,'account':account,'plan':plan,'scenario':scenario,'paper_only':True,'origin':first_record['origin'],
+           'at':utc(),'fills_a':x,'fills_b':y,'cash_spent':cash_cost,'paired_shares':min(x['filled'],y['filled']),
+           'unhedged_shares':exposure,'conditional_pending_payout_floor':floor,'realized_pnl':dec(0),
+           'status':'canceled_unfilled' if not x['filled'] and not y['filled'] else 'pending_resolution' if not exposure else 'unhedged_partial',
+           'payoff_table':table,'second_leg_error':second_error,'canceled_remainders':{'a':q-x['filled'],'b':q-y['filled']},
+           'execution_snapshot_a':first_record['snapshot_id'],'execution_snapshot_b':second_record.get('snapshot_id'),
+           'execution_at_a':utc(now_first),'execution_at_b':utc(now_second),'latency_between_legs_seconds':now_second-now_first,
+           'assumptions':{'depth_fraction':fraction,'limit_price_enforced':True,'execution':'sequential IOC; cancel remainder; no invented hedge',
+                          'fee_rounding':'ceil per price level to 0.0001','buffer_is_reserve_not_realized_expense':True},
+           'mark_value':None,'mark_pnl':None,'mark_at':None}
+    with store.connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        existing=db.execute('SELECT body FROM trades WHERE id=?',(trade_id,)).fetchone()
+        if existing:
+            return {**json.loads(existing[0]),'duplicate_ignored':True}
+        row=db.execute('SELECT * FROM accounts WHERE id=?',(account,)).fetchone()
+        cash=dec(row['cash']) if row else dec(cfg['paper_capital'])
+        prior=[json.loads(r[0]) for r in db.execute('SELECT body FROM trades WHERE account=?',(account,))]
+        existing_exposure=sum(dec(t['unhedged_shares']) for t in prior)
+        reserved=sum(dec(t['plan']['quote']['buffer']) for t in prior if t['status'] not in ('settled_demo','canceled_unfilled'))
+        if existing_exposure+exposure>dec(cfg['max_unhedged_shares']):
+            raise Blocked('portfolio_unhedged_limit')
+        if cash_cost+dec(plan['quote']['buffer'])+reserved>cash or cash_cost>dec(cfg['budget_per_trade']):
+            raise Blocked('paper_cash_or_trade_limit')
+        consumed=[]
+        for record,fill in [(first_record,x),(second_record,y)]:
+            if fill['filled']:
+                raw=record['raw']
+                key=digest([account,raw['asset_id'],raw.get('hash') or digest(raw)])
+                if db.execute("SELECT key FROM objects WHERE kind='paper_used_depth' AND key=?",(key,)).fetchone():
+                    raise Blocked('same_book_state_already_consumed_in_this_paper_account')
+                consumed.append(key)
+        if not row:
+            db.execute('INSERT INTO accounts VALUES(?,?,?)',(account,str(cash),str(cash)))
+        db.execute('UPDATE accounts SET cash=? WHERE id=?',(str(cash-cash_cost),account))
+        db.execute('INSERT INTO trades VALUES(?,?,?,?,?)',(trade_id,account,dumps(trade),str(cash_cost),time.time()))
+        for key in consumed:
+            db.execute('INSERT INTO objects VALUES(?,?,?,?)',('paper_used_depth',key,dumps({'trade_id':trade_id}),time.time()))
+    store.event(plan['run'],'paper_execution',{'trade_id':trade_id,'scenario':scenario,'filled_a':x['filled'],'filled_b':y['filled'],'exposure':exposure})
+    return trade
+
+
+def mark(store,trade,a,b,records,now,cfg):
+    if trade['status']=='settled_demo':
+        return trade
+    ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
+    fresh([ba,bb],now,cfg)
+    value=dec(0)
+    for book,key,m in [(ba,'fills_a',a),(bb,'fills_b',b)]:
+        q=dec(trade[key]['filled'])
+        if q:
+            r=sweep(book,q,Fee.market(m),side='sell',partial=True,step=dec(cfg['quantity_step']))
+            value+=r['notional']-r['fees']
+    updated={**trade,'mark_value':value,'mark_pnl':value-dec(trade['cash_spent']),'mark_at':utc(now),
+             'mark_method':'bid-depth liquidation net estimated fees; uncovered depth valued at zero'}
+    with store.connect() as db:
+        db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(updated),trade['id']))
+    return updated
+
+
+def settle_demo(store,trade,a_yes,b_yes):
+    if trade['origin']!='synthetic' or a_yes not in (0,1) or b_yes not in (0,1) or (a_yes==1 and b_yes==0):
+        raise Blocked('only_admissible_synthetic_settlement_allowed')
+    payout=dec(trade['fills_a']['filled'])*(1-a_yes)+dec(trade['fills_b']['filled'])*b_yes
+    with store.connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        row=db.execute('SELECT body FROM trades WHERE id=?',(trade['id'],)).fetchone()
+        current=json.loads(row[0])
+        if current['status']=='settled_demo':
+            return current
+        updated={**current,'status':'settled_demo','settlement':{'A':a_yes,'B':b_yes,'payout':payout,'source':'SYNTHETIC SCENARIO ONLY'},
+                 'realized_pnl':payout-dec(current['cash_spent']),'conditional_pending_payout_floor':dec(0),'unhedged_shares':dec(0),'mark_value':None,'mark_pnl':None}
+        cash=dec(db.execute('SELECT cash FROM accounts WHERE id=?',(trade['account'],)).fetchone()[0])
+        db.execute('UPDATE accounts SET cash=? WHERE id=?',(str(cash+payout),trade['account']))
+        db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(updated),trade['id']))
+    store.event(trade['plan']['run'],'synthetic_settlement',{'trade_id':trade['id'],'payout':payout,'realized_pnl':updated['realized_pnl']})
+    return updated

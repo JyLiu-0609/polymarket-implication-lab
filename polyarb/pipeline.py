@@ -1,0 +1,205 @@
+from __future__ import annotations
+import json
+import time
+import uuid
+from collections import Counter
+from .util import Blocked,ROOT,dec,digest,utc,epoch,atomic_json
+from .markets import MarketClient,token,tradable,rule_hash
+from .audit import Reviewer,discover
+from .logic import deterministic_review
+from .pricing import Book,Fee,size_curve,quote
+from .paper import make_plan,execute,mark,settle_demo
+from .history import verify
+from .demo import DemoClient,DEMO_NOW
+
+
+def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
+    run=('demo-v1-'+digest(cfg)[:12]) if demo else 'live-'+uuid.uuid4().hex[:12]
+    started=time.time();now=DEMO_NOW if demo else started
+    client=DemoClient(store) if demo else MarketClient(http,store,cfg)
+    reviewer=Reviewer(http,store,cfg,allow_live=not demo)
+    store.put('status','scan',{'running':True,'run':run,'stage':'catalog','started_at':utc(),'mode':'demo' if demo else 'live'})
+    store.event(run,'started',{'mode':'SYNTHETIC' if demo else 'LIVE','configuration':cfg})
+    try:
+        catalog=client.catalog(run,force=force)
+        eligible=[];excluded=Counter()
+        for m in catalog['markets']:
+            try:
+                tradable(m,now)
+                if dec(m.get('liquidityNum',m.get('liquidity',0)))<dec(cfg['min_liquidity']):
+                    raise Blocked('below_liquidity_filter')
+                if dec(m.get('volume24hr',0))<dec(cfg['min_volume_24h']):
+                    raise Blocked('below_volume_filter')
+                text=(m.get('question','')+' '+' '.join(e.get('title','') for e in m.get('events',[]))).lower()
+                if cfg['topics'] and not any(t.lower() in text for t in cfg['topics']):
+                    raise Blocked('outside_topic_filter')
+                eligible.append(m)
+            except Blocked as e:
+                excluded[str(e)]+=1
+        markets={str(m['id']):m for m in catalog['markets']}
+        store.put('run_markets',run,markets)
+        candidates,coverage=discover(eligible,cfg)
+        store.event(run,'discovered',{'catalog_count':len(markets),'eligible':len(eligible),'candidates':len(candidates),**coverage})
+        history=None if demo else store.get('history','btc-extra-window')
+        if history:
+            history={**history,'verified_local_raw':verify(store,history)}
+        reviewed=[]
+        for c in candidates:
+            a,b=markets[c['a']],markets[c['b']]
+            review=reviewer.review(a,b,now,history)
+            item={**c,'id':digest([run,c['a'],c['b']])[:16],'question_a':a['question'],'question_b':b['question'],'review':review,
+                  'status':review['status'],'origin':'synthetic' if demo else 'live'}
+            reviewed.append(item)
+        store.event(run,'reviewed',{'counts':dict(Counter(c['review']['status'] for c in reviewed)),'ai':reviewer.status()})
+        store.put('status','scan',{'running':True,'run':run,'stage':'orderbooks','candidates':len(reviewed)})
+        proven=[c for c in reviewed if c['review']['status']=='proven']
+        # Round-robin baseline coverage across daemon runs; always prioritize the
+        # cross-market theorem cases. Persist rotation, including after restart.
+        semantic=[c for c in proven if c['a']!=c['b']]
+        baseline=[c for c in proven if c['a']==c['b']]
+        rotation=store.get('rotation','baseline',0)%max(len(baseline),1)
+        baseline=baseline[rotation:]+baseline[:rotation]
+        semantic_rotation=store.get('rotation','semantic',0)%max(len(semantic),1)
+        semantic=semantic[semantic_rotation:]+semantic[:semantic_rotation]
+        semantic_count=min(len(semantic),max(1,cfg['max_book_pairs']//2))
+        baseline_count=min(len(baseline),cfg['max_book_pairs']-semantic_count)
+        semantic_count=min(len(semantic),cfg['max_book_pairs']-baseline_count)
+        selected=semantic[:semantic_count]+baseline[:baseline_count]
+        store.put('rotation','baseline',rotation+baseline_count)
+        store.put('rotation','semantic',semantic_rotation+semantic_count)
+        quoted=0;book_errors={};profitable=[];records={}
+        # Chunks keep processing time from aging a giant catalog-sized batch.
+        for offset in range(0,len(selected),10):
+            batch=selected[offset:offset+10]
+            ids=[token(markets[c[k]],side) for c in batch for k,side in [('a','no'),('b','yes')]]
+            batch_records,errors=client.books(ids);records.update(batch_records);book_errors.update(errors)
+            sample_now=client.clock if demo else time.time()
+            for c in batch:
+                a,b=markets[c['a']],markets[c['b']]
+                try:
+                    ra,rb=records.get(token(a,'no')),records.get(token(b,'yes'))
+                    if not ra or not rb:
+                        raise Blocked('orderbook_unavailable')
+                    ba,bb=Book.parse(ra,a,'no'),Book.parse(rb,b,'yes')
+                    curve=size_curve(a,b,ba,bb,sample_now,cfg)
+                    c.update(status=curve['decision'],curve=curve,book_ids=[ba.snapshot_id,bb.snapshot_id]);quoted+=1
+                    if curve['decision']=='positive_conditional_quote':
+                        profitable.append(c)
+                except Blocked as e:
+                    c.update(status='quote_blocked',quote_error=str(e))
+                store.event(run,'quoted',{'candidate':c['id'],'status':c['status'],'reason':c.get('quote_error'),
+                                          'net_floor':c.get('curve',{}).get('best',{}).get('net_floor')})
+        selected_ids={c['id'] for c in selected}
+        for c in proven:
+            if c['id'] not in selected_ids:
+                c.update(status='deferred_by_book_budget',quote_error='not_sampled_in_this_round')
+        trades=[];execution_errors=[]
+        if paper:
+            choices=sorted(profitable,key=lambda c:dec(c['curve']['best']['net_floor']),reverse=True)
+            is_diagnostic=False
+            if not choices and diagnostic:
+                choices=sorted([c for c in selected if c.get('curve')],key=lambda c:dec(c['curve']['best']['net_floor']),reverse=True)
+                is_diagnostic=True
+            for c in choices:
+                a,b=markets[c['a']],markets[c['b']]
+                try:
+                    if not demo:
+                        a,b=client.refresh(c['a']),client.refresh(c['b'])
+                        if rule_hash(a)!=c['review']['rule_hash_a'] or rule_hash(b)!=c['review']['rule_hash_b']:
+                            raise Blocked('rules_changed_before_plan')
+                    q=min(dec(c['curve']['best']['quantity']),dec(cfg['max_unhedged_shares']))
+                    ba,bb=[Book.parse(records[token(m,side)],m,side) for m,side in [(a,'no'),(b,'yes')]]
+                    nq=quote(a,b,ba,bb,q,client.clock if demo else time.time(),cfg)
+                    plan=make_plan(run,c,c['review'],q,a,b,ba,bb,nq,cfg,is_diagnostic)
+                    store.put('plan',plan['id'],plan);store.event(run,'planned',{'plan_id':plan['id'],'candidate':c['id'],'diagnostic':is_diagnostic})
+                    # Observe a new first-leg book and then a later second-leg
+                    # book. Limits stay at the original decision snapshot.
+                    first,_=client.books([token(a,'no')]);t1=client.clock if demo else time.time()
+                    if not demo:
+                        time.sleep(cfg['execution_delay_seconds'])
+                    second,_=client.books([token(b,'yes')]);t2=client.clock if demo else time.time()
+                    if token(a,'no') not in first:
+                        raise Blocked('first_execution_book_missing')
+                    rb=second.get(token(b,'yes'),{})
+                    for scenario in ('conservative','lenient'):
+                        trade=execute(store,plan,scenario,a,b,first[token(a,'no')],rb,t1,t2,cfg)
+                        trades.append(trade)
+                    marks,_=client.books([token(a,'no'),token(b,'yes')]);tm=client.clock if demo else time.time()
+                    for i,t in enumerate(trades):
+                        try:
+                            trades[i]=mark(store,t,a,b,[marks[token(a,'no')],marks[token(b,'yes')]],tm,cfg)
+                        except (Blocked,KeyError) as e:
+                            execution_errors.append('valuation:'+str(e))
+                    if demo:
+                        # Settle lenient only. Conservative remains open to show
+                        # bid valuation, paired floor and unequal fills separately.
+                        trades=[settle_demo(store,t,0,0) if t['scenario']=='lenient' else t for t in trades]
+                    break
+                except (Blocked,KeyError) as e:
+                    execution_errors.append(c['id']+':'+str(e))
+        # Revalue pre-existing holdings on every scan, including restarted runs.
+        if not demo:
+            missing_tokens=[]
+            for t in store.trades():
+                if t['status'].startswith('settled'):
+                    continue
+                for key,side in [('a','no'),('b','yes')]:
+                    m=markets.get(t['plan'][key])
+                    if m and token(m,side) not in records:
+                        missing_tokens.append(token(m,side))
+            if missing_tokens:
+                extra,errors=client.books(missing_tokens);records.update(extra);book_errors.update(errors)
+            for t in store.trades():
+                if t['status'].startswith('settled'):
+                    continue
+                try:
+                    a,b=markets[t['plan']['a']],markets[t['plan']['b']]
+                    if rule_hash(a)!=t['plan']['rule_hash_a'] or rule_hash(b)!=t['plan']['rule_hash_b']:
+                        raise Blocked('holding_rules_changed')
+                    pair=[records[token(a,'no')],records[token(b,'yes')]]
+                    mark(store,t,a,b,pair,time.time(),cfg)
+                except (KeyError,Blocked) as e:
+                    execution_errors.append('holding_mark_unavailable:'+str(e))
+                    with store.connect() as db:
+                        from .util import dumps
+                        unknown={**t,'mark_value':None,'mark_pnl':None,'mark_at':None,'mark_error':str(e)}
+                        db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(unknown),t['id']))
+        result={'id':run,'mode':'SYNTHETIC_DEMO' if demo else 'LIVE_PUBLIC_DATA_PAPER_ONLY','started_at':utc(started),'finished_at':utc(),
+                'logical_time':utc(client.clock) if demo else None,'duration_seconds':round(time.time()-started,3),
+                'catalog_count':len(markets),'eligible_count':len(eligible),'excluded':dict(excluded),'coverage':coverage,
+                'scope':catalog['scope'],'catalog_at':catalog['finished_at'],'whole_market_coverage':catalog['whole_market_coverage'],
+                'catalog_errors':catalog['errors'],'candidates':reviewed,'review_counts':dict(Counter(c['review']['status'] for c in reviewed)),
+                'quote_attempts':len(selected),'valid_quotes':quoted,'positive_snapshot_quotes':len(profitable),
+                'quote_reasons':dict(Counter(c.get('quote_error',c['status']) for c in reviewed)),
+                'book_errors':book_errors,'last_book_success':store.get('connection','last_book_success'),
+                'latest_valid_pair_at':utc(max((records[token(markets[c['a']],'no')]['received_at'] for c in selected if c.get('curve')),default=0)) if quoted else None,
+                'ai':reviewer.status(),'trades_this_run':[t['id'] for t in trades],'execution_errors':execution_errors,
+                'live_orders_enabled':False,'config':cfg,
+                'qualification':'Quotes are conditional on correct frozen rules and normal binary settlement. Paper fills are assumptions, never real trades.'}
+        store.put('run',run,result);store.put('latest','run',{'id':run})
+        store.event(run,'finished',{'valid_quotes':quoted,'positive_quotes':len(profitable),'paper_trades':len(trades)})
+        atomic_json(store.directory/'latest.json',result)
+        return result
+    except Exception as e:
+        store.event(run,'failed',{'error':str(e)[:300]})
+        store.put('status','last_failure',{'at':utc(),'run':run,'error':str(e)[:300]})
+        raise
+    finally:
+        store.put('status','scan',{'running':False,'run':run,'finished_at':utc()})
+
+
+def latest(store):
+    pointer=store.get('latest','run')
+    return store.get('run',pointer['id']) if pointer else None
+
+
+def export(store,path):
+    r=latest(store)
+    if not r:
+        raise Blocked('no_run_to_export')
+    bundle={'run':r,'markets':store.get('run_markets',r['id']), 'timeline':store.timeline(r['id']),
+            'trades':store.trades(),'accounts':store.accounts(),
+            'books':{key:store.get('book',key) for c in r['candidates'] for key in c.get('book_ids',[])},
+            'exported_at':utc(),'data_notice':'Public metadata and limited public depth snapshots; not a historical backtest.'}
+    atomic_json(path,bundle)
+    return path

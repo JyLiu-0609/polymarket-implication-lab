@@ -1,0 +1,2 @@
+# No third-party dependency is required for REST, demo, tests, or the web UI.
+# For optional official WebSocket access: pip install -e '.[stream]'

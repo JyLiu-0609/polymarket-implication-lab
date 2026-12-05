@@ -1,0 +1,189 @@
+[
+  {
+    "id": "btc_same_window_150k_to_100k",
+    "relation": "implies",
+    "antecedent_id": "701491",
+    "consequent_id": "701496",
+    "question_a": "Will Bitcoin reach $150,000 by December 31, 2026?",
+    "question_b": "Will Bitcoin reach $100,000 by December 31, 2026?",
+    "verdict": "accepted_for_research",
+    "rule_hash_a": "aec6078947a32c7b1ca1b549f8df1d6d71ff641267368e052c7b3808aa8f9a71",
+    "rule_hash_b": "e2f920e7c7bf3d06d94f8b63da529bd47b0f9e6d61cd45f9efd3c482140b719d",
+    "evidence_a": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"",
+    "evidence_b": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"",
+    "rationale": "两份完整规则一致，均统计 2025-11-24 14:00 至 2026-12-31 23:59 ET 的 Binance BTC/USDT 一分钟 K 线 High；标题只改变门槛。窗口内达到 150,000 必然达到 100,000。",
+    "counterexample_attempt": "尝试构造同窗口 High 达到 150,000 却从未达到 100,000：同一 High 已超过两个门槛，无法构造。异常结算另列压力情景。",
+    "assumptions": [
+      "Both markets settle consistently according to the frozen rules.",
+      "No material external clarification changes the relation.",
+      "Independent unknown/50-50 resolution and unequal fills are separate stress scenarios."
+    ],
+    "risk_flags": [],
+    "reviewer": "ChatGPT analyst review in this session; not an independent second model or human approval",
+    "reviewed_on": "2026-11-09",
+    "clarification_status": "Separate onchain bulletin-board clarifications not fetched; needs refresh before any trading",
+    "scope": "Normal binary resolutions only; analytical hypothesis, never execution authorization"
+  },
+  {
+    "id": "same_resignation_different_titles",
+    "relation": "implies",
+    "antecedent_id": "568117",
+    "consequent_id": "667068",
+    "question_a": "Will Trump resign by December 31, 2026?",
+    "question_b": "Will Trump resign before 2027?",
+    "verdict": "accepted_for_research",
+    "rule_hash_a": "efe1186171f810ca0d8fbb8d9be0c711bf74910b891196bd19342a9275c5fb79",
+    "rule_hash_b": "a383a43a4c9d7dbbfa8d8325dd4dd1e91e5058abb93945f07e8314093ac1c060",
+    "evidence_a": "This market will resolve to \"Yes\" if President of the United States Donald Trump announces he has resigned or will resign the presidency by December 31, 2026, 11:59 PM ET. Otherwise, this market will resolve to \"No.\"",
+    "evidence_b": "This market will resolve to \"Yes\" if President of the United States Donald Trump announces he has resigned or will resign the presidency by December 31, 2026, 11:59 PM ET. Otherwise, this market will resolve to \"No.\"",
+    "rationale": "标题分别写 by December 31, 2026 与 before 2027，但完整结算文本逐字相同，均看 2026-12-31 23:59 ET 前宣布辞职，且不要求实际辞职。可形成等价关系；此记录编译为一个方向。",
+    "counterexample_attempt": "尝试用只宣布而未实际辞职制造分歧：两份规则明确都以宣布为准，因此无法区分。日期、来源、提前判 No 条款亦相同。",
+    "assumptions": [
+      "Both markets settle consistently according to the frozen rules.",
+      "No material external clarification changes the relation.",
+      "Independent unknown/50-50 resolution and unequal fills are separate stress scenarios."
+    ],
+    "risk_flags": [],
+    "reviewer": "ChatGPT analyst review in this session; not an independent second model or human approval",
+    "reviewed_on": "2026-11-09",
+    "clarification_status": "Separate onchain bulletin-board clarifications not fetched; needs refresh before any trading",
+    "scope": "Normal binary resolutions only; analytical hypothesis, never execution authorization"
+  },
+  {
+    "id": "same_resignation_reverse",
+    "relation": "implies",
+    "antecedent_id": "667068",
+    "consequent_id": "568117",
+    "question_a": "Will Trump resign before 2027?",
+    "question_b": "Will Trump resign by December 31, 2026?",
+    "verdict": "accepted_for_research",
+    "rule_hash_a": "a383a43a4c9d7dbbfa8d8325dd4dd1e91e5058abb93945f07e8314093ac1c060",
+    "rule_hash_b": "efe1186171f810ca0d8fbb8d9be0c711bf74910b891196bd19342a9275c5fb79",
+    "evidence_a": "This market will resolve to \"Yes\" if President of the United States Donald Trump announces he has resigned or will resign the presidency by December 31, 2026, 11:59 PM ET. Otherwise, this market will resolve to \"No.\"",
+    "evidence_b": "This market will resolve to \"Yes\" if President of the United States Donald Trump announces he has resigned or will resign the presidency by December 31, 2026, 11:59 PM ET. Otherwise, this market will resolve to \"No.\"",
+    "rationale": "上一对等价关系的反向；两套真实合约拥有相同完整结算规则。",
+    "counterexample_attempt": "同一宣布事件不能在完全相同的结算文字下产生不同正常二元结果。",
+    "assumptions": [
+      "Both markets settle consistently according to the frozen rules.",
+      "No material external clarification changes the relation.",
+      "Independent unknown/50-50 resolution and unequal fills are separate stress scenarios."
+    ],
+    "risk_flags": [],
+    "reviewer": "ChatGPT analyst review in this session; not an independent second model or human approval",
+    "reviewed_on": "2026-11-09",
+    "clarification_status": "Separate onchain bulletin-board clarifications not fetched; needs refresh before any trading",
+    "scope": "Normal binary resolutions only; analytical hypothesis, never execution authorization"
+  },
+  {
+    "id": "puffpaw_100m_to_50m",
+    "relation": "implies",
+    "antecedent_id": "1005344",
+    "consequent_id": "1005343",
+    "question_a": "Puffpaw FDV above $100M one day after launch?",
+    "question_b": "Puffpaw FDV above $50M one day after launch?",
+    "verdict": "accepted_for_research",
+    "rule_hash_a": "ac1869d902f85aca6df42f07d0d129a910a4613b2a019f73a202748e8f27631d",
+    "rule_hash_b": "b7b67c79c63a28c31aa529bf157bc00d9a53ac754a8a9995685cc26a97511a41",
+    "evidence_a": "This market will resolve to \"Yes\" if the Fully Diluted Valuation of Puffpaw's governance token is greater than the value specified in the title 1 day after launch. Otherwise, the market will resolve to \"No.\"",
+    "evidence_b": "This market will resolve to \"Yes\" if the Fully Diluted Valuation of Puffpaw's governance token is greater than the value specified in the title 1 day after launch. Otherwise, the market will resolve to \"No.\"",
+    "rationale": "同一治理代币、同一定义的发行后次日 16:00 ET、相同 FDV 算法、未发行时都判 No；规则文字一致，标题门槛不同。大于 100M 蕴含大于 50M。",
+    "counterexample_attempt": "不发币会令两份都是 No，组合仍付 1；恰好 100M 时高门槛 No、低门槛 Yes，组合付 2，均不破坏包含关系。",
+    "assumptions": [
+      "Both markets settle consistently according to the frozen rules.",
+      "No material external clarification changes the relation.",
+      "Independent unknown/50-50 resolution and unequal fills are separate stress scenarios.",
+      "两份规则的“most liquid price source”必须采用一致解释。"
+    ],
+    "risk_flags": [
+      "dynamic_price_source"
+    ],
+    "reviewer": "ChatGPT analyst review in this session; not an independent second model or human approval",
+    "reviewed_on": "2026-11-09",
+    "clarification_status": "Separate onchain bulletin-board clarifications not fetched; needs refresh before any trading",
+    "scope": "Normal binary resolutions only; analytical hypothesis, never execution authorization"
+  },
+  {
+    "id": "btc_mismatched_start_rejected",
+    "relation": "implies",
+    "antecedent_id": "701496",
+    "consequent_id": "1345531",
+    "question_a": "Will Bitcoin reach $100,000 by December 31, 2026?",
+    "question_b": "Will Bitcoin reach $90,000 by December 31, 2026?",
+    "verdict": "rejected",
+    "rule_hash_a": "e2f920e7c7bf3d06d94f8b63da529bd47b0f9e6d61cd45f9efd3c482140b719d",
+    "rule_hash_b": "84c7c4953644b115367c9159c991bd514cef4ab52b255145467f927ec87a8a40",
+    "evidence_a": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"",
+    "evidence_b": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between the creation of this market and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"",
+    "rationale": "截止时间与 Binance 数据源虽然相同，观察起点不同：100k 合约从 2025-11-24 14:00 ET 开始；90k 合约从其创建时开始，startDate 为 2026-02-06。不能仅凭门槛判断包含。",
+    "counterexample_attempt": "逻辑反例（不是历史价格断言）：BTC 在较早窗口达到 105k，此后在较晚窗口始终低于 90k，则 A=Yes、B=No，所提组合支付 0。",
+    "assumptions": [
+      "Both markets settle consistently according to the frozen rules.",
+      "No material external clarification changes the relation.",
+      "Independent unknown/50-50 resolution and unequal fills are separate stress scenarios."
+    ],
+    "risk_flags": [
+      "different_observation_start",
+      "creation_timestamp_not_settlement_definition"
+    ],
+    "reviewer": "ChatGPT analyst review in this session; not an independent second model or human approval",
+    "reviewed_on": "2026-11-09",
+    "clarification_status": "Separate onchain bulletin-board clarifications not fetched; needs refresh before any trading",
+    "scope": "Normal binary resolutions only; analytical hypothesis, never execution authorization"
+  },
+  {
+    "id": "agreement_does_not_imply_effective_ceasefire",
+    "relation": "implies",
+    "antecedent_id": "2243897",
+    "consequent_id": "2264328",
+    "question_a": "Russia x Ukraine ceasefire agreement by December 31, 2026?",
+    "question_b": "Russia x Ukraine ceasefire by December 31, 2026?",
+    "verdict": "rejected",
+    "rule_hash_a": "701287232443af3f2cefaf229b9f228846e64386581ea27cddcda5ede7483f4d",
+    "rule_hash_b": "3eea4f54a7b6de1c7f3d45b0fae19b1a16b7b592909b0514ae154b61eda84c28",
+    "evidence_a": "This market will resolve to “Yes” if there is a ceasefire agreement between Russia and Ukraine by the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.",
+    "evidence_b": "This market will resolve to \"Yes\" if a ceasefire between Russia and Ukraine goes into effect by 11:59 PM Eastern European Time (EET) on the specified date and remains continuously in effect for at least 10 calendar days. Otherwise, this market will resolve to \"No\".",
+    "rationale": "签署停火协议合约不要求年底前生效；实际停火合约要求年底前按 EET 生效并持续至少 10 个日历日，截止时区也不同。",
+    "counterexample_attempt": "双方在年底前达成合格协议，但约定次年生效，或停火仅维持 7 天：协议 Yes、实际停火 No。",
+    "assumptions": [
+      "Both markets settle consistently according to the frozen rules.",
+      "No material external clarification changes the relation.",
+      "Independent unknown/50-50 resolution and unequal fills are separate stress scenarios."
+    ],
+    "risk_flags": [
+      "different_event_predicate",
+      "minimum_duration",
+      "different_timezones"
+    ],
+    "reviewer": "ChatGPT analyst review in this session; not an independent second model or human approval",
+    "reviewed_on": "2026-11-09",
+    "clarification_status": "Separate onchain bulletin-board clarifications not fetched; needs refresh before any trading",
+    "scope": "Normal binary resolutions only; analytical hypothesis, never execution authorization"
+  },
+  {
+    "id": "anthropic_ipo_deadline_needs_review",
+    "relation": "implies",
+    "antecedent_id": "4319441",
+    "consequent_id": "2413330",
+    "question_a": "Will Anthropic IPO by December 15, 2026?",
+    "question_b": "Will Anthropic IPO by December 31, 2026?",
+    "verdict": "needs_review",
+    "rule_hash_a": "16fa151fdb6f8a1da69accc16f6390e60ca029fcd8fdd285a0a28bb2b0899bde",
+    "rule_hash_b": "dea19439542a69a3c261d253f8b5a0e5de13463fa5585774851898de098f91b0",
+    "evidence_a": "This market will resolve to \"Yes\" if Anthropic shares are listed on a public securities exchange and open for trading by 11:59 PM ET on the listed date. Otherwise, this market will resolve to \"No.\"",
+    "evidence_b": "This market will resolve to \"Yes\" if Anthropic shares are listed on a public securities exchange and open for trading by 11:59 PM ET on the listed date. Otherwise, this market will resolve to \"No.\"",
+    "rationale": "文字和定义一致且早截止通常蕴含晚截止；但公开公司收购会立即判 No 的条款，需要核查 IPO 后收购和两市场先后结算的处理，暂不编译进入报价。",
+    "counterexample_attempt": "需要确定“已 IPO 后又被上市公司收购”是否可能改变较晚到期合约；完整规则未明确优先顺序，保留未决。",
+    "assumptions": [
+      "Both markets settle consistently according to the frozen rules.",
+      "No material external clarification changes the relation.",
+      "Independent unknown/50-50 resolution and unequal fills are separate stress scenarios."
+    ],
+    "risk_flags": [
+      "early_resolution_exception_precedence"
+    ],
+    "reviewer": "ChatGPT analyst review in this session; not an independent second model or human approval",
+    "reviewed_on": "2026-11-09",
+    "clarification_status": "Separate onchain bulletin-board clarifications not fetched; needs refresh before any trading",
+    "scope": "Normal binary resolutions only; analytical hypothesis, never execution authorization"
+  }
+]

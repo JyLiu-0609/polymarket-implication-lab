@@ -1,0 +1,105 @@
+from __future__ import annotations
+import argparse
+import json
+import time
+from contextlib import contextmanager
+from pathlib import Path
+from .util import Blocked,ROOT,load_env,load_config,dumps,utc
+from .store import Store
+from .http import Http
+from .pipeline import scan,latest,export
+
+@contextmanager
+def scan_lock(store):
+    import fcntl
+    with (store.directory/'scan.lock').open('a') as f:
+        try:
+            fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError as e:
+            raise Blocked('another_scan_is_running') from e
+        try:
+            yield
+        finally:
+            fcntl.flock(f,fcntl.LOCK_UN)
+
+
+def run_scan(store,cfg,**kwargs):
+    with scan_lock(store):
+        return scan(store,Http(cfg,store),cfg,**kwargs)
+
+
+def compact(r):
+    fields=['id','mode','duration_seconds','catalog_count','eligible_count','review_counts','quote_attempts','valid_quotes','positive_snapshot_quotes','quote_reasons','trades_this_run','execution_errors','ai']
+    return {k:r[k] for k in fields}
+
+
+def main():
+    load_env()
+    p=argparse.ArgumentParser(description='Auditable Polymarket implication research. Paper only.')
+    p.add_argument('--config',help='JSON overrides for config.json')
+    p.add_argument('--data-dir',default='runtime',help='private local SQLite/evidence directory')
+    sub=p.add_subparsers(dest='command',required=True)
+    sub.add_parser('demo',help='fixed synthetic end-to-end paper cycle')
+    for cmd in ('scan','run'):
+        q=sub.add_parser(cmd)
+        q.add_argument('--paper',action='store_true',help='paper execute positive quotes')
+        q.add_argument('--diagnostic',action='store_true',help='permit one explicitly negative-edge paper cycle when no positive quote exists')
+        q.add_argument('--force',action='store_true',help='refresh catalog despite TTL')
+        if cmd=='run':
+            q.add_argument('--rounds',type=int,default=0,help='0 runs until Ctrl-C')
+            q.add_argument('--interval',type=float,help='seconds between rounds')
+    q=sub.add_parser('serve');q.add_argument('--port',type=int,default=8765)
+    q=sub.add_parser('export');q.add_argument('--out',default='runtime/export.json');q.add_argument('--demo',action='store_true')
+    sub.add_parser('history',help='verify exact BTC extra window using Binance 1m candles')
+    sub.add_parser('status')
+    sub.add_parser('replay-live',help='recalculate published real captures at their saved times; not a live quote')
+    q=sub.add_parser('stop');q.add_argument('--resume',action='store_true',help='clear paper emergency stop')
+    args=p.parse_args();cfg=load_config(args.config)
+    store=Store(Path(args.data_dir)/'demo' if args.command=='demo' or getattr(args,'demo',False) else args.data_dir)
+    try:
+        if args.command=='demo':
+            print(dumps(compact(run_scan(store,cfg,demo=True,paper=True)),indent=2))
+        elif args.command in ('scan','run'):
+            if args.diagnostic and not args.paper:
+                raise Blocked('--diagnostic_requires_--paper')
+            rounds=1 if args.command=='scan' else args.rounds
+            n=0
+            while not rounds or n<rounds:
+                try:
+                    r=run_scan(store,cfg,paper=args.paper,diagnostic=args.diagnostic,force=args.force)
+                    print(dumps(compact(r)),flush=True)
+                except Blocked as e:
+                    print(dumps({'at':utc(),'scan_blocked':str(e),'will_retry':args.command=='run'}),flush=True)
+                    if args.command=='scan':
+                        return 2
+                n+=1
+                if args.command=='run' and (not rounds or n<rounds):
+                    time.sleep(args.interval if args.interval is not None else cfg['scan_interval_seconds'])
+        elif args.command=='serve':
+            from .web import serve
+            serve(args.data_dir,cfg,args.port)
+        elif args.command=='export':
+            print(export(store,args.out))
+        elif args.command=='history':
+            from .history import collect
+            from .markets import MarketClient
+            h=Http(cfg,store);c=MarketClient(h,store,cfg)
+            a,b=c.refresh('701496'),c.refresh('1345531')
+            print(dumps({k:v for k,v in collect(h,store,a,b).items() if k not in ('parts','daily')},indent=2))
+        elif args.command=='replay-live':
+            from .replay import replay
+            print(dumps(replay(),indent=2))
+        elif args.command=='status':
+            print(dumps({'scan':store.get('status','scan'),'latest':compact(latest(store)) if latest(store) else None,
+                         'accounts':store.accounts(),'paper_trades':len(store.trades()),'emergency_stop':store.get('control','emergency_stop',False)},indent=2))
+        elif args.command=='stop':
+            store.put('control','emergency_stop',not args.resume)
+            print('paper emergency stop '+('cleared' if args.resume else 'enabled'))
+    except (Blocked,ValueError) as e:
+        p.exit(2,'Blocked: '+str(e)+'\n')
+    except KeyboardInterrupt:
+        print('\nStopped; SQLite evidence and pagination checkpoints are retained.')
+    return 0
+
+if __name__=='__main__':
+    raise SystemExit(main())

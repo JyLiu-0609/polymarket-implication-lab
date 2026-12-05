@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "polymarket-implication-lab"
+version = "1.0.0"
+description = "Auditable prediction-market implication research and paper trading"
+requires-python = ">=3.11"
+dependencies = []
+license = {text = "MIT"}
+
+[project.scripts]
+polyarb = "polyarb.__main__:main"
+
+[project.optional-dependencies]
+stream = ["websocket-client>=1.9.2,<2", "truststore>=0.10.5,<1"]
+
+[tool.setuptools]
+packages = ["polyarb"]
+
+[tool.setuptools.package-data]
+polyarb = ["static/*", "resources/*"]

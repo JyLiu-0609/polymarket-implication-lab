@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+local/
+runtime/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.DS_Store
+playwright-report/
+build/
+dist/
