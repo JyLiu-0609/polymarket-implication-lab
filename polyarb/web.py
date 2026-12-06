@@ -13,6 +13,7 @@ from .pricing import Book,quote
 
 def serve(directory,cfg,port):
     from .__main__ import run_scan
+    directory_root=directory
     live=Store(directory);demo=Store(Path(directory)/'demo')
     if not latest(demo):
         run_scan(demo,cfg,demo=True,paper=True)
@@ -34,6 +35,12 @@ def serve(directory,cfg,port):
                 raise Blocked('invalid_mode')
             store=demo if mode=='demo' else live
             return store,latest(store),mode
+        def forward_summary(self,mode):
+            directory=Path(directory_root)/'forward'
+            if mode!='live' or not (directory/'cohort.json').exists():
+                return None
+            from .forward import report
+            return report(Store(directory))
         def do_GET(self):
             parsed=urlparse(self.path);q=parse_qs(parsed.query)
             try:
@@ -41,9 +48,11 @@ def serve(directory,cfg,port):
                     store,r,mode=self.context(q)
                     if parsed.path=='/api/state':
                         self.send(200,{'run':r,'mode':mode,'server_now':utc(),'progress':store.get('status','scan'),
-                            'last_failure':store.get('status','last_failure'),'trades':store.trades(),'accounts':store.accounts(),
+                            'forward':self.forward_summary(mode),'last_failure':store.get('status','last_failure'),'trades':store.trades(),'accounts':store.accounts(),
                             'timeline':store.timeline(r['id']) if r else [],'emergency_stop':store.get('control','emergency_stop',False),
                             'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_scan_click_scan_to_refresh'})
+                    elif parsed.path=='/api/forward':
+                        self.send(200,self.forward_summary('live'))
                     elif parsed.path=='/api/detail':
                         if not r:
                             raise Blocked('no_run')

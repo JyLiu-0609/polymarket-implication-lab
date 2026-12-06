@@ -12,6 +12,8 @@ from .logic import payoff
 def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
     if review['status']!='proven' or review['rule_hash_a']!=rule_hash(a) or review['rule_hash_b']!=rule_hash(b):
         raise Blocked('unproven_or_changed_rules')
+    if quote.get('minimum_policy','both_share_and_cash')!='both_share_and_cash':
+        raise Blocked('sensitivity_quote_not_eligible_for_paper')
     if dec(q)>dec(cfg['max_unhedged_shares']):
         raise Blocked('sequential_first_leg_exposure_cap')
     if not diagnostic and quote['net_floor']<dec(cfg['min_net_profit']):

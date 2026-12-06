@@ -67,12 +67,14 @@ async function refresh() {
       !changed &&
       JSON.stringify([
         state.progress,
+        state.forward,
         state.trades,
         state.accounts,
         state.last_failure,
       ]) ===
         JSON.stringify([
           next.progress,
+          next.forward,
           next.trades,
           next.accounts,
           next.last_failure,
@@ -136,6 +138,13 @@ function render() {
     mode === "demo"
       ? "固定演示 · 所有订单簿和成交均为合成数据。11 份历史规则仅作审核案例；演示正收益不能证明真实机会。"
       : "真实公开行情 · 这里显示最近一次保存的扫描，页面每 5 秒读取扫描状态；持续扫描请运行 run 命令。交易仅作模拟。";
+  const f = state.forward;
+  $("#forwardStudy").innerHTML = !f ? "" : `<div class="researchnote"><b>FORWARD STUDY / 固定关系组</b><br>
+    ${esc(f.pairs)} 对关系 · ${esc(f.independent_event_families)} 个事件家族 · ${f.status.responsive ? "运行中" : "未收到近期心跳"} · ${esc(f.stream?.state || "等待连接")}<br>
+    实际连续采样累计 ${n(f.observed_sampling_seconds).toFixed(0)} 秒 · ${esc(f.ticks)} 次采样 · 正收益观察 ${esc(f.positive_observations)} 次 · 模拟交易 ${esc(f.paper_trades)} 笔<br>
+    最新样本 ${esc(fmt(f.latest_sample_at))} · 计划截止 ${esc(fmt(f.status.end_at))}<br>
+    主口径同时约束最小份额及金额；仅份额敏感性正收益 ${esc(f.shares_only_shadow_positive_observations)} 次，不进入模拟交易。
+    <details><summary>逐对结果、阻塞原因与完整记录</summary><pre class="rule">${esc(JSON.stringify(f, null, 2))}</pre></details></div>`;
   const progress = state.progress;
   $("#scan").disabled = mode === "live" && !!progress?.running;
   $("#scan").textContent =

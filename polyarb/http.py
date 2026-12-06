@@ -60,7 +60,7 @@ class Http:
         # Headers go through stdin, so API keys never appear in a process listing.
         def q(s):
             return str(s).replace('\\', '\\\\').replace('"', '\\"').replace('\r', '').replace('\n', '')
-        lines = ['url = "' + q(url) + '"', 'silent', 'show-error', 'max-time = ' + str(self.cfg['request_timeout_seconds']), 'write-out = "\\n%{http_code}"']
+        lines = ['http1.1', 'url = "' + q(url) + '"', 'silent', 'show-error', 'max-time = ' + str(self.cfg['request_timeout_seconds']), 'write-out = "\\n%{http_code}"']
         lines.extend('header = "' + q(k + ': ' + v) + '"' for k,v in h.items())
         if body is not None:
             lines += ['request = "POST"', 'data-binary = "' + q(body.decode()) + '"']

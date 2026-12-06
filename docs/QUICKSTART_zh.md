@@ -77,3 +77,9 @@ python3 -m polyarb stop --resume
 `replay-live` 只重算已保存的真实快照，`demo` 使用合成盘口，两者均不是历史回测。`history` 会下载约 10 万根 Binance 原始一分钟 K 线并验证完整性；网络中断后可重用已缓存段落。公开证书不会被直接视为已验证的本地原始数据。
 
 所有运行状态保存在 `runtime/`，原始压缩包保存在忽略的 `local/`。删除这些目录会丢失本地记录；不必为了升级代码删除它们。交付后的持续自检安排由 Codex 本机执行，不依赖别人的 GitHub 定时任务。
+
+## 固定关系组的跨天研究
+
+安装 streaming 依赖后，依次运行 `python -m polyarb forward prepare` 和 `python -m polyarb forward run --hours 72`；另开终端运行 `python -m polyarb forward status` 查看进度。网页“真实数据”模式也展示持续研究。电脑需要保持开机、联网，休眠和重启空档不会算作有效观测。规则、配置、截止时间固定；重新运行恢复原来的研究，不会悄悄延长截止时间。
+
+当前选择 15 对 BTC 触价包含关系，属于同一个事件家族；审核基于完整规则和数值证明，不需要实时模型 Key。主口径同时检查最小份额与金额，仅份额口径只作敏感性分析，禁止进入模拟交易。详见 [持续研究说明](FORWARD_STUDY.md)。
