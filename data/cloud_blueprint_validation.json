@@ -1,0 +1,11 @@
+{
+  "validated_at": "2026-12-06T05:58:24.572340+00:00",
+  "schema_url": "https://render.com/schema/render.yaml.json",
+  "schema_sha256": "cd87c5fb74d74772a590c0c540acf9d5d80f541c676d945b876bed61e92a25dc",
+  "blueprint_sha256": "8d0a9e2156214b65f7718fe8b4ee148761da8be60d3fe54d474acd2271b8b88d",
+  "validator": "jsonschema 4.26.0 / Draft202012Validator",
+  "result": "valid",
+  "provisioned": false,
+  "cloud_url": null,
+  "note": "Schema validation and local component checks do not prove a successful cloud deployment."
+}

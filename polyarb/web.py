@@ -1,5 +1,8 @@
 from __future__ import annotations
 import json
+import base64
+import hmac
+import os
 import threading
 import time
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
@@ -11,9 +14,14 @@ from .pipeline import latest
 from .pricing import Book,quote
 
 
-def serve(directory,cfg,port):
+def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
     from .__main__ import run_scan
     directory_root=directory
+    password=os.environ.get('DASHBOARD_PASSWORD','')
+    username=os.environ.get('DASHBOARD_USER','lab')
+    if host not in ('127.0.0.1','localhost','::1') and not password:
+        raise Blocked('external_dashboard_requires_DASHBOARD_PASSWORD')
+    expected_auth='Basic '+base64.b64encode((username+':'+password).encode()).decode() if password else None
     live=Store(directory);demo=Store(Path(directory)/'demo')
     if not latest(demo):
         run_scan(demo,cfg,demo=True,paper=True)
@@ -27,6 +35,15 @@ def serve(directory,cfg,port):
             self.send_header('X-Content-Type-Options','nosniff')
             self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'")
             self.end_headers();self.wfile.write(body)
+        def authenticate(self):
+            if expected_auth is None or hmac.compare_digest(self.headers.get('Authorization','').encode(),expected_auth.encode()):
+                return True
+            self.send_response(401)
+            self.send_header('WWW-Authenticate','Basic realm="Implication Lab", charset="UTF-8"')
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Content-Length','0')
+            self.end_headers()
+            return False
         def log_message(self,fmt,*args):
             pass
         def context(self,query):
@@ -36,13 +53,25 @@ def serve(directory,cfg,port):
             store=demo if mode=='demo' else live
             return store,latest(store),mode
         def forward_summary(self,mode):
-            directory=Path(directory_root)/'forward'
+            from .cloud import active_directory
+            directory=active_directory(Path(directory_root))
             if mode!='live' or not (directory/'cohort.json').exists():
                 return None
             from .forward import report
             return report(Store(directory))
+        def deployment_info(self):
+            result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,'authenticated':bool(expected_auth)}
+            path=Path(directory_root)/'cloud_status.json'
+            if path.exists():
+                value=json.loads(path.read_text())
+                result.update(collector_state=value.get('state'),error=value.get('error'))
+            return result
         def do_GET(self):
             parsed=urlparse(self.path);q=parse_qs(parsed.query)
+            if parsed.path=='/healthz':
+                self.send(200,{'service':'implication-lab','status':'up','paper_only':True});return
+            if not self.authenticate():
+                return
             try:
                 if parsed.path.startswith('/api/'):
                     store,r,mode=self.context(q)
@@ -50,9 +79,16 @@ def serve(directory,cfg,port):
                         self.send(200,{'run':r,'mode':mode,'server_now':utc(),'progress':store.get('status','scan'),
                             'forward':self.forward_summary(mode),'last_failure':store.get('status','last_failure'),'trades':store.trades(),'accounts':store.accounts(),
                             'timeline':store.timeline(r['id']) if r else [],'emergency_stop':store.get('control','emergency_stop',False),
+                            'deployment':self.deployment_info(),
                             'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_scan_click_scan_to_refresh'})
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/forward/detail':
+                        from .cloud import active_directory
+                        from .forward import inspect
+                        fs=Store(active_directory(Path(directory_root)))
+                        tick=int(q['tick'][0]) if q.get('tick') else None
+                        self.send(200,inspect(fs,q.get('pair',[''])[0],tick))
                     elif parsed.path=='/api/detail':
                         if not r:
                             raise Blocked('no_run')
@@ -104,6 +140,10 @@ def serve(directory,cfg,port):
             except (Blocked,ValueError,KeyError,StopIteration,TypeError) as e:
                 self.send(422,{'error':str(e) or 'invalid_request'})
         def do_POST(self):
+            if not self.authenticate():
+                return
+            if read_only:
+                self.send(403,{'error':'dashboard_is_read_only'});return
             # Localhost only plus explicit non-simple header and same-origin
             # check prevent arbitrary websites from triggering scans or changes.
             expected=f'http://127.0.0.1:{port}'
@@ -135,8 +175,8 @@ def serve(directory,cfg,port):
                     self.send(404,{'error':'not_found'})
             except (ValueError,Blocked) as e:
                 self.send(422,{'error':str(e)})
-    server=ThreadingHTTPServer(('127.0.0.1',port),Handler)
-    print(f'Implication Lab: http://127.0.0.1:{port} — localhost, paper trading only',flush=True)
+    server=ThreadingHTTPServer((host,port),Handler)
+    print(f'Implication Lab: http://{host}:{port} — paper trading only',flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

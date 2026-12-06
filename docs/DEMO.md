@@ -1,6 +1,6 @@
 # Five-minute reproducible walkthrough
 
-Run `python3 -m polyarb demo`, then `python3 -m polyarb serve`. No credentials, network, or real funds are needed. The dashboard starts in **fixed synthetic replay** mode.
+Run `python3 -m polyarb demo`, then `python3 -m polyarb serve`. No credentials, network, or real funds are needed. The dashboard starts in the real-data overview. Click **演示数据** to enter the fixed synthetic teaching replay, then open **扫描与审核档案** to inspect candidate evidence.
 
 1. **Opportunity ledger:** select the synthetic BTC 150k ⇒ 100k case. Read both complete rules; the observation interval of A is contained in B. The displayed 80-share ideal snapshot is a sizing calculation, while sequential execution is capped at 20 shares.
 2. **Position calculator:** enter 20 shares. The frozen quote spends $18.095, reserves $0.12, and has a conditional net floor of $1.785. Expand the ask fills, per-leg fees, timestamps and four-state payment table.
