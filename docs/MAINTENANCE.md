@@ -17,3 +17,14 @@ Next useful experiments, in order:
 5. With a user-configured model endpoint, measure AI's incremental valid relationships and executable net profit against deterministic retrieval. No such advantage has been demonstrated yet.
 
 Do not interpret more scans, more model calls, a larger synthetic gain or a looser timestamp limit as success. Favor fewer correct, reproducible relationships and measured paired-fill completion.
+
+
+## 2026-12-06 daily check — quote timestamp provenance
+
+- Baseline worktree was clean at `b73faff`; no user edits were overwritten. All 42 offline regressions and three saved real-capture cost replays passed before changes.
+- One real-data paper-only scan (`live-b402e6995222`) completed at 2026-12-06T11:27:56.641218+08:00, running 35.239 seconds. It used a 900-market catalog budget plus explicit seeds: 906 total records, 161 eligible, 40 pair checks, 12 valid same-condition observations, zero positive quotes. No cross-market pair passed the full checks and no new paper trade was generated. Both account cash balances/reserves were unchanged. Model calls were zero; no live model credential is configured. Raw observations and logs remain in ignored `local/maintenance/20261206/` and `runtime/`.
+- This scan used the delivered code before the correction below. Its latest valid-pair timestamp agrees with its immutable snapshot evidence. The delivery's seven-round benchmark and public historical captures were not regenerated or silently overwritten.
+- Found and reproduced a distinct provenance bug: later batches can refresh a token already used in a valid quote; the run summary then read the shared token cache and displayed the newer time. The fixed demo reproduced a reported 16:00:01.500 UTC against quoted snapshots actually received at 16:00:00.500 UTC. Costs and execution freshness checks already used the right books; the defect affected the summary timestamp.
+- Freeze the two-leg receipt time when the quote is accepted and derive `latest_valid_pair_at` from those frozen quote records. A regression compares it directly with both immutable book IDs. The new assertion failed on the delivered code and passes after the fix. All 42 regressions, JavaScript syntax, saved-cost replay and localhost API smoke checks pass.
+- Final dark-interface visual QA remains outstanding: an isolated synthetic preview started, but the in-app browser initialization timed out before visual state was returned. The preview was stopped; no screenshot or responsive visual verification is claimed.
+- Next: review the draft timestamp-provenance PR, and visually check desktop/narrow layouts when browser initialization is available. Do not relax quote freshness or minimum-order assumptions based on today's zero-opportunity sample.
