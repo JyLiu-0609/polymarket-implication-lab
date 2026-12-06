@@ -20,7 +20,8 @@ chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applicatio
 if not Path(chrome).is_file():
     raise SystemExit('Install Chrome for this optional isolated frontend check.')
 import websocket
-with tempfile.TemporaryDirectory(prefix='polyarb-ui-') as temporary:
+# Chrome's crash reporter may briefly retain the disposable profile after exit.
+with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True) as temporary:
     tmp=Path(temporary);server=None;browser=None;ws=None;errors=[];seq=0
     try:
         url=args.url
@@ -103,9 +104,17 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-') as temporary:
         assert not errors,errors
         print('PASS: real-data default, source labels, navigation, relation proof, preserved expanded evidence, accounts, demo archive, timeline, mobile width, and no JS exceptions.')
     finally:
-        if ws:ws.close()
+        if ws:
+            try:
+                command('Browser.close')
+            except (websocket.WebSocketException,OSError):
+                pass
+            ws.close()
+        if browser:
+            try:browser.wait(timeout=5)
+            except subprocess.TimeoutExpired:pass
         for process in (browser,server):
             if process:
-                process.terminate()
+                if process.poll() is None:process.terminate()
                 try:process.wait(timeout=8)
                 except subprocess.TimeoutExpired:process.kill();process.wait(timeout=5)
