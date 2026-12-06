@@ -1,0 +1,120 @@
+"""Isolated headless-Chrome project test; never opens a user's browser profile.
+Optional: --url http://127.0.0.1:8765 --screenshots local/ui-check
+Without --url, starts an empty local lab and checks live/teaching modes offline.
+"""
+import argparse
+import base64
+import json
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+root=Path(__file__).resolve().parent.parent
+p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots');args=p.parse_args()
+chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+if not Path(chrome).is_file():
+    raise SystemExit('Install Chrome for this optional isolated frontend check.')
+import websocket
+# Chrome's crash reporter may briefly retain the disposable profile after exit.
+with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True) as temporary:
+    tmp=Path(temporary);server=None;browser=None;ws=None;errors=[];seq=0
+    try:
+        url=args.url
+        if not url:
+            with socket.socket() as sock:
+                sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+            server=subprocess.Popen([sys.executable,'-m','polyarb','--data-dir',str(tmp/'data'),'serve','--port',str(port)],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            url=f'http://127.0.0.1:{port}'
+        browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--no-default-browser-check',
+            '--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+str(tmp/'chrome'),url],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        active=tmp/'chrome'/'DevToolsActivePort'
+        for _ in range(100):
+            if active.exists():break
+            if browser.poll() is not None:raise RuntimeError('isolated Chrome exited')
+            time.sleep(.1)
+        dev_port=active.read_text().splitlines()[0]
+        tabs=json.load(urllib.request.urlopen(f'http://127.0.0.1:{dev_port}/json/list'))
+        target=next(t for t in tabs if t['type']=='page')
+        ws=websocket.create_connection(target['webSocketDebuggerUrl'],timeout=10,suppress_origin=True)
+        def command(method,params=None):
+            global seq
+            seq+=1;identifier=seq;ws.send(json.dumps({'id':identifier,'method':method,'params':params or {}}))
+            while True:
+                r=json.loads(ws.recv())
+                if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
+                if r.get('id')==identifier:
+                    if r.get('error'):raise RuntimeError(r['error'])
+                    return r.get('result',{})
+        def evaluate(code):
+            r=command('Runtime.evaluate',{'expression':code,'returnByValue':True,'awaitPromise':True})
+            if r.get('exceptionDetails'):raise AssertionError(r['exceptionDetails'])
+            return r.get('result',{}).get('value')
+        def until(code):
+            for _ in range(100):
+                if evaluate(code):return
+                time.sleep(.1)
+            raise AssertionError('UI wait failed: '+code)
+        def screenshot(name):
+            if args.screenshots:
+                out=Path(args.screenshots);out.mkdir(parents=True,exist_ok=True)
+                data=command('Page.captureScreenshot',{'format':'png','captureBeyondViewport':True})['data']
+                (out/(name+'.png')).write_bytes(base64.b64decode(data))
+        command('Runtime.enable');command('Page.enable')
+        command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
+        command('Page.navigate',{'url':url})
+        until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision h2')")
+        assert evaluate('mode')=='live'
+        assert '演示' not in evaluate("document.querySelector('#notice').textContent")
+        screenshot('dashboard-desktop')
+        has_forward=evaluate('!!state.forward')
+        evaluate("document.querySelector('[data-tab=relations]').click()")
+        if has_forward:
+            assert evaluate("document.querySelectorAll('[data-pair]').length")==evaluate('state.forward.pairs')
+            evaluate("document.querySelector('[data-pair]').click()")
+            until('pairDetail !== null')
+            assert '完整规则' in evaluate("document.querySelector('#pairDetail').textContent")
+            evaluate("document.querySelector('#pairDetail details').open=true")
+            evaluate('refresh()')
+            assert evaluate("document.querySelector('#pairDetail details').open")
+            screenshot('relation-evidence')
+        evaluate("document.querySelector('[data-tab=portfolio]').click()")
+        assert evaluate("document.querySelectorAll('.account').length")==2
+        evaluate("document.querySelector('#demoMode').click()")
+        until("mode === 'demo' && state?.mode === 'demo'")
+        assert '合成' in evaluate("document.querySelector('#notice').textContent")
+        evaluate("document.querySelector('[data-tab=research]').click()")
+        until("document.querySelectorAll('[data-id]').length > 0")
+        evaluate("document.querySelector('[data-id]').click()")
+        until('detail !== null')
+        assert evaluate("!!document.querySelector('[data-archive]')")
+        evaluate("document.querySelector('[data-archive=timeline]').click()")
+        assert evaluate("document.querySelectorAll('.timeline-item').length > 0")
+        evaluate("document.querySelector('#liveMode').click()")
+        until("mode === 'live' && state?.mode === 'live'")
+        evaluate("document.querySelector('[data-tab=overview]').click()")
+        command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+        time.sleep(.2)
+        assert evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'Mobile page overflows horizontally'
+        screenshot('dashboard-mobile')
+        assert not errors,errors
+        print('PASS: real-data default, source labels, navigation, relation proof, preserved expanded evidence, accounts, demo archive, timeline, mobile width, and no JS exceptions.')
+    finally:
+        if ws:
+            try:
+                command('Browser.close')
+            except (websocket.WebSocketException,OSError):
+                pass
+            ws.close()
+        if browser:
+            try:browser.wait(timeout=5)
+            except subprocess.TimeoutExpired:pass
+        for process in (browser,server):
+            if process:
+                if process.poll() is None:process.terminate()
+                try:process.wait(timeout=8)
+                except subprocess.TimeoutExpired:process.kill();process.wait(timeout=5)

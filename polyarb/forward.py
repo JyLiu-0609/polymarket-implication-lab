@@ -211,7 +211,10 @@ def report(store):
     running=status.get('running',False) and time.time()-epoch(status.get('heartbeat_at',0))<30
     trades=store.trades()
     result={'schema':1,'origin':'live_public_forward_paper','as_of':utc(),'status':{**status,'responsive':running},
-        'cohort_id':cohort.get('id'),'pairs':len(cohort.get('pairs',[])),'independent_event_families':cohort.get('independent_event_families'),
+        'cohort_id':cohort.get('id'),'latest_tick':latest,'market_count':len(cohort.get('markets',{})),
+        'relations':[{k:c.get(k) for k in ('id','a','b','threshold_a','threshold_b','family')} for c in cohort.get('pairs',[])],
+        'paper_initial_capital':store.get('forward','schedule',{}).get('config',{}).get('paper_capital'),
+        'valid_observations':sum(r['valid'] for r in by_pair),'pairs':len(cohort.get('pairs',[])),'independent_event_families':cohort.get('independent_event_families'),
         'ticks':ticks[0],'first_sample_at':utc(ticks[1]) if ticks[1] else None,'latest_sample_at':utc(ticks[2]) if ticks[2] else None,
         'wall_span_seconds':ticks[2]-ticks[1] if ticks[1] else 0,'observed_sampling_seconds':ticks[3],
         'coverage_note':'Covered time sums only adjacent ticks in the same process session, within twice the configured interval, while connected. Sleep/restart gaps excluded; valid pairs reported separately.',

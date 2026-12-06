@@ -1,6 +1,9 @@
 "use strict";
-let mode = "demo",
-  tab = "opportunities",
+let mode = "live",
+  tab = "overview",
+  archiveTab = "opportunities",
+  pairSelected = null,
+  pairDetail = null,
   state = null,
   selected = null,
   detail = null,
@@ -62,12 +65,17 @@ async function refresh() {
   try {
     const next = await api("/api/state?mode=" + mode);
     const changed = state?.run?.id !== next.run?.id;
+    if (state?.forward?.cohort_id !== next.forward?.cohort_id) {
+      pairSelected = null;
+      pairDetail = null;
+    }
     const unchanged =
       state &&
       !changed &&
       JSON.stringify([
         state.progress,
         state.forward,
+        state.deployment,
         state.trades,
         state.accounts,
         state.last_failure,
@@ -75,6 +83,7 @@ async function refresh() {
         JSON.stringify([
           next.progress,
           next.forward,
+          next.deployment,
           next.trades,
           next.accounts,
           next.last_failure,
@@ -86,7 +95,7 @@ async function refresh() {
       detail = null;
     }
     render();
-    if (!selected && tab === "opportunities") {
+    if (!selected && tab === "research" && archiveTab === "opportunities") {
       const best = rows()[0];
       if (best) await choose(best.id);
     }
@@ -98,7 +107,7 @@ async function refresh() {
 }
 function rows() {
   const all = state?.run?.candidates || [];
-  const rejected = tab === "rejected";
+  const rejected = archiveTab === "rejected";
   return all
     .filter((c) =>
       rejected
@@ -130,72 +139,150 @@ function rows() {
     );
 }
 function render() {
-  const r = state.run;
+  if (!state) return;
+  const opened = new Set(
+    [...document.querySelectorAll("#workspace details[open]")].map(
+      (x) => x.querySelector("summary")?.textContent,
+    ),
+  );
+  const focused = document.activeElement?.matches("input")
+    ? {
+        id: document.activeElement.id,
+        value: document.activeElement.value,
+        start: document.activeElement.selectionStart,
+        end: document.activeElement.selectionEnd,
+      }
+    : null;
+  const r = state.run,
+    f = state.forward;
   $("#demoMode").classList.toggle("active", mode === "demo");
   $("#liveMode").classList.toggle("active", mode === "live");
   $("#notice").className = "notice" + (mode === "live" ? " live" : "");
   $("#notice").textContent =
     mode === "demo"
-      ? "固定演示 · 所有订单簿和成交均为合成数据。11 份历史规则仅作审核案例；演示正收益不能证明真实机会。"
-      : "真实公开行情 · 这里显示最近一次保存的扫描，页面每 5 秒读取扫描状态；持续扫描请运行 run 命令。交易仅作模拟。";
-  const f = state.forward;
-  $("#forwardStudy").innerHTML = !f ? "" : `<div class="researchnote"><b>FORWARD STUDY / 固定关系组</b><br>
-    ${esc(f.pairs)} 对关系 · ${esc(f.independent_event_families)} 个事件家族 · ${f.status.responsive ? "运行中" : "未收到近期心跳"} · ${esc(f.stream?.state || "等待连接")}<br>
-    实际连续采样累计 ${n(f.observed_sampling_seconds).toFixed(0)} 秒 · ${esc(f.ticks)} 次采样 · 正收益观察 ${esc(f.positive_observations)} 次 · 模拟交易 ${esc(f.paper_trades)} 笔<br>
-    最新样本 ${esc(fmt(f.latest_sample_at))} · 计划截止 ${esc(fmt(f.status.end_at))}<br>
-    主口径同时约束最小份额及金额；仅份额敏感性正收益 ${esc(f.shares_only_shadow_positive_observations)} 次，不进入模拟交易。
-    <details><summary>逐对结果、阻塞原因与完整记录</summary><pre class="rule">${esc(JSON.stringify(f, null, 2))}</pre></details></div>`;
-  const progress = state.progress;
-  $("#scan").disabled = mode === "live" && !!progress?.running;
-  $("#scan").textContent =
-    progress?.running && mode === "live"
-      ? "扫描中 · " + (progress.stage || "processing")
-      : "扫描真实市场";
+      ? "演示模式：行情与成交均为合成数据，用来解释流程；演示盈利不是实际研究成果。"
+      : "真实公开行情，仅模拟交易。所有结论都受规则、新鲜度、交易成本与实际成交条件约束。";
+  const status = runningStatus(f);
   $("#connection").innerHTML =
-    `<span><i class="dot"></i>${mode === "demo" ? "FIXED REPLAY" : "PUBLIC API / SAVED SCAN"}</span><span>最近扫描 ${esc(fmt(r?.finished_at))}</span><span>有效双腿采样 ${esc(fmt(r?.latest_valid_pair_at))}</span><span>AI ${esc(r?.ai?.configured ? (r.ai.last_success ? "已成功连接" : "已配置，尚待成功调用") : "未接入 · 历史审核回放")}</span>${state.last_failure ? `<span class="negative">错误 ${esc(state.last_failure.error)}</span>` : ""}`;
-  const metrics = [
-    [
-      "扫描覆盖",
-      r?.catalog_count ?? "—",
-      `${r?.eligible_count ?? 0} 份符合配置 · ${r?.whole_market_coverage ? "已遍历当前目录" : "有界样本，非全市场"}`,
-    ],
-    [
-      "候选审核",
-      r?.candidates?.length ?? "—",
-      `${r?.review_counts?.proven ?? 0} 条可证明 · 方向分别计数`,
-    ],
-    [
-      "有效双腿报价",
-      r?.valid_quotes ?? "—",
-      `${r?.quote_attempts ?? 0} 组尝试 · 新鲜度与深度校验`,
-    ],
-    [
-      "正收益快照",
-      r?.positive_snapshot_quotes ?? "—",
-      mode === "demo" ? "SYNTHETIC / 仅演示" : "扣除逐腿费用与成本缓冲",
-    ],
-  ];
-  $("#metrics").innerHTML = metrics
+    `<span class="statusline ${status.tone}"><i class="dot"></i>${esc(mode === "demo" ? "固定演示" : status.label)}</span><span>${mode === "demo" ? "合成快照" : state.deployment?.location === "cloud" ? "云端采集" : "本机采集 · 关机 / 休眠会暂停"}</span><span>最新采样 ${esc(fmt(f?.latest_sample_at || r?.latest_valid_pair_at))}</span>${state.deployment?.error ? `<span class="negative">云端状态：${esc(state.deployment.collector_state === "storage_limit" ? "已达存储上限，采集暂停" : "采集器恢复中")}</span>` : ""}`;
+  $("#scan").hidden = !!state.deployment?.read_only;
+  $("#scan").disabled = !!state.progress?.running;
+  $("#scan").textContent = state.progress?.running
+    ? "市场扫描中…"
+    : "扫描更多市场";
+  const source = portfolioSource(),
+    conservative = source.trades.filter((t) => t.scenario === "conservative");
+  const realized = conservative.reduce((a, t) => a + n(t.realized_pnl), 0);
+  const stats =
+    mode === "live" && f
+      ? [
+          [
+            "监测关系",
+            `${f.pairs} 对`,
+            `${f.market_count} 份合约 · ${f.independent_event_families} 类事件，关系相互依赖`,
+          ],
+          [
+            "通过报价检查",
+            `${f.valid_observations} 次`,
+            `累计 ${f.ticks * f.pairs} 次关系检查，重复样本单独计数`,
+          ],
+          [
+            "正收益报价",
+            `${f.positive_observations} 次`,
+            "已扣费用与缓冲，仍需验证双腿成交",
+          ],
+          [
+            "已实现模拟收益",
+            money(realized),
+            "保守情景 · 等待结算的支付额另列",
+          ],
+        ]
+      : [
+          [
+            "目录合约",
+            r?.catalog_count ?? "—",
+            mode === "demo" ? "历史规则案例 + 合成合约" : "最近一次单次扫描",
+          ],
+          ["通过报价检查", r?.valid_quotes ?? 0, "完整深度、费用和时间检查"],
+          [
+            "正收益报价",
+            r?.positive_snapshot_quotes ?? 0,
+            mode === "demo"
+              ? "合成机会，仅用于教学"
+              : "保存的扫描结果，不是当前报价",
+          ],
+          [
+            "已实现模拟收益",
+            money(realized),
+            mode === "demo"
+              ? "合成结算 · 保守情景"
+              : "历史扫描账户，与持续研究分开",
+          ],
+        ];
+  $("#metrics").innerHTML = stats
     .map(
       (m) =>
-        `<div class="metric"><label>${m[0]}</label><strong>${esc(m[1])}</strong><small>${esc(m[2])}</small></div>`,
+        `<div class="metric"><label>${esc(m[0])}</label><strong>${esc(m[1])}</strong><small>${esc(m[2])}</small></div>`,
     )
     .join("");
+  renderDecision(f);
   document
     .querySelectorAll("nav button")
     .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  if (!r) {
-    $("#workspace").innerHTML =
-      '<div class="panel empty">尚无真实扫描。点击“扫描真实市场”，或运行 python3 -m polyarb scan --paper。</div>';
-    return;
+  if (tab === "overview") renderOverview();
+  else if (tab === "relations") renderRelations();
+  else if (tab === "portfolio") renderPortfolio();
+  else {
+    if (!r) {
+      $("#workspace").innerHTML = emptyPanel(
+        "还没有单次扫描档案",
+        "持续研究正在另一条独立流程中进行；点击“监测中的关系”查看它的结果。",
+      );
+      return;
+    }
+    if (archiveTab === "timeline") renderTimeline();
+    else renderCandidates();
+    $("#workspace").insertAdjacentHTML(
+      "afterbegin",
+      `<div class="archive-nav" aria-label="扫描档案分类">${[
+        ["opportunities", "候选与审核"],
+        ["rejected", "拒绝与待核实"],
+        ["timeline", "扫描过程"],
+      ]
+        .map(
+          ([key, label]) =>
+            `<button data-archive="${key}" class="${archiveTab === key ? "active" : ""}">${label}</button>`,
+        )
+        .join(
+          "",
+        )}</div><p class="muted smallcopy">以下是最近一次单次扫描档案，与固定关系组的持续研究分别记账。</p>`,
+    );
+    document.querySelectorAll("[data-archive]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          archiveTab = b.dataset.archive;
+          selected = null;
+          detail = null;
+          render();
+        }),
+    );
   }
-  if (tab === "portfolio") renderPortfolio();
-  else if (tab === "timeline") renderTimeline();
-  else renderCandidates();
+  document.querySelectorAll("#workspace details").forEach((x) => {
+    if (opened.has(x.querySelector("summary")?.textContent)) x.open = true;
+  });
+  if (focused?.id) {
+    const el = document.getElementById(focused.id);
+    if (el) {
+      el.value = focused.value;
+      el.focus({ preventScroll: true });
+      if (el.type !== "number" && focused.start != null)
+        el.setSelectionRange(focused.start, focused.end);
+    }
+  }
 }
 function renderCandidates() {
   const rs = rows(),
-    reject = tab === "rejected";
+    reject = archiveTab === "rejected";
   $("#workspace").innerHTML =
     `<div class="sectionhead"><h2>${reject ? "拒绝与待核实 / 保留误杀线索" : "机会账本 / 每一个数字都有来源"}</h2><div class="filters"><input id="search" aria-label="筛选候选" placeholder="搜索合约或状态" value="${esc(filter)}"><small>${rs.length} RECORDS</small></div></div><div class="panel tablewrap"><table><thead><tr><th>RELATION / NO(A) + YES(B)</th><th>状态</th><th>每腿份数</th><th>资金＋缓冲</th><th>条件净收益</th></tr></thead><tbody>${
       rs
@@ -226,7 +313,7 @@ async function choose(id) {
   try {
     detail = await api(`/api/detail?mode=${mode}&id=${encodeURIComponent(id)}`);
     selected = id;
-    renderCandidates();
+    render();
   } catch (e) {
     toast(e.message);
   }
@@ -249,7 +336,7 @@ function renderDetail() {
     r = c.review,
     q = c.curve?.best,
     model = r.model_answer || r.legacy_review;
-  target.innerHTML = `<div class="panel"><div class="detailhead"><div><small>CASE ${esc(c.id)} / ${esc(c.retrieval)}</small><h3>${c.a === c.b ? "同一合约：YES + NO" : "A ⇒ B：NO(A) + YES(B)"}</h3></div>${pill(c.status)}</div><div class="detailgrid"><div class="detailcell"><h4>规则与逻辑证据</h4><div class="label">VERDICT / ${esc(r.reviewer)}</div><p>${esc(r.reason)}</p><div class="label">反例尝试</div><p>${esc(r.counterexample_attempt || r.counterexample || model?.counterexample_attempt || model?.counterexample_attempt || "仍需完整规则审核")}</p><div class="label">前提与未决事项</div><p>${esc((r.assumptions || []).join(" "))}</p>${model ? `<details><summary>${r.replay ? "历史 AI 审核回放（不是实时调用）" : "实时模型结构化输出"}</summary><pre class="rule">${esc(JSON.stringify(model, null, 2))}</pre></details>` : ""}${[
+  target.innerHTML = `<div class="panel"><div class="detailhead"><div><small>CASE ${esc(c.id)} / ${esc(c.retrieval)}</small><h3>${c.a === c.b ? "同一合约：YES + NO" : "A ⇒ B：NO(A) + YES(B)"}</h3></div>${pill(c.status)}</div><div class="detailgrid"><div class="detailcell"><h4>规则与逻辑证据</h4><div class="label">VERDICT / ${esc(r.reviewer)}</div><p>${esc(reasonText(r.reason)[0])}</p><div class="label">反例尝试</div><p>${esc(r.counterexample_attempt || r.counterexample || model?.counterexample_attempt || model?.counterexample_attempt || "仍需完整规则审核")}</p><div class="label">前提与未决事项</div><p>${esc((r.assumptions || []).join(" "))}</p>${model ? `<details><summary>${r.replay ? "历史 AI 审核回放（不是实时调用）" : "实时模型结构化输出"}</summary><pre class="rule">${esc(JSON.stringify(model, null, 2))}</pre></details>` : ""}${[
     ["A", detail.a],
     ["B", detail.b],
   ]
@@ -273,34 +360,10 @@ function renderDetail() {
       }
     };
 }
-function renderPortfolio() {
-  const trades = state.trades || [];
-  $("#workspace").innerHTML =
-    `<div class="sectionhead"><h2>模拟账户 / 成交假设分开记账</h2>${mode === "live" ? `<button id="stop" class="stop">${state.emergency_stop ? "恢复模拟执行" : "紧急停止模拟执行"}</button>` : "<small>NO REAL FUNDS / 两个独立假设账户</small>"}</div><div class="accountgrid">${state.accounts
-      .map((a) => {
-        const ts = trades.filter((t) => t.account === a.id),
-          pending = ts.filter((t) => t.status !== "settled_demo"),
-          realized = ts.reduce((s, t) => s + n(t.realized_pnl), 0),
-          locked = pending.reduce((s, t) => s + n(t.cash_spent), 0);
-        return `<div class="panel account"><h3>${a.id.endsWith("conservative") ? "保守成交 / 50% 可见深度" : "宽松成交 / 100% 可见深度"} <span class="pill">${esc(a.id)}</span></h3><div class="numbers"><div><small>可用现金</small><strong>${money(a.available_cash ?? a.cash)}</strong></div><div><small>未结算资金占用</small><strong>${money(locked)}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(realized)}</strong></div><div><small>待结算条件最低支付</small><strong>${money(pending.reduce((s, t) => s + n(t.conditional_pending_payout_floor), 0))}</strong></div></div></div>`;
-      })
-      .join(
-        "",
-      )}</div><div class="researchnote">保守假设仅允许成交采样时可见深度的 50%；宽松假设允许 100%。两者都使用更新后的盘口、原始限价与逐腿延迟。未成交部分按 IOC 取消，未配对份额保留敞口。成本缓冲是预留，不记作实际支出。估值用可卖出的买盘深度，缺少新鲜数据时保持未知。</div><div class="panel tablewrap"><table><thead><tr><th>模拟订单 / 证据</th><th>两腿成交</th><th>成本</th><th>未配对份额</th><th>已实现</th><th>估值变化</th><th>状态</th></tr></thead><tbody>${trades.map((t) => `<tr><td><details><summary>${esc(t.scenario)} / ${esc(t.id.slice(0, 10))}</summary><pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details><details><summary>核查原始执行行情</summary><p><a target="_blank" rel="noopener" href="/api/evidence?mode=${mode}&kind=book&id=${encodeURIComponent(t.execution_snapshot_a)}">第一腿采样</a> · <a target="_blank" rel="noopener" href="/api/evidence?mode=${mode}&kind=book&id=${encodeURIComponent(t.execution_snapshot_b)}">第二腿采样</a></p></details></td><td class="mono">${esc(t.fills_a.filled)} / ${esc(t.fills_b.filled)}</td><td>${money(t.cash_spent)}</td><td>${esc(t.unhedged_shares)}</td><td>${money(t.realized_pnl)}</td><td>${money(t.mark_pnl)}</td><td>${esc(t.status)}</td></tr>`).join("") || '<tr><td colspan="7" class="empty">暂无成交。无正收益组合时自动模拟器不会买入；诊断成交需 CLI 显式 --diagnostic。</td></tr>'}</tbody></table></div>`;
-  if ($("#stop"))
-    $("#stop").onclick = async () => {
-      await api("/api/stop", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Lab-Action": "1" },
-        body: JSON.stringify({ enabled: !state.emergency_stop }),
-      });
-      refresh();
-    };
-}
 function renderTimeline() {
   const r = state.run;
   $("#workspace").innerHTML =
-    `<div class="sectionhead"><h2>完整记录 / 从发现到结果</h2><small>${esc(r.id)}</small></div><div class="researchnote">本轮实际运行 ${esc(r.duration_seconds)} 秒 · ${r.catalog_count} 份目录合约 · ${r.quote_attempts} 组盘口校验。${mode === "demo" ? "演示使用固定逻辑时钟；墙上时间只记录程序运行。" : "这是短时前瞻采样，没有历史订单簿回测或长期绩效推断。"}</div><div class="panel">${state.timeline.map((e) => `<div class="timeline-item"><span class="mono">${esc(new Date(e.at * 1000).toLocaleTimeString("zh-CN", { hour12: false }))}</span><b>${esc(e.stage)}</b><pre>${esc(JSON.stringify(e.body, null, 2))}</pre></div>`).join("")}</div><details><summary>执行错误 / 保留所有阻塞原因</summary><pre class="rule">${esc(JSON.stringify(r.execution_errors, null, 2))}</pre></details>`;
+    `<div class="sectionhead"><h2>完整记录 / 从发现到结果</h2><small>${esc(r.id)}</small></div><div class="researchnote">本轮实际运行 ${esc(r.duration_seconds)} 秒 · ${r.catalog_count} 份目录合约 · ${r.quote_attempts} 组盘口校验。${mode === "demo" ? "演示使用固定逻辑时钟；墙上时间只记录程序运行。" : "这是短时前瞻采样，没有历史订单簿回测或长期绩效推断。"}</div><div class="panel">${state.timeline.map((e) => `<div class="timeline-item"><span class="mono">${esc(new Date(e.at * 1000).toLocaleTimeString("zh-CN", { hour12: false }))}</span><b>${esc(e.stage)}</b><details><summary>查看此步骤证据</summary><pre>${esc(JSON.stringify(e.body, null, 2))}</pre></details></div>`).join("")}</div><details><summary>执行错误 / 保留所有阻塞原因</summary><pre class="rule">${esc(JSON.stringify(r.execution_errors, null, 2))}</pre></details>`;
 }
 document.querySelectorAll("nav button").forEach(
   (b) =>
@@ -308,8 +371,7 @@ document.querySelectorAll("nav button").forEach(
       tab = b.dataset.tab;
       filter = "";
       render();
-      if ((tab === "opportunities" || tab === "rejected") && rows().length)
-        choose(rows()[0].id);
+      if (tab === "research" && rows().length) choose(rows()[0].id);
     }),
 );
 $("#demoMode").onclick = () => {
@@ -345,7 +407,11 @@ $("#scan").onclick = async () => {
 };
 $("#export").onclick = async () => {
   try {
-    const x = await api("/api/export?mode=" + mode);
+    const x = await api(
+      mode === "live" && state.forward && tab !== "research"
+        ? "/api/forward"
+        : "/api/export?mode=" + mode,
+    );
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(x, null, 2)], { type: "application/json" }),
     );
@@ -360,3 +426,234 @@ $("#export").onclick = async () => {
 };
 refresh();
 setInterval(refresh, 5000);
+
+function duration(seconds) {
+  const x = Math.max(0, Math.floor(n(seconds)));
+  if (x >= 86400)
+    return `${Math.floor(x / 86400)} 天 ${Math.floor((x % 86400) / 3600)} 小时`;
+  if (x >= 3600)
+    return `${Math.floor(x / 3600)} 小时 ${Math.floor((x % 3600) / 60)} 分`;
+  return `${Math.floor(x / 60)} 分 ${x % 60} 秒`;
+}
+function runningStatus(f) {
+  if (!f) return { label: "尚未启动持续研究", tone: "muted" };
+  const end = f.status?.end_at;
+  if (end && Date.parse(end) <= Date.now() && !f.status?.running)
+    return { label: "本期研究已结束", tone: "muted" };
+  if (!f.status?.responsive)
+    return { label: "采集已暂停或心跳中断", tone: "negative" };
+  if (f.stream?.state !== "connected")
+    return { label: "正在连接行情", tone: "warning" };
+  return { label: "正在采集行情", tone: "positive" };
+}
+function reasonText(reason) {
+  const s = String(reason || "");
+  if (s.includes("pinned_rules") || s.includes("rules_changed"))
+    return ["规则变化，暂停复核", "规则或澄清已变化，旧证明不能继续用于报价。"];
+  if (s.includes("stale_market_metadata"))
+    return ["合约信息待刷新", "规则、费用或交易约束超过允许的更新时间。"];
+  if (s.includes("stale_book"))
+    return ["盘口太旧", "盘口最后更新时间超过 30 秒，暂不能作为可成交证据。"];
+  if (s.includes("asynchronous_books"))
+    return [
+      "两腿不同步",
+      "两个盘口的更新时间相差超过 2 秒，无法当作同时可成交。",
+    ];
+  if (s.includes("below_minimum_cash") && s.includes("over_budget"))
+    return [
+      "最小订单与预算冲突",
+      "满足便宜一腿的最低金额后，整组成本可能超过单笔预算。",
+    ];
+  if (s.includes("below_minimum_cash"))
+    return ["未满足最低订单金额", "现有规模无法满足两腿各自的最低金额要求。"];
+  if (s.includes("below_minimum_shares"))
+    return ["未满足最低份额", "至少一腿的份额小于该合约允许的最小订单。"];
+  if (s.includes("waiting_for_full") || s.includes("book_missing"))
+    return ["等待完整盘口", "连接建立或恢复后，需要收到完整快照才开始计算。"];
+  if (s.includes("empty_ask") || s.includes("insufficient_ask"))
+    return ["卖盘深度不足", "没有足够的实际卖盘供两腿同量买入。"];
+  if (s.includes("over_budget"))
+    return ["超过单笔预算", "这笔组合的资金占用超过预设上限。"];
+  if (s.includes("request_latency"))
+    return ["取样延迟过高", "请求耗时超过限制，行情可能已经变化。"];
+  if (s.includes("no_positive"))
+    return [
+      "报价有效，但成本不划算",
+      "扣除费用与缓冲后，组合没有正的条件净收益。",
+    ];
+  if (s.includes("A_observation_interval_subset"))
+    return [
+      "高门槛事件包含在低门槛事件中",
+      "同一价格来源、价格定义和有效观察区间内，高门槛触及会同时满足低门槛。",
+    ];
+  if (!s) return ["尚无计算结果", "等待规则和盘口证据。"];
+  return ["其他校验未通过", "展开原始证据可查看具体原因。"];
+}
+function emptyPanel(title, text) {
+  return `<div class="panel empty"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
+}
+function portfolioSource() {
+  return mode === "live" && state?.forward
+    ? {
+        trades: state.forward.trades || [],
+        accounts: state.forward.accounts || [],
+        forward: true,
+      }
+    : {
+        trades: state?.trades || [],
+        accounts: state?.accounts || [],
+        forward: false,
+      };
+}
+function renderDecision(f) {
+  let title,
+    text,
+    tone = "neutral",
+    kicker = "研究结论";
+  if (mode === "demo") {
+    kicker = "教学演示 / 合成数据";
+    title = "先看懂流程，再判断有没有收益。";
+    text =
+      "示例展示“发现关系 → 计算成本 → 两腿模拟成交”。其中一条腿可能只成交一部分，理论支付保证也会随之改变。";
+  } else if (f) {
+    if (f.positive_observations > 0) {
+      title = `记录到 ${f.positive_observations} 次正收益报价。`;
+      text =
+        "这是采样时点的条件报价，还需要双腿成功成交与一致结算；不能据此认定已经赚钱。";
+      tone = "positive";
+    } else if (f.valid_observations > 0) {
+      title = "有效报价中，暂未发现正收益组合。";
+      text =
+        "已有报价通过完整检查，但费用和缓冲后的成本仍不划算。系统继续观察，不会为了产生交易而买入。";
+    } else {
+      title = "还没有报价通过全部检查。";
+      text =
+        "目前不能确认可执行的套利。先解决盘口时效、同步和最小订单限制；这与证明“市场没有机会”是两回事。";
+    }
+    if (!f.status?.responsive)
+      text =
+        "采集当前没有近期心跳；下面展示的是已保存的研究记录。恢复采集后，新的有效样本才会继续增加。";
+  } else {
+    title = "还没有持续研究记录。";
+    text =
+      "这里会先回答：是否在运行、报价能否成交、是否真的盈利。你也可以切换到演示数据，了解完整流程。";
+  }
+  $("#decision").innerHTML =
+    `<div class="decision-card ${tone}"><div><span class="eyebrow">${kicker}</span><h2>${esc(title)}</h2><p>${esc(text)}</p></div><div class="decision-mark" aria-hidden="true">∴</div></div>`;
+}
+function renderOverview() {
+  const f = state.forward,
+    r = state.run,
+    source = portfolioSource();
+  if (mode === "live" && f) {
+    const counts = f.counts
+      .filter((c) => c.status !== "valid")
+      .sort((a, b) => b.count - a.count);
+    const total = counts.reduce((a, c) => a + c.count, 0),
+      top = counts[0];
+    const lastValid = f.latest_rows.filter((x) => x.status === "valid").length;
+    $("#workspace").innerHTML =
+      `<div class="overview-grid"><section class="panel padded"><div class="sectionhead"><h2>为什么还不能交易？</h2><span class="muted smallcopy">累计受阻 ${total} 次</span></div><p class="smallcopy muted">一次检查只记录一个主要拦截原因，以下是历史检查次数。</p><div class="reason-list">${
+        counts
+          .slice(0, 5)
+          .map((c) => {
+            const [title, desc] = reasonText(c.reason);
+            return `<div class="reason-item"><div><b>${esc(title)}</b><span class="mono">${c.count} 次 · ${Math.round((c.count / Math.max(total, 1)) * 100)}%</span></div><progress max="${Math.max(total, 1)}" value="${c.count}" aria-label="${esc(title)}"></progress><p>${esc(desc)}</p></div>`;
+          })
+          .join("") || '<div class="empty">还没有受阻记录，等待采样。</div>'
+      }</div></section><section class="panel padded"><div class="sectionhead"><h2>这次研究积累了多少证据？</h2></div><div class="coverage-number">${duration(f.observed_sampling_seconds)}</div><p class="muted smallcopy">累计连接观测时间 · 中断与休眠空档不计入</p><dl class="fact-list"><div><dt>首个样本</dt><dd>${esc(fmt(f.first_sample_at))}</dd></div><div><dt>最近样本</dt><dd>${esc(fmt(f.latest_sample_at))}</dd></div><div><dt>每轮间隔</dt><dd>${esc(f.sampling_interval_seconds || "—")} 秒</dd></div><div><dt>最新一轮有效报价</dt><dd>${lastValid} / ${f.pairs} 对</dd></div><div><dt>本期截止</dt><dd>${esc(fmt(f.status.end_at))}</dd></div></dl><div class="callout">${esc(state.deployment?.location === "cloud" ? "此页面由云端服务提供。实际采集状态以心跳和样本时间为准。" : "当前在你的电脑运行。关机或休眠会中断；云端迁移完成前仍需保持电脑运行。")}</div></section></div><section class="panel padded next-step"><span class="smallcaps">下一步关注</span><h3>${esc(top ? reasonText(top.reason)[0] : "积累有效报价")}</h3><p>先提升有效报价覆盖，再比较保守与宽松情景的双腿成交。15 对关系属于同一个 BTC 事件家族，不能当成 15 个独立盈利样本。</p><button id="goRelations" class="primary">查看 ${f.pairs} 对关系 →</button></section><details class="advanced"><summary>最小订单假设与 AI 接入状态</summary><p>主结果同时检查 CLOB 最低份额与 Gamma 最低金额。仅份额敏感性分析记录过 ${f.shares_only_shadow_positive_observations} 次正收益报价，但禁止进入模拟交易；金额最低的实际接受条件仍待核实。</p><p>当前关系使用完整规则和数值证明，不依赖实时模型。还没有证明 AI 带来了额外可执行收益。</p></details>`;
+    $("#goRelations").onclick = () => {
+      tab = "relations";
+      render();
+    };
+  } else {
+    const trades = source.trades;
+    $("#workspace").innerHTML =
+      `<div class="overview-grid"><section class="panel padded"><h2>${mode === "demo" ? "一个容易理解的例子" : "如何开始看懂研究结果"}</h2><div class="lesson"><p><b>A：</b>BTC 在截止前触及 15 万美元。</p><p><b>B：</b>BTC 在同一来源和有效时间内触及 10 万美元。</p><p>如果 A 成立，B 也一定成立。因此，同量买入“NO(A)”和“YES(B)”，在规则一致的正常二元结算下，每对最低支付 1 美元。</p><p class="callout">只有买入两腿的实际总成本（含费用和缓冲）低于 1 美元，而且两腿都能成交，才可能形成套利。</p></div><button id="goExplanation" class="textbutton">查看三种结算情况 →</button></section><section class="panel padded"><h2>${mode === "demo" ? "演示里发生了什么？" : "从哪里看真实结果？"}</h2>${mode === "demo" ? `<p>演示生成 ${trades.length} 笔独立情景模拟记录。宽松情景完成配对并作合成结算，保守情景留下未配对份额。</p><p>这些结果解释程序行为，不能作为真实市场盈利证据。</p><button id="goPortfolio" class="primary">看看模拟账户 →</button>` : "<p>云端或本机采集启动后，这里会展示真实的研究进度。单次扫描历史可以在“扫描与审核档案”中查看。</p><p>没有真实行情记录时，不会借用演示数据填充研究结果。</p>"}</section></div>`;
+    $("#goExplanation").onclick = showExplanation;
+    if ($("#goPortfolio"))
+      $("#goPortfolio").onclick = () => {
+        tab = "portfolio";
+        render();
+      };
+  }
+}
+function renderRelations() {
+  const f = state.forward;
+  if (!f || mode !== "live") {
+    $("#workspace").innerHTML = emptyPanel(
+      "这是固定真实关系组的监测页",
+      "切换到真实行情后查看；演示案例可在扫描与审核档案中检查。",
+    );
+    return;
+  }
+  const by = new Map(f.latest_rows.map((r) => [r.pair, r])),
+    stats = new Map(f.per_pair.map((r) => [r.pair, r]));
+  $("#workspace").innerHTML =
+    `<div class="sectionhead"><h2>${f.pairs} 对已审核的包含关系</h2><small>最新采样 ${esc(fmt(f.latest_sample_at))}</small></div><p class="muted smallcopy">同一 Binance BTC/USDT 一分钟最高价规则；观察区间满足包含关系。点击一行查看完整规则与盘口依据。</p><div class="panel tablewrap relation-table"><table><thead><tr><th>如果高门槛触及 → 低门槛也触及</th><th>最新检查</th><th>有效 / 累计检查</th><th>此轮条件净收益</th></tr></thead><tbody>${f.relations
+      .map((c) => {
+        const row = by.get(c.id),
+          stat = stats.get(c.id);
+        const valid = row?.status === "valid";
+        return `<tr class="clickable ${pairSelected === c.id ? "selected" : ""}" data-pair="${esc(c.id)}" tabindex="0"><td><b>$${n(c.threshold_a).toLocaleString()} → $${n(c.threshold_b).toLocaleString()}</b><span class="subquestion">买入高门槛 NO + 低门槛 YES</span></td><td><span class="pill ${valid ? "green" : "amber"}">${esc(valid ? (row.decision === "positive_conditional_quote" ? "采样时点有正收益" : "有效，但无正收益") : reasonText(row?.reason)[0])}</span></td><td class="mono">${stat?.valid || 0} / ${stat?.observations || 0}</td><td>${valid ? money(row.best.net_floor) : '<span class="muted">尚不能计算</span>'}</td></tr>`;
+      })
+      .join("")}</tbody></table></div><div id="pairDetail"></div>`;
+  document.querySelectorAll("[data-pair]").forEach((el) => {
+    const open = () => choosePair(el.dataset.pair);
+    el.onclick = open;
+    el.onkeydown = (e) => {
+      if (e.key === "Enter") open();
+    };
+  });
+  if (pairDetail && pairSelected) renderPairDetail();
+}
+async function choosePair(id) {
+  try {
+    pairDetail = await api(
+      `/api/forward/detail?pair=${encodeURIComponent(id)}`,
+    );
+    pairSelected = id;
+    renderRelations();
+  } catch (e) {
+    toast("证据暂不可读：" + e.message);
+  }
+}
+function renderPairDetail() {
+  const x = pairDetail,
+    c = x.relationship,
+    o = x.observation,
+    q = o.best;
+  const [reason, description] = reasonText(o.reason || o.decision);
+  $("#pairDetail").innerHTML =
+    `<div class="panel"><div class="detailhead"><div><small>单个样本的核查 · ${esc(fmt(o.at))}</small><h3>$${n(c.threshold_a).toLocaleString()} ⇒ $${n(c.threshold_b).toLocaleString()}</h3></div><span class="pill">${esc(o.status === "valid" ? "报价检查通过" : reason)}</span></div><div class="detailgrid"><div class="detailcell"><h4>为什么这条关系成立？</h4><p>如果同一个 Binance BTC/USDT 一分钟价格最高值达到 $${n(c.threshold_a).toLocaleString()}，它也达到 $${n(c.threshold_b).toLocaleString()}。程序同时核查 A 的观察区间包含在 B 的区间内。</p><p class="muted smallcopy">该结论以冻结规则、一致正常二元结算、没有尚未收录的实质澄清为前提。</p><details><summary>查看两份完整规则</summary>${["a", "b"].map((k) => `<h4>${k.toUpperCase()} · ${esc(x.frozen_markets[k].question)}</h4><pre class="rule">${esc(x.frozen_markets[k].description)}</pre>`).join("")}</details></div><div class="detailcell"><h4>为什么现在${q ? "能计算报价" : "不能生成交易计划"}？</h4>${q ? `<p>每腿 ${esc(q.quantity)} 份，总资金（含缓冲）${money(q.capital)}；条件净收益 ${money(q.net_floor)}。</p><p>这是保存采样时点的报价，不是当前可成交承诺。</p>` : `<p><b>${esc(reason)}</b></p><p>${esc(description)}</p><p>报价检查未通过，因此净收益与可成交规模保持未知。</p>`}<details><summary>查看最小订单与采样时间</summary><div class="fact-list">${["a", "b"].map((k) => `<p>${k.toUpperCase()} 腿：最低 ${esc(x.books[k]?.raw.min_order_size || "未知")} 份；Gamma 最低金额 ${money(x.frozen_markets[k].orderMinSize)}<br>交易所更新 ${esc(fmt(o.evidence?.["exchange_" + k]))}<br>本地收到 ${esc(fmt(o.evidence?.["received_" + k]))}</p>`).join("")}</div></details></div></div><details class="advanced padded"><summary>原始证据（高级核查）</summary><pre class="rule">${esc(JSON.stringify(x, null, 2))}</pre></details></div>`;
+}
+function renderPortfolio() {
+  const source = portfolioSource(),
+    trades = source.trades;
+  const scenarios = [
+    ["conservative", "保守情景", "只允许使用可见深度的 50%"],
+    ["lenient", "宽松情景", "允许使用可见深度的 100%"],
+  ];
+  $("#workspace").innerHTML =
+    `<div class="sectionhead"><h2>${source.forward ? "持续研究的模拟账户" : "单次扫描 / 演示模拟账户"}</h2><span class="pill">两个情景分别记账</span></div><div class="accountgrid">${scenarios
+      .map(([key, label, desc]) => {
+        const a = source.accounts.find((a) => a.id.endsWith(key)),
+          ts = trades.filter((t) => t.scenario === key),
+          pending = ts.filter(
+            (t) => !["settled_demo", "canceled_unfilled"].includes(t.status),
+          );
+        return `<section class="panel account"><h3>${label}</h3><p class="muted smallcopy">${desc} · ${ts.length} 笔模拟记录</p><div class="numbers"><div><small>可用模拟资金</small><strong>${a ? money(a.available_cash) : source.forward && state.forward.paper_initial_capital ? money(state.forward.paper_initial_capital) : "尚未建账"}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(ts.reduce((a, t) => a + n(t.realized_pnl), 0))}</strong></div><div><small>未结算资金占用</small><strong>${money(pending.reduce((a, t) => a + n(t.cash_spent), 0))}</strong></div><div><small>未配对份额</small><strong>${pending.reduce((a, t) => a + n(t.unhedged_shares), 0)} 份</strong></div></div><p class="smallcopy muted">${!a ? "显示预设初始资金；尚未因成交创建账户。" : "待结算支付和估值不会记成已实现利润。"}</p></section>`;
+      })
+      .join(
+        "",
+      )}</div><div class="callout">没有符合条件的正收益报价时，模拟器不会强行交易。部分成交后，两腿未配对的份额仍承担价格风险；两个情景的收益不能相加当成一个组合。</div>${trades.length ? `<div class="panel tablewrap"><table><thead><tr><th>成交情景</th><th>A / B 成交份额</th><th>买入成本</th><th>待结算最低支付</th><th>已实现</th><th>状态与证据</th></tr></thead><tbody>${trades.map((t) => `<tr><td>${t.scenario === "conservative" ? "保守" : "宽松"}</td><td>${esc(t.fills_a.filled)} / ${esc(t.fills_b.filled)}</td><td>${money(t.cash_spent)}</td><td>${money(t.conditional_pending_payout_floor)}</td><td>${money(t.realized_pnl)}</td><td><details><summary>${esc({ pending_resolution: "等待结算", unhedged_partial: "部分成交，存在敞口", canceled_unfilled: "未成交，已取消", settled_demo: "演示已结算" }[t.status] || t.status)}</summary><p>最近估值 ${money(t.mark_pnl)} · ${esc(fmt(t.mark_at))}</p><pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details></td></tr>`).join("")}</tbody></table></div>` : emptyPanel("还没有生成模拟成交", "这是正常的研究结果：先通过规则和可成交报价检查，才会尝试模拟交易。")}`;
+}
+function showExplanation() {
+  $("#workspace").innerHTML =
+    `<section class="panel padded lesson"><span class="eyebrow">一分钟理解策略</span><h2>为什么是 NO(A) + YES(B)？</h2><p>假设 A 是“触及 15 万美元”，B 是“触及 10 万美元”。同一来源、符合包含关系的观察时间内，A 发生必然意味着 B 发生。</p><table><thead><tr><th>A 发生？</th><th>B 发生？</th><th>NO(A) + YES(B) 每对支付</th></tr></thead><tbody><tr><td>否</td><td>否</td><td>$1 + $0 = $1</td></tr><tr><td>否</td><td>是</td><td>$1 + $1 = $2</td></tr><tr><td>是</td><td>是</td><td>$0 + $1 = $1</td></tr></tbody></table><p class="callout">如果出现“A 是、B 否”，支付会是 $0。这就是为什么必须先严格证明包含关系，不能用“两个事件通常相关”代替。</p><p>理论上每对最低支付 $1，不代表一定盈利。买入总成本必须足够低，两腿必须都能按计划成交，还要满足费用、最小订单、数据时效和结算前提。</p><button id="backOverview" class="primary">回到研究总览</button></section>`;
+  $("#backOverview").onclick = () => {
+    tab = "overview";
+    render();
+  };
+}
+$("#explain").onclick = showExplanation;

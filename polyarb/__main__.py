@@ -55,7 +55,7 @@ def main():
     f.add_parser('status');f.add_parser('stop')
     q=f.add_parser('replay');q.add_argument('--capture',default=str(ROOT/'data'/'forward_validation_capture.json'))
     q=f.add_parser('inspect');q.add_argument('--pair',required=True);q.add_argument('--tick',type=int)
-    q=sub.add_parser('serve');q.add_argument('--port',type=int,default=8765)
+    q=sub.add_parser('serve');q.add_argument('--port',type=int,default=8765);q.add_argument('--host',default='127.0.0.1');q.add_argument('--read-only',action='store_true')
     q=sub.add_parser('export');q.add_argument('--out',default='runtime/export.json');q.add_argument('--demo',action='store_true')
     sub.add_parser('history',help='verify exact BTC extra window using Binance 1m candles')
     sub.add_parser('status')
@@ -100,7 +100,7 @@ def main():
                     time.sleep(args.interval if args.interval is not None else cfg['scan_interval_seconds'])
         elif args.command=='serve':
             from .web import serve
-            serve(args.data_dir,cfg,args.port)
+            serve(args.data_dir,cfg,args.port,args.host,args.read_only)
         elif args.command=='export':
             print(export(store,args.out))
         elif args.command=='history':

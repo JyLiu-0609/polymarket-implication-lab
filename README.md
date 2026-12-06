@@ -2,7 +2,7 @@
 
 **Evidence before edge.** An auditable Polymarket research workbench: prove a relationship, price actual ask depth, then stress it with sequential paper orders.
 
-[中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md)
+[中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md) · [Cloud deployment](docs/CLOUD_DEPLOYMENT.md) · [看板阅读指南](docs/DASHBOARD_zh.md)
 
 This is research software, with real public market data and **paper trading only**. It contains no wallet integration, signing keys, or live-order endpoint. No executable positive-profit portfolio has been verified in the delivery sample. Unavailable or stale data is reported as a coverage limitation, never as proof that no opportunities exist.
 
@@ -15,7 +15,7 @@ python3 -m polyarb demo
 python3 -m polyarb serve
 ```
 
-Open [localhost:8765](http://127.0.0.1:8765). The default view is a clearly labeled fixed synthetic replay. Switch to real data to inspect the most recent scan or start a new one. A clone starts without private runtime data; run a scan to populate that view.
+Open [localhost:8765](http://127.0.0.1:8765). The default view is the real-data research overview: the current conclusion, quote blockers and evidence coverage. A fresh clone shows an honest empty state. Switch to **演示数据** for the synthetic teaching example; continuous studies and archived scans have separate views and accounts.
 
 ```bash
 # One bounded real-data scan. Only positive quotes may enter paper execution.
@@ -53,6 +53,14 @@ python -m polyarb scan --paper
 ## Fixed 15-pair forward study
 
 After installing `.[stream]`, run `python -m polyarb forward prepare`, then `python -m polyarb forward run --hours 72`. Inspect `python -m polyarb forward status` or the dashboard's real-data view. This uses one persistent reconciled stream, a frozen BTC relationship cohort, clarification checks, raw event tapes, separate primary/shares-only sensitivity results, and separate paper accounts. It requires an awake local machine. See [setup, assumptions and evidence inspection](docs/FORWARD_STUDY.md). No multi-day performance is claimed before that time has actually elapsed.
+
+## Running without your laptop
+
+A paid always-on cloud instance can run the collector and read-only dashboard independently of the laptop. The repository includes a single-service Render blueprint, generated dashboard login, persistent storage and process supervision. **Cloud provisioning still requires a connected account and an approved budget; no hosted deployment is claimed yet.** See [deployment, cost estimate, restart verification and storage limits](docs/CLOUD_DEPLOYMENT.md).
+
+![Research overview — real short forward sample, not multi-day performance](docs/screenshots/overview.png)
+
+The dashboard leads with the evidence-supported conclusion, explains blockers in Chinese and keeps raw rules/depth one level deeper. [How to read it](docs/DASHBOARD_zh.md).
 
 ## Delivery measurements
 
