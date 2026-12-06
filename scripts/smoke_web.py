@@ -2,6 +2,7 @@
 from pathlib import Path
 import json,os,socket,subprocess,sys,tempfile,time,urllib.request,urllib.error
 root=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(root))
 with socket.socket() as sock:
  sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
 with tempfile.TemporaryDirectory(prefix='implication-web-') as directory:
@@ -38,6 +39,17 @@ with tempfile.TemporaryDirectory(prefix='implication-web-') as directory:
   except urllib.error.HTTPError as e:
    assert e.code==403
   assert read('/api/state?mode=live')['emergency_stop'] is False
+  assert read('/api/forward') is None
+  # Forward results remain distinct from the synthetic demo and ordinary scan.
+  from polyarb.store import Store
+  from polyarb.forward import init_tables,save_tick
+  from polyarb.util import atomic_json
+  fs=Store(Path(directory)/'forward');init_tables(fs)
+  atomic_json(fs.directory/'cohort.json',{'id':'smoke','pairs':[{'id':'p'}],'independent_event_families':1})
+  save_tick(fs,'session',100,0,[{'pair':'p','status':'blocked','reason':'stale_book'}],{})
+  forward=read('/api/forward');assert forward['ticks']==1 and forward['counts'][0]['reason']=='stale_book'
+  assert read('/api/state?mode=live')['forward']['pairs']==1
+  assert read('/api/state?mode=demo')['forward'] is None
   print('PASS: localhost entry point, demo, evidence detail, exact size calculation, export, static assets, and origin guard.')
  finally:
   proc.terminate()

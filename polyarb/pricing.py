@@ -42,6 +42,7 @@ class Book:
     tick: Decimal
     snapshot_id: str
     origin: str
+    request_latency_measured: bool = True
 
     @classmethod
     def parse(cls,record,m,side):
@@ -62,13 +63,13 @@ class Book:
                 levels.append((p,q))
             return tuple(sorted(levels,reverse=reverse))
         minimum=dec(raw.get('min_order_size'))
-        # Current Gamma docs call orderMinSize a cash minimum; historical CLOB
-        # clients treated min_order_size as shares. Enforce BOTH conservatively.
+        # Official place-orders docs define CLOB minimum in shares; market-details
+        # defines Gamma minimum as cash. Keep both until acceptance is resolved.
         cash=dec(m.get('orderMinSize'))
         if minimum<=0 or cash<=0:
             raise Blocked('unknown_or_invalid_minimum_order')
         return cls(tid,levels('asks',False),levels('bids',True),record['sent_at'],record['received_at'],epoch(raw.get('timestamp')),
-                   minimum,cash,tick,record.get('snapshot_id') or digest(record),record['origin'])
+                   minimum,cash,tick,record.get('snapshot_id') or digest(record),record['origin'],record.get('request_latency_measured',True))
 
 
 def fresh(books,now,cfg):
@@ -77,7 +78,7 @@ def fresh(books,now,cfg):
     for b in books:
         if not all(math.isfinite(t) for t in (b.sent,b.received,b.exchange)) or b.received<b.sent:
             raise Blocked('invalid_book_timestamps')
-        if b.received-b.sent>cfg['max_request_latency_seconds']:
+        if b.request_latency_measured and b.received-b.sent>cfg['max_request_latency_seconds']:
             raise Blocked('request_latency_exceeded')
         for t in (b.sent,b.received,b.exchange):
             if now-t>cfg['max_book_age_seconds']:
@@ -137,7 +138,8 @@ def quote(a,b,ba,bb,q,now,cfg):
             'skew_seconds':abs(ba.exchange-bb.exchange),'maturity':max(epoch(a['endDate']),epoch(b['endDate'])),
             'settlement_time_known':False,'maturity_note':'metadata deadline only; duration requirements, disputes and redemption can extend capital lockup',
             'abnormal_resolution_floor':ZERO,'relation_failure_loss':-capital,
-            'normal_binary_assumption':True,'execution_ready':False}
+            'normal_binary_assumption':True,'execution_ready':False,'minimum_policy':'both_share_and_cash',
+            'request_latency_measured_a':ba.request_latency_measured,'request_latency_measured_b':bb.request_latency_measured}
 
 
 def size_curve(a,b,ba,bb,now,cfg):

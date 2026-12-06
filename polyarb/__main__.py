@@ -48,6 +48,13 @@ def main():
         if cmd=='run':
             q.add_argument('--rounds',type=int,default=0,help='0 runs until Ctrl-C')
             q.add_argument('--interval',type=float,help='seconds between rounds')
+    q=sub.add_parser('forward',help='frozen 15-pair continuous public-data study')
+    f=q.add_subparsers(dest='forward_action',required=True)
+    q=f.add_parser('prepare');q.add_argument('--pairs',type=int,default=15)
+    q=f.add_parser('run');q.add_argument('--hours',type=float,default=72);q.add_argument('--interval',type=float,default=10);q.add_argument('--observe-only',action='store_true')
+    f.add_parser('status');f.add_parser('stop')
+    q=f.add_parser('replay');q.add_argument('--capture',default=str(ROOT/'data'/'forward_validation_capture.json'))
+    q=f.add_parser('inspect');q.add_argument('--pair',required=True);q.add_argument('--tick',type=int)
     q=sub.add_parser('serve');q.add_argument('--port',type=int,default=8765)
     q=sub.add_parser('export');q.add_argument('--out',default='runtime/export.json');q.add_argument('--demo',action='store_true')
     sub.add_parser('history',help='verify exact BTC extra window using Binance 1m candles')
@@ -57,7 +64,23 @@ def main():
     args=p.parse_args();cfg=load_config(args.config)
     store=Store(Path(args.data_dir)/'demo' if args.command=='demo' or getattr(args,'demo',False) else args.data_dir)
     try:
-        if args.command=='demo':
+        if args.command=='forward':
+            from .forward import prepare,run,report,inspect,replay_capture
+            forward_store=Store(Path(args.data_dir)/'forward')
+            if args.forward_action=='prepare':
+                result=prepare(forward_store,cfg,args.pairs)
+            elif args.forward_action=='run':
+                result=run(forward_store,cfg,args.hours,args.interval,not args.observe_only)
+            elif args.forward_action=='replay':
+                result=replay_capture(args.capture,cfg)
+            elif args.forward_action=='inspect':
+                result=inspect(forward_store,args.pair,args.tick)
+            elif args.forward_action=='stop':
+                forward_store.put('control','forward_stop',True);result={'stop_requested':True}
+            else:
+                result=report(forward_store)
+            print(dumps(result,indent=2))
+        elif args.command=='demo':
             print(dumps(compact(run_scan(store,cfg,demo=True,paper=True)),indent=2))
         elif args.command in ('scan','run'):
             if args.diagnostic and not args.paper:

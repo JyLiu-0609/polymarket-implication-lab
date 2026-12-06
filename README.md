@@ -2,7 +2,7 @@
 
 **Evidence before edge.** An auditable Polymarket research workbench: prove a relationship, price actual ask depth, then stress it with sequential paper orders.
 
-[中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md)
+[中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md)
 
 This is research software, with real public market data and **paper trading only**. It contains no wallet integration, signing keys, or live-order endpoint. No executable positive-profit portfolio has been verified in the delivery sample. Unavailable or stale data is reported as a coverage limitation, never as proof that no opportunities exist.
 
@@ -50,6 +50,10 @@ python -m polyarb scan --paper
 
 `auto` transport uses full WebSocket snapshots when the optional library is available, otherwise REST. Both paths retain original exchange timestamps and enforce the same freshness limits. Reconnects start from full depth, and heartbeats never make an old book look fresh. `book_transport: "rest"` forces REST. HTTP retries, keyset pagination checkpoints, metadata caching and durable baseline/semantic rotations support recovery.
 
+## Fixed 15-pair forward study
+
+After installing `.[stream]`, run `python -m polyarb forward prepare`, then `python -m polyarb forward run --hours 72`. Inspect `python -m polyarb forward status` or the dashboard's real-data view. This uses one persistent reconciled stream, a frozen BTC relationship cohort, clarification checks, raw event tapes, separate primary/shares-only sensitivity results, and separate paper accounts. It requires an awake local machine. See [setup, assumptions and evidence inspection](docs/FORWARD_STUDY.md). No multi-day performance is claimed before that time has actually elapsed.
+
 ## Delivery measurements
 
 Seven bounded real-data rounds ran for **392.362 seconds** of active scanning: **1,167 distinct catalog IDs**, **280 pair checks**, and **40 valid control-strategy observations**, with **zero positive quotes**. No cross-market pair passed the complete depth/size checks. Three explicitly negative-edge diagnostic paper plans exercised execution; one failed to fill its second leg. Real-data realized P&L is **$0**. See the [measured results](docs/RESULTS_zh.md) for coverage and failed checks.
@@ -79,7 +83,7 @@ All money calculations use `Decimal`. A quote sweeps **asks**, charges each leg'
 
 Defaults: 1,000 catalog markets plus explicit research seeds; 200 semantic candidates; 40 book pairs; 30-second book age; 2-second skew; 5-second request latency; $100 per trade; 20-share sequential exposure cap. Filters, protocol versions, liquidity, size, scan frequency, and model-call limits are configurable in `config.json`; use `--config overrides.json` **before** the subcommand. Negative-risk and non-YES/NO markets are counted but excluded from the current strategy.
 
-Current Gamma documentation describes its minimum in cash, while historical CLOB clients also impose a share minimum. The engine conservatively checks **both**. This can exclude otherwise valid small trades; it is an explicit research limitation. Fees are rounded upward per displayed price level; counterpart-level rounding is not reproduced. Buffers are reserved separately from spent cash. Deadlines are metadata, not guaranteed redemption dates; no annualized-return claim is made.
+Current official order documentation defines the CLOB minimum in shares, while Gamma documentation describes its minimum in cash. The engine conservatively checks **both**. This can exclude otherwise valid small trades; it is an explicit research limitation. Fees are rounded upward per displayed price level; counterpart-level rounding is not reproduced. Buffers are reserved separately from spent cash. Deadlines are metadata, not guaranteed redemption dates; no annualized-return claim is made.
 
 Conservative and lenient paper accounts consume 50% and 100% of newly sampled visible depth respectively, at the original plan's limits. They observe separate first- and second-leg samples, cancel IOC remainders, retain unhedged exposure, prevent duplicate plans and reuse of the same consumed book state, and revalue open positions using bid depth. Missing fresh marks become unknown. Pending payout, bid valuation and realized P&L are separate fields. Only the synthetic demo uses a synthetic settlement; real-market paper holdings remain pending.
 

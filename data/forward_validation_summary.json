@@ -1,0 +1,1184 @@
+{
+  "schema": 1,
+  "origin": "live_public_forward_paper",
+  "as_of": "2026-12-06T04:47:51.950824+00:00",
+  "status": {
+    "running": false,
+    "heartbeat_at": "2026-12-06T04:12:49.466198+00:00",
+    "end_at": "2026-12-06T04:12:58.227088+00:00",
+    "metadata_at": "2026-12-06T04:09:35.278723+00:00",
+    "metadata_error": null,
+    "stream_state": "connected",
+    "latest_counts": {
+      "asynchronous_books": 6,
+      "no_feasible_size:below_minimum_cash": 3,
+      "no_feasible_size:below_minimum_cash,over_budget": 3,
+      "stale_book": 3
+    },
+    "stopped_at": "2026-12-06T04:27:55.954762+00:00",
+    "responsive": false
+  },
+  "cohort_id": "cf813d0a0cf3c06c58b8",
+  "pairs": 15,
+  "independent_event_families": 1,
+  "ticks": 38,
+  "first_sample_at": "2026-12-06T04:09:35.283002+00:00",
+  "latest_sample_at": "2026-12-06T04:12:49.429913+00:00",
+  "wall_span_seconds": 194.146910905838,
+  "observed_sampling_seconds": 175.4551820755005,
+  "coverage_note": "Covered time sums only adjacent ticks in the same process session, within twice the configured interval, while connected. Sleep/restart gaps excluded; valid pairs reported separately.",
+  "counts": [
+    {
+      "status": "blocked",
+      "reason": "asynchronous_books",
+      "count": 83
+    },
+    {
+      "status": "blocked",
+      "reason": "no_feasible_size:below_minimum_cash",
+      "count": 45
+    },
+    {
+      "status": "blocked",
+      "reason": "no_feasible_size:below_minimum_cash,over_budget",
+      "count": 82
+    },
+    {
+      "status": "blocked",
+      "reason": "stale_book",
+      "count": 345
+    },
+    {
+      "status": "blocked",
+      "reason": "waiting_for_full_depth_or_constraints",
+      "count": 15
+    }
+  ],
+  "per_pair": [
+    {
+      "pair": "20fea0df7cb41c06e6bf",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "fc3cbc58c5747bc872d2",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "334d2266cacdcfef9082",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "c94e2a8537118ee25722",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "fcc06bc6f8f659ef1e01",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "1e35067d92410e815b7d",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "fb7e1502c0e222d980d2",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "328cafabf7310c44ede8",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "c37ab9993f22c7db3377",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "ab53de9edb6cdd3d0628",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "d8c33d2ae278d7495981",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "9370677ec1064ffe6047",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "9a6f1ce141ae195991c8",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "aa2e36f03f7ab118d105",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    },
+    {
+      "pair": "d7aef2176b9f1ed261a6",
+      "observations": 38,
+      "valid": 0,
+      "positive": 0,
+      "shadow_positive": 0,
+      "episodes": 0,
+      "last_positive": false,
+      "best": null
+    }
+  ],
+  "positive_observations": 0,
+  "sampled_positive_episodes": 0,
+  "episode_note": "Consecutive positive sample runs, not independent trades; sub-interval opportunities are unobserved.",
+  "best_primary_quote": null,
+  "sampling_interval_seconds": 5.0,
+  "shares_only_shadow_positive_observations": 0,
+  "shadow_eligible_for_paper": false,
+  "latest_rows": [
+    {
+      "pair": "1e35067d92410e815b7d",
+      "a": "701490",
+      "b": "701491",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 2,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 227,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "6f54c97c9369dd72c18ed3b6a5dda40fce6bbff17f746df6bc6a8d00362c32a0",
+        "constraints_b": "68cd2cec0ed857b63dd67434ce55156f3c3efab8907deffb6a41ae4e71b72f64",
+        "exchange_a": "2026-12-06T04:01:10.085000+00:00",
+        "exchange_b": "2026-12-06T04:12:20.665000+00:00",
+        "received_a": "2026-12-06T04:09:37.636360+00:00",
+        "received_b": "2026-12-06T04:12:20.874619+00:00"
+      },
+      "sensitivity_error": "stale_book",
+      "reason": "stale_book"
+    },
+    {
+      "pair": "20fea0df7cb41c06e6bf",
+      "a": "701495",
+      "b": "701496",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 240,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 236,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "bbaf84f80b76f99b20d64789da10c7243a973bc08d30839aed7e6fdda0b13247",
+        "constraints_b": "a4555992c2d0184e692d314af80e04db4d7f1f898288aba8742761e4bd6f84e7",
+        "exchange_a": "2026-12-06T04:12:43.155000+00:00",
+        "exchange_b": "2026-12-06T04:12:34.194000+00:00",
+        "received_a": "2026-12-06T04:12:43.345174+00:00",
+        "received_b": "2026-12-06T04:12:34.375034+00:00"
+      },
+      "sensitivity_error": "asynchronous_books",
+      "reason": "asynchronous_books"
+    },
+    {
+      "pair": "328cafabf7310c44ede8",
+      "a": "701488",
+      "b": "701489",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 241,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 226,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "4c4379d2506b80743c5c782084cb7a72bc42431936a34e3f9d9136d7a85e5e35",
+        "constraints_b": "f0072d6568f2cdf8685cb703a6fbfc46954664cc3556f96dec11a1d75fb277a9",
+        "exchange_a": "2026-12-06T04:12:47.227000+00:00",
+        "exchange_b": "2026-12-06T04:12:20.657000+00:00",
+        "received_a": "2026-12-06T04:12:47.407188+00:00",
+        "received_b": "2026-12-06T04:12:20.842178+00:00"
+      },
+      "sensitivity_error": "asynchronous_books",
+      "reason": "asynchronous_books"
+    },
+    {
+      "pair": "334d2266cacdcfef9082",
+      "a": "701493",
+      "b": "701494",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 229,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 225,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "728db4faf6a6bca98e4127ca3abde45030a89003908ce0afb05e3c3bd7214014",
+        "constraints_b": "7c3fc630d79c2ba01ea059663b87c9c9bce6545125518db892623c2f04290837",
+        "exchange_a": "2026-12-06T04:12:20.725000+00:00",
+        "exchange_b": "2026-12-06T04:12:20.603000+00:00",
+        "received_a": "2026-12-06T04:12:20.910321+00:00",
+        "received_b": "2026-12-06T04:12:20.779775+00:00"
+      },
+      "shares_only_sensitivity": {
+        "best": {
+          "quantity": "5",
+          "a": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "4.985",
+            "fees": "0.0002",
+            "fills": [
+              {
+                "price": "0.997",
+                "shares": "5",
+                "fee": "0.0002"
+              }
+            ],
+            "vwap": "0.997"
+          },
+          "b": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "0.020",
+            "fees": "0.0002",
+            "fills": [
+              {
+                "price": "0.004",
+                "shares": "5",
+                "fee": "0.0002"
+              }
+            ],
+            "vwap": "0.004"
+          },
+          "fee_a": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "fee_b": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "spend": "5.0054",
+          "buffer": "0.045",
+          "capital": "5.0504",
+          "conditional_payout_floor": "5",
+          "net_floor": "-0.0504",
+          "return_on_capital": "-0.009979407571677490891810549659",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "5"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "10"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "5"
+            }
+          ],
+          "common_depth": "239731.25",
+          "snapshot_a": "4cb08a862ee3f790a4074c03fa5371301ff739fff710ca0db28b32765fac2973",
+          "snapshot_b": "8ee442934ca9b0c251f7929137e568f6f9098864934398f10af1f51238c01578",
+          "age_a": 28.70491313934326,
+          "age_b": 28.826913118362427,
+          "skew_seconds": 0.12199997901916504,
+          "maturity": 1798779600.0,
+          "settlement_time_known": false,
+          "maturity_note": "metadata deadline only; duration requirements, disputes and redemption can extend capital lockup",
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-5.0504",
+          "normal_binary_assumption": true,
+          "execution_ready": false,
+          "minimum_policy": "shares_only_sensitivity_not_venue_acceptance",
+          "request_latency_measured_a": false,
+          "request_latency_measured_b": false
+        },
+        "decision": "no_positive_size",
+        "eligible_for_paper": false
+      },
+      "reason": "no_feasible_size:below_minimum_cash"
+    },
+    {
+      "pair": "9370677ec1064ffe6047",
+      "a": "701493",
+      "b": "701495",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 229,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 240,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "728db4faf6a6bca98e4127ca3abde45030a89003908ce0afb05e3c3bd7214014",
+        "constraints_b": "c98b19b6194223b1554ed3409bca55d248273c254e28668789e26d2413937084",
+        "exchange_a": "2026-12-06T04:12:20.725000+00:00",
+        "exchange_b": "2026-12-06T04:12:43.155000+00:00",
+        "received_a": "2026-12-06T04:12:20.910321+00:00",
+        "received_b": "2026-12-06T04:12:43.345174+00:00"
+      },
+      "sensitivity_error": "asynchronous_books",
+      "reason": "asynchronous_books"
+    },
+    {
+      "pair": "9a6f1ce141ae195991c8",
+      "a": "701492",
+      "b": "701494",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 230,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 225,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "9e3529f4eb89158a2d50133d4602c0c5226aa123c0ce32e8832ffff49ef68e4a",
+        "constraints_b": "7c3fc630d79c2ba01ea059663b87c9c9bce6545125518db892623c2f04290837",
+        "exchange_a": "2026-12-06T04:12:20.722000+00:00",
+        "exchange_b": "2026-12-06T04:12:20.603000+00:00",
+        "received_a": "2026-12-06T04:12:20.913669+00:00",
+        "received_b": "2026-12-06T04:12:20.779775+00:00"
+      },
+      "shares_only_sensitivity": {
+        "best": {
+          "quantity": "5",
+          "a": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "4.985",
+            "fees": "0.0002",
+            "fills": [
+              {
+                "price": "0.997",
+                "shares": "5",
+                "fee": "0.0002"
+              }
+            ],
+            "vwap": "0.997"
+          },
+          "b": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "0.020",
+            "fees": "0.0002",
+            "fills": [
+              {
+                "price": "0.004",
+                "shares": "5",
+                "fee": "0.0002"
+              }
+            ],
+            "vwap": "0.004"
+          },
+          "fee_a": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "fee_b": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "spend": "5.0054",
+          "buffer": "0.045",
+          "capital": "5.0504",
+          "conditional_payout_floor": "5",
+          "net_floor": "-0.0504",
+          "return_on_capital": "-0.009979407571677490891810549659",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "5"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "10"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "5"
+            }
+          ],
+          "common_depth": "87435.21",
+          "snapshot_a": "0ee6a9a6a5a2b2e22396f9788427c8360037d812e8fd3b207c0add581592211d",
+          "snapshot_b": "8ee442934ca9b0c251f7929137e568f6f9098864934398f10af1f51238c01578",
+          "age_a": 28.707913160324097,
+          "age_b": 28.826913118362427,
+          "skew_seconds": 0.11899995803833008,
+          "maturity": 1798779600.0,
+          "settlement_time_known": false,
+          "maturity_note": "metadata deadline only; duration requirements, disputes and redemption can extend capital lockup",
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-5.0504",
+          "normal_binary_assumption": true,
+          "execution_ready": false,
+          "minimum_policy": "shares_only_sensitivity_not_venue_acceptance",
+          "request_latency_measured_a": false,
+          "request_latency_measured_b": false
+        },
+        "decision": "no_positive_size",
+        "eligible_for_paper": false
+      },
+      "reason": "no_feasible_size:below_minimum_cash"
+    },
+    {
+      "pair": "aa2e36f03f7ab118d105",
+      "a": "701491",
+      "b": "701493",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 227,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 229,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "e4e4408dd29866876ca3be558d97dc9c4ce49b6df269e277669baeca025d0151",
+        "constraints_b": "b2bbb9bd649a763f7b8e000666071e6c2d6f6273ae16282380cb8e71e48298d3",
+        "exchange_a": "2026-12-06T04:12:20.665000+00:00",
+        "exchange_b": "2026-12-06T04:12:20.725000+00:00",
+        "received_a": "2026-12-06T04:12:20.874619+00:00",
+        "received_b": "2026-12-06T04:12:20.910321+00:00"
+      },
+      "shares_only_sensitivity": {
+        "best": {
+          "quantity": "5",
+          "a": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "4.990",
+            "fees": "0.0001",
+            "fills": [
+              {
+                "price": "0.998",
+                "shares": "5",
+                "fee": "0.0001"
+              }
+            ],
+            "vwap": "0.998"
+          },
+          "b": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "0.020",
+            "fees": "0.0002",
+            "fills": [
+              {
+                "price": "0.004",
+                "shares": "5",
+                "fee": "0.0002"
+              }
+            ],
+            "vwap": "0.004"
+          },
+          "fee_a": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "fee_b": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "spend": "5.0103",
+          "buffer": "0.045",
+          "capital": "5.0553",
+          "conditional_payout_floor": "5",
+          "net_floor": "-0.0553",
+          "return_on_capital": "-0.01093901449963404743536486460",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "5"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "10"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "5"
+            }
+          ],
+          "common_depth": "109453.29",
+          "snapshot_a": "14d90fadd00a03f7388c4a530588dc29ffa68a67859502226ed516eb0d6e4162",
+          "snapshot_b": "9e6ce9c70c4ee54aade4692574485acb7a129f550821df502d116f7d2bc7a082",
+          "age_a": 28.764913082122803,
+          "age_b": 28.70491313934326,
+          "skew_seconds": 0.059999942779541016,
+          "maturity": 1798779600.0,
+          "settlement_time_known": false,
+          "maturity_note": "metadata deadline only; duration requirements, disputes and redemption can extend capital lockup",
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-5.0553",
+          "normal_binary_assumption": true,
+          "execution_ready": false,
+          "minimum_policy": "shares_only_sensitivity_not_venue_acceptance",
+          "request_latency_measured_a": false,
+          "request_latency_measured_b": false
+        },
+        "decision": "no_positive_size",
+        "eligible_for_paper": false
+      },
+      "reason": "no_feasible_size:below_minimum_cash,over_budget"
+    },
+    {
+      "pair": "ab53de9edb6cdd3d0628",
+      "a": "701486",
+      "b": "701487",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 222,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 224,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "373ff5e8de6788c6dbdcc07d4701eef22f48feb676a8a85ec5cddfc3d98c6df3",
+        "constraints_b": "ee567c4ece25659d6156d5ef834ee37baed8a5ba9cb1c554cc7d51e3ab6e1aac",
+        "exchange_a": "2026-12-06T04:12:20.465000+00:00",
+        "exchange_b": "2026-12-06T04:12:20.480000+00:00",
+        "received_a": "2026-12-06T04:12:20.654644+00:00",
+        "received_b": "2026-12-06T04:12:20.663705+00:00"
+      },
+      "shares_only_sensitivity": {
+        "best": {
+          "quantity": "5",
+          "a": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "4.980",
+            "fees": "0.0002",
+            "fills": [
+              {
+                "price": "0.996",
+                "shares": "5",
+                "fee": "0.0002"
+              }
+            ],
+            "vwap": "0.996"
+          },
+          "b": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "0.030",
+            "fees": "0.0003",
+            "fills": [
+              {
+                "price": "0.006",
+                "shares": "5",
+                "fee": "0.0003"
+              }
+            ],
+            "vwap": "0.006"
+          },
+          "fee_a": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "fee_b": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "spend": "5.0105",
+          "buffer": "0.045",
+          "capital": "5.0555",
+          "conditional_payout_floor": "5",
+          "net_floor": "-0.0555",
+          "return_on_capital": "-0.01097814261695183463554544555",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "5"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "10"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "5"
+            }
+          ],
+          "common_depth": "125005.04",
+          "snapshot_a": "2bebe12cb4197da1a94b1bec9ca4945fc7dc1e4e6a3d83c3e3b50217a10e9a2a",
+          "snapshot_b": "f1de3a1fefbcfd0c5ca62fe8dbb2fae99ce634d44b7fc7b9ff12af460524a05f",
+          "age_a": 28.96491312980652,
+          "age_b": 28.949913024902344,
+          "skew_seconds": 0.015000104904174805,
+          "maturity": 1798779600.0,
+          "settlement_time_known": false,
+          "maturity_note": "metadata deadline only; duration requirements, disputes and redemption can extend capital lockup",
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-5.0555",
+          "normal_binary_assumption": true,
+          "execution_ready": false,
+          "minimum_policy": "shares_only_sensitivity_not_venue_acceptance",
+          "request_latency_measured_a": false,
+          "request_latency_measured_b": false
+        },
+        "decision": "no_positive_size",
+        "eligible_for_paper": false
+      },
+      "reason": "no_feasible_size:below_minimum_cash,over_budget"
+    },
+    {
+      "pair": "c37ab9993f22c7db3377",
+      "a": "701487",
+      "b": "701488",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 224,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 241,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "4cfe11e5e96ba7ce5dcec35d451053946f9bc19057f97540b6cc469a30dce8dd",
+        "constraints_b": "2db134106e455b42731ad8441a906a1400a6a9b307cd8f9dc8ddde76469d9c08",
+        "exchange_a": "2026-12-06T04:12:20.480000+00:00",
+        "exchange_b": "2026-12-06T04:12:47.227000+00:00",
+        "received_a": "2026-12-06T04:12:20.663705+00:00",
+        "received_b": "2026-12-06T04:12:47.407188+00:00"
+      },
+      "sensitivity_error": "asynchronous_books",
+      "reason": "asynchronous_books"
+    },
+    {
+      "pair": "c94e2a8537118ee25722",
+      "a": "701492",
+      "b": "701493",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 230,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 229,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "9e3529f4eb89158a2d50133d4602c0c5226aa123c0ce32e8832ffff49ef68e4a",
+        "constraints_b": "b2bbb9bd649a763f7b8e000666071e6c2d6f6273ae16282380cb8e71e48298d3",
+        "exchange_a": "2026-12-06T04:12:20.722000+00:00",
+        "exchange_b": "2026-12-06T04:12:20.725000+00:00",
+        "received_a": "2026-12-06T04:12:20.913669+00:00",
+        "received_b": "2026-12-06T04:12:20.910321+00:00"
+      },
+      "shares_only_sensitivity": {
+        "best": {
+          "quantity": "5",
+          "a": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "4.985",
+            "fees": "0.0002",
+            "fills": [
+              {
+                "price": "0.997",
+                "shares": "5",
+                "fee": "0.0002"
+              }
+            ],
+            "vwap": "0.997"
+          },
+          "b": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "0.020",
+            "fees": "0.0002",
+            "fills": [
+              {
+                "price": "0.004",
+                "shares": "5",
+                "fee": "0.0002"
+              }
+            ],
+            "vwap": "0.004"
+          },
+          "fee_a": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "fee_b": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "spend": "5.0054",
+          "buffer": "0.045",
+          "capital": "5.0504",
+          "conditional_payout_floor": "5",
+          "net_floor": "-0.0504",
+          "return_on_capital": "-0.009979407571677490891810549659",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "5"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "10"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "5"
+            }
+          ],
+          "common_depth": "87435.21",
+          "snapshot_a": "0ee6a9a6a5a2b2e22396f9788427c8360037d812e8fd3b207c0add581592211d",
+          "snapshot_b": "9e6ce9c70c4ee54aade4692574485acb7a129f550821df502d116f7d2bc7a082",
+          "age_a": 28.707913160324097,
+          "age_b": 28.70491313934326,
+          "skew_seconds": 0.003000020980834961,
+          "maturity": 1798779600.0,
+          "settlement_time_known": false,
+          "maturity_note": "metadata deadline only; duration requirements, disputes and redemption can extend capital lockup",
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-5.0504",
+          "normal_binary_assumption": true,
+          "execution_ready": false,
+          "minimum_policy": "shares_only_sensitivity_not_venue_acceptance",
+          "request_latency_measured_a": false,
+          "request_latency_measured_b": false
+        },
+        "decision": "no_positive_size",
+        "eligible_for_paper": false
+      },
+      "reason": "no_feasible_size:below_minimum_cash,over_budget"
+    },
+    {
+      "pair": "d7aef2176b9f1ed261a6",
+      "a": "701490",
+      "b": "701492",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 2,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 230,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "6f54c97c9369dd72c18ed3b6a5dda40fce6bbff17f746df6bc6a8d00362c32a0",
+        "constraints_b": "1277a64bd25e59f29b4fae4dce7641825d705d93d5d9f91775573cd5163a929e",
+        "exchange_a": "2026-12-06T04:01:10.085000+00:00",
+        "exchange_b": "2026-12-06T04:12:20.722000+00:00",
+        "received_a": "2026-12-06T04:09:37.636360+00:00",
+        "received_b": "2026-12-06T04:12:20.913669+00:00"
+      },
+      "sensitivity_error": "stale_book",
+      "reason": "stale_book"
+    },
+    {
+      "pair": "d8c33d2ae278d7495981",
+      "a": "701494",
+      "b": "701496",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 225,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 236,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "0377528b44f2f96d7d3897edec35ea9fc2324439568a947f8bd29070c70dacbf",
+        "constraints_b": "a4555992c2d0184e692d314af80e04db4d7f1f898288aba8742761e4bd6f84e7",
+        "exchange_a": "2026-12-06T04:12:20.603000+00:00",
+        "exchange_b": "2026-12-06T04:12:34.194000+00:00",
+        "received_a": "2026-12-06T04:12:20.779775+00:00",
+        "received_b": "2026-12-06T04:12:34.375034+00:00"
+      },
+      "sensitivity_error": "asynchronous_books",
+      "reason": "asynchronous_books"
+    },
+    {
+      "pair": "fb7e1502c0e222d980d2",
+      "a": "701489",
+      "b": "701490",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 226,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 2,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "a3127bd8f492169d7c72f17b1308daceb552631383b3ca018e755d5dbb7bf209",
+        "constraints_b": "6d017fd2cd81056a3bc3b7cb5b31a5efaff6cc2af28607169ba4536baf1c74bd",
+        "exchange_a": "2026-12-06T04:12:20.657000+00:00",
+        "exchange_b": "2026-12-06T04:01:10.085000+00:00",
+        "received_a": "2026-12-06T04:12:20.842178+00:00",
+        "received_b": "2026-12-06T04:09:37.636360+00:00"
+      },
+      "sensitivity_error": "stale_book",
+      "reason": "stale_book"
+    },
+    {
+      "pair": "fc3cbc58c5747bc872d2",
+      "a": "701494",
+      "b": "701495",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 225,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 240,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "0377528b44f2f96d7d3897edec35ea9fc2324439568a947f8bd29070c70dacbf",
+        "constraints_b": "c98b19b6194223b1554ed3409bca55d248273c254e28668789e26d2413937084",
+        "exchange_a": "2026-12-06T04:12:20.603000+00:00",
+        "exchange_b": "2026-12-06T04:12:43.155000+00:00",
+        "received_a": "2026-12-06T04:12:20.779775+00:00",
+        "received_b": "2026-12-06T04:12:43.345174+00:00"
+      },
+      "sensitivity_error": "asynchronous_books",
+      "reason": "asynchronous_books"
+    },
+    {
+      "pair": "fcc06bc6f8f659ef1e01",
+      "a": "701491",
+      "b": "701492",
+      "status": "blocked",
+      "at": "2026-12-06T04:12:49.429913+00:00",
+      "evidence": {
+        "a": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 227,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "b": {
+          "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+          "seq": 230,
+          "tape_session": "5a3921c369544f0e90ed182e16de1668"
+        },
+        "constraints_a": "e4e4408dd29866876ca3be558d97dc9c4ce49b6df269e277669baeca025d0151",
+        "constraints_b": "1277a64bd25e59f29b4fae4dce7641825d705d93d5d9f91775573cd5163a929e",
+        "exchange_a": "2026-12-06T04:12:20.665000+00:00",
+        "exchange_b": "2026-12-06T04:12:20.722000+00:00",
+        "received_a": "2026-12-06T04:12:20.874619+00:00",
+        "received_b": "2026-12-06T04:12:20.913669+00:00"
+      },
+      "shares_only_sensitivity": {
+        "best": {
+          "quantity": "5",
+          "a": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "4.990",
+            "fees": "0.0001",
+            "fills": [
+              {
+                "price": "0.998",
+                "shares": "5",
+                "fee": "0.0001"
+              }
+            ],
+            "vwap": "0.998"
+          },
+          "b": {
+            "filled": "5",
+            "unfilled": "0",
+            "notional": "0.020",
+            "fees": "0.0002",
+            "fills": [
+              {
+                "price": "0.004",
+                "shares": "5",
+                "fee": "0.0002"
+              }
+            ],
+            "vwap": "0.004"
+          },
+          "fee_a": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "fee_b": {
+            "rate": "0.01",
+            "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+          },
+          "spend": "5.0103",
+          "buffer": "0.045",
+          "capital": "5.0553",
+          "conditional_payout_floor": "5",
+          "net_floor": "-0.0553",
+          "return_on_capital": "-0.01093901449963404743536486460",
+          "payoff_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "admissible": true,
+              "payout": "5"
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "admissible": true,
+              "payout": "10"
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "admissible": false,
+              "payout": "0"
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "admissible": true,
+              "payout": "5"
+            }
+          ],
+          "common_depth": "109453.29",
+          "snapshot_a": "14d90fadd00a03f7388c4a530588dc29ffa68a67859502226ed516eb0d6e4162",
+          "snapshot_b": "0c7482d40a1730e839bc36ca8ec98d436900ef465a4c7818703df96fc503242e",
+          "age_a": 28.764913082122803,
+          "age_b": 28.707913160324097,
+          "skew_seconds": 0.056999921798706055,
+          "maturity": 1798779600.0,
+          "settlement_time_known": false,
+          "maturity_note": "metadata deadline only; duration requirements, disputes and redemption can extend capital lockup",
+          "abnormal_resolution_floor": "0",
+          "relation_failure_loss": "-5.0553",
+          "normal_binary_assumption": true,
+          "execution_ready": false,
+          "minimum_policy": "shares_only_sensitivity_not_venue_acceptance",
+          "request_latency_measured_a": false,
+          "request_latency_measured_b": false
+        },
+        "decision": "no_positive_size",
+        "eligible_for_paper": false
+      },
+      "reason": "no_feasible_size:below_minimum_cash"
+    }
+  ],
+  "accounts": [],
+  "trades": [],
+  "paper_trades": 0,
+  "realized_pnl": "0",
+  "unhedged_shares_by_scenario": {
+    "conservative": "0",
+    "lenient": "0"
+  },
+  "last_error": null,
+  "minimum_policy": "CLOB share minimum AND Gamma cash minimum; shares-only is sensitivity, not venue acceptance.",
+  "stream": {
+    "state": "stopped",
+    "connections": 1,
+    "reconnects": 0,
+    "frames": 242,
+    "last_depth_at": "2026-12-06T04:12:51.288658+00:00",
+    "updated_at": "2026-12-06T04:27:55.949751+00:00",
+    "last_pong_at": "2026-12-06T04:12:42.036997+00:00"
+  },
+  "study_label": "SHORT LIVE VALIDATION ONLY; not multi-day results",
+  "report_note": "Validation preceded final metadata-reference/UI changes; no funded orders and no paper fills. Runtime tape is private local, public capture below includes reconstructed books."
+}
