@@ -143,3 +143,11 @@ class ForwardTests(unittest.TestCase):
             result=run(store,load_config(),hours=1000,interval=1,paper=True)
             self.assertEqual(store.get('forward','schedule'),schedule)
             self.assertFalse(result['status']['running']);self.assertEqual(result['ticks'],0)
+
+    def test_retention_check_tolerates_concurrent_wal_removal(self):
+        from polyarb.forward import directory_bytes
+        from unittest.mock import Mock
+        vanished=Mock();vanished.is_file.return_value=True;vanished.stat.side_effect=FileNotFoundError
+        stable=Mock();stable.is_file.return_value=True;stable.stat.return_value.st_size=123
+        root=Mock();root.rglob.return_value=[vanished,stable]
+        self.assertEqual(directory_bytes(root),123)

@@ -156,6 +156,8 @@ def save_tick(store,session,at,covered,rows,stream):
 def paper_cycle(store,client,collector,cohort,markets,rows,cfg,session):
     candidates={c['id']:c for c in cohort['pairs']}
     for row in rows:
+        if store.get('control','forward_stop',False) or store.get('control','emergency_stop',False):
+            break
         if row.get('decision')!='positive_conditional_quote':
             continue
         c=candidates[row['pair']]
@@ -228,6 +230,18 @@ def report(store):
     return result
 
 
+def directory_bytes(directory):
+    total=0
+    for p in directory.rglob('*'):
+        try:
+            if p.is_file():
+                total+=p.stat().st_size
+        except FileNotFoundError:
+            # SQLite WAL/SHM files can disappear during a concurrent checkpoint.
+            continue
+    return total
+
+
 def run(store,cfg,hours=72,interval=10,paper=True):
     from .continuous import Collector
     from .__main__ import scan_lock
@@ -280,7 +294,9 @@ def run(store,cfg,hours=72,interval=10,paper=True):
                     except Exception as e:
                         store.put('forward','metadata_error',{'at':utc(),'error':type(e).__name__+':'+str(e)[:220]})
                     next_refresh=time.time()+(300 if markets else 30)
-                if sum(p.stat().st_size for p in store.directory.rglob('*') if p.is_file())>cfg.get('forward_total_limit_bytes',1024*1024*1024):
+                if time.time()>=start['end_epoch'] or store.get('control','forward_stop',False):
+                    break
+                if directory_bytes(store.directory)>cfg.get('forward_total_limit_bytes',1024*1024*1024):
                     raise Blocked('forward_total_storage_limit')
                 now=time.time();records=collector.state.capture(constraints) if collector else {}
                 stream=dict(collector.status) if collector else {'state':'waiting_metadata','error':store.get('forward','metadata_error')}
