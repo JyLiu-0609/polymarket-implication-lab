@@ -47,3 +47,5 @@ A configured model endpoint; independent confirmation of prose-derived relations
 ## Continuing checks
 
 A local Codex daily heartbeat was created for 09:30 Asia/Taipei, within this chat. It reads the repository handoff, runs bounded checks and small evidence-backed improvements, and uses `codex/` branches/draft PRs for future changes. It does not auto-merge, deploy or trade. The local desktop/runtime and network must be available for it to run; this is not a remotely hosted 24/7 service.
+
+**Maintenance policy update, December 6:** the user subsequently authorized small fixes to be reviewed, validated and merged into `main` without repeated confirmation. That permission supersedes the initial no-auto-merge rule above. Deployment, access changes, history deletion, relaxed financial controls and real-funds use remain outside this authorization.
