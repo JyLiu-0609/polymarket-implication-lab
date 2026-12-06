@@ -82,7 +82,10 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                         raise Blocked('orderbook_unavailable')
                     ba,bb=Book.parse(ra,a,'no'),Book.parse(rb,b,'yes')
                     curve=size_curve(a,b,ba,bb,sample_now,cfg)
-                    c.update(status=curve['decision'],curve=curve,book_ids=[ba.snapshot_id,bb.snapshot_id]);quoted+=1
+                    # Freeze the receipt time with the quoted book IDs. Later
+                    # batches may replace these tokens in the shared cache.
+                    c.update(status=curve['decision'],curve=curve,book_ids=[ba.snapshot_id,bb.snapshot_id],
+                             quote_sample_received_at=max(ra['received_at'],rb['received_at']));quoted+=1
                     if curve['decision']=='positive_conditional_quote':
                         profitable.append(c)
                 except Blocked as e:
@@ -174,7 +177,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                 'quote_attempts':len(selected),'valid_quotes':quoted,'positive_snapshot_quotes':len(profitable),
                 'quote_reasons':dict(Counter(c.get('quote_error',c['status']) for c in reviewed)),
                 'book_errors':book_errors,'last_book_success':store.get('connection','last_book_success'),
-                'latest_valid_pair_at':utc(max((records[token(markets[c['a']],'no')]['received_at'] for c in selected if c.get('curve')),default=0)) if quoted else None,
+                'latest_valid_pair_at':utc(max(c['quote_sample_received_at'] for c in selected if c.get('curve'))) if quoted else None,
                 'ai':reviewer.status(),'trades_this_run':[t['id'] for t in trades],'execution_errors':execution_errors,
                 'live_orders_enabled':False,'config':cfg,
                 'qualification':'Quotes are conditional on correct frozen rules and normal binary settlement. Paper fills are assumptions, never real trades.'}

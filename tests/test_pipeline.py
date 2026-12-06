@@ -1,6 +1,6 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
-from polyarb.util import Blocked,load_config,ROOT,dec
+from polyarb.util import Blocked,load_config,ROOT,dec,utc
 from polyarb.store import Store
 from polyarb.http import Http
 from polyarb.pipeline import scan,latest,export
@@ -15,6 +15,8 @@ class PipelineTests(unittest.TestCase):
     def test_demo_complete_cycle_partial_fill_and_idempotency(self):
         r=scan(self.s,Http(self.cfg,self.s),self.cfg,demo=True,paper=True)
         self.assertEqual(len(r['trades_this_run']),2)
+        quoted_books=[self.s.get('book',key) for c in r['candidates'] if c.get('curve') for key in c['book_ids']]
+        self.assertEqual(r['latest_valid_pair_at'],utc(max(book['received_at'] for book in quoted_books)))
         stages={e['stage'] for e in self.s.timeline(r['id'])}
         self.assertTrue({'discovered','reviewed','quoted','planned','paper_execution','synthetic_settlement','finished'}<=stages)
         trades={t['scenario']:t for t in self.s.trades()}

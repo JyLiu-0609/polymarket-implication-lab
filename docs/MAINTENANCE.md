@@ -1,6 +1,6 @@
 # Maintenance handoff
 
-Standing scope: evidence-driven improvements to this research project, public data and paper trading only. Preserve user edits and historical evidence. New work uses a `codex/` branch and may open a draft PR; no automatic merge, deployment or real-money authorization.
+Standing scope: evidence-driven improvements to this research project, public data and paper trading only. Preserve user edits and historical evidence. Under the user's December 6 authorization, small, well-scoped fixes may be reviewed and merged into `main` once appropriate tests and CI pass, without asking for confirmation each time. Use a `codex/` branch, review the complete diff and exact head SHA, then sync local `main`. This does not authorize deployment, repository permission changes, history deletion, relaxed financial controls or real-money trading.
 
 The Codex local heartbeat is configured for 09:30 Asia/Taipei daily. It requires the Codex desktop environment to run jobs and local/network access to remain available; it is not a hosted 24/7 trading service. The repository's GitHub Actions validate offline behavior on pushes and pull requests; they do not trade or run paid AI scans.
 
@@ -17,3 +17,18 @@ Next useful experiments, in order:
 5. With a user-configured model endpoint, measure AI's incremental valid relationships and executable net profit against deterministic retrieval. No such advantage has been demonstrated yet.
 
 Do not interpret more scans, more model calls, a larger synthetic gain or a looser timestamp limit as success. Favor fewer correct, reproducible relationships and measured paired-fill completion.
+
+
+## 2026-12-06 daily check — quote timestamp provenance
+
+- Baseline worktree was clean at `b73faff`; no user edits were overwritten. All 42 offline regressions and three saved real-capture cost replays passed before changes.
+- One real-data paper-only scan (`live-b402e6995222`) completed at 2026-12-06T11:27:56.641218+08:00, running 35.239 seconds. It used a 900-market catalog budget plus explicit seeds: 906 total records, 161 eligible, 40 pair checks, 12 valid same-condition observations, zero positive quotes. No cross-market pair passed the full checks and no new paper trade was generated. Both account cash balances/reserves were unchanged. Model calls were zero; no live model credential is configured. Raw observations and logs remain in ignored `local/maintenance/20261206/` and `runtime/`.
+- This scan used the delivered code before the correction below. Its latest valid-pair timestamp agrees with its immutable snapshot evidence. The delivery's seven-round benchmark and public historical captures were not regenerated or silently overwritten.
+- Found and reproduced a distinct provenance bug: later batches can refresh a token already used in a valid quote; the run summary then read the shared token cache and displayed the newer time. The fixed demo reproduced a reported 16:00:01.500 UTC against quoted snapshots actually received at 16:00:00.500 UTC. Costs and execution freshness checks already used the right books; the defect affected the summary timestamp.
+- Freeze the two-leg receipt time when the quote is accepted and derive `latest_valid_pair_at` from those frozen quote records. A regression compares it directly with both immutable book IDs. The new assertion failed on the delivered code and passes after the fix. All 42 regressions, JavaScript syntax, saved-cost replay and localhost API smoke checks pass.
+- Final dark-interface visual QA remains outstanding: an isolated synthetic preview started, but the in-app browser initialization timed out before visual state was returned. The preview was stopped; no screenshot or responsive visual verification is claimed.
+- Next: review the draft timestamp-provenance PR, and visually check desktop/narrow layouts when browser initialization is available. Do not relax quote freshness or minimum-order assumptions based on today's zero-opportunity sample.
+
+## 2026-12-06 routine-fix authorization update
+
+The user explicitly authorized merging PR #1 after verification and directly updating future small fixes after they pass review and validation. This supersedes the initial no-automatic-merge maintenance instruction; the original delivery's research results and financial authorization are unchanged. PR #1's code diff was reviewed, all 42 local regressions and the localhost API smoke check passed again, and Python 3.11/3.12/3.13 CI passed for its original head. Any subsequent documentation-only head update must also complete CI before merge. The GitHub PR records the final merge state and commit.
