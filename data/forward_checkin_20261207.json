@@ -1,0 +1,73 @@
+{
+  "as_of": "2026-12-07T02:01:07.264655+00:00",
+  "cohort_id": "cf813d0a0cf3c06c58b8",
+  "pairs": 15,
+  "market_count": 11,
+  "independent_event_families": 1,
+  "latest_tick": 1998,
+  "ticks": 1998,
+  "first_sample_at": "2026-12-06T04:52:16.603291+00:00",
+  "latest_sample_at": "2026-12-07T02:01:04.542268+00:00",
+  "wall_span_seconds": 76127.9389770031,
+  "observed_sampling_seconds": 18563.631408691406,
+  "valid_observations": 0,
+  "positive_observations": 0,
+  "shares_only_shadow_positive_observations": 0,
+  "paper_trades": 0,
+  "realized_pnl": "0",
+  "counts": [
+    {
+      "status": "blocked",
+      "reason": "asynchronous_books",
+      "count": 2802
+    },
+    {
+      "status": "blocked",
+      "reason": "no_feasible_size:below_minimum_cash",
+      "count": 619
+    },
+    {
+      "status": "blocked",
+      "reason": "no_feasible_size:below_minimum_cash,over_budget",
+      "count": 1098
+    },
+    {
+      "status": "blocked",
+      "reason": "stale_book",
+      "count": 23876
+    },
+    {
+      "status": "blocked",
+      "reason": "stale_market_metadata_or_constraints",
+      "count": 1065
+    },
+    {
+      "status": "blocked",
+      "reason": "waiting_for_full_depth_or_constraints",
+      "count": 510
+    }
+  ],
+  "label": "REAL PUBLIC FORWARD CHECK-IN; incomplete 72-hour study, not a backtest",
+  "shadow_feasible_observations": 1717,
+  "best_shares_only_sensitivity": {
+    "pair": "fb7e1502c0e222d980d2",
+    "tick": 25,
+    "at": "2026-12-06T04:56:16.932697+00:00",
+    "net_floor": "-0.0452",
+    "quantity": "5"
+  },
+  "shadow_eligible_for_paper": false,
+  "frozen_end_at": "2026-12-09T04:52:01.395628+00:00",
+  "cohort_integrity_valid": true,
+  "longest_sampling_gap": 1912.119,
+  "stream_gap_reasons": {
+    "Connection to remote host was lost.": 11,
+    "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)": 12,
+    "stream_heartbeat_timeout": 47,
+    "_ssl.c:983: The handshake operation timed out": 1
+  },
+  "live_model_calls": 0,
+  "cloud_provisioned": false,
+  "scope_note": "One BTC event family; primary enforces both cash and share minimums. Connected sampling excludes interruptions and does not imply executable coverage.",
+  "query_note": "Financial and sample statistics share one SQLite read snapshot. Diagnostic observations are restricted to tick <= latest_tick; tape gap reasons stop at as_of."
+}

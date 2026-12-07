@@ -111,6 +111,6 @@ Structured results include direction, exact rule evidence, assumptions, a counte
 
 `runtime/` contains private SQLite/WAL state, immutable book snapshots, rule versions, events, plans, paper accounts and raw historical chunks; it is ignored by Git. Keep it across worker restarts. `data/` contains a small, labeled public reproduction bundle; original archives and bulk data remain local. [Architecture and research boundaries](docs/METHOD.md) explain the trust model, counterexamples, source/version changes and what the AFT paper does and does not establish for this project.
 
-The dashboard has a dark, restrained research-workbench design, candidate filters, full-rule disclosures, size/depth curves, rejected cases, scenario accounts, a traceable timeline, and JSON export. It binds to localhost and checks action headers/origin; it is not an authenticated internet-facing service.
+The dashboard has a dark, restrained research-workbench design, candidate filters, full-rule disclosures, size/depth curves, rejected cases, scenario accounts, a traceable timeline, and JSON export. The ordinary server binds to localhost and checks action headers/origin. The optional hosted supervisor requires a password, serves a read-only dashboard behind the provider HTTPS proxy and keeps cloud activation separate from code upload.
 
 MIT applies to original project code. Third-party rules, prices, documentation and research retain their owners' rights; see [sources and data conditions](docs/SOURCES.md). This repository is not affiliated with Polymarket or Binance.
