@@ -151,3 +151,44 @@ class ForwardTests(unittest.TestCase):
         stable=Mock();stable.is_file.return_value=True;stable.stat.return_value.st_size=123
         root=Mock();root.rglob.return_value=[vanished,stable]
         self.assertEqual(directory_bytes(root),123)
+
+    def test_report_reads_one_snapshot_during_concurrent_tick(self):
+        from unittest.mock import patch
+        from polyarb.util import atomic_json
+        with tempfile.TemporaryDirectory() as d:
+            reader=Store(d);writer=Store(d);init_tables(reader)
+            atomic_json(reader.directory/'cohort.json',{'id':'frozen','pairs':[{'id':'p'}]})
+            row={'pair':'p','status':'blocked','reason':'stale_book'}
+            save_tick(writer,'session',100,0,[row],{})
+            original=reader.connect;inserted=False
+            class Connection:
+                def __init__(self):self.db=original()
+                def __enter__(self):self.db.__enter__();return self
+                def __exit__(self,*args):return self.db.__exit__(*args)
+                def __getattr__(self,key):return getattr(self.db,key)
+                def execute(self,sql,*args):
+                    nonlocal inserted
+                    if sql.startswith('SELECT status,reason') and not inserted:
+                        inserted=True
+                        save_tick(writer,'session',110,10,[row],{})
+                        # A new paper commit must not leak into an older report.
+                        from polyarb.util import dumps
+                        trade={'scenario':'conservative','origin':'synthetic','status':'pending_resolution',
+                               'plan':{'quote':{'buffer':'0.1'}},'realized_pnl':'0','unhedged_shares':'0'}
+                        with writer.connect() as db:
+                            db.execute('INSERT INTO accounts VALUES(?,?,?)',('live:conservative','990','1000'))
+                            db.execute('INSERT INTO trades VALUES(?,?,?,?,?)',('t','live:conservative',dumps(trade),'10',110))
+                    return self.db.execute(sql,*args)
+            with patch.object(reader,'connect',side_effect=Connection):
+                result=report(reader)
+            self.assertTrue(inserted)
+            self.assertEqual(result['ticks'],1)
+            self.assertEqual(sum(x['count'] for x in result['counts']),1)
+            self.assertEqual(sum(x['observations'] for x in result['per_pair']),1)
+            self.assertEqual(result['latest_tick'],1)
+            self.assertEqual(result['paper_trades'],0)
+            self.assertEqual(result['accounts'],[])
+            after=report(writer)
+            self.assertEqual(after['ticks'],2)
+            self.assertEqual(after['paper_trades'],1)
+            self.assertEqual(after['accounts'][0]['cash'],'990')

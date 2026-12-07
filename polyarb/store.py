@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from .util import dumps, digest, dec
 
@@ -51,13 +52,13 @@ class Store:
             rows = db.execute('SELECT * FROM events WHERE run=? ORDER BY seq', (run,)).fetchall()
         return [{**dict(r), 'body': json.loads(r['body'])} for r in rows]
 
-    def trades(self, account=None):
-        with self.connect() as db:
+    def trades(self, account=None, db=None):
+        with (nullcontext(db) if db is not None else self.connect()) as db:
             rows = db.execute('SELECT body FROM trades' + (' WHERE account=?' if account else '') + ' ORDER BY at DESC', (account,) if account else ()).fetchall()
         return [json.loads(r[0]) for r in rows]
 
-    def accounts(self):
-        with self.connect() as db:
+    def accounts(self, db=None):
+        with (nullcontext(db) if db is not None else self.connect()) as db:
             result=[]
             for r in db.execute('SELECT * FROM accounts').fetchall():
                 row=dict(r)

@@ -199,6 +199,9 @@ def report(store):
     cohort_path=store.directory/'cohort.json'
     cohort=json.loads(cohort_path.read_text()) if cohort_path.exists() else {}
     with store.connect() as db:
+        # One WAL read snapshot across sampling statistics and paper balances.
+        # A live collector may commit another tick/trade between these queries.
+        db.execute('BEGIN')
         ticks=db.execute('SELECT count(*),min(at),max(at),coalesce(sum(covered),0) FROM forward_ticks').fetchone()
         counts=[dict(r) for r in db.execute('SELECT status,reason,count(*) AS count FROM forward_observations GROUP BY status,reason')]
         by_pair=[json.loads(r[0]) for r in db.execute('SELECT body FROM forward_pair_stats')]
@@ -208,8 +211,8 @@ def report(store):
         shadow_positive=sum(r['shadow_positive'] for r in by_pair)
         bests=[r['best'] for r in by_pair if r['best']]
         best=max(bests,key=lambda x:dec(x['net_floor'])) if bests else None
+        trades=store.trades(db=db);accounts=store.accounts(db=db)
     running=status.get('running',False) and time.time()-epoch(status.get('heartbeat_at',0))<30
-    trades=store.trades()
     result={'schema':1,'origin':'live_public_forward_paper','as_of':utc(),'status':{**status,'responsive':running},
         'cohort_id':cohort.get('id'),'latest_tick':latest,'market_count':len(cohort.get('markets',{})),
         'relations':[{k:c.get(k) for k in ('id','a','b','threshold_a','threshold_b','family')} for c in cohort.get('pairs',[])],
@@ -223,7 +226,7 @@ def report(store):
         'best_primary_quote':best,
         'sampling_interval_seconds':store.get('forward','schedule',{}).get('interval'),
         'shares_only_shadow_positive_observations':shadow_positive,'shadow_eligible_for_paper':False,
-        'latest_rows':rows,'accounts':store.accounts(),'trades':trades,
+        'latest_rows':rows,'accounts':accounts,'trades':trades,
         'paper_trades':len(trades),'realized_pnl':str(sum((dec(t['realized_pnl']) for t in trades),dec(0))),
         'realized_pnl_by_scenario':{s:str(sum((dec(t['realized_pnl']) for t in trades if t['scenario']==s),dec(0))) for s in ('conservative','lenient')},
         'scenario_note':'Two independent hypothetical accounts; sums are not a single investable portfolio.',

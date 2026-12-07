@@ -30,14 +30,21 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
             server=subprocess.Popen([sys.executable,'-m','polyarb','--data-dir',str(tmp/'data'),'serve','--port',str(port)],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             url=f'http://127.0.0.1:{port}'
-        browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--no-default-browser-check',
-            '--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+str(tmp/'chrome'),url],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        active=tmp/'chrome'/'DevToolsActivePort'
-        for _ in range(100):
-            if active.exists():break
-            if browser.poll() is not None:raise RuntimeError('isolated Chrome exited')
+        chrome_log=tmp/'chrome-stderr.log'
+        with chrome_log.open('wb') as output:
+            browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--no-default-browser-check',
+                '--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+str(tmp/'chrome'),url],stdout=subprocess.DEVNULL,stderr=output)
+        active=tmp/'chrome'/'DevToolsActivePort';deadline=time.monotonic()+30
+        while time.monotonic()<deadline:
+            if active.exists():
+                lines=active.read_text().splitlines()
+                if len(lines)>=2 and lines[0].isdigit():
+                    dev_port=lines[0];break
+            if browser.poll() is not None:
+                raise RuntimeError('isolated Chrome exited: '+chrome_log.read_text(errors='replace')[-2000:])
             time.sleep(.1)
-        dev_port=active.read_text().splitlines()[0]
+        else:
+            raise RuntimeError('isolated Chrome startup timed out: '+chrome_log.read_text(errors='replace')[-2000:])
         tabs=json.load(urllib.request.urlopen(f'http://127.0.0.1:{dev_port}/json/list'))
         target=next(t for t in tabs if t['type']=='page')
         ws=websocket.create_connection(target['webSocketDebuggerUrl'],timeout=10,suppress_origin=True)
