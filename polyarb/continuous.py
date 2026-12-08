@@ -10,6 +10,7 @@ import time
 import uuid
 from pathlib import Path
 from .stream import URL, apply_event
+from .health import stream_live,stream_status
 from .util import Blocked, atomic_json, dumps, epoch, utc
 
 
@@ -105,13 +106,37 @@ class Collector:
         self.directory=Path(directory);self.tape=Tape(self.directory/'tape',cfg.get('forward_tape_limit_bytes',512*1024*1024))
         self.halt=threading.Event();self.thread=None
         self.status={'state':'starting','connections':0,'reconnects':0,'frames':0,'last_depth_at':None}
-        self.ws=None;self.fatal=None
+        self.ws=None;self.fatal=None;self._watchdog_socket=None
 
     def start(self):
         self.thread=threading.Thread(target=self.run,name='public-depth-collector',daemon=True);self.thread.start()
         return self
 
+    def snapshot_status(self,now=None):
+        return stream_status(self.status,time.time() if now is None else now)
+
+    def capture(self,constraints,now=None):
+        if not stream_live(self.status,time.time() if now is None else now):
+            return {}
+        return self.state.capture(constraints)
+
+    def recover_if_stale(self,now=None):
+        # WebSocket.abort is a nonblocking shutdown that wakes recv in its reader.
+        status=self.status;now=time.time() if now is None else now
+        if status.get('state')!='connected' or stream_live(status,now):
+            return False
+        ws=self.ws
+        if ws is None or ws is self._watchdog_socket or status is not self.status:
+            return False
+        self._watchdog_socket=ws
+        ws.abort()
+        return True
+
     def publish(self,**kw):
+        if kw.get('state') in ('connecting','connected_waiting_full','connected'):
+            kw.setdefault('error',None)
+        if kw.get('error'):
+            kw.update(last_error=kw['error'],last_error_at=utc())
         self.status={**self.status,**kw,'updated_at':utc()}
         atomic_json(self.directory/'stream_status.json',self.status)
 
@@ -128,7 +153,7 @@ class Collector:
             while not self.halt.is_set():
                 conn=uuid.uuid4().hex;self.state.reset(conn)
                 try:
-                    self.publish(state='connecting')
+                    self.publish(state='connecting',connection_session=conn)
                     self.ws=websocket.create_connection(URL,timeout=self.cfg['request_timeout_seconds'],sslopt={'context':context})
                     self.ws.settimeout(1)
                     self.ws.send(json.dumps({'assets_ids':self.tokens,'type':'market','initial_dump':True}))

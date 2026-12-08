@@ -1,0 +1,4200 @@
+{
+  "tick": 5101,
+  "observation": {
+    "pair": "fcc06bc6f8f659ef1e01",
+    "a": "701491",
+    "b": "701492",
+    "status": "blocked",
+    "at": "2026-12-07T14:45:06.526872+00:00",
+    "evidence": {
+      "a": {
+        "file": "20261207T14-e3a99822608a4de990ad8559f6bd68c9.jsonl.gz",
+        "seq": 40910,
+        "tape_session": "e3a99822608a4de990ad8559f6bd68c9"
+      },
+      "b": {
+        "file": "20261207T14-e3a99822608a4de990ad8559f6bd68c9.jsonl.gz",
+        "seq": 40906,
+        "tape_session": "e3a99822608a4de990ad8559f6bd68c9"
+      },
+      "constraints_a": "ca6ebafa505394e8d6679b3a84785bdb4631b67051af8366a7326c8b6aaeebec",
+      "constraints_b": "b56e74e9777f87741b6f7f3d7e0905a959f317b677e82e62f3170965cb7c9998",
+      "exchange_a": "2026-12-07T14:45:05.022000+00:00",
+      "exchange_b": "2026-12-07T14:45:04.970000+00:00",
+      "received_a": "2026-12-07T14:45:05.378067+00:00",
+      "received_b": "2026-12-07T14:45:05.369345+00:00"
+    },
+    "shares_only_sensitivity": {
+      "best": {
+        "quantity": "5",
+        "a": {
+          "filled": "5",
+          "unfilled": "0",
+          "notional": "4.985",
+          "fees": "0.0002",
+          "fills": [
+            {
+              "price": "0.997",
+              "shares": "5",
+              "fee": "0.0002"
+            }
+          ],
+          "vwap": "0.997"
+        },
+        "b": {
+          "filled": "5",
+          "unfilled": "0",
+          "notional": "0.010",
+          "fees": "0.0001",
+          "fills": [
+            {
+              "price": "0.002",
+              "shares": "5",
+              "fee": "0.0001"
+            }
+          ],
+          "vwap": "0.002"
+        },
+        "fee_a": {
+          "rate": "0.01",
+          "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+        },
+        "fee_b": {
+          "rate": "0.01",
+          "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+        },
+        "spend": "4.9953",
+        "buffer": "0.045",
+        "capital": "5.0403",
+        "conditional_payout_floor": "5",
+        "net_floor": "-0.0403",
+        "return_on_capital": "-0.007995555820090074003531535821",
+        "payoff_table": [
+          {
+            "A": 0,
+            "B": 0,
+            "admissible": true,
+            "payout": "5"
+          },
+          {
+            "A": 0,
+            "B": 1,
+            "admissible": true,
+            "payout": "10"
+          },
+          {
+            "A": 1,
+            "B": 0,
+            "admissible": false,
+            "payout": "0"
+          },
+          {
+            "A": 1,
+            "B": 1,
+            "admissible": true,
+            "payout": "5"
+          }
+        ],
+        "common_depth": "111203.74",
+        "snapshot_a": "86b599c1bdae55b8686987bf681254931ca2cfc304e1c604297434461ad6f328",
+        "snapshot_b": "c3e3a91b8c3bc2cf754c7d8489c21220b83201cec1aabbe7cfe4ae2abfd58f50",
+        "age_a": 1.5048720836639404,
+        "age_b": 1.5568721294403076,
+        "skew_seconds": 0.05200004577636719,
+        "maturity": 1798779600.0,
+        "settlement_time_known": false,
+        "maturity_note": "metadata deadline only; duration requirements, disputes and redemption can extend capital lockup",
+        "abnormal_resolution_floor": "0",
+        "relation_failure_loss": "-5.0403",
+        "normal_binary_assumption": true,
+        "execution_ready": false,
+        "minimum_policy": "shares_only_sensitivity_not_venue_acceptance",
+        "request_latency_measured_a": false,
+        "request_latency_measured_b": false
+      },
+      "decision": "no_positive_size",
+      "eligible_for_paper": false
+    },
+    "reason": "no_feasible_size:below_minimum_cash",
+    "market_metadata_snapshot": "1ce8eae6a4837accff6544246a1540f58f9c5308e8d845d06cdaa51d445f8d53"
+  },
+  "relationship": {
+    "id": "fcc06bc6f8f659ef1e01",
+    "a": "701491",
+    "b": "701492",
+    "review": {
+      "a": "701491",
+      "b": "701492",
+      "rule_hash_a": "565bbaab5c6f6cc0a7a164e40f66df4ad2ce358eff4c97feab43aaeab972874d",
+      "rule_hash_b": "8ff5130f4c6700431bc97e2b9401c5d0162fed4e95b80ea55fb2808ee3d5cadc",
+      "direction": "A=>B",
+      "reviewer": "exact-template-checker-v1 + forward-cohort-rule-inspection",
+      "assumptions": [
+        "Normal binary resolution follows the frozen rules consistently.",
+        "Gamma clarification endpoint complete at fetched time; delayed or unindexed external changes remain a risk."
+      ],
+      "evidence_a": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "evidence_b": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "status": "proven",
+      "reason": "A_observation_interval_subset_of_B_and_higher_threshold",
+      "conditional_on_history": false,
+      "event_a": {
+        "kind": "touch",
+        "asset": "BTCUSDT",
+        "source": "Binance Spot",
+        "metric": "1m high",
+        "start": 1764010800.0,
+        "end": 1798779600.0,
+        "threshold": "150000",
+        "operator": ">=",
+        "timezone": "America/New_York",
+        "rule_version": "565bbaab5c6f6cc0a7a164e40f66df4ad2ce358eff4c97feab43aaeab972874d"
+      },
+      "event_b": {
+        "kind": "touch",
+        "asset": "BTCUSDT",
+        "source": "Binance Spot",
+        "metric": "1m high",
+        "start": 1764010800.0,
+        "end": 1798779600.0,
+        "threshold": "140000",
+        "operator": ">=",
+        "timezone": "America/New_York",
+        "rule_version": "8ff5130f4c6700431bc97e2b9401c5d0162fed4e95b80ea55fb2808ee3d5cadc"
+      },
+      "counterexample_attempt": "Any A witness also satisfies B at the same timestamp and source."
+    },
+    "threshold_a": "150000",
+    "threshold_b": "140000",
+    "family": "BTCUSDT / Binance spot / one-minute final high / 2026 touch",
+    "selection_distance": "10000"
+  },
+  "frozen_markets": {
+    "a": {
+      "id": "701491",
+      "question": "Will Bitcoin reach $150,000 by December 31, 2026?",
+      "conditionId": "0xa7b594ae07d5c1590fa86028fcc2f8705990437237416556c05837a08b2e1cda",
+      "slug": "will-bitcoin-reach-150000-by-december-31-2026-557-246-971",
+      "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+      "endDate": "2027-01-01T05:00:00Z",
+      "liquidity": "141651.53223",
+      "startDate": "2025-11-24T19:07:16.927Z",
+      "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "outcomePrices": "[\"0.003\", \"0.997\"]",
+      "volume": "1427131.1066920003",
+      "active": true,
+      "closed": false,
+      "createdAt": "2025-11-24T18:55:09.597554Z",
+      "updatedAt": "2026-12-06T04:06:17.881265Z",
+      "new": false,
+      "featured": false,
+      "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+      "archived": false,
+      "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+      "restricted": true,
+      "groupItemTitle": "↑ 150,000",
+      "groupItemThreshold": "8",
+      "questionID": "0xc3835df095c276f02b9ce50ee1f8cd9b7a1631726eff532618a27e9b6f1aa6d1",
+      "enableOrderBook": true,
+      "orderPriceMinTickSize": 0.001,
+      "orderMinSize": 5,
+      "volumeNum": 1427131.1066920003,
+      "liquidityNum": 141651.53223,
+      "endDateIso": "2027-01-01",
+      "startDateIso": "2025-11-24",
+      "hasReviewedDates": true,
+      "volume24hr": 237.32,
+      "volume1wk": 25728.302250000004,
+      "volume1mo": 84454.643063,
+      "volume1yr": 1419597.653017,
+      "clobTokenIds": "[\"9408196828451163378822245032645030045707991112669125056198742225498158094445\", \"51483905306465811734319720696244063650497726569976526242005911027664652328096\"]",
+      "comboStatus": "disabled",
+      "umaBond": "500",
+      "umaReward": "5",
+      "volume24hrClob": 237.32,
+      "volume1wkClob": 25728.302250000004,
+      "volume1moClob": 84454.643063,
+      "volume1yrClob": 1419597.653017,
+      "volumeClob": 1427131.1066920003,
+      "liquidityClob": 141651.53223,
+      "makerBaseFee": 1000,
+      "takerBaseFee": 1000,
+      "customLiveness": 0,
+      "acceptingOrders": true,
+      "negRisk": false,
+      "negRiskRequestID": "",
+      "events": [
+        {
+          "id": "89502",
+          "ticker": "what-price-will-bitcoin-hit-before-2027",
+          "slug": "what-price-will-bitcoin-hit-before-2027",
+          "title": "What price will Bitcoin hit in 2026?",
+          "description": "What price will Bitcoin hit before 2027?  ",
+          "resolutionSource": "",
+          "startDate": "2025-11-24T19:07:12.848Z",
+          "creationDate": "2025-11-24T19:13:13.705687Z",
+          "endDate": "2027-01-01T05:00:00Z",
+          "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+          "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "new": false,
+          "featured": true,
+          "restricted": true,
+          "liquidity": 3580791.29007,
+          "volume": 113475803.15983799,
+          "openInterest": 11479064.819590997,
+          "sortBy": "ascending",
+          "createdAt": "2025-11-24T18:55:05.597959Z",
+          "updatedAt": "2026-12-06T04:08:29.466945Z",
+          "competitive": 0.9872815917151277,
+          "volume24hr": 2788675.866775,
+          "volume1wk": 9277744.279339,
+          "volume1mo": 16591907.042916,
+          "volume1yr": 67277286.9339,
+          "enableOrderBook": true,
+          "liquidityClob": 3580791.29007,
+          "negRisk": false,
+          "commentCount": 0,
+          "series": [
+            {
+              "id": "10016",
+              "ticker": "bitcoin-hit-price-monthly",
+              "slug": "bitcoin-hit-price-monthly",
+              "title": "Bitcoin Hit Price Monthly",
+              "seriesType": "single",
+              "recurrence": "monthly",
+              "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+              "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+              "active": true,
+              "closed": false,
+              "archived": false,
+              "featured": false,
+              "restricted": true,
+              "createdAt": "2025-01-31T22:03:50.00441Z",
+              "updatedAt": "2026-12-06T04:06:44.542035Z",
+              "volume24hr": 3368251.753072,
+              "volume": 116555754.83942299,
+              "liquidity": 5211807.54731,
+              "commentCount": 6542
+            }
+          ],
+          "cyom": false,
+          "showAllOutcomes": true,
+          "showMarketImages": false,
+          "enableNegRisk": false,
+          "automaticallyActive": true,
+          "seriesSlug": "bitcoin-hit-price-monthly",
+          "gmpChartMode": "default",
+          "negRiskAugmented": false,
+          "featuredOrder": 8,
+          "estimateValue": true,
+          "cantEstimate": true,
+          "cumulativeMarkets": false,
+          "pendingDeployment": false,
+          "deploying": false,
+          "eventMetadata": {
+            "context_requires_regen": true
+          },
+          "version": "v1"
+        }
+      ],
+      "ready": false,
+      "funded": false,
+      "acceptingOrdersTimestamp": "2025-11-24T19:06:55Z",
+      "cyom": false,
+      "competitive": 0.8019188313797254,
+      "approved": true,
+      "rewardsMinSize": 0,
+      "rewardsMaxSpread": 0,
+      "spread": 0.002,
+      "oneWeekPriceChange": -0.003,
+      "oneMonthPriceChange": -0.0125,
+      "oneYearPriceChange": -0.322,
+      "lastTradePrice": 0.002,
+      "bestBid": 0.002,
+      "bestAsk": 0.004,
+      "automaticallyActive": true,
+      "clearBookOnStart": true,
+      "seriesColor": "",
+      "showGmpSeries": false,
+      "showGmpOutcome": false,
+      "manualActivation": false,
+      "negRiskOther": false,
+      "umaResolutionStatuses": "[]",
+      "pendingDeployment": false,
+      "deploying": false,
+      "deployingTimestamp": "2025-11-24T19:06:22.628032Z",
+      "rfqEnabled": false,
+      "holdingRewardsEnabled": true,
+      "feesEnabled": true,
+      "feeType": "crypto_fees_v2",
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.2
+      },
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "tradingEligible": true,
+      "version": "v1",
+      "_fetched_at": "2026-12-06T04:08:39.884174+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701491",
+      "clarifications": [],
+      "_clarifications_checked_at": "2026-12-06T04:08:42.609013+00:00"
+    },
+    "b": {
+      "id": "701492",
+      "question": "Will Bitcoin reach $140,000 by December 31, 2026?",
+      "conditionId": "0xf0a4c0bc8a8162f0ac95b5a5af7fa665d20a19ca0db03b9117514dafc695f15e",
+      "slug": "will-bitcoin-reach-140000-by-december-31-2026-131-829-299",
+      "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+      "endDate": "2027-01-01T05:00:00Z",
+      "liquidity": "124013.96349",
+      "startDate": "2025-11-24T19:07:15.131Z",
+      "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "outcomePrices": "[\"0.0035\", \"0.9965\"]",
+      "volume": "1576080.1313969998",
+      "active": true,
+      "closed": false,
+      "createdAt": "2025-11-24T18:55:10.052048Z",
+      "updatedAt": "2026-12-06T04:06:17.881265Z",
+      "new": false,
+      "featured": false,
+      "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+      "archived": false,
+      "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+      "restricted": true,
+      "groupItemTitle": "↑ 140,000",
+      "groupItemThreshold": "9",
+      "questionID": "0xa3ff687359285b675b0f4bc6223795b66d23949ff731a8b4da6177fa31403b85",
+      "enableOrderBook": true,
+      "orderPriceMinTickSize": 0.001,
+      "orderMinSize": 5,
+      "volumeNum": 1576080.1313969998,
+      "liquidityNum": 124013.96349,
+      "endDateIso": "2027-01-01",
+      "startDateIso": "2025-11-24",
+      "hasReviewedDates": true,
+      "volume24hr": 3452.774,
+      "volume1wk": 29577.969286,
+      "volume1mo": 160398.801286,
+      "volume1yr": 1566414.1145020002,
+      "clobTokenIds": "[\"71296910957902084356560391757722633648005498400799774895345285101862220728868\", \"70543103071492972645151283689391729699226843216132833577173691542490654530110\"]",
+      "comboStatus": "disabled",
+      "umaBond": "500",
+      "umaReward": "5",
+      "volume24hrClob": 3452.774,
+      "volume1wkClob": 29577.969286,
+      "volume1moClob": 160398.801286,
+      "volume1yrClob": 1566414.1145020002,
+      "volumeClob": 1576080.1313969998,
+      "liquidityClob": 124013.96349,
+      "makerBaseFee": 1000,
+      "takerBaseFee": 1000,
+      "customLiveness": 0,
+      "acceptingOrders": true,
+      "negRisk": false,
+      "negRiskRequestID": "",
+      "events": [
+        {
+          "id": "89502",
+          "ticker": "what-price-will-bitcoin-hit-before-2027",
+          "slug": "what-price-will-bitcoin-hit-before-2027",
+          "title": "What price will Bitcoin hit in 2026?",
+          "description": "What price will Bitcoin hit before 2027?  ",
+          "resolutionSource": "",
+          "startDate": "2025-11-24T19:07:12.848Z",
+          "creationDate": "2025-11-24T19:13:13.705687Z",
+          "endDate": "2027-01-01T05:00:00Z",
+          "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+          "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "new": false,
+          "featured": true,
+          "restricted": true,
+          "liquidity": 3580791.29007,
+          "volume": 113475803.15983799,
+          "openInterest": 11479064.819590997,
+          "sortBy": "ascending",
+          "createdAt": "2025-11-24T18:55:05.597959Z",
+          "updatedAt": "2026-12-06T04:08:29.466945Z",
+          "competitive": 0.9872815917151277,
+          "volume24hr": 2788675.866775,
+          "volume1wk": 9277744.279339,
+          "volume1mo": 16591907.042916,
+          "volume1yr": 67277286.9339,
+          "enableOrderBook": true,
+          "liquidityClob": 3580791.29007,
+          "negRisk": false,
+          "commentCount": 0,
+          "series": [
+            {
+              "id": "10016",
+              "ticker": "bitcoin-hit-price-monthly",
+              "slug": "bitcoin-hit-price-monthly",
+              "title": "Bitcoin Hit Price Monthly",
+              "seriesType": "single",
+              "recurrence": "monthly",
+              "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+              "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+              "active": true,
+              "closed": false,
+              "archived": false,
+              "featured": false,
+              "restricted": true,
+              "createdAt": "2025-01-31T22:03:50.00441Z",
+              "updatedAt": "2026-12-06T04:06:44.542035Z",
+              "volume24hr": 3368251.753072,
+              "volume": 116555754.83942299,
+              "liquidity": 5211807.54731,
+              "commentCount": 6542
+            }
+          ],
+          "cyom": false,
+          "showAllOutcomes": true,
+          "showMarketImages": false,
+          "enableNegRisk": false,
+          "automaticallyActive": true,
+          "seriesSlug": "bitcoin-hit-price-monthly",
+          "gmpChartMode": "default",
+          "negRiskAugmented": false,
+          "featuredOrder": 8,
+          "estimateValue": true,
+          "cantEstimate": true,
+          "cumulativeMarkets": false,
+          "pendingDeployment": false,
+          "deploying": false,
+          "eventMetadata": {
+            "context_requires_regen": true
+          },
+          "version": "v1"
+        }
+      ],
+      "ready": false,
+      "funded": false,
+      "acceptingOrdersTimestamp": "2025-11-24T19:06:53Z",
+      "cyom": false,
+      "competitive": 0.8022384055993032,
+      "approved": true,
+      "rewardsMinSize": 0,
+      "rewardsMaxSpread": 0,
+      "spread": 0.001,
+      "oneWeekPriceChange": -0.0025,
+      "oneMonthPriceChange": -0.013,
+      "oneYearPriceChange": -0.4065,
+      "lastTradePrice": 0.002,
+      "bestBid": 0.003,
+      "bestAsk": 0.004,
+      "automaticallyActive": true,
+      "clearBookOnStart": true,
+      "seriesColor": "",
+      "showGmpSeries": false,
+      "showGmpOutcome": false,
+      "manualActivation": false,
+      "negRiskOther": false,
+      "umaResolutionStatuses": "[]",
+      "pendingDeployment": false,
+      "deploying": false,
+      "deployingTimestamp": "2025-11-24T19:06:22.61221Z",
+      "rfqEnabled": false,
+      "holdingRewardsEnabled": true,
+      "feesEnabled": true,
+      "feeType": "crypto_fees_v2",
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.2
+      },
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "tradingEligible": true,
+      "version": "v1",
+      "_fetched_at": "2026-12-06T04:08:40.270761+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701492",
+      "clarifications": [],
+      "_clarifications_checked_at": "2026-12-06T04:08:41.901961+00:00"
+    }
+  },
+  "market_metadata_at_observation": {
+    "at": "2026-12-07T14:42:56.374444+00:00",
+    "markets": {
+      "701486": {
+        "id": "701486",
+        "question": "Will Bitcoin reach $200,000 by December 31, 2026?",
+        "conditionId": "0xac32e73aa9e0dae801d88d4f81efd2ef3fa0f04b815f3a0e74426f0762e668cd",
+        "slug": "will-bitcoin-reach-200000-by-december-31-2026-752-232-389",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "143673.61038",
+        "startDate": "2025-11-24T19:07:20.933Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.0025\", \"0.9975\"]",
+        "volume": "2305985.572961",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:06.799534Z",
+        "updatedAt": "2026-12-07T14:40:32.045215Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 200,000",
+        "groupItemThreshold": "3",
+        "questionID": "0x4502a67b79672efd903e54025173ae1bb7c2da0fea13e86d10309d836fbceb0e",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 2305985.572961,
+        "liquidityNum": 143673.61038,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 1338.6675,
+        "volume1wk": 75307.316096,
+        "volume1mo": 119273.801658,
+        "volume1yr": 2302266.542847001,
+        "clobTokenIds": "[\"61368943128255287414565270336856615453000675377332178800733742873558311943412\", \"96993471854400156408670527613150944443359272190785251193551242374636006072800\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 1338.6675,
+        "volume1wkClob": 75307.316096,
+        "volume1moClob": 119273.801658,
+        "volume1yrClob": 2302266.542847001,
+        "volumeClob": 2305985.572961,
+        "liquidityClob": 143673.61038,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3638586.50273,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:40:44.631713Z",
+            "competitive": 0.9991884092146154,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3638586.50273,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:59Z",
+        "cyom": false,
+        "competitive": 0.8015991903848178,
+        "approved": true,
+        "rewardsMinSize": 0,
+        "rewardsMaxSpread": 0,
+        "spread": 0.001,
+        "oneDayPriceChange": -0.0015,
+        "oneMonthPriceChange": -0.005,
+        "oneYearPriceChange": -0.1425,
+        "lastTradePrice": 0.003,
+        "bestBid": 0.002,
+        "bestAsk": 0.003,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:23.741657Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:39.105482+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701486",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:40.557910+00:00"
+      },
+      "701487": {
+        "id": "701487",
+        "question": "Will Bitcoin reach $190,000 by December 31, 2026?",
+        "conditionId": "0xe71b9d788ce662d967ff2c90749ff8b26cee290455ef6cb84f33d1393ffae115",
+        "slug": "will-bitcoin-reach-190000-by-december-31-2026-936-485-627",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "147256.18673",
+        "startDate": "2025-11-24T19:07:17.436Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.0035\", \"0.9965\"]",
+        "volume": "939735.984448",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:07.411854Z",
+        "updatedAt": "2026-12-07T14:40:32.045215Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 190,000",
+        "groupItemThreshold": "4",
+        "questionID": "0x8e240d89344371e0006b47b897da6540895151497bffef4d18f576282f5fa141",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 939735.984448,
+        "liquidityNum": 147256.18673,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 1946.6868880000002,
+        "volume1wk": 81922.684869,
+        "volume1mo": 116009.733377,
+        "volume1yr": 938165.72021,
+        "clobTokenIds": "[\"44277901818108806761236452190579702355420207259376614876965091268791774916719\", \"53681724624810962802139651760224055124229053661988036877478790017047551358289\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 1946.6868880000002,
+        "volume1wkClob": 81922.684869,
+        "volume1moClob": 116009.733377,
+        "volume1yrClob": 938165.72021,
+        "volumeClob": 939735.984448,
+        "liquidityClob": 147256.18673,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3638586.50273,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:40:44.631713Z",
+            "competitive": 0.9991884092146154,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3638586.50273,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:55Z",
+        "cyom": false,
+        "competitive": 0.8022384055993032,
+        "approved": true,
+        "rewardsMinSize": 20,
+        "rewardsMaxSpread": 3.5,
+        "spread": 0.001,
+        "oneDayPriceChange": -0.001,
+        "oneMonthPriceChange": -0.003,
+        "oneYearPriceChange": -0.1515,
+        "lastTradePrice": 0.005,
+        "bestBid": 0.003,
+        "bestAsk": 0.004,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:23.732728Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:35.840319+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701487",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:39.215959+00:00"
+      },
+      "701488": {
+        "id": "701488",
+        "question": "Will Bitcoin reach $180,000 by December 31, 2026?",
+        "conditionId": "0x799c35de1e5f3ebd75053643e020e6df9e9a3f477e3d6066eb0a8565f65d547f",
+        "slug": "will-bitcoin-reach-180000-by-december-31-2026-629-622-598",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "127704.44177",
+        "startDate": "2025-11-24T19:07:20.018Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.0025\", \"0.9975\"]",
+        "volume": "731023.485826",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:07.963731Z",
+        "updatedAt": "2026-12-07T14:42:31.097193Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 180,000",
+        "groupItemThreshold": "5",
+        "questionID": "0x41218e910ed8ca2b597043d45c8383fe93accb5cefef3f84e036b4d45dd642c3",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 731023.485826,
+        "liquidityNum": 127704.44177,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 27.79,
+        "volume1wk": 86244.317167,
+        "volume1mo": 142279.940721,
+        "volume1yr": 729554.8473799999,
+        "clobTokenIds": "[\"74565691184914883284595890202312045107598400454020809925536957708002527360857\", \"100648871187681650041002285233301788584021004206651813214647764762464088008351\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 27.79,
+        "volume1wkClob": 86244.317167,
+        "volume1moClob": 142279.940721,
+        "volume1yrClob": 729554.8473799999,
+        "volumeClob": 731023.485826,
+        "liquidityClob": 127704.44177,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3638586.50273,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:40:44.631713Z",
+            "competitive": 0.9991884092146154,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3638586.50273,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:57Z",
+        "cyom": false,
+        "competitive": 0.8015991903848178,
+        "approved": true,
+        "rewardsMinSize": 0,
+        "rewardsMaxSpread": 0,
+        "spread": 0.001,
+        "oneDayPriceChange": -0.0015,
+        "oneHourPriceChange": -0.0005,
+        "oneWeekPriceChange": -0.001,
+        "oneMonthPriceChange": -0.008,
+        "oneYearPriceChange": -0.1625,
+        "lastTradePrice": 0.004,
+        "bestBid": 0.002,
+        "bestAsk": 0.003,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:23.738671Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:39.322628+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701488",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:47.813438+00:00"
+      },
+      "701489": {
+        "id": "701489",
+        "question": "Will Bitcoin reach $170,000 by December 31, 2026?",
+        "conditionId": "0x9affeb38bce1e9a6de30e9ecada1ecfaf636574d3961cf3b9177299786214234",
+        "slug": "will-bitcoin-reach-170000-by-december-31-2026-335-688-943",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "160974.6563",
+        "startDate": "2025-11-24T19:07:19.254Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.0025\", \"0.9975\"]",
+        "volume": "586006.4878100001",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:08.524365Z",
+        "updatedAt": "2026-12-07T14:38:31.035535Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 170,000",
+        "groupItemThreshold": "6",
+        "questionID": "0x118420c6349aeb4daacc443d29370bff9a9fb7785a4dd4fa31d63f76c507a5af",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 586006.4878100001,
+        "liquidityNum": 160974.6563,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 250,
+        "volume1wk": 50507.1775,
+        "volume1mo": 58562.056668,
+        "volume1yr": 310855.6236640001,
+        "clobTokenIds": "[\"91771200478987002878887468575926960041640880090910228629453422737528263499583\", \"14872991750876454687235002820080062781044391778644201094284810713636030060089\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 250,
+        "volume1wkClob": 50507.1775,
+        "volume1moClob": 58562.056668,
+        "volume1yrClob": 310855.6236640001,
+        "volumeClob": 586006.4878100001,
+        "liquidityClob": 160974.6563,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3638586.50273,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:40:44.631713Z",
+            "competitive": 0.9991884092146154,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3638586.50273,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:57Z",
+        "cyom": false,
+        "competitive": 0.8015991903848178,
+        "approved": true,
+        "rewardsMinSize": 20,
+        "rewardsMaxSpread": 3.5,
+        "spread": 0.001,
+        "oneDayPriceChange": -0.0005,
+        "oneMonthPriceChange": -0.009,
+        "oneYearPriceChange": -0.2125,
+        "lastTradePrice": 0.004,
+        "bestBid": 0.002,
+        "bestAsk": 0.003,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:23.735429Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:39.549104+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701489",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:43.799462+00:00"
+      },
+      "701490": {
+        "id": "701490",
+        "question": "Will Bitcoin reach $160,000 by December 31, 2026?",
+        "conditionId": "0x472c9035786b390c08e674fc60bddda488957e1b8aecad3f5480cc531a0754b0",
+        "slug": "will-bitcoin-reach-160000-by-december-31-2026-934-934-164",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "153593.70501",
+        "startDate": "2025-11-24T19:07:14.876Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.002\", \"0.998\"]",
+        "volume": "874101.4895309999",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:09.064227Z",
+        "updatedAt": "2026-12-07T14:42:31.097193Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 160,000",
+        "groupItemThreshold": "7",
+        "questionID": "0x31f33699938753a81ed3484796a635b010333f57e64473eaaf094a81ebbe6eeb",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 874101.4895309999,
+        "liquidityNum": 153593.70501,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 324.13,
+        "volume1wk": 68943.024127,
+        "volume1mo": 109265.278007,
+        "volume1yr": 864552.9474349999,
+        "clobTokenIds": "[\"82383148892491951057986758727379275490538136042110607950765593149629854993897\", \"76803677654662369423401526996593319593052274118670807871700313758063944314185\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 324.13,
+        "volume1wkClob": 68943.024127,
+        "volume1moClob": 109265.278007,
+        "volume1yrClob": 864552.9474349999,
+        "volumeClob": 874101.4895309999,
+        "liquidityClob": 153593.70501,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3638586.50273,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:40:44.631713Z",
+            "competitive": 0.9991884092146154,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3638586.50273,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:53Z",
+        "cyom": false,
+        "competitive": 0.8012794830785799,
+        "approved": true,
+        "rewardsMinSize": 20,
+        "rewardsMaxSpread": 3.5,
+        "spread": 0.002,
+        "oneDayPriceChange": 0.0005,
+        "oneWeekPriceChange": -0.0035,
+        "oneMonthPriceChange": -0.011,
+        "oneYearPriceChange": -0.223,
+        "lastTradePrice": 0.003,
+        "bestBid": 0.001,
+        "bestAsk": 0.003,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:22.606974Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:42.153416+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701490",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:43.527316+00:00"
+      },
+      "701491": {
+        "id": "701491",
+        "question": "Will Bitcoin reach $150,000 by December 31, 2026?",
+        "conditionId": "0xa7b594ae07d5c1590fa86028fcc2f8705990437237416556c05837a08b2e1cda",
+        "slug": "will-bitcoin-reach-150000-by-december-31-2026-557-246-971",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "156399.37193",
+        "startDate": "2025-11-24T19:07:16.927Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.0035\", \"0.9965\"]",
+        "volume": "1436219.8566920003",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:09.597554Z",
+        "updatedAt": "2026-12-07T14:42:31.097193Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 150,000",
+        "groupItemThreshold": "8",
+        "questionID": "0xc3835df095c276f02b9ce50ee1f8cd9b7a1631726eff532618a27e9b6f1aa6d1",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 1436219.8566920003,
+        "liquidityNum": 156399.37193,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 1088.75,
+        "volume1wk": 33363.07225,
+        "volume1mo": 93543.39306300001,
+        "volume1yr": 1427213.218011,
+        "clobTokenIds": "[\"9408196828451163378822245032645030045707991112669125056198742225498158094445\", \"51483905306465811734319720696244063650497726569976526242005911027664652328096\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 1088.75,
+        "volume1wkClob": 33363.07225,
+        "volume1moClob": 93543.39306300001,
+        "volume1yrClob": 1427213.218011,
+        "volumeClob": 1436219.8566920003,
+        "liquidityClob": 156399.37193,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3637238.33939,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:42:42.003138Z",
+            "competitive": 0.9994940061593818,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3637238.33939,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:55Z",
+        "cyom": false,
+        "competitive": 0.8022384055993032,
+        "approved": true,
+        "rewardsMinSize": 0,
+        "rewardsMaxSpread": 0,
+        "spread": 0.001,
+        "oneDayPriceChange": 0.002,
+        "oneWeekPriceChange": -0.002,
+        "oneMonthPriceChange": -0.011,
+        "oneYearPriceChange": -0.3215,
+        "lastTradePrice": 0.004,
+        "bestBid": 0.003,
+        "bestAsk": 0.004,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:22.628032Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:44.850566+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701491",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:48.036379+00:00"
+      },
+      "701492": {
+        "id": "701492",
+        "question": "Will Bitcoin reach $140,000 by December 31, 2026?",
+        "conditionId": "0xf0a4c0bc8a8162f0ac95b5a5af7fa665d20a19ca0db03b9117514dafc695f15e",
+        "slug": "will-bitcoin-reach-140000-by-december-31-2026-131-829-299",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "141208.19303",
+        "startDate": "2025-11-24T19:07:15.131Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.0025\", \"0.9975\"]",
+        "volume": "1598721.2033119998",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:10.052048Z",
+        "updatedAt": "2026-12-07T14:36:31.332344Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 140,000",
+        "groupItemThreshold": "9",
+        "questionID": "0xa3ff687359285b675b0f4bc6223795b66d23949ff731a8b4da6177fa31403b85",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 1598721.2033119998,
+        "liquidityNum": 141208.19303,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 12629.101914999997,
+        "volume1wk": 51240.936915000006,
+        "volume1mo": 181525.199671,
+        "volume1yr": 1589045.1864170001,
+        "clobTokenIds": "[\"71296910957902084356560391757722633648005498400799774895345285101862220728868\", \"70543103071492972645151283689391729699226843216132833577173691542490654530110\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 12629.101914999997,
+        "volume1wkClob": 51240.936915000006,
+        "volume1moClob": 181525.199671,
+        "volume1yrClob": 1589045.1864170001,
+        "volumeClob": 1598721.2033119998,
+        "liquidityClob": 141208.19303,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3637238.33939,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:42:42.003138Z",
+            "competitive": 0.9994940061593818,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3637238.33939,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:53Z",
+        "cyom": false,
+        "competitive": 0.8015991903848178,
+        "approved": true,
+        "rewardsMinSize": 0,
+        "rewardsMaxSpread": 0,
+        "spread": 0.001,
+        "oneWeekPriceChange": -0.005,
+        "oneMonthPriceChange": -0.011,
+        "oneYearPriceChange": -0.4025,
+        "lastTradePrice": 0.003,
+        "bestBid": 0.002,
+        "bestAsk": 0.003,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:22.61221Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:44.499964+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701492",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:48.737984+00:00"
+      },
+      "701493": {
+        "id": "701493",
+        "question": "Will Bitcoin reach $130,000 by December 31, 2026?",
+        "conditionId": "0x885a6abefad122348b4fbd503473d7fd1f9035d0438cf988a7591620f316a859",
+        "slug": "will-bitcoin-reach-130000-by-december-31-2026-756-151-855",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "116208.74638",
+        "startDate": "2025-11-24T19:07:12.848Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.0045\", \"0.9955\"]",
+        "volume": "2598248.2124659996",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:10.546257Z",
+        "updatedAt": "2026-12-07T14:42:31.097193Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 130,000",
+        "groupItemThreshold": "10",
+        "questionID": "0xe4c7c3c1a9b59c550c4e21d64a8eb000ebb76d9e959f32674074b834dfd35425",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 2598248.2124659996,
+        "liquidityNum": 116208.74638,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 775.865705,
+        "volume1wk": 64595.354355999996,
+        "volume1mo": 340719.454005,
+        "volume1yr": 2587439.957684,
+        "clobTokenIds": "[\"106722178102302988256241610384561546855057790384749278490135208236665942286983\", \"112640187121872104723655834799934821712465419714201363140089615513884600316497\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 775.865705,
+        "volume1wkClob": 64595.354355999996,
+        "volume1moClob": 340719.454005,
+        "volume1yrClob": 2587439.957684,
+        "volumeClob": 2598248.2124659996,
+        "liquidityClob": 116208.74638,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3637238.33939,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:42:42.003138Z",
+            "competitive": 0.9994940061593818,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3637238.33939,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:51Z",
+        "cyom": false,
+        "competitive": 0.8028773518535728,
+        "approved": true,
+        "rewardsMinSize": 0,
+        "rewardsMaxSpread": 0,
+        "spread": 0.001,
+        "oneDayPriceChange": 0.0005,
+        "oneWeekPriceChange": -0.003,
+        "oneMonthPriceChange": -0.016,
+        "oneYearPriceChange": -0.5105,
+        "lastTradePrice": 0.005,
+        "bestBid": 0.004,
+        "bestAsk": 0.005,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:22.617629Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:47.292371+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701493",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:48.775412+00:00"
+      },
+      "701494": {
+        "id": "701494",
+        "question": "Will Bitcoin reach $120,000 by December 31, 2026?",
+        "conditionId": "0xf9b6b5c3c6e07afe4aad6ed9ce4fa7545f9c2baa9f1dc632cd81a085c99acfe4",
+        "slug": "will-bitcoin-reach-120000-by-december-31-2026-625-425-562",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "170724.4516",
+        "startDate": "2025-11-24T19:07:18.998Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.005\", \"0.995\"]",
+        "volume": "2851523.6047980003",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:11.632364Z",
+        "updatedAt": "2026-12-07T14:42:31.097193Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 120,000",
+        "groupItemThreshold": "11",
+        "questionID": "0xa61f0166fe3ffb1347babd376efe3c62c8d9084a4e1e8a3ac83527626f5b85ea",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 2851523.6047980003,
+        "liquidityNum": 170724.4516,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 15171.30295,
+        "volume1wk": 113311.08614999999,
+        "volume1mo": 471958.24497699994,
+        "volume1yr": 2841407.860161,
+        "clobTokenIds": "[\"65965214225073605704712365855887384729237451947822407248598722221769498441791\", \"23087349975908951689849809689657583268158750956541808535385269508170739441669\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 15171.30295,
+        "volume1wkClob": 113311.08614999999,
+        "volume1moClob": 471958.24497699994,
+        "volume1yrClob": 2841407.860161,
+        "volumeClob": 2851523.6047980003,
+        "liquidityClob": 170724.4516,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3637238.33939,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:42:42.003138Z",
+            "competitive": 0.9994940061593818,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3637238.33939,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:57Z",
+        "cyom": false,
+        "competitive": 0.8031967229573703,
+        "approved": true,
+        "rewardsMinSize": 0,
+        "rewardsMaxSpread": 0,
+        "spread": 0.002,
+        "oneDayPriceChange": 0.0005,
+        "oneWeekPriceChange": -0.0025,
+        "oneMonthPriceChange": -0.0245,
+        "oneYearPriceChange": -0.575,
+        "lastTradePrice": 0.004,
+        "bestBid": 0.004,
+        "bestAsk": 0.006,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:23.729935Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:50.154106+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701494",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:51.435741+00:00"
+      },
+      "701495": {
+        "id": "701495",
+        "question": "Will Bitcoin reach $110,000 by December 31, 2026?",
+        "conditionId": "0x63eaf41ce1f475323e2202d7dfa3b1def8b82cd166f7007c50bfbf47615c7b01",
+        "slug": "will-bitcoin-reach-110000-by-december-31-2026-658-339-969",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "160190.15511",
+        "startDate": "2025-11-24T19:07:15.97Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.0055\", \"0.9945\"]",
+        "volume": "2648212.95212",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:12.157391Z",
+        "updatedAt": "2026-12-07T14:42:31.097193Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 110,000",
+        "groupItemThreshold": "12",
+        "questionID": "0x66b0f1c2f878c72e6588db31380b1d077734941bafc6ce85151430addc204d40",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 2648212.95212,
+        "liquidityNum": 160190.15511,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 19014.954833,
+        "volume1wk": 81343.691238,
+        "volume1mo": 311159.698182,
+        "volume1yr": 2638483.7444929997,
+        "clobTokenIds": "[\"74843373582432484858627201602003648342208168490128239235522790524493414154441\", \"478527591373338225284037593163730441333267754562735300431025557171581810352\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 19014.954833,
+        "volume1wkClob": 81343.691238,
+        "volume1moClob": 311159.698182,
+        "volume1yrClob": 2638483.7444929997,
+        "volumeClob": 2648212.95212,
+        "liquidityClob": 160190.15511,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3637238.33939,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:42:42.003138Z",
+            "competitive": 0.9994940061593818,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3637238.33939,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:53Z",
+        "cyom": false,
+        "competitive": 0.8035160254240507,
+        "approved": true,
+        "rewardsMinSize": 0,
+        "rewardsMaxSpread": 0,
+        "spread": 0.001,
+        "oneHourPriceChange": -0.0015,
+        "oneWeekPriceChange": -0.003,
+        "oneMonthPriceChange": -0.021,
+        "oneYearPriceChange": -0.7245,
+        "lastTradePrice": 0.005,
+        "bestBid": 0.005,
+        "bestAsk": 0.006,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:22.609728Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:51.917598+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701495",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:54.037266+00:00"
+      },
+      "701496": {
+        "id": "701496",
+        "question": "Will Bitcoin reach $100,000 by December 31, 2026?",
+        "conditionId": "0xdaa4866bae18be58c5a79d2aeeffd035ec78f1bb49dbd88f72993997778a990f",
+        "slug": "will-bitcoin-reach-100000-by-december-31-2026-571-361-361",
+        "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+        "endDate": "2027-01-01T05:00:00Z",
+        "liquidity": "109953.47396",
+        "startDate": "2025-11-24T19:07:17.691Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+        "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.0065\", \"0.9935\"]",
+        "volume": "5134640.21309",
+        "active": true,
+        "closed": false,
+        "createdAt": "2025-11-24T18:55:12.725029Z",
+        "updatedAt": "2026-12-07T14:42:31.097193Z",
+        "new": false,
+        "featured": false,
+        "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+        "archived": false,
+        "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+        "restricted": true,
+        "groupItemTitle": "↑ 100,000",
+        "groupItemThreshold": "13",
+        "questionID": "0x3c9be67d4b90291760ac3bffc1f9470a1966e5c1f3e99131333170e3469bd023",
+        "enableOrderBook": true,
+        "orderPriceMinTickSize": 0.001,
+        "orderMinSize": 5,
+        "volumeNum": 5134640.21309,
+        "liquidityNum": 109953.47396,
+        "endDateIso": "2027-01-01",
+        "startDateIso": "2025-11-24",
+        "hasReviewedDates": true,
+        "volume24hr": 31474.553612000003,
+        "volume1wk": 313891.490154,
+        "volume1mo": 1000644.507265,
+        "volume1yr": 5118015.666315999,
+        "clobTokenIds": "[\"56078938060096976448086754249497300447360333783952000147427828224794011030104\", \"11291662904897713174667903388388696640643610556195928998276904135282270136756\"]",
+        "comboStatus": "disabled",
+        "umaBond": "500",
+        "umaReward": "5",
+        "volume24hrClob": 31474.553612000003,
+        "volume1wkClob": 313891.490154,
+        "volume1moClob": 1000644.507265,
+        "volume1yrClob": 5118015.666315999,
+        "volumeClob": 5134640.21309,
+        "liquidityClob": 109953.47396,
+        "makerBaseFee": 1000,
+        "takerBaseFee": 1000,
+        "customLiveness": 0,
+        "acceptingOrders": true,
+        "negRisk": false,
+        "negRiskRequestID": "",
+        "events": [
+          {
+            "id": "89502",
+            "ticker": "what-price-will-bitcoin-hit-before-2027",
+            "slug": "what-price-will-bitcoin-hit-before-2027",
+            "title": "What price will Bitcoin hit in 2026?",
+            "description": "What price will Bitcoin hit before 2027?  ",
+            "resolutionSource": "",
+            "startDate": "2025-11-24T19:07:12.848Z",
+            "creationDate": "2025-11-24T19:13:13.705687Z",
+            "endDate": "2027-01-01T05:00:00Z",
+            "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "new": false,
+            "featured": true,
+            "restricted": true,
+            "liquidity": 3637238.33939,
+            "volume": 115654226.94764799,
+            "openInterest": 12045208.527872998,
+            "sortBy": "ascending",
+            "createdAt": "2025-11-24T18:55:05.597959Z",
+            "updatedAt": "2026-12-07T14:42:42.003138Z",
+            "competitive": 0.9994940061593818,
+            "volume24hr": 1636074.110654,
+            "volume1wk": 11046835.627194999,
+            "volume1mo": 18591857.645453,
+            "volume1yr": 69179970.141456,
+            "enableOrderBook": true,
+            "liquidityClob": 3637238.33939,
+            "negRisk": false,
+            "commentCount": 0,
+            "series": [
+              {
+                "id": "10016",
+                "ticker": "bitcoin-hit-price-monthly",
+                "slug": "bitcoin-hit-price-monthly",
+                "title": "Bitcoin Hit Price Monthly",
+                "seriesType": "single",
+                "recurrence": "monthly",
+                "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+                "active": true,
+                "closed": false,
+                "archived": false,
+                "featured": false,
+                "restricted": true,
+                "createdAt": "2025-01-31T22:03:50.00441Z",
+                "updatedAt": "2026-12-07T14:40:58.561929Z",
+                "volume24hr": 2128518.557902,
+                "volume": 119457996.794292,
+                "liquidity": 5262718.35383,
+                "commentCount": 6542
+              }
+            ],
+            "cyom": false,
+            "showAllOutcomes": true,
+            "showMarketImages": false,
+            "enableNegRisk": false,
+            "automaticallyActive": true,
+            "seriesSlug": "bitcoin-hit-price-monthly",
+            "gmpChartMode": "default",
+            "negRiskAugmented": false,
+            "featuredOrder": 8,
+            "estimateValue": true,
+            "cantEstimate": true,
+            "cumulativeMarkets": false,
+            "pendingDeployment": false,
+            "deploying": false,
+            "eventMetadata": {
+              "context_requires_regen": true
+            },
+            "version": "v1"
+          }
+        ],
+        "ready": false,
+        "funded": false,
+        "acceptingOrdersTimestamp": "2025-11-24T19:06:55Z",
+        "cyom": false,
+        "competitive": 0.8041544225779221,
+        "approved": true,
+        "rewardsMinSize": 0,
+        "rewardsMaxSpread": 0,
+        "spread": 0.001,
+        "oneDayPriceChange": -0.0035,
+        "oneHourPriceChange": -0.0015,
+        "oneWeekPriceChange": -0.0045,
+        "oneMonthPriceChange": -0.0785,
+        "oneYearPriceChange": -0.8335,
+        "lastTradePrice": 0.006,
+        "bestBid": 0.006,
+        "bestAsk": 0.007,
+        "automaticallyActive": true,
+        "clearBookOnStart": true,
+        "seriesColor": "",
+        "showGmpSeries": false,
+        "showGmpOutcome": false,
+        "manualActivation": false,
+        "negRiskOther": false,
+        "umaResolutionStatuses": "[]",
+        "pendingDeployment": false,
+        "deploying": false,
+        "deployingTimestamp": "2025-11-24T19:06:23.727362Z",
+        "rfqEnabled": false,
+        "holdingRewardsEnabled": true,
+        "feesEnabled": true,
+        "feeType": "crypto_fees_v2",
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.2
+        },
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "tradingEligible": true,
+        "version": "v1",
+        "_fetched_at": "2026-12-07T14:42:50.087444+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701496",
+        "clarifications": [],
+        "_clarifications_checked_at": "2026-12-07T14:42:51.371159+00:00"
+      }
+    },
+    "constraints": {
+      "71296910957902084356560391757722633648005498400799774895345285101862220728868": "b56e74e9777f87741b6f7f3d7e0905a959f317b677e82e62f3170965cb7c9998",
+      "100648871187681650041002285233301788584021004206651813214647764762464088008351": "1060f2c5e65ac963f633dad5cdbd57b0ae93637248854c83eeb64b36e0901570",
+      "23087349975908951689849809689657583268158750956541808535385269508170739441669": "1accc3e90cd8c1ceb271f2ca6995a5df7bde08c0e61ed95eec5dbbe7f77f1d27",
+      "44277901818108806761236452190579702355420207259376614876965091268791774916719": "8b7aa3e43434419d4e5a3765c7aaf66a265991a65f013606f73bf2e8998a28af",
+      "478527591373338225284037593163730441333267754562735300431025557171581810352": "d08c15d4bc1687dc159584925b477522bd056e204f0fbc93dd526cfb23becd2a",
+      "70543103071492972645151283689391729699226843216132833577173691542490654530110": "3cf221f197dded702fbbceb185191f6cbe994f5a3847a30cbd24657357214007",
+      "9408196828451163378822245032645030045707991112669125056198742225498158094445": "9b94264ef18ef03ee2123cc0f9557e9738389c3f4991e341ef175fc3312499cf",
+      "74843373582432484858627201602003648342208168490128239235522790524493414154441": "b6d6467b39e7f4c2b37dc17b8b24cc2d671b20fea67dae8e1ba7ab2e66bfe91d",
+      "65965214225073605704712365855887384729237451947822407248598722221769498441791": "9af364df9819d1be0b0f40ab43cb25e09bad7a27ba059cae7d50160f164c996f",
+      "82383148892491951057986758727379275490538136042110607950765593149629854993897": "e228edea2c6d022a065332567ec3998a00d8cfc80046bd8db7b829d51a940edf",
+      "14872991750876454687235002820080062781044391778644201094284810713636030060089": "476ae84ba216705a4c2f68faacbe2b54d6de2cf899858db0111237d43c432ed9",
+      "91771200478987002878887468575926960041640880090910228629453422737528263499583": "59a540a48a711f6027ea4a97c2d35aeeae29f0330eebf67ce7a807c87bfb2daa",
+      "53681724624810962802139651760224055124229053661988036877478790017047551358289": "42d9affc001d39da6395b217c6451b570c315acc56a1515be06fd9d922f97600",
+      "96993471854400156408670527613150944443359272190785251193551242374636006072800": "c75de5ce415b30f6c3ab96f1399af9b40b7c1a77736a4b7fb4634b2d2066bdd1",
+      "56078938060096976448086754249497300447360333783952000147427828224794011030104": "6003c82a17cd91279ee6780b2257cf7f7dff376058aa42a29276c277aadd2734",
+      "74565691184914883284595890202312045107598400454020809925536957708002527360857": "97dd738fb58bbe46ac3089e30b51657e301358bfe43f5100ff5eabc12a49c1d1",
+      "106722178102302988256241610384561546855057790384749278490135208236665942286983": "89c6fe1943440d7432c4088f8771a3f50619327727f22223e9d3b83427d0c8d3",
+      "76803677654662369423401526996593319593052274118670807871700313758063944314185": "4d5235b8a05ca99cc17078c0faa388945d835689c89512756a0e9aee57768191",
+      "51483905306465811734319720696244063650497726569976526242005911027664652328096": "ca6ebafa505394e8d6679b3a84785bdb4631b67051af8366a7326c8b6aaeebec",
+      "112640187121872104723655834799934821712465419714201363140089615513884600316497": "70094d9f9ad18440b5085a61dadab1887f4e8483faca4f9daa1f2a2524026c52"
+    }
+  },
+  "books": {
+    "a": {
+      "raw": {
+        "min_order_size": "5",
+        "tick_size": "0.001",
+        "neg_risk": false,
+        "market": "0xa7b594ae07d5c1590fa86028fcc2f8705990437237416556c05837a08b2e1cda",
+        "asset_id": "51483905306465811734319720696244063650497726569976526242005911027664652328096",
+        "timestamp": "1796654705022",
+        "hash": "9681511600ee68d3b9cfade643f0d67078bf3121",
+        "bids": [
+          {
+            "price": "0.001",
+            "size": "10270159.39"
+          },
+          {
+            "price": "0.002",
+            "size": "2535603.33"
+          },
+          {
+            "price": "0.003",
+            "size": "524552.86"
+          },
+          {
+            "price": "0.004",
+            "size": "100033.28"
+          },
+          {
+            "price": "0.005",
+            "size": "8022.95"
+          },
+          {
+            "price": "0.006",
+            "size": "3350.14"
+          },
+          {
+            "price": "0.007",
+            "size": "2870.01"
+          },
+          {
+            "price": "0.008",
+            "size": "2510.17"
+          },
+          {
+            "price": "0.009",
+            "size": "2230.47"
+          },
+          {
+            "price": "0.01",
+            "size": "76290.53"
+          },
+          {
+            "price": "0.011",
+            "size": "202746.19"
+          },
+          {
+            "price": "0.012",
+            "size": "4683.33"
+          },
+          {
+            "price": "0.013",
+            "size": "28.13"
+          },
+          {
+            "price": "0.02",
+            "size": "250"
+          },
+          {
+            "price": "0.021",
+            "size": "5.01"
+          },
+          {
+            "price": "0.022",
+            "size": "850"
+          },
+          {
+            "price": "0.023",
+            "size": "161739.09"
+          },
+          {
+            "price": "0.024",
+            "size": "8.56"
+          },
+          {
+            "price": "0.03",
+            "size": "32"
+          },
+          {
+            "price": "0.031",
+            "size": "14.33"
+          },
+          {
+            "price": "0.051",
+            "size": "450"
+          },
+          {
+            "price": "0.052",
+            "size": "100"
+          },
+          {
+            "price": "0.053",
+            "size": "12.32"
+          },
+          {
+            "price": "0.083",
+            "size": "43710.77"
+          },
+          {
+            "price": "0.084",
+            "size": "9000"
+          },
+          {
+            "price": "0.089",
+            "size": "20000"
+          },
+          {
+            "price": "0.101",
+            "size": "250"
+          },
+          {
+            "price": "0.11",
+            "size": "45.45"
+          },
+          {
+            "price": "0.112",
+            "size": "16335.71"
+          },
+          {
+            "price": "0.113",
+            "size": "5.31"
+          },
+          {
+            "price": "0.131",
+            "size": "19.99"
+          },
+          {
+            "price": "0.149",
+            "size": "11840"
+          },
+          {
+            "price": "0.151",
+            "size": "25887.37"
+          },
+          {
+            "price": "0.18",
+            "size": "2500"
+          },
+          {
+            "price": "0.19",
+            "size": "7898.94"
+          },
+          {
+            "price": "0.191",
+            "size": "6000"
+          },
+          {
+            "price": "0.201",
+            "size": "200"
+          },
+          {
+            "price": "0.22",
+            "size": "1878.63"
+          },
+          {
+            "price": "0.221",
+            "size": "5.54"
+          },
+          {
+            "price": "0.26",
+            "size": "19.23"
+          },
+          {
+            "price": "0.261",
+            "size": "5740"
+          },
+          {
+            "price": "0.27",
+            "size": "15"
+          },
+          {
+            "price": "0.28",
+            "size": "1999.99"
+          },
+          {
+            "price": "0.296",
+            "size": "7770.24"
+          },
+          {
+            "price": "0.301",
+            "size": "6000"
+          },
+          {
+            "price": "0.306",
+            "size": "5460"
+          },
+          {
+            "price": "0.311",
+            "size": "10355.41"
+          },
+          {
+            "price": "0.406",
+            "size": "5220"
+          },
+          {
+            "price": "0.41",
+            "size": "500"
+          },
+          {
+            "price": "0.415",
+            "size": "1000"
+          },
+          {
+            "price": "0.416",
+            "size": "344"
+          },
+          {
+            "price": "0.46",
+            "size": "10.86"
+          },
+          {
+            "price": "0.498",
+            "size": "9"
+          },
+          {
+            "price": "0.5",
+            "size": "40"
+          },
+          {
+            "price": "0.512",
+            "size": "200"
+          },
+          {
+            "price": "0.52",
+            "size": "3900"
+          },
+          {
+            "price": "0.53",
+            "size": "10790.09"
+          },
+          {
+            "price": "0.531",
+            "size": "214"
+          },
+          {
+            "price": "0.57",
+            "size": "10032.89"
+          },
+          {
+            "price": "0.571",
+            "size": "1000"
+          },
+          {
+            "price": "0.61",
+            "size": "7500"
+          },
+          {
+            "price": "0.612",
+            "size": "600"
+          },
+          {
+            "price": "0.67",
+            "size": "5180.06"
+          },
+          {
+            "price": "0.671",
+            "size": "7490"
+          },
+          {
+            "price": "0.672",
+            "size": "1000"
+          },
+          {
+            "price": "0.673",
+            "size": "133"
+          },
+          {
+            "price": "0.75",
+            "size": "518.25"
+          },
+          {
+            "price": "0.78",
+            "size": "1178"
+          },
+          {
+            "price": "0.84",
+            "size": "225.12"
+          },
+          {
+            "price": "0.847",
+            "size": "2000"
+          },
+          {
+            "price": "0.848",
+            "size": "4850"
+          },
+          {
+            "price": "0.89",
+            "size": "416.27"
+          },
+          {
+            "price": "0.891",
+            "size": "500"
+          },
+          {
+            "price": "0.9",
+            "size": "414.33"
+          },
+          {
+            "price": "0.901",
+            "size": "1000"
+          },
+          {
+            "price": "0.902",
+            "size": "499.98"
+          },
+          {
+            "price": "0.91",
+            "size": "17.25"
+          },
+          {
+            "price": "0.936",
+            "size": "213.67"
+          },
+          {
+            "price": "0.937",
+            "size": "106"
+          },
+          {
+            "price": "0.939",
+            "size": "125"
+          },
+          {
+            "price": "0.945",
+            "size": "66"
+          },
+          {
+            "price": "0.95",
+            "size": "211"
+          },
+          {
+            "price": "0.951",
+            "size": "400"
+          },
+          {
+            "price": "0.952",
+            "size": "1000"
+          },
+          {
+            "price": "0.955",
+            "size": "2719.25"
+          },
+          {
+            "price": "0.956",
+            "size": "209.2"
+          },
+          {
+            "price": "0.97",
+            "size": "502.55"
+          },
+          {
+            "price": "0.971",
+            "size": "728.57"
+          },
+          {
+            "price": "0.972",
+            "size": "1000"
+          },
+          {
+            "price": "0.973",
+            "size": "3000"
+          },
+          {
+            "price": "0.977",
+            "size": "15000"
+          },
+          {
+            "price": "0.982",
+            "size": "17.25"
+          },
+          {
+            "price": "0.991",
+            "size": "5400"
+          },
+          {
+            "price": "0.992",
+            "size": "214"
+          },
+          {
+            "price": "0.993",
+            "size": "10824"
+          },
+          {
+            "price": "0.994",
+            "size": "10010"
+          },
+          {
+            "price": "0.995",
+            "size": "6936"
+          },
+          {
+            "price": "0.996",
+            "size": "745.99"
+          },
+          {
+            "price": "0.975",
+            "size": "50"
+          },
+          {
+            "price": "0.988",
+            "size": "3965"
+          },
+          {
+            "price": "0.986",
+            "size": "50.7"
+          }
+        ],
+        "asks": [
+          {
+            "price": "0.999",
+            "size": "103749.74"
+          },
+          {
+            "price": "0.998",
+            "size": "7434"
+          },
+          {
+            "price": "0.997",
+            "size": "20"
+          }
+        ],
+        "event_type": "book",
+        "last_trade_price": "0.004"
+      },
+      "tape_ref": {
+        "file": "20261207T14-e3a99822608a4de990ad8559f6bd68c9.jsonl.gz",
+        "seq": 40910,
+        "tape_session": "e3a99822608a4de990ad8559f6bd68c9"
+      },
+      "constraints": {
+        "raw": {
+          "market": "0xa7b594ae07d5c1590fa86028fcc2f8705990437237416556c05837a08b2e1cda",
+          "asset_id": "51483905306465811734319720696244063650497726569976526242005911027664652328096",
+          "timestamp": "1796654572377",
+          "hash": "f7b399c342fd8cfa24f760e264adae12a853c1ab",
+          "bids": [
+            {
+              "price": "0.001",
+              "size": "10270159.39"
+            },
+            {
+              "price": "0.002",
+              "size": "2535603.33"
+            },
+            {
+              "price": "0.003",
+              "size": "524552.86"
+            },
+            {
+              "price": "0.004",
+              "size": "100033.28"
+            },
+            {
+              "price": "0.005",
+              "size": "8022.95"
+            },
+            {
+              "price": "0.006",
+              "size": "3350.14"
+            },
+            {
+              "price": "0.007",
+              "size": "2870.01"
+            },
+            {
+              "price": "0.008",
+              "size": "2510.17"
+            },
+            {
+              "price": "0.009",
+              "size": "2230.47"
+            },
+            {
+              "price": "0.01",
+              "size": "76290.53"
+            },
+            {
+              "price": "0.011",
+              "size": "202746.19"
+            },
+            {
+              "price": "0.012",
+              "size": "4683.33"
+            },
+            {
+              "price": "0.013",
+              "size": "28.13"
+            },
+            {
+              "price": "0.02",
+              "size": "250"
+            },
+            {
+              "price": "0.021",
+              "size": "5.01"
+            },
+            {
+              "price": "0.022",
+              "size": "850"
+            },
+            {
+              "price": "0.023",
+              "size": "161739.09"
+            },
+            {
+              "price": "0.024",
+              "size": "8.56"
+            },
+            {
+              "price": "0.03",
+              "size": "32"
+            },
+            {
+              "price": "0.031",
+              "size": "14.33"
+            },
+            {
+              "price": "0.051",
+              "size": "450"
+            },
+            {
+              "price": "0.052",
+              "size": "100"
+            },
+            {
+              "price": "0.053",
+              "size": "12.32"
+            },
+            {
+              "price": "0.083",
+              "size": "43710.77"
+            },
+            {
+              "price": "0.084",
+              "size": "9000"
+            },
+            {
+              "price": "0.089",
+              "size": "20000"
+            },
+            {
+              "price": "0.101",
+              "size": "250"
+            },
+            {
+              "price": "0.11",
+              "size": "45.45"
+            },
+            {
+              "price": "0.112",
+              "size": "16335.71"
+            },
+            {
+              "price": "0.113",
+              "size": "5.31"
+            },
+            {
+              "price": "0.131",
+              "size": "19.99"
+            },
+            {
+              "price": "0.149",
+              "size": "11840"
+            },
+            {
+              "price": "0.151",
+              "size": "25887.37"
+            },
+            {
+              "price": "0.18",
+              "size": "2500"
+            },
+            {
+              "price": "0.19",
+              "size": "7898.94"
+            },
+            {
+              "price": "0.191",
+              "size": "6000"
+            },
+            {
+              "price": "0.201",
+              "size": "200"
+            },
+            {
+              "price": "0.22",
+              "size": "1878.63"
+            },
+            {
+              "price": "0.221",
+              "size": "5.54"
+            },
+            {
+              "price": "0.26",
+              "size": "19.23"
+            },
+            {
+              "price": "0.261",
+              "size": "5740"
+            },
+            {
+              "price": "0.27",
+              "size": "15"
+            },
+            {
+              "price": "0.28",
+              "size": "1999.99"
+            },
+            {
+              "price": "0.296",
+              "size": "7770.24"
+            },
+            {
+              "price": "0.301",
+              "size": "6000"
+            },
+            {
+              "price": "0.306",
+              "size": "5460"
+            },
+            {
+              "price": "0.311",
+              "size": "10355.41"
+            },
+            {
+              "price": "0.406",
+              "size": "5220"
+            },
+            {
+              "price": "0.41",
+              "size": "500"
+            },
+            {
+              "price": "0.415",
+              "size": "1000"
+            },
+            {
+              "price": "0.416",
+              "size": "344"
+            },
+            {
+              "price": "0.46",
+              "size": "10.86"
+            },
+            {
+              "price": "0.498",
+              "size": "9"
+            },
+            {
+              "price": "0.5",
+              "size": "40"
+            },
+            {
+              "price": "0.512",
+              "size": "200"
+            },
+            {
+              "price": "0.52",
+              "size": "3900"
+            },
+            {
+              "price": "0.53",
+              "size": "10790.09"
+            },
+            {
+              "price": "0.531",
+              "size": "214"
+            },
+            {
+              "price": "0.57",
+              "size": "10032.89"
+            },
+            {
+              "price": "0.571",
+              "size": "1000"
+            },
+            {
+              "price": "0.61",
+              "size": "7500"
+            },
+            {
+              "price": "0.612",
+              "size": "600"
+            },
+            {
+              "price": "0.67",
+              "size": "5180.06"
+            },
+            {
+              "price": "0.671",
+              "size": "7490"
+            },
+            {
+              "price": "0.672",
+              "size": "1000"
+            },
+            {
+              "price": "0.673",
+              "size": "133"
+            },
+            {
+              "price": "0.75",
+              "size": "518.25"
+            },
+            {
+              "price": "0.78",
+              "size": "1178"
+            },
+            {
+              "price": "0.84",
+              "size": "225.12"
+            },
+            {
+              "price": "0.847",
+              "size": "2000"
+            },
+            {
+              "price": "0.848",
+              "size": "4850"
+            },
+            {
+              "price": "0.89",
+              "size": "416.27"
+            },
+            {
+              "price": "0.891",
+              "size": "500"
+            },
+            {
+              "price": "0.9",
+              "size": "414.33"
+            },
+            {
+              "price": "0.901",
+              "size": "1000"
+            },
+            {
+              "price": "0.902",
+              "size": "499.98"
+            },
+            {
+              "price": "0.91",
+              "size": "17.25"
+            },
+            {
+              "price": "0.936",
+              "size": "213.67"
+            },
+            {
+              "price": "0.937",
+              "size": "106"
+            },
+            {
+              "price": "0.939",
+              "size": "125"
+            },
+            {
+              "price": "0.945",
+              "size": "66"
+            },
+            {
+              "price": "0.95",
+              "size": "211"
+            },
+            {
+              "price": "0.951",
+              "size": "400"
+            },
+            {
+              "price": "0.952",
+              "size": "1000"
+            },
+            {
+              "price": "0.955",
+              "size": "2719.25"
+            },
+            {
+              "price": "0.956",
+              "size": "209.2"
+            },
+            {
+              "price": "0.97",
+              "size": "502.55"
+            },
+            {
+              "price": "0.971",
+              "size": "728.57"
+            },
+            {
+              "price": "0.972",
+              "size": "1000"
+            },
+            {
+              "price": "0.973",
+              "size": "3000"
+            },
+            {
+              "price": "0.975",
+              "size": "50"
+            },
+            {
+              "price": "0.977",
+              "size": "15000"
+            },
+            {
+              "price": "0.982",
+              "size": "17.25"
+            },
+            {
+              "price": "0.985",
+              "size": "664"
+            },
+            {
+              "price": "0.986",
+              "size": "3351.7"
+            },
+            {
+              "price": "0.991",
+              "size": "5400"
+            },
+            {
+              "price": "0.992",
+              "size": "214"
+            },
+            {
+              "price": "0.993",
+              "size": "834"
+            },
+            {
+              "price": "0.994",
+              "size": "20"
+            },
+            {
+              "price": "0.995",
+              "size": "6936"
+            },
+            {
+              "price": "0.996",
+              "size": "745.99"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.999",
+              "size": "103769.73"
+            },
+            {
+              "price": "0.998",
+              "size": "7434"
+            },
+            {
+              "price": "0.997",
+              "size": "20"
+            }
+          ],
+          "min_order_size": "5",
+          "tick_size": "0.001",
+          "neg_risk": false,
+          "last_trade_price": "0.004"
+        },
+        "sent_at": 1796654574.038632,
+        "received_at": 1796654576.356054,
+        "origin": "live",
+        "method": "POST /books",
+        "source": "https://clob.polymarket.com"
+      }
+    },
+    "b": {
+      "raw": {
+        "min_order_size": "5",
+        "tick_size": "0.001",
+        "neg_risk": false,
+        "market": "0xf0a4c0bc8a8162f0ac95b5a5af7fa665d20a19ca0db03b9117514dafc695f15e",
+        "asset_id": "71296910957902084356560391757722633648005498400799774895345285101862220728868",
+        "bids": [
+          {
+            "price": "0.001",
+            "size": "71239.51"
+          }
+        ],
+        "asks": [
+          {
+            "price": "0.999",
+            "size": "1161375.03"
+          },
+          {
+            "price": "0.998",
+            "size": "2530103.55"
+          },
+          {
+            "price": "0.997",
+            "size": "1020052.97"
+          },
+          {
+            "price": "0.996",
+            "size": "50033.34"
+          },
+          {
+            "price": "0.995",
+            "size": "8022.99"
+          },
+          {
+            "price": "0.994",
+            "size": "3350.16"
+          },
+          {
+            "price": "0.993",
+            "size": "2870.03"
+          },
+          {
+            "price": "0.992",
+            "size": "2510.19"
+          },
+          {
+            "price": "0.991",
+            "size": "2230.48"
+          },
+          {
+            "price": "0.99",
+            "size": "76195.93"
+          },
+          {
+            "price": "0.989",
+            "size": "5740.2"
+          },
+          {
+            "price": "0.988",
+            "size": "833.33"
+          },
+          {
+            "price": "0.987",
+            "size": "28.15"
+          },
+          {
+            "price": "0.98",
+            "size": "250"
+          },
+          {
+            "price": "0.979",
+            "size": "17.23"
+          },
+          {
+            "price": "0.97",
+            "size": "32"
+          },
+          {
+            "price": "0.968",
+            "size": "101562.5"
+          },
+          {
+            "price": "0.967",
+            "size": "31.3"
+          },
+          {
+            "price": "0.914",
+            "size": "22325.58"
+          },
+          {
+            "price": "0.909",
+            "size": "43076.9"
+          },
+          {
+            "price": "0.908",
+            "size": "9000"
+          },
+          {
+            "price": "0.891",
+            "size": "18084.86"
+          },
+          {
+            "price": "0.89",
+            "size": "45.45"
+          },
+          {
+            "price": "0.889",
+            "size": "5.97"
+          },
+          {
+            "price": "0.869",
+            "size": "6000"
+          },
+          {
+            "price": "0.839",
+            "size": "12672.79"
+          },
+          {
+            "price": "0.809",
+            "size": "22612.56"
+          },
+          {
+            "price": "0.805",
+            "size": "7600"
+          },
+          {
+            "price": "0.78",
+            "size": "500"
+          },
+          {
+            "price": "0.768",
+            "size": "20206.86"
+          },
+          {
+            "price": "0.767",
+            "size": "5.04"
+          },
+          {
+            "price": "0.75",
+            "size": "5100"
+          },
+          {
+            "price": "0.74",
+            "size": "19.23"
+          },
+          {
+            "price": "0.735",
+            "size": "5800"
+          },
+          {
+            "price": "0.691",
+            "size": "4830"
+          },
+          {
+            "price": "0.68",
+            "size": "13665.5"
+          },
+          {
+            "price": "0.6",
+            "size": "4900"
+          },
+          {
+            "price": "0.592",
+            "size": "1000"
+          },
+          {
+            "price": "0.59",
+            "size": "500"
+          },
+          {
+            "price": "0.588",
+            "size": "361"
+          },
+          {
+            "price": "0.556",
+            "size": "50"
+          },
+          {
+            "price": "0.54",
+            "size": "10.86"
+          },
+          {
+            "price": "0.502",
+            "size": "9"
+          },
+          {
+            "price": "0.477",
+            "size": "4310"
+          },
+          {
+            "price": "0.47",
+            "size": "10790.09"
+          },
+          {
+            "price": "0.469",
+            "size": "182"
+          },
+          {
+            "price": "0.456",
+            "size": "50"
+          },
+          {
+            "price": "0.43",
+            "size": "10032.89"
+          },
+          {
+            "price": "0.41",
+            "size": "4000"
+          },
+          {
+            "price": "0.409",
+            "size": "1000"
+          },
+          {
+            "price": "0.39",
+            "size": "7500"
+          },
+          {
+            "price": "0.38",
+            "size": "3621.26"
+          },
+          {
+            "price": "0.379",
+            "size": "7100"
+          },
+          {
+            "price": "0.356",
+            "size": "20"
+          },
+          {
+            "price": "0.29",
+            "size": "522.6"
+          },
+          {
+            "price": "0.289",
+            "size": "1000"
+          },
+          {
+            "price": "0.288",
+            "size": "81"
+          },
+          {
+            "price": "0.256",
+            "size": "20"
+          },
+          {
+            "price": "0.24",
+            "size": "19.37"
+          },
+          {
+            "price": "0.23",
+            "size": "255.2"
+          },
+          {
+            "price": "0.21",
+            "size": "166.8"
+          },
+          {
+            "price": "0.2",
+            "size": "226.91"
+          },
+          {
+            "price": "0.19",
+            "size": "198.78"
+          },
+          {
+            "price": "0.18",
+            "size": "218.12"
+          },
+          {
+            "price": "0.179",
+            "size": "1000"
+          },
+          {
+            "price": "0.15",
+            "size": "763.88"
+          },
+          {
+            "price": "0.13",
+            "size": "799.99"
+          },
+          {
+            "price": "0.128",
+            "size": "1000"
+          },
+          {
+            "price": "0.127",
+            "size": "5240"
+          },
+          {
+            "price": "0.12",
+            "size": "140.09"
+          },
+          {
+            "price": "0.11",
+            "size": "500"
+          },
+          {
+            "price": "0.099",
+            "size": "30"
+          },
+          {
+            "price": "0.08",
+            "size": "19.69"
+          },
+          {
+            "price": "0.07",
+            "size": "215.05"
+          },
+          {
+            "price": "0.05",
+            "size": "400"
+          },
+          {
+            "price": "0.048",
+            "size": "3702"
+          },
+          {
+            "price": "0.04",
+            "size": "220.33"
+          },
+          {
+            "price": "0.03",
+            "size": "1300"
+          },
+          {
+            "price": "0.027",
+            "size": "214.13"
+          },
+          {
+            "price": "0.025",
+            "size": "50"
+          },
+          {
+            "price": "0.016",
+            "size": "4079"
+          },
+          {
+            "price": "0.015",
+            "size": "15604"
+          },
+          {
+            "price": "0.013",
+            "size": "1198"
+          },
+          {
+            "price": "0.012",
+            "size": "3301"
+          },
+          {
+            "price": "0.011",
+            "size": "1318"
+          },
+          {
+            "price": "0.01",
+            "size": "400"
+          },
+          {
+            "price": "0.009",
+            "size": "300"
+          },
+          {
+            "price": "0.008",
+            "size": "214"
+          },
+          {
+            "price": "0.007",
+            "size": "3790"
+          },
+          {
+            "price": "0.006",
+            "size": "5486.7"
+          },
+          {
+            "price": "0.005",
+            "size": "127.82"
+          },
+          {
+            "price": "0.004",
+            "size": "11671.1"
+          },
+          {
+            "price": "0.003",
+            "size": "2848.21"
+          },
+          {
+            "price": "0.002",
+            "size": "1553.21"
+          }
+        ],
+        "hash": "3610e0c076f24f6c67740574e913eba8ee0a56cf",
+        "timestamp": "1796654704970",
+        "event_type": "book"
+      },
+      "tape_ref": {
+        "file": "20261207T14-e3a99822608a4de990ad8559f6bd68c9.jsonl.gz",
+        "seq": 40906,
+        "tape_session": "e3a99822608a4de990ad8559f6bd68c9"
+      },
+      "constraints": {
+        "raw": {
+          "market": "0xf0a4c0bc8a8162f0ac95b5a5af7fa665d20a19ca0db03b9117514dafc695f15e",
+          "asset_id": "71296910957902084356560391757722633648005498400799774895345285101862220728868",
+          "timestamp": "1796654568364",
+          "hash": "d1abbddd42fd724f580cc4c51663e6c141fe1220",
+          "bids": [
+            {
+              "price": "0.001",
+              "size": "71239.51"
+            },
+            {
+              "price": "0.002",
+              "size": "1446.79"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.999",
+              "size": "1161375.03"
+            },
+            {
+              "price": "0.998",
+              "size": "2530103.55"
+            },
+            {
+              "price": "0.997",
+              "size": "1020052.97"
+            },
+            {
+              "price": "0.996",
+              "size": "50033.34"
+            },
+            {
+              "price": "0.995",
+              "size": "8022.99"
+            },
+            {
+              "price": "0.994",
+              "size": "3350.16"
+            },
+            {
+              "price": "0.993",
+              "size": "2870.03"
+            },
+            {
+              "price": "0.992",
+              "size": "2510.19"
+            },
+            {
+              "price": "0.991",
+              "size": "2230.48"
+            },
+            {
+              "price": "0.99",
+              "size": "76195.93"
+            },
+            {
+              "price": "0.989",
+              "size": "5740.2"
+            },
+            {
+              "price": "0.988",
+              "size": "833.33"
+            },
+            {
+              "price": "0.987",
+              "size": "28.15"
+            },
+            {
+              "price": "0.98",
+              "size": "250"
+            },
+            {
+              "price": "0.979",
+              "size": "17.23"
+            },
+            {
+              "price": "0.97",
+              "size": "32"
+            },
+            {
+              "price": "0.968",
+              "size": "101562.5"
+            },
+            {
+              "price": "0.967",
+              "size": "31.3"
+            },
+            {
+              "price": "0.914",
+              "size": "22325.58"
+            },
+            {
+              "price": "0.909",
+              "size": "43076.9"
+            },
+            {
+              "price": "0.908",
+              "size": "9000"
+            },
+            {
+              "price": "0.891",
+              "size": "18084.86"
+            },
+            {
+              "price": "0.89",
+              "size": "45.45"
+            },
+            {
+              "price": "0.889",
+              "size": "5.97"
+            },
+            {
+              "price": "0.869",
+              "size": "6000"
+            },
+            {
+              "price": "0.839",
+              "size": "12672.79"
+            },
+            {
+              "price": "0.809",
+              "size": "22612.56"
+            },
+            {
+              "price": "0.805",
+              "size": "7600"
+            },
+            {
+              "price": "0.78",
+              "size": "500"
+            },
+            {
+              "price": "0.768",
+              "size": "20206.86"
+            },
+            {
+              "price": "0.767",
+              "size": "5.04"
+            },
+            {
+              "price": "0.75",
+              "size": "5100"
+            },
+            {
+              "price": "0.74",
+              "size": "19.23"
+            },
+            {
+              "price": "0.735",
+              "size": "5800"
+            },
+            {
+              "price": "0.691",
+              "size": "4830"
+            },
+            {
+              "price": "0.68",
+              "size": "13665.5"
+            },
+            {
+              "price": "0.6",
+              "size": "4900"
+            },
+            {
+              "price": "0.592",
+              "size": "1000"
+            },
+            {
+              "price": "0.59",
+              "size": "500"
+            },
+            {
+              "price": "0.588",
+              "size": "361"
+            },
+            {
+              "price": "0.556",
+              "size": "50"
+            },
+            {
+              "price": "0.54",
+              "size": "10.86"
+            },
+            {
+              "price": "0.502",
+              "size": "9"
+            },
+            {
+              "price": "0.477",
+              "size": "4310"
+            },
+            {
+              "price": "0.47",
+              "size": "10790.09"
+            },
+            {
+              "price": "0.469",
+              "size": "182"
+            },
+            {
+              "price": "0.456",
+              "size": "50"
+            },
+            {
+              "price": "0.43",
+              "size": "10032.89"
+            },
+            {
+              "price": "0.41",
+              "size": "4000"
+            },
+            {
+              "price": "0.409",
+              "size": "1000"
+            },
+            {
+              "price": "0.39",
+              "size": "7500"
+            },
+            {
+              "price": "0.38",
+              "size": "3621.26"
+            },
+            {
+              "price": "0.379",
+              "size": "7100"
+            },
+            {
+              "price": "0.356",
+              "size": "20"
+            },
+            {
+              "price": "0.29",
+              "size": "522.6"
+            },
+            {
+              "price": "0.289",
+              "size": "1000"
+            },
+            {
+              "price": "0.288",
+              "size": "81"
+            },
+            {
+              "price": "0.256",
+              "size": "20"
+            },
+            {
+              "price": "0.24",
+              "size": "19.37"
+            },
+            {
+              "price": "0.23",
+              "size": "255.2"
+            },
+            {
+              "price": "0.21",
+              "size": "166.8"
+            },
+            {
+              "price": "0.2",
+              "size": "226.91"
+            },
+            {
+              "price": "0.19",
+              "size": "198.78"
+            },
+            {
+              "price": "0.18",
+              "size": "218.12"
+            },
+            {
+              "price": "0.179",
+              "size": "1000"
+            },
+            {
+              "price": "0.15",
+              "size": "763.88"
+            },
+            {
+              "price": "0.13",
+              "size": "799.99"
+            },
+            {
+              "price": "0.128",
+              "size": "1000"
+            },
+            {
+              "price": "0.127",
+              "size": "5240"
+            },
+            {
+              "price": "0.12",
+              "size": "140.09"
+            },
+            {
+              "price": "0.11",
+              "size": "500"
+            },
+            {
+              "price": "0.099",
+              "size": "30"
+            },
+            {
+              "price": "0.08",
+              "size": "19.69"
+            },
+            {
+              "price": "0.07",
+              "size": "215.05"
+            },
+            {
+              "price": "0.05",
+              "size": "400"
+            },
+            {
+              "price": "0.048",
+              "size": "3702"
+            },
+            {
+              "price": "0.04",
+              "size": "220.33"
+            },
+            {
+              "price": "0.03",
+              "size": "1300"
+            },
+            {
+              "price": "0.027",
+              "size": "214.13"
+            },
+            {
+              "price": "0.025",
+              "size": "50"
+            },
+            {
+              "price": "0.016",
+              "size": "4079"
+            },
+            {
+              "price": "0.015",
+              "size": "15604"
+            },
+            {
+              "price": "0.013",
+              "size": "1198"
+            },
+            {
+              "price": "0.012",
+              "size": "4095"
+            },
+            {
+              "price": "0.011",
+              "size": "924"
+            },
+            {
+              "price": "0.009",
+              "size": "300"
+            },
+            {
+              "price": "0.008",
+              "size": "214"
+            },
+            {
+              "price": "0.007",
+              "size": "20"
+            },
+            {
+              "price": "0.006",
+              "size": "1716.7"
+            },
+            {
+              "price": "0.005",
+              "size": "127.82"
+            },
+            {
+              "price": "0.004",
+              "size": "11671.1"
+            },
+            {
+              "price": "0.003",
+              "size": "2848.21"
+            }
+          ],
+          "min_order_size": "5",
+          "tick_size": "0.001",
+          "neg_risk": false,
+          "last_trade_price": "0.003"
+        },
+        "sent_at": 1796654574.038632,
+        "received_at": 1796654576.356054,
+        "origin": "live",
+        "method": "POST /books",
+        "source": "https://clob.polymarket.com"
+      }
+    }
+  },
+  "label": "REAL PUBLIC TAPE RECONSTRUCTION; saved December 7 observation, replayed December 8. Shares-only sensitivity cannot trade."
+}

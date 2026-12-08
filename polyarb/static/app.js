@@ -442,6 +442,8 @@ function runningStatus(f) {
     return { label: "本期研究已结束", tone: "muted" };
   if (!f.status?.responsive)
     return { label: "采集已暂停或心跳中断", tone: "negative" };
+  if (f.stream?.state === "heartbeat_stale")
+    return { label: "行情心跳已过期，正在恢复", tone: "warning" };
   if (f.stream?.state !== "connected")
     return { label: "正在连接行情", tone: "warning" };
   return { label: "正在采集行情", tone: "positive" };
@@ -450,6 +452,11 @@ function reasonText(reason) {
   const s = String(reason || "");
   if (s.includes("pinned_rules") || s.includes("rules_changed"))
     return ["规则变化，暂停复核", "规则或澄清已变化，旧证明不能继续用于报价。"];
+  if (s.includes("stream_heartbeat_stale"))
+    return [
+      "行情心跳过期",
+      "采集进程仍在运行，但连接没有近期消息；恢复完整盘口前暂停报价。",
+    ];
   if (s.includes("stale_market_metadata"))
     return ["合约信息待刷新", "规则、费用或交易约束超过允许的更新时间。"];
   if (s.includes("stale_book"))
@@ -561,7 +568,7 @@ function renderOverview() {
             return `<div class="reason-item"><div><b>${esc(title)}</b><span class="mono">${c.count} 次 · ${Math.round((c.count / Math.max(total, 1)) * 100)}%</span></div><progress max="${Math.max(total, 1)}" value="${c.count}" aria-label="${esc(title)}"></progress><p>${esc(desc)}</p></div>`;
           })
           .join("") || '<div class="empty">还没有受阻记录，等待采样。</div>'
-      }</div></section><section class="panel padded"><div class="sectionhead"><h2>这次研究积累了多少证据？</h2></div><div class="coverage-number">${duration(f.observed_sampling_seconds)}</div><p class="muted smallcopy">累计连接观测时间 · 中断与休眠空档不计入</p><dl class="fact-list"><div><dt>首个样本</dt><dd>${esc(fmt(f.first_sample_at))}</dd></div><div><dt>最近样本</dt><dd>${esc(fmt(f.latest_sample_at))}</dd></div><div><dt>每轮间隔</dt><dd>${esc(f.sampling_interval_seconds || "—")} 秒</dd></div><div><dt>最新一轮有效报价</dt><dd>${lastValid} / ${f.pairs} 对</dd></div><div><dt>本期截止</dt><dd>${esc(fmt(f.status.end_at))}</dd></div></dl><div class="callout">${esc(state.deployment?.location === "cloud" ? "此页面由云端服务提供。实际采集状态以心跳和样本时间为准。" : "当前在你的电脑运行。关机或休眠会中断；云端迁移完成前仍需保持电脑运行。")}</div></section></div><section class="panel padded next-step"><span class="smallcaps">下一步关注</span><h3>${esc(top ? reasonText(top.reason)[0] : "积累有效报价")}</h3><p>先提升有效报价覆盖，再比较保守与宽松情景的双腿成交。15 对关系属于同一个 BTC 事件家族，不能当成 15 个独立盈利样本。</p><button id="goRelations" class="primary">查看 ${f.pairs} 对关系 →</button></section><details class="advanced"><summary>最小订单假设与 AI 接入状态</summary><p>主结果同时检查 CLOB 最低份额与 Gamma 最低金额。仅份额敏感性分析记录过 ${f.shares_only_shadow_positive_observations} 次正收益报价，但禁止进入模拟交易；金额最低的实际接受条件仍待核实。</p><p>当前关系使用完整规则和数值证明，不依赖实时模型。还没有证明 AI 带来了额外可执行收益。</p></details>`;
+      }</div></section><section class="panel padded"><div class="sectionhead"><h2>这次研究积累了多少证据？</h2></div><div class="coverage-number">${duration(f.observed_sampling_seconds)}</div><p class="muted smallcopy">经心跳复核的连接观测 · 中断与休眠空档不计入</p>${f.coverage_audit?.excluded_seconds > 0 ? `<p class="smallcopy muted">连接复核另排除 ${duration(f.coverage_audit.excluded_seconds)} 的过期心跳或跨连接区间，原始计数保留在导出记录中。</p>` : ""}<dl class="fact-list"><div><dt>首个样本</dt><dd>${esc(fmt(f.first_sample_at))}</dd></div><div><dt>最近样本</dt><dd>${esc(fmt(f.latest_sample_at))}</dd></div><div><dt>每轮间隔</dt><dd>${esc(f.sampling_interval_seconds || "—")} 秒</dd></div><div><dt>最新一轮有效报价</dt><dd>${lastValid} / ${f.pairs} 对</dd></div><div><dt>本期截止</dt><dd>${esc(fmt(f.status.end_at))}</dd></div></dl><div class="callout">${esc(state.deployment?.location === "cloud" ? "此页面由云端服务提供。实际采集状态以心跳和样本时间为准。" : "当前在你的电脑运行。关机或休眠会中断；云端迁移完成前仍需保持电脑运行。")}</div></section></div><section class="panel padded next-step"><span class="smallcaps">下一步关注</span><h3>${esc(top ? reasonText(top.reason)[0] : "积累有效报价")}</h3><p>先提升有效报价覆盖，再比较保守与宽松情景的双腿成交。15 对关系属于同一个 BTC 事件家族，不能当成 15 个独立盈利样本。</p><button id="goRelations" class="primary">查看 ${f.pairs} 对关系 →</button></section><details class="advanced"><summary>最小订单假设与 AI 接入状态</summary><p>主结果同时检查 CLOB 最低份额与 Gamma 最低金额。仅份额敏感性分析记录过 ${f.shares_only_shadow_positive_observations} 次正收益报价，但禁止进入模拟交易；金额最低的实际接受条件仍待核实。</p><p>当前关系使用完整规则和数值证明，不依赖实时模型。还没有证明 AI 带来了额外可执行收益。</p></details>`;
     $("#goRelations").onclick = () => {
       tab = "relations";
       render();

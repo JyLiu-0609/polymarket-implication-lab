@@ -15,6 +15,7 @@ from .pricing import Book, size_curve
 from .paper import make_plan, execute, mark
 from .store import Store
 from .http import Http
+from .health import audit_coverage,coverage_interval,stream_status
 
 SEEDS=[str(n) for n in range(701486,701497)]
 
@@ -166,7 +167,7 @@ def paper_cycle(store,client,collector,cohort,markets,rows,cfg,session):
             current=refresh(client,[c['a'],c['b']]);a,b=current[c['a']],current[c['b']]
             if any(rule_hash(current[k])!=c['review']['rule_hash_'+s] for k,s in [(c['a'],'a'),(c['b'],'b')]):
                 raise Blocked('rules_changed_before_paper_plan')
-            books=collector.state.capture(collector.constraints);now=time.time()
+            books=collector.capture(collector.constraints);now=time.time()
             ra,rb=books[token(a,'no')],books[token(b,'yes')]
             for r in (ra,rb):
                 r['snapshot_id']=store.evidence('book',r)
@@ -178,10 +179,10 @@ def paper_cycle(store,client,collector,cohort,markets,rows,cfg,session):
             for m in current.values():
                 store.evidence('market',m)
             time.sleep(cfg['execution_delay_seconds'])
-            first=collector.state.capture(collector.constraints)[token(a,'no')];t1=time.time()
+            first=collector.capture(collector.constraints)[token(a,'no')];t1=time.time()
             first['snapshot_id']=store.evidence('book',first)
             time.sleep(cfg['execution_delay_seconds'])
-            second=collector.state.capture(collector.constraints).get(token(b,'yes'),{});t2=time.time()
+            second=collector.capture(collector.constraints).get(token(b,'yes'),{});t2=time.time()
             if second:
                 second['snapshot_id']=store.evidence('book',second)
             for scenario in ('conservative','lenient'):
@@ -211,6 +212,7 @@ def report(store):
         shadow_positive=sum(r['shadow_positive'] for r in by_pair)
         bests=[r['best'] for r in by_pair if r['best']]
         best=max(bests,key=lambda x:dec(x['net_floor'])) if bests else None
+        coverage=audit_coverage(db.execute('SELECT at,session,covered,body FROM forward_ticks ORDER BY seq'),store.get('forward','schedule',{}).get('interval',10))
         trades=store.trades(db=db);accounts=store.accounts(db=db)
     running=status.get('running',False) and time.time()-epoch(status.get('heartbeat_at',0))<30
     result={'schema':1,'origin':'live_public_forward_paper','as_of':utc(),'status':{**status,'responsive':running},
@@ -219,8 +221,9 @@ def report(store):
         'paper_initial_capital':store.get('forward','schedule',{}).get('config',{}).get('paper_capital'),
         'valid_observations':sum(r['valid'] for r in by_pair),'pairs':len(cohort.get('pairs',[])),'independent_event_families':cohort.get('independent_event_families'),
         'ticks':ticks[0],'first_sample_at':utc(ticks[1]) if ticks[1] else None,'latest_sample_at':utc(ticks[2]) if ticks[2] else None,
-        'wall_span_seconds':ticks[2]-ticks[1] if ticks[1] else 0,'observed_sampling_seconds':ticks[3],
-        'coverage_note':'Covered time sums only adjacent ticks in the same process session, within twice the configured interval, while connected. Sleep/restart gaps excluded; valid pairs reported separately.',
+        'wall_span_seconds':ticks[2]-ticks[1] if ticks[1] else 0,'observed_sampling_seconds':coverage['validated_seconds'],'legacy_connected_sampling_seconds':coverage['legacy_seconds'],
+        'coverage_audit':coverage,
+        'coverage_note':'Conservative replay of immutable ticks: both endpoints need a recent wall-clock stream message/PONG and the same connection/process session; long gaps excluded. Original credited seconds remain available separately; this is not executable quote coverage.',
         'counts':counts,'per_pair':by_pair,'positive_observations':positives,'sampled_positive_episodes':sum(r['episodes'] for r in by_pair),
         'episode_note':'Consecutive positive sample runs, not independent trades; sub-interval opportunities are unobserved.',
         'best_primary_quote':best,
@@ -232,7 +235,7 @@ def report(store):
         'scenario_note':'Two independent hypothetical accounts; sums are not a single investable portfolio.',
         'unhedged_shares_by_scenario':{s:str(sum((dec(t['unhedged_shares']) for t in trades if t['scenario']==s),dec(0))) for s in ('conservative','lenient')},
         'last_error':store.get('forward','last_error'),'minimum_policy':'CLOB share minimum AND Gamma cash minimum; shares-only is sensitivity, not venue acceptance.',
-        'stream':json.loads((store.directory/'stream_status.json').read_text()) if (store.directory/'stream_status.json').exists() else None}
+        'stream':stream_status(json.loads((store.directory/'stream_status.json').read_text()),time.time()) if (store.directory/'stream_status.json').exists() else None}
     return result
 
 
@@ -270,7 +273,7 @@ def run(store,cfg,hours=72,interval=10,paper=True):
             raise Blocked('cohort_changed_during_study')
         # Resume the frozen config and horizon, never move the end date forward silently.
         cfg=start['config'];interval=start['interval'];paper=start['paper_enabled']
-        session=digest([os.getpid(),time.time()])[:20];previous=None;previous_connected=False
+        session=digest([os.getpid(),time.time()])[:20];previous=None
         store.put('control','forward_stop',False)
         http=Http(cfg,store);client=MarketClient(http,store,{**cfg,'book_transport':'rest'})
         markets={};constraints={};metadata_at=0;next_refresh=0;collector=None;metadata_id=None;last_refresh_attempt=0
@@ -304,17 +307,23 @@ def run(store,cfg,hours=72,interval=10,paper=True):
                     break
                 if directory_bytes(store.directory)>cfg.get('forward_total_limit_bytes',1024*1024*1024):
                     raise Blocked('forward_total_storage_limit')
-                now=time.time();records=collector.state.capture(constraints) if collector else {}
-                stream=dict(collector.status) if collector else {'state':'waiting_metadata','error':store.get('forward','metadata_error')}
+                now=time.time()
+                if collector and collector.recover_if_stale(now):
+                    store.event(session,'stream_watchdog_reconnect',{'at':utc(now),'last_stream_update':collector.status.get('updated_at')})
+                records=collector.capture(constraints,now) if collector else {}
+                stream=collector.snapshot_status(now) if collector else {'state':'waiting_metadata','error':store.get('forward','metadata_error')}
                 if collector and collector.fatal:
                     raise Blocked(collector.fatal)
-                connected=stream.get('state')=='connected'
-                covered=now-previous if previous is not None and 0<=now-previous<=2*interval and connected and previous_connected else 0
+                current={'at':now,'session':session,'stream':stream}
+                covered,_=coverage_interval(previous,current,interval)
                 rows=evaluate(cohort,markets,records,now,cfg,metadata_at)
+                if stream.get('state')=='heartbeat_stale':
+                    for row in rows:
+                        row.update(status='blocked',reason='stream_heartbeat_stale')
                 for row in rows:
                     row['market_metadata_snapshot']=metadata_id
                 save_tick(store,session,now,covered,rows,stream)
-                previous=now;previous_connected=connected
+                previous=current
                 store.put('forward','status',{'running':True,'heartbeat_at':utc(),'session':session,'pid':os.getpid(),
                     'end_at':utc(start['end_epoch']),'metadata_at':utc(metadata_at) if metadata_at else None,
                     'metadata_error':store.get('forward','metadata_error'),'stream_state':stream['state'],
