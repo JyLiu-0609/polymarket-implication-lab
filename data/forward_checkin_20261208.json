@@ -1,0 +1,114 @@
+{
+  "as_of": "2026-12-08T02:35:21.733088+00:00",
+  "cohort_id": "cf813d0a0cf3c06c58b8",
+  "pairs": 15,
+  "market_count": 11,
+  "independent_event_families": 1,
+  "latest_tick": 5619,
+  "ticks": 5619,
+  "first_sample_at": "2026-12-06T04:52:16.603291+00:00",
+  "latest_sample_at": "2026-12-08T02:35:20.983524+00:00",
+  "wall_span_seconds": 164584.3802332878,
+  "observed_sampling_seconds": 40369.89794874191,
+  "legacy_connected_sampling_seconds": 41619.90823197365,
+  "coverage_audit": {
+    "legacy_seconds": 41619.90823197365,
+    "validated_seconds": 40369.89794874191,
+    "excluded_seconds": 1250.0102832317352,
+    "excluded_intervals": 124,
+    "deductions_seconds": {
+      "connection_changed_between_samples": 80.08635807037354,
+      "stale_stream_heartbeat": 1169.9239251613617
+    },
+    "method": "wall_clock_heartbeat_at_both_endpoints_and_same_connection_v2"
+  },
+  "valid_observations": 0,
+  "positive_observations": 0,
+  "shares_only_shadow_positive_observations": 0,
+  "paper_trades": 0,
+  "realized_pnl": "0",
+  "counts": [
+    {
+      "status": "blocked",
+      "reason": "asynchronous_books",
+      "count": 7665
+    },
+    {
+      "status": "blocked",
+      "reason": "no_feasible_size:below_minimum_cash",
+      "count": 1803
+    },
+    {
+      "status": "blocked",
+      "reason": "no_feasible_size:below_minimum_cash,over_budget",
+      "count": 3198
+    },
+    {
+      "status": "blocked",
+      "reason": "stale_book",
+      "count": 51294
+    },
+    {
+      "status": "blocked",
+      "reason": "stale_market_metadata_or_constraints",
+      "count": 19215
+    },
+    {
+      "status": "blocked",
+      "reason": "waiting_for_full_depth_or_constraints",
+      "count": 1110
+    }
+  ],
+  "label": "REAL PUBLIC FORWARD CHECK-IN; unfinished frozen 72-hour study",
+  "shadow_feasible_observations": 5001,
+  "best_shares_only_sensitivity": {
+    "pair": "fcc06bc6f8f659ef1e01",
+    "tick": 5101,
+    "at": "2026-12-07T14:45:06.526872+00:00",
+    "quantity": "5",
+    "net_floor": "-0.0403"
+  },
+  "shadow_eligible_for_paper": false,
+  "cohort_integrity_valid": true,
+  "original_end_at": "2026-12-09T04:52:01.395628+00:00",
+  "source_rows_sha256": "e2d94da5dcd94620f4da1e71bcfe0450f93633d54dccf584714284aecc0703db",
+  "source_rows_note": "Canonical JSON of immutable forward_ticks rows, ordered by seq through latest_tick; raw bulk evidence stays local.",
+  "excluded_interval_example": {
+    "tick": 1165,
+    "previous": {
+      "at": 1796546147.153493,
+      "session": "aead2a807ee03963091c",
+      "stream": {
+        "state": "connected",
+        "connections": 4,
+        "reconnects": 4,
+        "frames": 9793,
+        "last_depth_at": "2026-12-06T08:19:55.356127+00:00",
+        "updated_at": "2026-12-06T08:20:12.240496+00:00",
+        "last_pong_at": "2026-12-06T08:20:12.240322+00:00",
+        "error": "WebSocketConnectionClosedException:Connection to remote host was lost."
+      }
+    },
+    "current": {
+      "at": 1796546157.170228,
+      "session": "aead2a807ee03963091c",
+      "stream": {
+        "state": "connected",
+        "connections": 4,
+        "reconnects": 4,
+        "frames": 9793,
+        "last_depth_at": "2026-12-06T08:19:55.356127+00:00",
+        "updated_at": "2026-12-06T08:20:12.240496+00:00",
+        "last_pong_at": "2026-12-06T08:20:12.240322+00:00",
+        "error": "WebSocketConnectionClosedException:Connection to remote host was lost."
+      }
+    },
+    "original_credit": 10.016735076904297,
+    "validated_credit": 0.0,
+    "reason": "stale_stream_heartbeat"
+  },
+  "live_model_calls": 0,
+  "cloud_provisioned": false,
+  "coverage_note": "v2 audits both endpoint heartbeats and the same connection. Historical tick credits and older published v1 snapshots remain untouched.",
+  "saved_price_capture": "data/forward_checkin_capture_20261208.json"
+}
