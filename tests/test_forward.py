@@ -7,7 +7,7 @@ from pathlib import Path
 from polyarb.continuous import DepthState,Tape
 from polyarb.forward import evaluate,save_tick,report,init_tables
 from polyarb.store import Store
-from polyarb.util import Blocked,load_config,dec
+from polyarb.util import Blocked,load_config,dec,utc
 from polyarb.markets import rule_hash
 from polyarb.logic import deterministic_review
 from polyarb.demo import fixtures
@@ -61,7 +61,7 @@ class ForwardTests(unittest.TestCase):
             for i,pos in enumerate([False,True,True,False,True]):
                 row={'pair':'p','status':'valid','decision':'positive_conditional_quote' if pos else 'no_positive_size',
                      'at':'2026-12-06T01:00:00+00:00','best':{'net_floor':str(i),'quantity':'10'}}
-                save_tick(store,'session',100+i*10,10 if i else 0,[row],{})
+                save_tick(store,'session',100+i*10,10 if i else 0,[row],{'state':'connected','updated_at':utc(100+i*10),'connections':1,'reconnects':0})
             r=report(store)
             self.assertEqual(r['positive_observations'],3);self.assertEqual(r['sampled_positive_episodes'],2)
             self.assertEqual(r['observed_sampling_seconds'],40);self.assertEqual(r['best_primary_quote']['net_floor'],'4')
@@ -88,6 +88,7 @@ class ForwardTests(unittest.TestCase):
             def capture(self,constraints):return self.client.books(['demo-150-no','demo-100-yes'])[0]
         class Collector:
             constraints={}
+            def capture(self,constraints):return self.state.capture(constraints)
         with tempfile.TemporaryDirectory() as d:
             s=Store(d);client=DemoClient(s);collector=Collector();collector.state=State(client)
             a,b=fixtures()[-2:];c={'id':'paper-proof','a':a['id'],'b':b['id'],'review':deterministic_review(a,b,DEMO_NOW)}
@@ -192,3 +193,15 @@ class ForwardTests(unittest.TestCase):
             self.assertEqual(after['ticks'],2)
             self.assertEqual(after['paper_trades'],1)
             self.assertEqual(after['accounts'][0]['cash'],'990')
+
+    def test_legacy_connected_coverage_excludes_expired_stream_heartbeats(self):
+        from polyarb.util import utc
+        with tempfile.TemporaryDirectory() as d:
+            store=Store(d);init_tables(store)
+            row={'pair':'p','status':'blocked','reason':'stale_book'}
+            for at,credit,updated in [(100,0,100),(110,10,110),(120,10,1)]:
+                save_tick(store,'session',at,credit,[row],{'state':'connected','updated_at':utc(updated),'connections':1,'reconnects':0})
+            result=report(store)
+            self.assertEqual(result['observed_sampling_seconds'],10)
+            with store.connect() as db:
+                self.assertEqual([x[0] for x in db.execute('SELECT covered FROM forward_ticks ORDER BY seq')],[0,10,10])
