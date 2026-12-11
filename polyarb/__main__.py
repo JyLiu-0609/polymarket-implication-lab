@@ -60,11 +60,24 @@ def main():
     sub.add_parser('history',help='verify exact BTC extra window using Binance 1m candles')
     sub.add_parser('status')
     sub.add_parser('replay-live',help='recalculate published real captures at their saved times; not a live quote')
+    q=sub.add_parser('discovery',help='inspect rotating catalog and rule-versioned cross-market queue')
+    d=q.add_subparsers(dest='discovery_action',required=True)
+    d.add_parser('status')
+    q=d.add_parser('queue');q.add_argument('--status');q.add_argument('--offset',type=int,default=0);q.add_argument('--limit',type=int,default=20)
+    q=d.add_parser('inspect');q.add_argument('--key',required=True)
+    q=d.add_parser('replay');q.add_argument('--capture',default=str(ROOT/'data'/'broad_discovery_capture.json'))
     q=sub.add_parser('stop');q.add_argument('--resume',action='store_true',help='clear paper emergency stop')
     args=p.parse_args();cfg=load_config(args.config)
     store=Store(Path(args.data_dir)/'demo' if args.command=='demo' or getattr(args,'demo',False) else args.data_dir)
     try:
-        if args.command=='forward':
+        if args.command=='discovery':
+            from .discovery import report,queue,inspect,replay
+            if args.discovery_action=='status':result=report(store)
+            elif args.discovery_action=='queue':result=queue(store,args.status,args.offset,args.limit)
+            elif args.discovery_action=='replay':result=replay(args.capture)
+            else:result=inspect(store,args.key)
+            print(dumps(result,indent=2))
+        elif args.command=='forward':
             from .forward import prepare,run,report,inspect,replay_capture
             forward_store=Store(Path(args.data_dir)/'forward')
             if args.forward_action=='prepare':

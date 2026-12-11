@@ -27,6 +27,7 @@ jobs:
           python -m polyarb demo
           python -m polyarb replay-live
           python -m polyarb forward replay
+          python -m polyarb discovery replay
           python scripts/smoke_web.py
           python scripts/check_hosted_web.py
       - name: Check public file boundaries and common secrets

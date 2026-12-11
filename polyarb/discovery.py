@@ -1,0 +1,228 @@
+"""Rotating public catalog and rule-versioned, family-balanced review queue.
+
+Retrieval groups are scheduling buckets, never proofs of event independence.
+"""
+from collections import defaultdict, deque
+import json
+import time
+from .util import Blocked, digest, utc, dec
+from .markets import GAMMA, rule_hash
+
+
+def init(store):
+    with store.connect() as db:
+        db.executescript('''
+        CREATE TABLE IF NOT EXISTS discovery_seen(id TEXT PRIMARY KEY, rule_hash TEXT);
+        CREATE TABLE IF NOT EXISTS discovery_pool(id TEXT PRIMARY KEY, body TEXT, seen REAL);
+        CREATE TABLE IF NOT EXISTS discovery_rules(hash TEXT PRIMARY KEY, body TEXT);
+        CREATE TABLE IF NOT EXISTS discovery_queue(
+          key TEXT PRIMARY KEY,a TEXT,b TEXT,family TEXT,kind TEXT,last_review REAL,
+          status TEXT,reason TEXT,body TEXT);
+        ''')
+
+
+def catalog(client, run):
+    store,cfg,http=client.store,client.cfg,client.http
+    init(store)
+    # Keep this experiment bounded, including cumulative evidence on disk.
+    from .forward import directory_bytes
+    if directory_bytes(store.directory)>=cfg.get('discovery_storage_limit_bytes',1073741824):
+        raise Blocked('discovery_storage_limit')
+    params={'closed':'false','limit':cfg['page_size'],'order':'liquidityNum',
+            'ascending':'false','version':cfg['versions']}
+    key=digest(params);state=store.get('discovery_cursor',key,{})
+    cursor=state.get('cursor');start_cursor=cursor
+    cycle=state.get('cycle',0);pages=[];errors=[];seen_rows=0;new_ids=0;changed=0;complete=False
+    started=time.time();cursor_reset=None
+    def save(rows,source):
+        nonlocal new_ids,changed
+        at=time.time()
+        with store.connect() as db:
+            for raw in rows:
+                mid=str(raw['id']);h=rule_hash(raw)
+                previous=db.execute('SELECT rule_hash FROM discovery_seen WHERE id=?',(mid,)).fetchone()
+                new_ids+=previous is None
+                changed+=previous is not None and previous[0]!=h
+                db.execute('INSERT OR REPLACE INTO discovery_seen VALUES(?,?)',(mid,h))
+                m={**raw,'_fetched_at':utc(at),'_source':source}
+                db.execute('INSERT OR REPLACE INTO discovery_pool VALUES(?,?,?)',(mid,json.dumps(m),at))
+    while seen_rows<cfg['max_markets']:
+        p={**params,'limit':min(cfg['page_size'],cfg['max_markets']-seen_rows)}
+        if cursor:p['after_cursor']=cursor
+        try:
+            response=http.get(GAMMA+'/markets/keyset',p)
+            rows=response['markets'];nxt=response.get('next_cursor')
+            if not isinstance(rows,list):raise Blocked('invalid_catalog_envelope')
+            if nxt and nxt==cursor:raise Blocked('cursor_did_not_advance')
+        except (Blocked,KeyError,TypeError) as e:
+            if cursor and cursor_reset is None and ('HTTP 400' in str(e) or 'HTTP 422' in str(e)):
+                cursor_reset=str(e);cursor=None
+                store.put('discovery_cursor',key,{'cursor':None,'cycle':cycle,'reset_reason':cursor_reset,'updated_at':utc()})
+                continue
+            errors.append(str(e));break
+        save(rows,GAMMA+'/markets/keyset')
+        seen_rows+=len(rows)
+        pages.append({'cursor':cursor,'next_cursor':nxt,'count':len(rows),'at':utc()})
+        complete=not nxt or not rows
+        cursor=None if complete else nxt
+        # Persist every successful page. A failure never skips its next cursor.
+        store.put('discovery_cursor',key,{'cursor':cursor,'cycle':cycle+int(complete),'updated_at':utc()})
+        store.event(run,'catalog_page',{'page':len(pages),'markets':seen_rows,'mode':'rotating_sweep','cycle':cycle})
+        if complete:break
+    seeds=cfg.get('seed_market_ids',[])
+    if seeds:
+        try:
+            response=http.get(GAMMA+'/markets/keyset',{'id':seeds,'closed':'any','limit':100,'version':cfg['versions']})
+            save(response.get('markets',[]),GAMMA+'/markets/keyset?explicit_seeds')
+        except Blocked as e:errors.append('seed_refresh:'+str(e))
+    with store.connect() as db:
+        # Retain a bounded rolling pool; the small ID ledger preserves deduplication.
+        db.execute('DELETE FROM discovery_pool WHERE seen<?',(time.time()-cfg.get('discovery_pool_ttl_seconds',86400),))
+        db.execute('DELETE FROM discovery_pool WHERE id NOT IN (SELECT id FROM discovery_pool ORDER BY seen DESC,id LIMIT ?)',
+                   (cfg.get('discovery_pool_limit',10000),))
+        markets=[json.loads(r[0]) for r in db.execute('SELECT body FROM discovery_pool ORDER BY id')]
+        unique=db.execute('SELECT count(*) FROM discovery_seen').fetchone()[0]
+    if not markets:raise Blocked('catalog_unavailable:'+str(errors))
+    progress={'mode':'rotating_sweep','new_market_ids':new_ids,'changed_rule_ids':changed,
+              'unique_market_ids_seen':unique,'retained_markets':len(markets),'page_rows_this_scan':seen_rows,
+              'pages_this_scan':len(pages),'cycle':cycle,'cycles_completed':cycle+int(complete),
+              'reached_end_this_scan':complete,'started_from_saved_cursor':bool(start_cursor),
+              'next_cursor_saved':bool(cursor),'pool_limit':cfg.get('discovery_pool_limit',10000),
+              'cursor_reset_reason':cursor_reset,
+              'note':'Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples.'}
+    result={'markets':markets,'pages':pages,'errors':errors,'finished_at':utc(),'finished_at_epoch':time.time(),
+            'started_at':utc(started),'scope':'persistent keyset sweep plus bounded rolling pool and explicit seeds',
+            'whole_market_coverage':False,'discovery':progress}
+    store.put('discovery','catalog',progress)
+    return result
+
+
+def family(a,b):
+    ea={str(e['id']) for e in a.get('events',[]) if 'id' in e}
+    eb={str(e['id']) for e in b.get('events',[]) if 'id' in e}
+    return 'events:'+','.join(sorted(ea&eb or ea|eb)) if ea|eb else 'unclassified'
+
+
+def select(ranked, baselines, markets, cfg, store):
+    init(store);byid={str(m['id']):m for m in markets}
+    limit=cfg.get('discovery_queue_limit',50000)
+    # Current rules get new keys. Older verdicts cannot authorize changed rules.
+    all_rows=[]
+    for c in ranked+baselines:
+        a,b=byid[c['a']],byid[c['b']]
+        all_rows.append({**c,'queue_key':digest([c['a'],c['b'],rule_hash(a),rule_hash(b)]),'family':family(a,b),
+                         'rule_hash_a':rule_hash(a),'rule_hash_b':rule_hash(b)})
+    with store.connect() as db:
+        known={r['key']:dict(r) for r in db.execute('SELECT key,last_review,status FROM discovery_queue')}
+        slots=max(0,limit-len(known));admitted=[]
+        # Interleave families even when admitting into a full bounded queue.
+        groups=defaultdict(deque)
+        for c in all_rows:groups[c['family']].append(c)
+        while groups:
+            for f in list(groups):
+                c=groups[f].popleft();k=c['queue_key']
+                if k in known or slots>0:
+                    admitted.append(c)
+                    for leg in ('a','b'):
+                        db.execute('INSERT OR IGNORE INTO discovery_rules VALUES(?,?)',
+                                   (c['rule_hash_'+leg],json.dumps(byid[c[leg]])))
+                    if k not in known:
+                        db.execute('INSERT OR IGNORE INTO discovery_queue VALUES(?,?,?,?,?,0,?,?,?)',
+                                   (k,c['a'],c['b'],c['family'],c['retrieval'],'unreviewed','not_yet_selected',json.dumps(c)))
+                        known[k]={'last_review':0,'status':'unreviewed'};slots-=1
+                if not groups[f]:del groups[f]
+    def choose(rows,n):
+        groups=defaultdict(deque)
+        group_last=defaultdict(float)
+        for c in rows:
+            group_last[c['family']]=max(group_last[c['family']],known[c['queue_key']]['last_review'])
+        # Unreviewed first, then least recently reviewed. Across scans this avoids
+        # repeatedly spending the finite review quota on the same top ladder.
+        for c in sorted(rows,key=lambda c:(known[c['queue_key']]['last_review'],c['priority'],c['a'],c['b'])):
+            groups[c['family']].append(c)
+        groups=sorted(groups.values(),key=lambda q:(group_last[q[0]['family']],q[0]['priority']))
+        out=[]
+        while groups and len(out)<n:
+            remaining=[]
+            for q in groups:
+                if len(out)>=n:break
+                out.append(q.popleft())
+                if q:remaining.append(q)
+            groups=remaining
+        return out
+    semantic=choose([c for c in admitted if c['a']!=c['b']],cfg['candidate_limit'])
+    control=choose([c for c in admitted if c['a']==c['b']],cfg.get('baseline_review_limit',100))
+    chosen=semantic+control
+    return chosen,{'semantic_pairs_retrieved':len(ranked),'semantic_pairs_reviewed':len(semantic),
+                   'baselines':len(control),'selection_limit':cfg['candidate_limit'],
+                   'new_semantic_pairs_selected':sum(known[c['queue_key']]['last_review']==0 for c in semantic),
+                   'retrieval_groups_selected':len({c['family'] for c in semantic}),
+                   'queue_admission_deferred':len(all_rows)-len(admitted),
+                   'filter_note':'Family-balanced retrieval only; groups and similarity are not logical proofs.'}
+
+
+def reviewed(store,c,review):
+    if not c.get('queue_key'):return
+    with store.connect() as db:
+        db.execute('UPDATE discovery_queue SET last_review=?,status=?,reason=?,body=? WHERE key=?',
+                   (time.time(),review['status'],review['reason'],json.dumps({**c,'review':review,'reviewed_at':utc()}),c['queue_key']))
+
+
+def report(store):
+    init(store)
+    with store.connect() as db:
+        db.execute('BEGIN')
+        counts=[dict(r) for r in db.execute('SELECT status,count(*) AS count FROM discovery_queue WHERE a!=b GROUP BY status')]
+        groups=db.execute('SELECT count(DISTINCT family) FROM discovery_queue WHERE a!=b').fetchone()[0]
+        examples=[dict(r) for r in db.execute('SELECT a,b,family,status,reason FROM discovery_queue WHERE a!=b ORDER BY last_review DESC,key LIMIT 12')]
+    return {'catalog':store.get('discovery','catalog',{}),'cross_market_queue_counts':counts,
+            'retrieval_groups':groups,'recent_reviews':examples,
+            'note':'Rule-versioned directed hypotheses. Prior verdicts are archived observations, not fresh execution authorization.'}
+
+
+def queue(store,status=None,offset=0,limit=20):
+    if offset<0 or not 1<=limit<=100:raise Blocked('invalid_queue_pagination')
+    init(store)
+    where='a!=b'+(' AND status=?' if status else '')
+    args=(status,) if status else ()
+    with store.connect() as db:
+        db.execute('BEGIN')
+        total=db.execute('SELECT count(*) FROM discovery_queue WHERE '+where,args).fetchone()[0]
+        rows=[]
+        for raw in db.execute('SELECT * FROM discovery_queue WHERE '+where+' ORDER BY last_review DESC,key LIMIT ? OFFSET ?',args+(limit,offset)):
+            row={k:raw[k] for k in ('key','a','b','family','kind','status','reason')};c=json.loads(raw['body'])
+            for leg in ('a','b'):
+                saved=db.execute('SELECT body FROM discovery_rules WHERE hash=?',(c.get('rule_hash_'+leg,''),)).fetchone()
+                row['question_'+leg]=json.loads(saved[0]).get('question',row[leg]) if saved else row[leg]
+            rows.append(row)
+    return {'total':total,'offset':offset,'limit':limit,'rows':rows}
+
+
+def inspect(store,key):
+    init(store)
+    with store.connect() as db:
+        db.execute('BEGIN')
+        row=db.execute('SELECT * FROM discovery_queue WHERE key=?',(key,)).fetchone()
+        if row is None:raise Blocked('discovery_candidate_not_found')
+        c=json.loads(row['body']);rules={}
+        for leg in ('a','b'):
+            raw=db.execute('SELECT body FROM discovery_rules WHERE hash=?',(c['rule_hash_'+leg],)).fetchone()
+            if raw is None:raise Blocked('discovery_rule_snapshot_unavailable')
+            rules[leg]=json.loads(raw[0])
+    return {'candidate':{**c,'status':row['status'],'reason':row['reason']},'frozen_markets':rules,
+            'label':'Saved rule-versioned hypothesis; not a fresh executable quote.'}
+
+
+def replay(path):
+    """Reprice a public capture at its saved clock, without network/model calls."""
+    from pathlib import Path
+    from .logic import deterministic_review
+    from .pricing import Book,size_curve
+    c=json.loads(Path(path).read_text());a,b=c['a'],c['b'];when=c['observed_epoch']
+    r=deterministic_review(a,b,when)
+    if r['status']!='proven' or any(r['rule_hash_'+k]!=c['review']['rule_hash_'+k] for k in ('a','b')):
+        raise Blocked('capture_rule_proof_mismatch')
+    curve=size_curve(a,b,Book.parse(c['book_a'],a,'no'),Book.parse(c['book_b'],b,'yes'),when,c['config'])
+    return {'label':'FROZEN REAL-DATA COST REPLAY; not a fresh quote or realized profit',
+            'sampled_at':utc(when),'decision':curve['decision'],'best':curve['best'],
+            'matches_saved':all(dec(curve['best'][k])==dec(c['saved_best'][k]) for k in ('net_floor','spend','capital','quantity'))}

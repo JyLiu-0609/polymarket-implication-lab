@@ -38,7 +38,8 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                 excluded[str(e)]+=1
         markets={str(m['id']):m for m in catalog['markets']}
         store.put('run_markets',run,markets)
-        candidates,coverage=discover(eligible,cfg)
+        broad=not demo and cfg.get('catalog_mode')=='sweep'
+        candidates,coverage=discover(eligible,cfg,store if broad else None)
         store.event(run,'discovered',{'catalog_count':len(markets),'eligible':len(eligible),'candidates':len(candidates),**coverage})
         history=None if demo else store.get('history','btc-extra-window')
         if history:
@@ -50,6 +51,9 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
             item={**c,'id':digest([run,c['a'],c['b']])[:16],'question_a':a['question'],'question_b':b['question'],'review':review,
                   'status':review['status'],'origin':'synthetic' if demo else 'live'}
             reviewed.append(item)
+            if broad:
+                from .discovery import reviewed as save_review
+                save_review(store,c,review)
         store.event(run,'reviewed',{'counts':dict(Counter(c['review']['status'] for c in reviewed)),'ai':reviewer.status()})
         store.put('status','scan',{'running':True,'run':run,'stage':'orderbooks','candidates':len(reviewed)})
         proven=[c for c in reviewed if c['review']['status']=='proven']
@@ -71,6 +75,22 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
         # Chunks keep processing time from aging a giant catalog-sized batch.
         for offset in range(0,len(selected),10):
             batch=selected[offset:offset+10]
+            if broad:
+                ready=[]
+                for c in batch:
+                    try:
+                        for k in ('a','b'):
+                            m=markets[c[k]]
+                            if time.time()-epoch(m.get('_fetched_at',0))>cfg['catalog_ttl_seconds']:
+                                markets[c[k]]=client.refresh(c[k])
+                            if rule_hash(markets[c[k]])!=c['review']['rule_hash_'+k]:
+                                raise Blocked('rules_changed_before_quote')
+                        ready.append(c)
+                    except Blocked as e:
+                        c.update(status='quote_blocked',quote_error='metadata_revalidation:'+str(e))
+                        store.event(run,'quoted',{'candidate':c['id'],'status':c['status'],'reason':c['quote_error']})
+                batch=ready
+                if not batch:continue
             ids=[token(markets[c[k]],side) for c in batch for k,side in [('a','no'),('b','yes')]]
             batch_records,errors=client.books(ids);records.update(batch_records);book_errors.update(errors)
             sample_now=client.clock if demo else time.time()
@@ -169,11 +189,16 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                         from .util import dumps
                         unknown={**t,'mark_value':None,'mark_pnl':None,'mark_at':None,'mark_error':str(e)}
                         db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(unknown),t['id']))
+        discovery=None
+        if broad:
+            from .discovery import report as discovery_report
+            discovery=discovery_report(store)
+            store.put('run_markets',run,markets)
         result={'id':run,'mode':'SYNTHETIC_DEMO' if demo else 'LIVE_PUBLIC_DATA_PAPER_ONLY','started_at':utc(started),'finished_at':utc(),
                 'logical_time':utc(client.clock) if demo else None,'duration_seconds':round(time.time()-started,3),
                 'catalog_count':len(markets),'eligible_count':len(eligible),'excluded':dict(excluded),'coverage':coverage,
                 'scope':catalog['scope'],'catalog_at':catalog['finished_at'],'whole_market_coverage':catalog['whole_market_coverage'],
-                'catalog_errors':catalog['errors'],'candidates':reviewed,'review_counts':dict(Counter(c['review']['status'] for c in reviewed)),
+                'catalog_errors':catalog['errors'],'discovery':discovery,'candidates':reviewed,'review_counts':dict(Counter(c['review']['status'] for c in reviewed)),
                 'quote_attempts':len(selected),'valid_quotes':quoted,'positive_snapshot_quotes':len(profitable),
                 'quote_reasons':dict(Counter(c.get('quote_error',c['status']) for c in reviewed)),
                 'book_errors':book_errors,'last_book_success':store.get('connection','last_book_success'),

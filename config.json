@@ -5,9 +5,12 @@
   "min_liquidity": "100",
   "min_volume_24h": "0",
   "topics": [],
-  "versions": ["v1", "v2"],
-  "candidate_limit": 200,
-  "max_book_pairs": 40,
+  "versions": [
+    "v1",
+    "v2"
+  ],
+  "candidate_limit": 300,
+  "max_book_pairs": 60,
   "model_call_limit": 4,
   "model_max_output_tokens": 1800,
   "max_book_age_seconds": 30,
@@ -27,5 +30,23 @@
   "execution_delay_seconds": 0.5,
   "conservative_depth_fraction": "0.5",
   "scan_interval_seconds": 60,
-  "seed_market_ids": ["701491", "701496", "1345531", "568117", "667068", "2243897", "2264328", "1005344", "1005343", "4319441", "2413330"]
+  "seed_market_ids": [
+    "701491",
+    "701496",
+    "1345531",
+    "568117",
+    "667068",
+    "2243897",
+    "2264328",
+    "1005344",
+    "1005343",
+    "4319441",
+    "2413330"
+  ],
+  "catalog_mode": "sweep",
+  "discovery_pool_limit": 10000,
+  "discovery_pool_ttl_seconds": 86400,
+  "discovery_queue_limit": 50000,
+  "discovery_storage_limit_bytes": 1073741824,
+  "baseline_review_limit": 100
 }

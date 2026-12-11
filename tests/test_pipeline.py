@@ -94,7 +94,7 @@ class PipelineTests(unittest.TestCase):
                 self.calls+=1
                 if self.calls==1:return {'markets':[{'id':'1'}],'next_cursor':'cursor1'}
                 raise Blocked('network_interrupted')
-        f=Fake();cfg={**self.cfg,'max_markets':3,'page_size':1,'seed_market_ids':[],'catalog_ttl_seconds':0}
+        f=Fake();cfg={**self.cfg,'catalog_mode':'ranked','max_markets':3,'page_size':1,'seed_market_ids':[],'catalog_ttl_seconds':0}
         c=MarketClient(f,self.s,cfg);r=c.catalog('test')
         self.assertEqual(len(r['markets']),1);self.assertTrue(r['errors'])
         # An incomplete scan must keep its checkpoint for the next attempt.
