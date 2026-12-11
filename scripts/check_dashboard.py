@@ -66,10 +66,10 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 if evaluate(code):return
                 time.sleep(.1)
             raise AssertionError('UI wait failed: '+code)
-        def screenshot(name):
+        def screenshot(name,full=True):
             if args.screenshots:
                 out=Path(args.screenshots);out.mkdir(parents=True,exist_ok=True)
-                data=command('Page.captureScreenshot',{'format':'png','captureBeyondViewport':True})['data']
+                data=command('Page.captureScreenshot',{'format':'png','captureBeyondViewport':full})['data']
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
@@ -77,6 +77,15 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision h2')")
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
+        assert evaluate('tab')=='discovery'
+        if evaluate('!!state.run?.discovery'):
+            assert '累计去重合约' in evaluate("document.querySelector('#metrics').textContent")
+            until("document.querySelectorAll('[data-queue-key]').length > 0")
+            screenshot('discovery-overview',False)
+            evaluate("document.querySelector('[data-queue-key]').click()")
+            until("!!document.querySelector('#queueDetail details[open]')")
+            assert 'frozen_markets' in evaluate("document.querySelector('#queueDetail').textContent")
+            screenshot('discovery-queue-evidence')
         screenshot('dashboard-desktop')
         # Completed windows are saved results, not a request to resume collection.
         evaluate('''window._savedStudyState=state;refreshing=true;
@@ -118,6 +127,11 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         until("mode === 'live' && state?.mode === 'live'")
         evaluate("document.querySelector('[data-tab=overview]').click()")
         command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+        if evaluate('!!state.run?.discovery'):
+            evaluate("document.querySelector('[data-tab=discovery]').click()")
+            until("document.querySelectorAll('[data-queue-key]').length > 0")
+            assert evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'Discovery mobile overflows'
+            screenshot('discovery-mobile',False)
         time.sleep(.2)
         assert evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'Mobile page overflows horizontally'
         screenshot('dashboard-mobile')

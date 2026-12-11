@@ -96,7 +96,7 @@ def validate_answer(x,a,b):
         raise Blocked('invalid_model_open_questions')
 
 
-def discover(markets,cfg):
+def discover(markets,cfg,store=None):
     """Topic/event/asset/temporal retrieval only; never a proof from similarity."""
     byid={str(m['id']):m for m in markets}
     baselines=[{'a':k,'b':k,'retrieval':'same_condition','priority':2} for k in byid]
@@ -123,6 +123,7 @@ def discover(markets,cfg):
             add(a,b,'same_asset_explicit_threshold',0)
         for a,b in zip(group,group[1:]):
             add(a,b,'shared_event',4)
+            add(b,a,'shared_event',4)
     for desc,group in exact.items():
         if desc:
             for a,b in combinations(group[:30],2):
@@ -138,6 +139,9 @@ def discover(markets,cfg):
             if n>=2 and abs(epoch(byid[a].get('endDate','1970-01-01T00:00:00Z'))-epoch(byid[b].get('endDate','1970-01-01T00:00:00Z')))<=370*86400:
                 add(a,b,'topic_words_and_time',5)
     ranked=sorted(pairs.values(),key=lambda c:(c['priority'],c['a'],c['b']))
+    if store is not None:
+        from .discovery import select
+        return select(ranked,baselines,markets,cfg,store)
     # Reserve semantic budget; ladders cannot crowd out free-form comparisons.
     n=max(1,cfg['candidate_limit']//2)
     chosen=ranked[:n]

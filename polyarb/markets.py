@@ -63,6 +63,9 @@ class MarketClient:
         self.http, self.store, self.cfg = http, store, cfg
 
     def catalog(self, run, force=False):
+        if self.cfg.get('catalog_mode')=='sweep':
+            from .discovery import catalog
+            return catalog(self,run)
         cfg = self.cfg
         params = {'closed':'false','limit':cfg['page_size'],'order':'liquidityNum','ascending':'false','version':cfg['versions']}
         key = digest([params,cfg['max_markets'],cfg.get('seed_market_ids',[])])

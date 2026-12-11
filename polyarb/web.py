@@ -83,6 +83,12 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
                             'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_scan_click_scan_to_refresh'})
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/discovery/queue':
+                        from .discovery import queue
+                        self.send(200,queue(store,q.get('status',[None])[0],int(q.get('offset',['0'])[0]),int(q.get('limit',['20'])[0])))
+                    elif parsed.path=='/api/discovery/detail':
+                        from .discovery import inspect
+                        self.send(200,inspect(store,q.get('key',[''])[0]))
                     elif parsed.path=='/api/forward/detail':
                         from .cloud import active_directory
                         from .forward import inspect
