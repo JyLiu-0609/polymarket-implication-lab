@@ -1295,3 +1295,8 @@ button[hidden] {
     font-size: 27px;
   }
 }
+
+.statusline.muted .dot {
+  background: var(--muted);
+  box-shadow: none;
+}

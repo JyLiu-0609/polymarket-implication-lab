@@ -78,6 +78,19 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         screenshot('dashboard-desktop')
+        # Completed windows are saved results, not a request to resume collection.
+        evaluate('''window._savedStudyState=state;refreshing=true;
+          state={...state,forward:{pairs:15,market_count:11,independent_event_families:1,
+            ticks:1,valid_observations:0,positive_observations:0,paper_trades:0,
+            observed_sampling_seconds:10,latest_rows:[],counts:[],per_pair:[],relations:[],
+            accounts:[],trades:[],shares_only_shadow_positive_observations:0,
+            status:{running:false,responsive:false,end_at:new Date(Date.now()-3600000).toISOString()},
+            stream:{state:'stopped'}}}; tab='overview';render();''')
+        assert '本期观察窗口已结束' in evaluate("document.querySelector('#decision').textContent")
+        assert '恢复采集后' not in evaluate("document.querySelector('#decision').textContent")
+        evaluate("state.forward.status.end_at=new Date(Date.now()+3600000).toISOString();render()")
+        assert '本期观察窗口已结束' not in evaluate("document.querySelector('#decision').textContent")
+        evaluate('state=window._savedStudyState;delete window._savedStudyState;refreshing=false;render()')
         has_forward=evaluate('!!state.forward')
         evaluate("document.querySelector('[data-tab=relations]').click()")
         if has_forward:
@@ -109,7 +122,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'Mobile page overflows horizontally'
         screenshot('dashboard-mobile')
         assert not errors,errors
-        print('PASS: real-data default, source labels, navigation, relation proof, preserved expanded evidence, accounts, demo archive, timeline, mobile width, and no JS exceptions.')
+        print('PASS: real-data default, source labels, navigation, relation proof, preserved expanded evidence, accounts, demo archive, timeline, completed-window versus paused-state labels, mobile width, and no JS exceptions.')
     finally:
         if ws:
             try:

@@ -2,6 +2,8 @@
 
 This study measures public-data availability and paper execution **from now onward**. It is not a historical backtest, a hosted service, or evidence of stable profit. No signing credentials or real orders are used.
 
+The first fixed study ended on December 9, 2026 at its original horizon. Its 195,075 pair checks include 31.2455 heartbeat-audited connected sampling hours within the 72-hour calendar window; no primary-valid quote or paper fill occurred. See the [final report, cost example and research priorities](FORWARD_FINAL_zh.md) and [frozen statistics](../data/forward_final_summary.json). The commands below describe starting a study; they do not resume or extend an expired horizon. Preserve the original directory and use a separate name for a justified follow-up.
+
 ## Start and inspect
 
 Install the optional streaming dependencies first (`python -m pip install -e '.[stream]'`). Run commands from the repository root, using the same virtual environment throughout:

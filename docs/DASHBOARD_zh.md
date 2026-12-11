@@ -18,6 +18,8 @@
 
 网页顶部明确区分本机和云端。本机页面写着“关机 / 休眠会暂停”时，就还没有由云端接管。云端部署的账号与预算要求见 [部署说明](CLOUD_DEPLOYMENT.md)。
 
+本期截止后显示“观察窗口已结束”和原来的最后采样时间，以下数据是保存结果，不提示恢复过期研究，也不再要求为这一期保持电脑运行。[第一期最终报告](FORWARD_FINAL_zh.md)解释日历时长、连接采样和可交易覆盖的区别。
+
 ![真实数据总览](screenshots/overview.png)
 
 [手机布局](screenshots/mobile.png) · [单个关系的核查视图](screenshots/relationship.png)
