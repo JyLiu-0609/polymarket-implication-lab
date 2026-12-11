@@ -1,6 +1,6 @@
 "use strict";
 let mode = "live",
-  tab = "overview",
+  tab = "discovery",
   archiveTab = "opportunities",
   pairSelected = null,
   pairDetail = null,
@@ -8,6 +8,8 @@ let mode = "live",
   selected = null,
   detail = null,
   filter = "",
+  discoveryFilter = "unreviewed",
+  discoveryOffset = 0,
   refreshing = false;
 const $ = (s) => document.querySelector(s),
   esc = (x) =>
@@ -154,7 +156,7 @@ function render() {
       }
     : null;
   const r = state.run,
-    f = state.forward;
+    f = tab === "discovery" ? null : state.forward;
   $("#demoMode").classList.toggle("active", mode === "demo");
   $("#liveMode").classList.toggle("active", mode === "live");
   $("#notice").className = "notice" + (mode === "live" ? " live" : "");
@@ -162,9 +164,15 @@ function render() {
     mode === "demo"
       ? "演示模式：行情与成交均为合成数据，用来解释流程；演示盈利不是实际研究成果。"
       : "真实公开行情，仅模拟交易。所有结论都受规则、新鲜度、交易成本与实际成交条件约束。";
-  const status = runningStatus(f);
+  const status =
+    tab === "discovery"
+      ? {
+          label: state.progress?.running ? "市场扫描中" : "广域发现 · 保存结果",
+          tone: state.progress?.running ? "positive" : "muted",
+        }
+      : runningStatus(f);
   $("#connection").innerHTML =
-    `<span class="statusline ${status.tone}"><i class="dot"></i>${esc(mode === "demo" ? "固定演示" : status.label)}</span><span>${mode === "demo" ? "合成快照" : studyEnded(f) ? "历史记录 · 观察窗口已结束" : state.deployment?.location === "cloud" ? "云端采集" : "本机采集 · 关机 / 休眠会暂停"}</span><span>最新采样 ${esc(fmt(f?.latest_sample_at || r?.latest_valid_pair_at))}</span>${state.deployment?.error ? `<span class="negative">云端状态：${esc(state.deployment.collector_state === "storage_limit" ? "已达存储上限，采集暂停" : "采集器恢复中")}</span>` : ""}`;
+    `<span class="statusline ${status.tone}"><i class="dot"></i>${esc(mode === "demo" ? "固定演示" : status.label)}</span><span>${mode === "demo" ? "合成快照" : studyEnded(f) ? "历史记录 · 观察窗口已结束" : state.deployment?.location === "cloud" ? "云端服务" : "本机运行 · 关机 / 休眠会暂停"}</span><span>${tab === "discovery" ? "最近扫描结束" : "最新采样"} ${esc(fmt(tab === "discovery" ? r?.finished_at : f?.latest_sample_at || r?.latest_valid_pair_at))}</span>${state.deployment?.error ? `<span class="negative">云端状态：${esc(state.deployment.collector_state === "storage_limit" ? "已达存储上限，采集暂停" : "采集器恢复中")}</span>` : ""}`;
   $("#scan").hidden = !!state.deployment?.read_only;
   $("#scan").disabled = !!state.progress?.running;
   $("#scan").textContent = state.progress?.running
@@ -173,52 +181,77 @@ function render() {
   const source = portfolioSource(),
     conservative = source.trades.filter((t) => t.scenario === "conservative");
   const realized = conservative.reduce((a, t) => a + n(t.realized_pnl), 0);
+  const d = r?.discovery,
+    dc = d?.catalog;
   const stats =
-    mode === "live" && f
+    tab === "discovery" && mode === "live" && d
       ? [
           [
-            "监测关系",
-            `${f.pairs} 对`,
-            `${f.market_count} 份合约 · ${f.independent_event_families} 类事件，关系相互依赖`,
+            "累计去重合约",
+            dc.unique_market_ids_seen,
+            `本轮新增 ${dc.new_market_ids} · 保留 ${dc.retained_markets} 份完整规则`,
           ],
           [
-            "通过报价检查",
-            `${f.valid_observations} 次`,
-            `累计 ${f.ticks * f.pairs} 次关系检查，重复样本单独计数`,
+            "跨市场候选队列",
+            d.cross_market_queue_counts.reduce((s, x) => s + x.count, 0),
+            `${d.retrieval_groups} 个检索事件组，非独立盈利样本`,
+          ],
+          [
+            "本轮首次审核关系",
+            r.coverage.new_semantic_pairs_selected,
+            `本轮审核 ${r.coverage.semantic_pairs_reviewed} 对跨市场关系`,
           ],
           [
             "正收益报价",
-            `${f.positive_observations} 次`,
-            "已扣费用与缓冲，仍需验证双腿成交",
-          ],
-          [
-            "已实现模拟收益",
-            money(realized),
-            "保守情景 · 等待结算的支付额另列",
+            r.positive_snapshot_quotes,
+            "仍需通过双腿成交和一致结算；不代表已盈利",
           ],
         ]
-      : [
-          [
-            "目录合约",
-            r?.catalog_count ?? "—",
-            mode === "demo" ? "历史规则案例 + 合成合约" : "最近一次单次扫描",
-          ],
-          ["通过报价检查", r?.valid_quotes ?? 0, "完整深度、费用和时间检查"],
-          [
-            "正收益报价",
-            r?.positive_snapshot_quotes ?? 0,
-            mode === "demo"
-              ? "合成机会，仅用于教学"
-              : "保存的扫描结果，不是当前报价",
-          ],
-          [
-            "已实现模拟收益",
-            money(realized),
-            mode === "demo"
-              ? "合成结算 · 保守情景"
-              : "历史扫描账户，与持续研究分开",
-          ],
-        ];
+      : mode === "live" && f
+        ? [
+            [
+              "监测关系",
+              `${f.pairs} 对`,
+              `${f.market_count} 份合约 · ${f.independent_event_families} 类事件，关系相互依赖`,
+            ],
+            [
+              "通过报价检查",
+              `${f.valid_observations} 次`,
+              `累计 ${f.ticks * f.pairs} 次关系检查，重复样本单独计数`,
+            ],
+            [
+              "正收益报价",
+              `${f.positive_observations} 次`,
+              "已扣费用与缓冲，仍需验证双腿成交",
+            ],
+            [
+              "已实现模拟收益",
+              money(realized),
+              "保守情景 · 等待结算的支付额另列",
+            ],
+          ]
+        : [
+            [
+              "目录合约",
+              r?.catalog_count ?? "—",
+              mode === "demo" ? "历史规则案例 + 合成合约" : "最近一次单次扫描",
+            ],
+            ["通过报价检查", r?.valid_quotes ?? 0, "完整深度、费用和时间检查"],
+            [
+              "正收益报价",
+              r?.positive_snapshot_quotes ?? 0,
+              mode === "demo"
+                ? "合成机会，仅用于教学"
+                : "保存的扫描结果，不是当前报价",
+            ],
+            [
+              "已实现模拟收益",
+              money(realized),
+              mode === "demo"
+                ? "合成结算 · 保守情景"
+                : "历史扫描账户，与持续研究分开",
+            ],
+          ];
   $("#metrics").innerHTML = stats
     .map(
       (m) =>
@@ -229,7 +262,8 @@ function render() {
   document
     .querySelectorAll("nav button")
     .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  if (tab === "overview") renderOverview();
+  if (tab === "discovery") renderDiscovery();
+  else if (tab === "overview") renderOverview();
   else if (tab === "relations") renderRelations();
   else if (tab === "portfolio") renderPortfolio();
   else {
@@ -527,6 +561,12 @@ function renderDecision(f) {
     title = "先看懂流程，再判断有没有收益。";
     text =
       "示例展示“发现关系 → 计算成本 → 两腿模拟成交”。其中一条腿可能只成交一部分，理论支付保证也会随之改变。";
+  } else if (tab === "discovery") {
+    title = state.run?.discovery
+      ? "先扩大机会发现，再验证能否成交。"
+      : "广域发现等待下一轮真实扫描。";
+    text =
+      "扫描跨轮继续翻页，保留去重合约与规则版本，让不同事件组轮流进入审核。旧的 15 对固定研究单列保存；相似候选、待审核关系和可执行正收益分别统计。";
   } else if (f) {
     if (studyEnded(f)) {
       title = "本期观察窗口已结束。";
@@ -558,6 +598,138 @@ function renderDecision(f) {
   }
   $("#decision").innerHTML =
     `<div class="decision-card ${tone}"><div><span class="eyebrow">${kicker}</span><h2>${esc(title)}</h2><p>${esc(text)}</p></div><div class="decision-mark" aria-hidden="true">∴</div></div>`;
+}
+function renderDiscovery() {
+  const r = state.run,
+    d = r?.discovery,
+    c = d?.catalog;
+  if (!d || mode === "demo") {
+    $("#workspace").innerHTML = emptyPanel(
+      "持续发现新的合约与关系",
+      mode === "demo"
+        ? "合成演示用于理解计算与执行。扫描与审核档案中可查看演示案例。"
+        : "点击“扫描更多市场”开始一轮有界扫描；下一轮将从保存的目录游标继续，而不是再次只看流动性最高的一千份。旧固定关系组的结果在左侧单列。",
+    );
+    return;
+  }
+  const labels = {
+    unreviewed: "等待审核",
+    needs_review: "规则 / 模型待审核",
+    needs_human_review: "模型假设待独立确认",
+    needs_evidence: "需要历史或外部证据",
+    rejected: "已拒绝",
+    proven: "规则已证明（仍需报价）",
+  };
+  const cross = r.candidates.filter((x) => x.a !== x.b);
+  $("#workspace").innerHTML =
+    `<div class="overview-grid"><section class="panel padded"><h2>发现漏斗 · 跨市场关系单独统计</h2><p class="smallcopy muted">以下队列按方向和规则版本去重；同合约 YES＋NO 基准不计入跨市场关系。检索分组不代表独立盈利机会。</p><dl class="fact-list">${d.cross_market_queue_counts.map((x) => `<div><dt>${esc(labels[x.status] || x.status)}</dt><dd>${x.count}</dd></div>`).join("")}</dl><p class="smallcopy">本轮选择 ${r.coverage.semantic_pairs_reviewed} 对跨市场关系、${r.coverage.baselines} 个基准；${r.quote_attempts} 次盘口检查，${r.valid_quotes} 次通过，${r.positive_snapshot_quotes} 次正收益。</p><p class="smallcopy muted">${r.coverage.queue_admission_deferred ? `队列容量限制另延后 ${r.coverage.queue_admission_deferred} 个候选。` : ""}待审核不能解释为关系不成立。通用文字规则尚不能自动授权交易。</p></section><section class="panel padded"><h2>目录覆盖是否真的增加？</h2><dl class="fact-list"><div><dt>本轮目录返回</dt><dd>${c.page_rows_this_scan} 条 / ${c.pages_this_scan} 页</dd></div><div><dt>本轮新增合约 ID</dt><dd>${c.new_market_ids}</dd></div><div><dt>本轮规则变化</dt><dd>${c.changed_rule_ids}</dd></div><div><dt>从上轮游标继续</dt><dd>${c.started_from_saved_cursor ? "是" : "否，本轮从目录开头开始"}</dd></div><div><dt>完成目录遍历次数</dt><dd>${c.cycles_completed}</dd></div><div><dt>最近扫描结束</dt><dd>${esc(fmt(r.finished_at))}</dd></div></dl><p class="smallcopy muted">保留最近 ${c.retained_markets} 份规则，上限 ${c.pool_limit}。目录会变化，这不是同时覆盖全部市场的快照；到页尾后下一轮才回到开头。</p><p class="smallcopy">AI：${r.ai.configured ? "已配置，模型意见仍需复核" : "未配置，通用规则进入待审核队列"} · 本轮调用 ${r.ai.calls_this_scan} 次。</p>${r.catalog_errors.length ? `<p class="negative">目录错误：${esc(r.catalog_errors.join("; "))}</p>` : ""}</section></div><section class="panel padded"><div class="sectionhead"><h2>本轮跨市场候选 · 点击核查完整规则</h2><span class="muted smallcopy">最多展示 12 条，完整记录在审核档案</span></div><div class="reason-list">${
+      cross
+        .slice(0, 12)
+        .map(
+          (x) =>
+            `<div class="reason-item"><b>${esc(x.question_a)}</b><p>⇒ ${esc(x.question_b)}</p><p>${pill(x.status)} · ${esc(x.retrieval)}</p><button data-discovery-review="${esc(x.id)}">核查规则与决策 →</button></div>`,
+        )
+        .join("") ||
+      '<div class="empty">本轮没有检索到跨市场候选；不能用基准策略充数。</div>'
+    }</div></section>`;
+  document.querySelectorAll("[data-discovery-review]").forEach(
+    (button) =>
+      (button.onclick = () => {
+        const c = r.candidates.find(
+          (x) => x.id === button.dataset.discoveryReview,
+        );
+        tab = "research";
+        archiveTab =
+          c.review.status === "proven" ? "opportunities" : "rejected";
+        render();
+        choose(c.id);
+      }),
+  );
+  $("#workspace").insertAdjacentHTML(
+    "beforeend",
+    `<section class="panel padded"><h2>完整跨市场队列 · 包括未被本轮选中的候选</h2><div class="controls"><select id="discoveryFilter" aria-label="队列状态">${[
+      ["unreviewed", "等待审核"],
+      ["needs_review", "需要规则或模型审核"],
+      ["needs_evidence", "需要额外证据"],
+      ["needs_human_review", "模型假设待确认"],
+      ["proven", "规则已证明"],
+      ["rejected", "已拒绝"],
+      ["", "全部状态"],
+    ]
+      .map(
+        ([v, t]) =>
+          `<option value="${v}" ${v === discoveryFilter ? "selected" : ""}>${t}</option>`,
+      )
+      .join(
+        "",
+      )}</select><button id="queuePrevious">上一页</button><button id="queueNext">下一页</button></div><p id="queueCount" class="muted smallcopy"></p><div id="queueRows" class="reason-list"></div><div id="queueDetail"></div></section>`,
+  );
+  $("#discoveryFilter").onchange = () => {
+    discoveryFilter = $("#discoveryFilter").value;
+    discoveryOffset = 0;
+    loadDiscoveryQueue();
+  };
+  $("#queuePrevious").onclick = () => {
+    discoveryOffset = Math.max(0, discoveryOffset - 20);
+    loadDiscoveryQueue();
+  };
+  $("#queueNext").onclick = () => {
+    discoveryOffset += 20;
+    loadDiscoveryQueue();
+  };
+  loadDiscoveryQueue();
+}
+async function loadDiscoveryQueue() {
+  const sourceMode = mode,
+    requestedFilter = discoveryFilter,
+    requestedOffset = discoveryOffset;
+  try {
+    const q = await api(
+      `/api/discovery/queue?mode=${mode}&status=${encodeURIComponent(discoveryFilter)}&offset=${discoveryOffset}`,
+    );
+    if (
+      tab !== "discovery" ||
+      mode !== sourceMode ||
+      discoveryFilter !== requestedFilter ||
+      discoveryOffset !== requestedOffset ||
+      !$("#queueRows")
+    )
+      return;
+    $("#queueCount").textContent = q.rows.length
+      ? `共 ${q.total} 对 · 当前 ${q.offset + 1}–${q.offset + q.rows.length}`
+      : `共 ${q.total} 对 · 此页没有候选（不表示没有市场机会）`;
+    $("#queuePrevious").disabled = discoveryOffset === 0;
+    $("#queueNext").disabled = q.offset + q.rows.length >= q.total;
+    $("#queueRows").innerHTML =
+      q.rows
+        .map(
+          (x) =>
+            `<div class="reason-item"><b>${esc(x.question_a)} ⇒ ${esc(x.question_b)}</b><p>${pill(x.status)} · ${esc(x.kind)}</p><button data-queue-key="${esc(x.key)}">完整冻结规则与审核证据</button></div>`,
+        )
+        .join("") || '<p class="muted">此状态下没有候选。</p>';
+    document.querySelectorAll("[data-queue-key]").forEach(
+      (button) =>
+        (button.onclick = async () => {
+          try {
+            const value = await api(
+              `/api/discovery/detail?mode=${sourceMode}&key=${encodeURIComponent(button.dataset.queueKey)}`,
+            );
+            if (
+              tab !== "discovery" ||
+              mode !== sourceMode ||
+              !$("#queueDetail")
+            )
+              return;
+            $("#queueDetail").innerHTML =
+              `<details open><summary>保存的完整规则与审核记录 · 不是当前可成交报价</summary><pre class="rule">${esc(JSON.stringify(value, null, 2))}</pre></details>`;
+          } catch (e) {
+            toast(e.message);
+          }
+        }),
+    );
+  } catch (e) {
+    if (tab === "discovery") toast("候选队列：" + e.message);
+  }
 }
 function renderOverview() {
   const f = state.forward,

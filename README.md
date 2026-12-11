@@ -8,6 +8,8 @@ This is research software, with real public market data and **paper trading only
 
 **Completed first forward study:** the December 6–9, 2026 fixed 72-hour calendar window recorded 13,005 ticks / 195,075 checks for 15 implications in one dependent BTC family. Heartbeat-audited connection sampling was **31.2455 hours (43.40%)**, not uninterrupted 72-hour coverage. There were **zero primary-valid quotes, zero qualifying positive quotes and zero paper fills**; paired-fill rate is not estimable with zero attempts. Among 11,297 calculable shares-only sensitivity observations, one had a +$0.0047 fee-adjusted cash edge before reserve; the best remained **−$0.0403 per 5 pairs after reserve**, failed primary cash minimums and could not generate a plan. Reserve is retained capital, not a realized expense. [Final report and next experiments](docs/FORWARD_FINAL_zh.md) · [Frozen final statistics](data/forward_final_summary.json). The original horizon is closed and will not be extended; no cloud resources were provisioned.
 
+**Broader discovery, December 11:** five bounded public-data scans ran for **241.788 active seconds**, continuing through the catalog to **4,878 distinct market IDs**. The rule-versioned directed cross-market queue contains **12,042 hypotheses** across 849 retrieval groups; 1,403 received deterministic prechecks, 36 were proven, 1,366 await general-rule/model review, one needs historical evidence and 10,639 remain unselected. Groups are scheduling buckets, not independent alpha samples. Of 300 depth checks, 59 valid quotes were all same-condition controls; **zero qualifying positive quotes** were found. Live model calls and paper attempts were zero. General semantic review and dynamic stream admission remain incomplete. [Discovery workflow and measured limits](docs/DISCOVERY_zh.md) · [Frozen statistics](data/broad_discovery_summary.json). Run `python3 -m polyarb discovery replay` to reproduce a saved real control quote offline.
+
 ## Run in two commands
 
 Python 3.11+ on macOS or Linux. The basic application uses the standard library and the system TLS-verified `curl` as an optional certificate-store fallback. No account or API key is required.
@@ -17,7 +19,7 @@ python3 -m polyarb demo
 python3 -m polyarb serve
 ```
 
-Open [localhost:8765](http://127.0.0.1:8765). The default view is the real-data research overview: the current conclusion, quote blockers and evidence coverage. A fresh clone shows an honest empty state. Switch to **演示数据** for the synthetic teaching example; continuous studies and archived scans have separate views and accounts.
+Open [localhost:8765](http://127.0.0.1:8765). The default **市场发现** view separates newly discovered markets, rule-versioned cross-market hypotheses, pending reviews and qualifying quotes. A fresh clone shows an honest empty state. Switch to **演示数据** for the synthetic teaching example; fixed studies and archived scans have separate views and accounts.
 
 ```bash
 # One bounded real-data scan. Only positive quotes may enter paper execution.
@@ -36,6 +38,9 @@ python3 -m polyarb stop
 python3 -m polyarb stop --resume
 python3 -m polyarb export --out runtime/export.json
 python3 -m polyarb replay-live
+python3 -m polyarb discovery status
+python3 -m polyarb discovery queue --status unreviewed --limit 20
+python3 -m polyarb discovery inspect --key QUEUE_KEY
 
 # Verify the historical BTC 100k -> 90k extra observation interval.
 python3 -m polyarb history
@@ -53,6 +58,8 @@ python -m polyarb scan --paper
 `auto` transport uses full WebSocket snapshots when the optional library is available, otherwise REST. Both paths retain original exchange timestamps and enforce the same freshness limits. Reconnects start from full depth, and heartbeats never make an old book look fresh. `book_transport: "rest"` forces REST. HTTP retries, keyset pagination checkpoints, metadata caching and durable baseline/semantic rotations support recovery.
 
 ## Fixed 15-pair forward study
+
+**Discovery is now the primary workflow.** Ordinary `scan` / `run` persist the public keyset cursor across rounds instead of repeatedly fetching the same top 1,000 markets. A bounded rolling pool, cumulative ID ledger and family-balanced, rule-versioned review queue expose novel coverage and unreviewed hypotheses; same-condition controls stay separate. Older pooled metadata is revalidated before pricing. This broadens retrieval; general prose still needs model/human confirmation, and dynamically subscribing new discoveries to the persistent stream is not implemented. [Configuration, queue inspection and limits](docs/DISCOVERY_zh.md).
 
 After installing `.[stream]`, run `python -m polyarb forward prepare`, then `python -m polyarb forward run --hours 72`. Inspect `python -m polyarb forward status` or the dashboard's real-data view. This uses one persistent reconciled stream, a frozen BTC relationship cohort, clarification checks, raw event tapes, separate primary/shares-only sensitivity results, and separate paper accounts. It requires an awake local machine. See [setup, assumptions and evidence inspection](docs/FORWARD_STUDY.md). No multi-day performance is claimed before that time has actually elapsed.
 
@@ -91,7 +98,7 @@ The delivery verification retrieved **106,365 contiguous Binance BTC/USDT one-mi
 
 All money calculations use `Decimal`. A quote sweeps **asks**, charges each leg's own explicit market fee schedule, checks identity/tick/share precision, market state, minimum size, request latency, book age and cross-leg skew, then applies a configurable buffer. Unknown fee schedules are blocked. Category labels and metadata probability prices never supply executable costs.
 
-Defaults: 1,000 catalog markets plus explicit research seeds; 200 semantic candidates; 40 book pairs; 30-second book age; 2-second skew; 5-second request latency; $100 per trade; 20-share sequential exposure cap. Filters, protocol versions, liquidity, size, scan frequency, and model-call limits are configurable in `config.json`; use `--config overrides.json` **before** the subcommand. Negative-risk and non-YES/NO markets are counted but excluded from the current strategy.
+Defaults: up to 1,000 catalog rows per round plus explicit seeds, continuing from the last cursor; 10,000 retained markets; 300 cross-market review slots and 100 controls; 60 book-pair checks; 30-second book age; 2-second skew; 5-second request latency; $100 per trade; 20-share sequential exposure cap. Filters, retention, protocol versions, liquidity, size, scan frequency and model-call limits are configurable in `config.json`; use `--config overrides.json` **before** the subcommand. Negative-risk and non-YES/NO markets are counted but excluded from the current strategy.
 
 Current official order documentation defines the CLOB minimum in shares, while Gamma documentation describes its minimum in cash. The engine conservatively checks **both**. This can exclude otherwise valid small trades; it is an explicit research limitation. Fees are rounded upward per displayed price level; counterpart-level rounding is not reproduced. Buffers are reserved separately from spent cash. Deadlines are metadata, not guaranteed redemption dates; no annualized-return claim is made.
 

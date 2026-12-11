@@ -50,6 +50,22 @@ with tempfile.TemporaryDirectory(prefix='implication-web-') as directory:
   forward=read('/api/forward');assert forward['ticks']==1 and forward['counts'][0]['reason']=='stale_book'
   assert read('/api/state?mode=live')['forward']['pairs']==1
   assert read('/api/state?mode=demo')['forward'] is None
+  # The complete queue includes unselected hypotheses and frozen rule snapshots.
+  from polyarb.discovery import select
+  from polyarb.util import load_config
+  ss=Store(directory)
+  selected,_=select([{'a':'a','b':'b','retrieval':'topic','priority':5}],[],
+       [{'id':'a','description':'Original A rules'},{'id':'b','description':'Original B rules'}],load_config(),ss)
+  queued=read('/api/discovery/queue?mode=live&status=unreviewed')
+  assert queued['total']==1 and queued['rows'][0]['key']==selected[0]['queue_key']
+  saved=read('/api/discovery/detail?mode=live&key='+queued['rows'][0]['key'])
+  assert saved['frozen_markets']['a']['description']=='Original A rules'
+  assert read('/api/discovery/queue?mode=demo')['total']==0
+  try:
+   read('/api/discovery/queue?mode=live&limit=101')
+   raise AssertionError('oversized queue page accepted')
+  except urllib.error.HTTPError as e:
+   assert e.code==422
   print('PASS: localhost entry point, demo, evidence detail, exact size calculation, export, static assets, and origin guard.')
  finally:
   proc.terminate()

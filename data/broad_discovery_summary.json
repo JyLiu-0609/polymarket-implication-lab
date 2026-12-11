@@ -1,0 +1,345 @@
+{
+  "label": "FIVE BOUNDED REAL PUBLIC DISCOVERY SCANS; observation only, not a profit backtest",
+  "published_at": "2026-12-11T10:24:16.881642+00:00",
+  "rounds": [
+    {
+      "id": "live-65c97e32767d",
+      "started_at": "2026-12-11T10:13:34.602626+00:00",
+      "finished_at": "2026-12-11T10:14:18.482146+00:00",
+      "duration_seconds": 43.88,
+      "catalog_count": 1007,
+      "eligible_count": 220,
+      "review_counts": {
+        "needs_evidence": 1,
+        "needs_review": 290,
+        "proven": 109
+      },
+      "quote_attempts": 60,
+      "valid_quotes": 10,
+      "positive_snapshot_quotes": 0,
+      "catalog_errors": [],
+      "coverage": {
+        "semantic_pairs_retrieved": 988,
+        "semantic_pairs_reviewed": 300,
+        "baselines": 100,
+        "selection_limit": 300,
+        "new_semantic_pairs_selected": 300,
+        "retrieval_groups_selected": 82,
+        "queue_admission_deferred": 0,
+        "filter_note": "Family-balanced retrieval only; groups and similarity are not logical proofs."
+      },
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 0,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      },
+      "catalog_progress": {
+        "mode": "rotating_sweep",
+        "new_market_ids": 1007,
+        "changed_rule_ids": 0,
+        "unique_market_ids_seen": 1007,
+        "retained_markets": 1007,
+        "page_rows_this_scan": 1000,
+        "pages_this_scan": 10,
+        "cycle": 0,
+        "cycles_completed": 0,
+        "reached_end_this_scan": false,
+        "started_from_saved_cursor": false,
+        "next_cursor_saved": true,
+        "pool_limit": 10000,
+        "note": "Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples."
+      }
+    },
+    {
+      "id": "live-890dbe80db57",
+      "started_at": "2026-12-11T10:14:19.541178+00:00",
+      "finished_at": "2026-12-11T10:15:05.222602+00:00",
+      "duration_seconds": 45.681,
+      "catalog_count": 1996,
+      "eligible_count": 542,
+      "review_counts": {
+        "needs_review": 290,
+        "proven": 110
+      },
+      "quote_attempts": 60,
+      "valid_quotes": 17,
+      "positive_snapshot_quotes": 0,
+      "catalog_errors": [],
+      "coverage": {
+        "semantic_pairs_retrieved": 3407,
+        "semantic_pairs_reviewed": 300,
+        "baselines": 100,
+        "selection_limit": 300,
+        "new_semantic_pairs_selected": 264,
+        "retrieval_groups_selected": 249,
+        "queue_admission_deferred": 0,
+        "filter_note": "Family-balanced retrieval only; groups and similarity are not logical proofs."
+      },
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 0,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      },
+      "catalog_progress": {
+        "mode": "rotating_sweep",
+        "new_market_ids": 989,
+        "changed_rule_ids": 0,
+        "unique_market_ids_seen": 1996,
+        "retained_markets": 1996,
+        "page_rows_this_scan": 1000,
+        "pages_this_scan": 10,
+        "cycle": 0,
+        "cycles_completed": 0,
+        "reached_end_this_scan": false,
+        "started_from_saved_cursor": true,
+        "next_cursor_saved": true,
+        "pool_limit": 10000,
+        "note": "Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples."
+      }
+    },
+    {
+      "id": "live-4440f66435e6",
+      "started_at": "2026-12-11T10:15:06.271296+00:00",
+      "finished_at": "2026-12-11T10:15:52.985377+00:00",
+      "duration_seconds": 46.714,
+      "catalog_count": 2995,
+      "eligible_count": 807,
+      "review_counts": {
+        "needs_review": 298,
+        "proven": 102
+      },
+      "quote_attempts": 60,
+      "valid_quotes": 7,
+      "positive_snapshot_quotes": 0,
+      "catalog_errors": [],
+      "coverage": {
+        "semantic_pairs_retrieved": 5242,
+        "semantic_pairs_reviewed": 300,
+        "baselines": 100,
+        "selection_limit": 300,
+        "new_semantic_pairs_selected": 253,
+        "retrieval_groups_selected": 300,
+        "queue_admission_deferred": 0,
+        "filter_note": "Family-balanced retrieval only; groups and similarity are not logical proofs."
+      },
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 0,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      },
+      "catalog_progress": {
+        "mode": "rotating_sweep",
+        "new_market_ids": 999,
+        "changed_rule_ids": 0,
+        "unique_market_ids_seen": 2995,
+        "retained_markets": 2995,
+        "page_rows_this_scan": 1000,
+        "pages_this_scan": 10,
+        "cycle": 0,
+        "cycles_completed": 0,
+        "reached_end_this_scan": false,
+        "started_from_saved_cursor": true,
+        "next_cursor_saved": true,
+        "pool_limit": 10000,
+        "note": "Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples."
+      }
+    },
+    {
+      "id": "live-1142511db9d1",
+      "started_at": "2026-12-11T10:18:33.543151+00:00",
+      "finished_at": "2026-12-11T10:19:29.768740+00:00",
+      "duration_seconds": 56.226,
+      "catalog_count": 3914,
+      "eligible_count": 1144,
+      "review_counts": {
+        "needs_review": 289,
+        "proven": 111
+      },
+      "quote_attempts": 60,
+      "valid_quotes": 14,
+      "positive_snapshot_quotes": 0,
+      "catalog_errors": [],
+      "coverage": {
+        "semantic_pairs_retrieved": 7353,
+        "semantic_pairs_reviewed": 300,
+        "baselines": 100,
+        "selection_limit": 300,
+        "new_semantic_pairs_selected": 291,
+        "retrieval_groups_selected": 300,
+        "queue_admission_deferred": 0,
+        "filter_note": "Family-balanced retrieval only; groups and similarity are not logical proofs."
+      },
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 0,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      },
+      "catalog_progress": {
+        "mode": "rotating_sweep",
+        "new_market_ids": 919,
+        "changed_rule_ids": 0,
+        "unique_market_ids_seen": 3914,
+        "retained_markets": 3914,
+        "page_rows_this_scan": 1000,
+        "pages_this_scan": 10,
+        "cycle": 0,
+        "cycles_completed": 0,
+        "reached_end_this_scan": false,
+        "started_from_saved_cursor": true,
+        "next_cursor_saved": true,
+        "pool_limit": 10000,
+        "cursor_reset_reason": null,
+        "note": "Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples."
+      }
+    },
+    {
+      "id": "live-7f29548f0012",
+      "started_at": "2026-12-11T10:21:53.143183+00:00",
+      "finished_at": "2026-12-11T10:22:42.429817+00:00",
+      "duration_seconds": 49.287,
+      "catalog_count": 4878,
+      "eligible_count": 1505,
+      "review_counts": {
+        "needs_review": 294,
+        "proven": 106
+      },
+      "quote_attempts": 60,
+      "valid_quotes": 11,
+      "positive_snapshot_quotes": 0,
+      "catalog_errors": [],
+      "coverage": {
+        "semantic_pairs_retrieved": 10369,
+        "semantic_pairs_reviewed": 300,
+        "baselines": 100,
+        "selection_limit": 300,
+        "new_semantic_pairs_selected": 295,
+        "retrieval_groups_selected": 300,
+        "queue_admission_deferred": 0,
+        "filter_note": "Family-balanced retrieval only; groups and similarity are not logical proofs."
+      },
+      "ai": {
+        "configured": false,
+        "mode": "replay_only_missing_model_or_key",
+        "model": null,
+        "calls_this_scan": 0,
+        "call_cap": 0,
+        "max_output_tokens": 1800,
+        "last_success": null,
+        "last_error": null,
+        "auto_execute_model_only_verdicts": false
+      },
+      "catalog_progress": {
+        "mode": "rotating_sweep",
+        "new_market_ids": 964,
+        "changed_rule_ids": 0,
+        "unique_market_ids_seen": 4878,
+        "retained_markets": 4878,
+        "page_rows_this_scan": 1000,
+        "pages_this_scan": 10,
+        "cycle": 0,
+        "cycles_completed": 0,
+        "reached_end_this_scan": false,
+        "started_from_saved_cursor": true,
+        "next_cursor_saved": true,
+        "pool_limit": 10000,
+        "cursor_reset_reason": null,
+        "note": "Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples."
+      }
+    }
+  ],
+  "active_scan_seconds": 241.788,
+  "unique_catalog_ids": 4878,
+  "retrieved_versioned_cross_market_queue": [
+    {
+      "status": "needs_evidence",
+      "count": 1
+    },
+    {
+      "status": "needs_review",
+      "count": 1366
+    },
+    {
+      "status": "proven",
+      "count": 36
+    },
+    {
+      "status": "unreviewed",
+      "count": 10639
+    }
+  ],
+  "retrieval_groups_in_queue": 849,
+  "unique_prechecked_cross_market_rule_versions": 1403,
+  "prechecked_retrieval_groups": 849,
+  "proven_cross_market_reasons": {
+    "identical_explicit_full_rules_and_resolution_parameters": 28,
+    "A_observation_interval_subset_of_B_and_higher_threshold": 8
+  },
+  "quote_attempts": 300,
+  "valid_quote_observations_by_kind": {
+    "same_condition_control": 59
+  },
+  "distinct_valid_pairs": 59,
+  "positive_primary_quotes": 0,
+  "paper_attempts": 0,
+  "real_orders": 0,
+  "live_model_calls": 0,
+  "quote_blockers": {
+    "stale_book": 134,
+    "no_feasible_size:below_minimum_cash,over_budget": 93,
+    "no_feasible_size:below_minimum_cash": 3,
+    "empty_ask_book": 2,
+    "asynchronous_books": 9
+  },
+  "latest_excluded_markets": {
+    "not_accepting_orders": 4,
+    "negative_risk_or_unknown_unsupported": 2605,
+    "market_expired_or_unknown_end": 58,
+    "not_yes_no_market": 706
+  },
+  "final_catalog": {
+    "mode": "rotating_sweep",
+    "new_market_ids": 964,
+    "changed_rule_ids": 0,
+    "unique_market_ids_seen": 4878,
+    "retained_markets": 4878,
+    "page_rows_this_scan": 1000,
+    "pages_this_scan": 10,
+    "cycle": 0,
+    "cycles_completed": 0,
+    "reached_end_this_scan": false,
+    "started_from_saved_cursor": true,
+    "next_cursor_saved": true,
+    "pool_limit": 10000,
+    "cursor_reset_reason": null,
+    "note": "Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples."
+  },
+  "catalog_id_rule_ledger_sha256": "eab057d0dcf0210bc38cf728f2dfcb51a11aa00bebb76f91f1f4f858b23c2df2",
+  "catalog_digest_note": "Canonical sorted-key compact UTF-8 JSON array of SELECT id,rule_hash FROM discovery_seen ORDER BY id.",
+  "scope_note": "1,000 public catalog rows per round; rolling rules, v1/v2 and seeds. Negative-risk, non-binary and nontradable markets excluded. Not simultaneous full-market coverage; retrieval groups are scheduling buckets, not independent alpha samples.",
+  "review_note": "Precheck is not completed semantic review. General prose awaits model/human confirmation; exact proofs alone enter depth pricing. Controls counted separately.",
+  "storage_note": "Separate runtime/broad-discovery-20261211 preserves earlier study/accounts. Pre-release queue rule references were bound to original saved metadata with exact digest matching; no source snapshot, verdict, counter or timestamp was rewritten. Bulk raw data remains local."
+}
