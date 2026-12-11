@@ -1,0 +1,106 @@
+{
+  "label": "REAL LOCAL CODEX RULE REVIEWS; saved rules, no fresh pricing or execution authorization",
+  "as_of": "2026-12-11T10:52:35.266145+00:00",
+  "provider": "codex_cli",
+  "model": "gpt-6.2-sol",
+  "authentication": "local ChatGPT login managed by the official CLI",
+  "review_prompt_version": "semantic-audit-v3",
+  "final_schema_live_calls": 2,
+  "total_validation_live_calls": 4,
+  "validation_note": "Two initial calls exposed that the old independent enum conflated non-implication and statistical independence. The prompt/schema was corrected and both directions were rechecked. Original private cache/events are preserved.",
+  "hard_cli_inference_token_cap": null,
+  "call_wall_time_limit_seconds": 120,
+  "json_result_limit_bytes": 32768,
+  "cache_repeat": {
+    "cache_hit": true,
+    "additional_model_calls": 0
+  },
+  "cases": [
+    {
+      "a": "1125385",
+      "b": "1125386",
+      "rule_hash_a": "8a12178d00b1201218a1e0d0b6919673ad0efce49fa1d0d002f4e4f878eb0dbf",
+      "rule_hash_b": "44c237e8080e7acd25cb4ea3712385ee89246eb75377ad010ffbe3788520e45a",
+      "direction": "A=>B",
+      "reviewer": "gpt-6.2-sol",
+      "assumptions": [
+        "Normal binary resolution follows the frozen rules consistently.",
+        "No material external clarification; onchain bulletin-board updates are not ingested."
+      ],
+      "evidence_a": "This market will resolve to \"Yes\" if, at any point between market creation and market close on the final day of trading for December 2026, any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price. Otherwise, this market will resolve to \"No.\"\n\nAll prices recorded during regular trading hours of the primary exchange for the instrument, as reflected in Yahoo Finance's 1-minute interval (\"1m\") data, will be considered.\n\nPeriods when the market is officially closed (e.g., holidays or maintenance breaks) will not be considered.\n\nAll times referenced are local to the primary exchange on which the index trades.\n\nThe resolution source for this market is Yahoo Finance — specifically, the 1-minute interval (\"1m\") chart data for S&P 500 (SPX) available at https://finance.yahoo.com/quote/%5EGSPC/. If, at market close on the final day of trading of December 2026, price data is unavailable from Yahoo Finance for any relevant period, price data from Wall Street Journal Markets, Google Finance, and Market Watch will be used, in that order. If price data is not available for the relevant period from any of these sources by December 31, 2026, 11:59 PM ET, this market will resolve based on the available data at that time.",
+      "evidence_b": "This market will resolve to \"Yes\" if, at any point between market creation and market close on the final day of trading for December 2026, any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price. Otherwise, this market will resolve to \"No.\"\n\nAll prices recorded during regular trading hours of the primary exchange for the instrument, as reflected in Yahoo Finance's 1-minute interval (\"1m\") data, will be considered.\n\nPeriods when the market is officially closed (e.g., holidays or maintenance breaks) will not be considered.\n\nAll times referenced are local to the primary exchange on which the index trades.\n\nThe resolution source for this market is Yahoo Finance — specifically, the 1-minute interval (\"1m\") chart data for S&P 500 (SPX) available at https://finance.yahoo.com/quote/%5EGSPC/. If, at market close on the final day of trading of December 2026, price data is unavailable from Yahoo Finance for any relevant period, price data from Wall Street Journal Markets, Google Finance, and Market Watch will be used, in that order. If price data is not available for the relevant period from any of these sources by December 31, 2026, 11:59 PM ET, this market will resolve based on the available data at that time.",
+      "status": "needs_human_review",
+      "reason": "model_hypothesis_requires_independent_rule_confirmation",
+      "model_answer": {
+        "evidence_a": "any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price",
+        "evidence_b": "any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price",
+        "rationale": "A requires an eligible candle high of at least 9,300 and B requires at least 8,600. This is an inclusive touch measured by the finalized one-minute high, rather than a candle close, average, or standalone quote. Both markets were created at 5:33 p.m. EST on January 6, 2026, about 0.311 seconds apart and after regular trading hours. The gap adds no eligible candles to A, so no historical data is needed to evaluate it. Both windows end at the final December 2026 trading close and exclude official closures. Both use Yahoo Finance SPX 1m data, with unavailable periods at the final close filled in order by Wall Street Journal Markets, Google Finance, then Market Watch. If a period remains unavailable from all listed sources by December 31 at 11:59 p.m. ET, both resolve from the data available at that cutoff. Any qualifying A candle therefore qualifies for B. This is a research hypothesis.",
+        "counterexample_attempt": "Try A=1, B=0 with A's sole qualifying candle in the creation-time gap. The gap is outside regular trading hours, so that candle cannot qualify. Any eligible candle reaching 9,300 also reaches B's threshold under the same source rules. In the proposed state, NO(A)+YES(B)=(1−1)+0=0, but the supplied rules rule out that state.",
+        "relation": "implies",
+        "direction": "A=>B",
+        "verdict": "supported",
+        "assumptions": [
+          "The listed thresholds are 9,300 for A and 8,600 for B, and market creation is given by each supplied createdAt timestamp.",
+          "Both markets apply the same primary-exchange regular session in Eastern Time and the same source and fallback rules to each eligible period."
+        ],
+        "open_questions": []
+      },
+      "prompt_version": "semantic-audit-v3",
+      "provider": "codex_cli",
+      "model_usage": {
+        "input_tokens": 14405,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 542,
+        "reasoning_output_tokens": 61
+      },
+      "reviewed_at": "2026-12-11T10:51:04.098484+00:00"
+    },
+    {
+      "a": "1125386",
+      "b": "1125385",
+      "rule_hash_a": "44c237e8080e7acd25cb4ea3712385ee89246eb75377ad010ffbe3788520e45a",
+      "rule_hash_b": "8a12178d00b1201218a1e0d0b6919673ad0efce49fa1d0d002f4e4f878eb0dbf",
+      "direction": "A=>B",
+      "reviewer": "gpt-6.2-sol",
+      "assumptions": [
+        "Normal binary resolution follows the frozen rules consistently.",
+        "No material external clarification; onchain bulletin-board updates are not ingested."
+      ],
+      "evidence_a": "This market will resolve to \"Yes\" if, at any point between market creation and market close on the final day of trading for December 2026, any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price. Otherwise, this market will resolve to \"No.\"\n\nAll prices recorded during regular trading hours of the primary exchange for the instrument, as reflected in Yahoo Finance's 1-minute interval (\"1m\") data, will be considered.\n\nPeriods when the market is officially closed (e.g., holidays or maintenance breaks) will not be considered.\n\nAll times referenced are local to the primary exchange on which the index trades.\n\nThe resolution source for this market is Yahoo Finance — specifically, the 1-minute interval (\"1m\") chart data for S&P 500 (SPX) available at https://finance.yahoo.com/quote/%5EGSPC/. If, at market close on the final day of trading of December 2026, price data is unavailable from Yahoo Finance for any relevant period, price data from Wall Street Journal Markets, Google Finance, and Market Watch will be used, in that order. If price data is not available for the relevant period from any of these sources by December 31, 2026, 11:59 PM ET, this market will resolve based on the available data at that time.",
+      "evidence_b": "This market will resolve to \"Yes\" if, at any point between market creation and market close on the final day of trading for December 2026, any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price. Otherwise, this market will resolve to \"No.\"\n\nAll prices recorded during regular trading hours of the primary exchange for the instrument, as reflected in Yahoo Finance's 1-minute interval (\"1m\") data, will be considered.\n\nPeriods when the market is officially closed (e.g., holidays or maintenance breaks) will not be considered.\n\nAll times referenced are local to the primary exchange on which the index trades.\n\nThe resolution source for this market is Yahoo Finance — specifically, the 1-minute interval (\"1m\") chart data for S&P 500 (SPX) available at https://finance.yahoo.com/quote/%5EGSPC/. If, at market close on the final day of trading of December 2026, price data is unavailable from Yahoo Finance for any relevant period, price data from Wall Street Journal Markets, Google Finance, and Market Watch will be used, in that order. If price data is not available for the relevant period from any of these sources by December 31, 2026, 11:59 PM ET, this market will resolve based on the available data at that time.",
+      "status": "rejected",
+      "reason": "model_hypothesis_requires_independent_rule_confirmation",
+      "model_answer": {
+        "evidence_a": "any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price.",
+        "evidence_b": "any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price.",
+        "rationale": "A requires a final 1-minute High of at least 8,600 and B requires at least 9,300. Both use regular trading hours in exchange-local time, exclude official closures, and end at the final December 2026 trading close. B was created 0.311251 seconds earlier, with both creation times after regular trading hours, so the eligible intervals coincide. The trigger is a touch recorded in the finalized candle High. Candle closes and averages do not enter the test. Both use Yahoo Finance SPX 1-minute data, then Wall Street Journal Markets, Google Finance, and Market Watch in that order for relevant periods missing from Yahoo at the final trading close. If data remains unavailable from all listed sources by December 31, 2026 at 11:59 PM ET, both resolve using the data available at that deadline. The lower threshold alone cannot establish the higher one.",
+        "counterexample_attempt": "In a hypothetical complete Yahoo Finance record, the maximum eligible final 1-minute High is exactly 8,600. A resolves Yes and B resolves No, so NO(A)+YES(B)=0+0=0.",
+        "relation": "not_implied",
+        "direction": "A=>B",
+        "verdict": "rejected",
+        "assumptions": [
+          "The listed prices are 8,600 for A and 9,300 for B, as stated in the market questions.",
+          "The counterexample is a permissible data scenario under the written rules. Actual historical highs are unverified."
+        ],
+        "open_questions": []
+      },
+      "prompt_version": "semantic-audit-v3",
+      "provider": "codex_cli",
+      "model_usage": {
+        "input_tokens": 14403,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 467,
+        "reasoning_output_tokens": 52
+      },
+      "reviewed_at": "2026-12-11T10:51:21.700480+00:00"
+    }
+  ],
+  "rule_reference": "data/discovery_candidate_examples.json contains the complete saved SPX 9300/8600 rules; the second case swaps the same pair.",
+  "execution_plans": 0,
+  "real_orders": 0,
+  "api_key_used": false,
+  "cloud_provisioned": false,
+  "qualification": "Supported is a model hypothesis requiring independent confirmation of intervals, trading-session assumptions, source fallbacks and exceptional settlement. A rejected direction is not a claim of statistical independence. These reviews do not establish AI profit or executable opportunity scale."
+}

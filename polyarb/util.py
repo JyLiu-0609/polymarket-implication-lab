@@ -64,7 +64,7 @@ def load_config(path=None):
         base.update(json.loads(Path(path).read_text()))
     if base.get('catalog_mode','ranked') not in ('ranked','sweep'):
         raise Blocked('invalid_catalog_mode')
-    for k in ('discovery_pool_limit','discovery_queue_limit','discovery_pool_ttl_seconds','discovery_storage_limit_bytes','baseline_review_limit'):
+    for k in ('discovery_pool_limit','discovery_queue_limit','discovery_pool_ttl_seconds','discovery_storage_limit_bytes','baseline_review_limit','model_max_input_chars','codex_timeout_seconds'):
         if k in base and (not isinstance(base[k],int) or isinstance(base[k],bool) or base[k]<1):
             raise Blocked('invalid_config:'+k)
     for k in ['max_markets', 'page_size', 'max_book_pairs', 'workers', 'candidate_limit']:

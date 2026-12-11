@@ -106,6 +106,10 @@ Conservative and lenient paper accounts consume 50% and 100% of newly sampled vi
 
 ## AI review
 
+**Use your existing local Codex sign-in:** set `LLM_PROVIDER=codex_cli` and `LLM_MODEL=gpt-6.2-sol` in the ignored `.env`, then run `python3 -m polyarb model status`. The official CLI must be installed and signed in with your own ChatGPT account. No API key or Base URL is used in this mode; it consumes Codex plan usage. Use `python3 -m polyarb discovery review --key QUEUE_KEY` to review a saved hypothesis. Calls are isolated with tools disabled; schema/evidence checks, provider/rule-versioned cache and human-confirmation requirements still apply. CLI mode has call/time/byte bounds, **not a hard inference-token cap**. [Local setup and limitations](docs/CODEX_SETUP_zh.md).
+
+The local integration has completed real saved-rule reviews of both SPX 9,300/8,600 directions and a zero-additional-call cache replay. Four diagnostic calls include two rechecks after correcting the old “independent” taxonomy to “not implied.” A supported model verdict still requires independent confirmation and has not produced an executable trade. [Dated model evidence](data/codex_review_examples.json).
+
 Copy `.env.example` to `.env` and configure an OpenAI-compatible Chat Completions endpoint. Existing `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` variables are also supported. For an unauthenticated local server, explicitly set `LLM_ALLOW_NO_KEY=true`.
 
 ```dotenv

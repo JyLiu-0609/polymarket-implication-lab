@@ -48,5 +48,7 @@
   "discovery_pool_ttl_seconds": 86400,
   "discovery_queue_limit": 50000,
   "discovery_storage_limit_bytes": 1073741824,
-  "baseline_review_limit": 100
+  "baseline_review_limit": 100,
+  "model_max_input_chars": 30000,
+  "codex_timeout_seconds": 120
 }

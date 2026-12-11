@@ -80,6 +80,9 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('tab')=='discovery'
         if evaluate('!!state.run?.discovery'):
             assert '累计去重合约' in evaluate("document.querySelector('#metrics').textContent")
+            if evaluate("state.ai_connection?.provider === 'codex_cli' && !!state.ai_connection.last_success"):
+                assert '本机 Codex' in evaluate("document.querySelector('#workspace').textContent")
+                assert '最近模型成功审核' in evaluate("document.querySelector('#workspace').textContent")
             until("document.querySelectorAll('[data-queue-key]').length > 0")
             screenshot('discovery-overview',False)
             evaluate("document.querySelector('[data-queue-key]').click()")

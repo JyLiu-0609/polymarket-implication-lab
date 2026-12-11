@@ -68,6 +68,9 @@ class PipelineTests(unittest.TestCase):
         validate_answer(x,a,b)
         for change in [{'evidence_a':'invented'},{'direction':'B=>A'},{'assumptions':[]},{'open_questions':'none'}]:
             with self.assertRaises(Blocked):validate_answer({**x,**change},a,b)
+        validate_answer({**x,'relation':'not_implied','verdict':'rejected'},a,b)
+        for change in [{'relation':'independent','verdict':'rejected'},{'relation':'not_implied','verdict':'supported'}]:
+            with self.assertRaises(Blocked):validate_answer({**x,**change},a,b)
     def test_live_model_interface_cache_and_rule_invalidation(self):
         # Fake only the transport; exercise actual prompt, schema, cache and hashes.
         import os
