@@ -4,7 +4,9 @@
 
 [中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md) · [Cloud deployment](docs/CLOUD_DEPLOYMENT.md) · [看板阅读指南](docs/DASHBOARD_zh.md)
 
-This is research software, with real public market data and **paper trading only**. It contains no wallet integration, signing keys, or live-order endpoint. No executable positive-profit portfolio has been verified in the delivery sample. Unavailable or stale data is reported as a coverage limitation, never as proof that no opportunities exist.
+This is research software, with real public market data and **paper trading only**. It contains no wallet integration, signing keys, or live-order endpoint. No executable positive-profit portfolio has been verified in the recorded samples. Unavailable or stale data is reported as a coverage limitation, never as proof that no opportunities exist.
+
+**Completed first forward study:** the December 6–9, 2026 fixed 72-hour calendar window recorded 13,005 ticks / 195,075 checks for 15 implications in one dependent BTC family. Heartbeat-audited connection sampling was **31.2455 hours (43.40%)**, not uninterrupted 72-hour coverage. There were **zero primary-valid quotes, zero qualifying positive quotes and zero paper fills**; paired-fill rate is not estimable with zero attempts. Among 11,297 calculable shares-only sensitivity observations, one had a +$0.0047 fee-adjusted cash edge before reserve; the best remained **−$0.0403 per 5 pairs after reserve**, failed primary cash minimums and could not generate a plan. Reserve is retained capital, not a realized expense. [Final report and next experiments](docs/FORWARD_FINAL_zh.md) · [Frozen final statistics](data/forward_final_summary.json). The original horizon is closed and will not be extended; no cloud resources were provisioned.
 
 ## Run in two commands
 

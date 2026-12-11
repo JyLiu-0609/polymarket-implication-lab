@@ -1,0 +1,156 @@
+{
+  "cohort_id": "cf813d0a0cf3c06c58b8",
+  "pairs": 15,
+  "market_count": 11,
+  "independent_event_families": 1,
+  "ticks": 13005,
+  "latest_tick": 13005,
+  "first_sample_at": "2026-12-06T04:52:16.603291+00:00",
+  "latest_sample_at": "2026-12-09T04:51:55.248626+00:00",
+  "wall_span_seconds": 259178.64533519745,
+  "observed_sampling_seconds": 112483.96814656258,
+  "legacy_connected_sampling_seconds": 113754.09120345116,
+  "coverage_audit": {
+    "legacy_seconds": 113754.09120345116,
+    "validated_seconds": 112483.96814656258,
+    "excluded_seconds": 1270.1230568885803,
+    "excluded_intervals": 126,
+    "deductions_seconds": {
+      "connection_changed_between_samples": 90.10396075248718,
+      "stale_stream_heartbeat": 1180.0190961360931
+    },
+    "method": "wall_clock_heartbeat_at_both_endpoints_and_same_connection_v2"
+  },
+  "valid_observations": 0,
+  "positive_observations": 0,
+  "shares_only_shadow_positive_observations": 0,
+  "paper_trades": 0,
+  "realized_pnl": "0",
+  "counts": [
+    {
+      "status": "blocked",
+      "reason": "asynchronous_books",
+      "count": 16853
+    },
+    {
+      "status": "blocked",
+      "reason": "no_feasible_size:below_minimum_cash",
+      "count": 4750
+    },
+    {
+      "status": "blocked",
+      "reason": "no_feasible_size:below_minimum_cash,over_budget",
+      "count": 6547
+    },
+    {
+      "status": "blocked",
+      "reason": "stale_book",
+      "count": 139310
+    },
+    {
+      "status": "blocked",
+      "reason": "stale_market_metadata_or_constraints",
+      "count": 25215
+    },
+    {
+      "status": "blocked",
+      "reason": "stream_heartbeat_stale",
+      "count": 300
+    },
+    {
+      "status": "blocked",
+      "reason": "waiting_for_full_depth_or_constraints",
+      "count": 2100
+    }
+  ],
+  "schema": 1,
+  "label": "COMPLETED FIXED-HORIZON REAL PUBLIC FORWARD STUDY; not uninterrupted 72-hour capture or a historical backtest",
+  "finalized_at": "2026-12-10T04:10:44.550524+00:00",
+  "planned_start_at": "2026-12-06T04:52:01.395484+00:00",
+  "planned_end_at": "2026-12-09T04:52:01.395628+00:00",
+  "planned_hours": 72.0,
+  "actual_stop_at": "2026-12-09T04:52:06.367654+00:00",
+  "latest_metadata_at": "2026-12-09T04:47:44.797185+00:00",
+  "completed_as_scheduled": true,
+  "source_row_count": 195075,
+  "heartbeat_validated_coverage_fraction": 0.43396592649136795,
+  "sampling_gap_count": 430,
+  "longest_sampling_gap_seconds": 1912.118676185608,
+  "longest_sampling_gaps": [
+    {
+      "from": "2026-12-06T15:48:45.778481+00:00",
+      "to": "2026-12-06T16:20:37.897157+00:00",
+      "seconds": 1912.118676185608
+    },
+    {
+      "from": "2026-12-06T12:46:12.315367+00:00",
+      "to": "2026-12-06T13:17:59.285774+00:00",
+      "seconds": 1906.9704070091248
+    },
+    {
+      "from": "2026-12-06T13:18:39.345928+00:00",
+      "to": "2026-12-06T13:50:23.513809+00:00",
+      "seconds": 1904.167881011963
+    },
+    {
+      "from": "2026-12-07T02:53:28.054619+00:00",
+      "to": "2026-12-07T03:25:07.224861+00:00",
+      "seconds": 1899.1702420711517
+    },
+    {
+      "from": "2026-12-06T14:31:33.144871+00:00",
+      "to": "2026-12-06T14:48:13.940166+00:00",
+      "seconds": 1000.7952950000763
+    }
+  ],
+  "cohort_integrity_valid": true,
+  "latest_rule_hash_changes": [],
+  "configuration_sha256": "8dca66bf88467209d5b876f4f668d5f4160e2beeafd39b17ab52700317af1dd3",
+  "shadow_calculable_observations": 11297,
+  "shadow_positive_cash_edge_before_buffer": 1,
+  "best_shares_only_sensitivity": {
+    "pair": "fcc06bc6f8f659ef1e01",
+    "tick": 5101,
+    "at": "2026-12-07T14:45:06.526872+00:00",
+    "quantity": "5",
+    "net_floor": "-0.0403",
+    "spend": "4.9953",
+    "buffer": "0.045",
+    "conditional_payout_floor": "5",
+    "before_buffer_cash_edge": "0.0047"
+  },
+  "shadow_eligible_for_paper": false,
+  "paper_execution_attempts": 0,
+  "paired_fill_rate": null,
+  "paired_fill_rate_note": "Not estimable: no primary qualifying quote, plan or paper fill.",
+  "paper_capital_per_scenario": "1000",
+  "paper_account_count": 0,
+  "unhedged_shares": "0",
+  "pending_payout": "0",
+  "mark_pnl": null,
+  "money_note": "No accounts were debited or positions opened in this study. Buffer is reserved risk capital, not a realized expense. Earlier diagnostic accounts are separate.",
+  "live_model_calls": 0,
+  "cloud_provisioned": false,
+  "real_orders": 0,
+  "watchdog_reconnect_requests": 31,
+  "tape_file_count": 74,
+  "tape_bytes": 14440429,
+  "source_tick_digest_note": "SHA-256 of a canonical UTF-8 JSON array of SELECT seq,at,session,covered,body FROM forward_ticks ORDER BY seq; sort_keys=true, separators=(comma,colon), ensure_ascii=false; body remains its original JSON string.",
+  "constraints": {
+    "max_book_age_seconds": 30,
+    "max_book_skew_seconds": 2,
+    "budget_per_trade": "100",
+    "max_unhedged_shares": "20",
+    "buffer_per_pair": "0.005",
+    "fixed_cost": "0.02",
+    "min_net_profit": "0.01",
+    "conservative_depth_fraction": "0.5"
+  },
+  "source_ticks_sha256": "5d51d2518801ada773656fe34bebeb8e760bf824527b4e23cd1979253876a388",
+  "source_observations_sha256": "2535043e6b1bfece45174746a76808c7a5c988a07f5e15d1a8e43c7c7ff38a2e",
+  "source_tick_count": 13005,
+  "source_row_count_note": "Number of forward_observations rows; each tick has 15 dependent pair checks.",
+  "source_observation_digest_note": "SHA-256 of newline-terminated canonical UTF-8 JSON per row of SELECT tick,pair,status,reason,net,body FROM forward_observations ORDER BY tick,pair; same canonical encoding as ticks; body remains its original JSON string.",
+  "publication_verified_at": "2026-12-11T03:16:23.725011+00:00",
+  "tape_manifest_sha256": "dcdffeaa1fd924637069848d4680fd3ca1c1e8bf302bc39005ae4ccc4a5f63e8"
+}
