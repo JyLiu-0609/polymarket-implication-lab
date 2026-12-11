@@ -164,7 +164,7 @@ function render() {
       : "真实公开行情，仅模拟交易。所有结论都受规则、新鲜度、交易成本与实际成交条件约束。";
   const status = runningStatus(f);
   $("#connection").innerHTML =
-    `<span class="statusline ${status.tone}"><i class="dot"></i>${esc(mode === "demo" ? "固定演示" : status.label)}</span><span>${mode === "demo" ? "合成快照" : state.deployment?.location === "cloud" ? "云端采集" : "本机采集 · 关机 / 休眠会暂停"}</span><span>最新采样 ${esc(fmt(f?.latest_sample_at || r?.latest_valid_pair_at))}</span>${state.deployment?.error ? `<span class="negative">云端状态：${esc(state.deployment.collector_state === "storage_limit" ? "已达存储上限，采集暂停" : "采集器恢复中")}</span>` : ""}`;
+    `<span class="statusline ${status.tone}"><i class="dot"></i>${esc(mode === "demo" ? "固定演示" : status.label)}</span><span>${mode === "demo" ? "合成快照" : studyEnded(f) ? "历史记录 · 观察窗口已结束" : state.deployment?.location === "cloud" ? "云端采集" : "本机采集 · 关机 / 休眠会暂停"}</span><span>最新采样 ${esc(fmt(f?.latest_sample_at || r?.latest_valid_pair_at))}</span>${state.deployment?.error ? `<span class="negative">云端状态：${esc(state.deployment.collector_state === "storage_limit" ? "已达存储上限，采集暂停" : "采集器恢复中")}</span>` : ""}`;
   $("#scan").hidden = !!state.deployment?.read_only;
   $("#scan").disabled = !!state.progress?.running;
   $("#scan").textContent = state.progress?.running
@@ -435,11 +435,16 @@ function duration(seconds) {
     return `${Math.floor(x / 3600)} 小时 ${Math.floor((x % 3600) / 60)} 分`;
   return `${Math.floor(x / 60)} 分 ${x % 60} 秒`;
 }
+function studyEnded(f) {
+  return (
+    !!f?.status?.end_at &&
+    Date.parse(f.status.end_at) <= Date.now() &&
+    f.status.running === false
+  );
+}
 function runningStatus(f) {
   if (!f) return { label: "尚未启动持续研究", tone: "muted" };
-  const end = f.status?.end_at;
-  if (end && Date.parse(end) <= Date.now() && !f.status?.running)
-    return { label: "本期研究已结束", tone: "muted" };
+  if (studyEnded(f)) return { label: "本期研究已结束", tone: "muted" };
   if (!f.status?.responsive)
     return { label: "采集已暂停或心跳中断", tone: "negative" };
   if (f.stream?.state === "heartbeat_stale")
@@ -523,7 +528,13 @@ function renderDecision(f) {
     text =
       "示例展示“发现关系 → 计算成本 → 两腿模拟成交”。其中一条腿可能只成交一部分，理论支付保证也会随之改变。";
   } else if (f) {
-    if (f.positive_observations > 0) {
+    if (studyEnded(f)) {
+      title = "本期观察窗口已结束。";
+      text =
+        f.positive_observations > 0
+          ? `记录过 ${f.positive_observations} 次条件正收益报价、${f.paper_trades} 笔模拟记录；成交和结算结果分别核查，不能据此认定真实盈利。`
+          : "本期覆盖与约束下没有合格的正收益报价，也没有模拟成交。以下是冻结结果，窗口不会自动延长；数据缺口不代表全市场没有机会。";
+    } else if (f.positive_observations > 0) {
       title = `记录到 ${f.positive_observations} 次正收益报价。`;
       text =
         "这是采样时点的条件报价，还需要双腿成功成交与一致结算；不能据此认定已经赚钱。";
@@ -537,7 +548,7 @@ function renderDecision(f) {
       text =
         "目前不能确认可执行的套利。先解决盘口时效、同步和最小订单限制；这与证明“市场没有机会”是两回事。";
     }
-    if (!f.status?.responsive)
+    if (!studyEnded(f) && !f.status?.responsive)
       text =
         "采集当前没有近期心跳；下面展示的是已保存的研究记录。恢复采集后，新的有效样本才会继续增加。";
   } else {
@@ -560,7 +571,7 @@ function renderOverview() {
       top = counts[0];
     const lastValid = f.latest_rows.filter((x) => x.status === "valid").length;
     $("#workspace").innerHTML =
-      `<div class="overview-grid"><section class="panel padded"><div class="sectionhead"><h2>为什么还不能交易？</h2><span class="muted smallcopy">累计受阻 ${total} 次</span></div><p class="smallcopy muted">一次检查只记录一个主要拦截原因，以下是历史检查次数。</p><div class="reason-list">${
+      `<div class="overview-grid"><section class="panel padded"><div class="sectionhead"><h2>${studyEnded(f) ? "本期为何没有交易？" : "为什么还不能交易？"}</h2><span class="muted smallcopy">累计受阻 ${total} 次</span></div><p class="smallcopy muted">一次检查只记录一个主要拦截原因，以下是历史检查次数。</p><div class="reason-list">${
         counts
           .slice(0, 5)
           .map((c) => {
@@ -568,7 +579,7 @@ function renderOverview() {
             return `<div class="reason-item"><div><b>${esc(title)}</b><span class="mono">${c.count} 次 · ${Math.round((c.count / Math.max(total, 1)) * 100)}%</span></div><progress max="${Math.max(total, 1)}" value="${c.count}" aria-label="${esc(title)}"></progress><p>${esc(desc)}</p></div>`;
           })
           .join("") || '<div class="empty">还没有受阻记录，等待采样。</div>'
-      }</div></section><section class="panel padded"><div class="sectionhead"><h2>这次研究积累了多少证据？</h2></div><div class="coverage-number">${duration(f.observed_sampling_seconds)}</div><p class="muted smallcopy">经心跳复核的连接观测 · 中断与休眠空档不计入</p>${f.coverage_audit?.excluded_seconds > 0 ? `<p class="smallcopy muted">连接复核另排除 ${duration(f.coverage_audit.excluded_seconds)} 的过期心跳或跨连接区间，原始计数保留在导出记录中。</p>` : ""}<dl class="fact-list"><div><dt>首个样本</dt><dd>${esc(fmt(f.first_sample_at))}</dd></div><div><dt>最近样本</dt><dd>${esc(fmt(f.latest_sample_at))}</dd></div><div><dt>每轮间隔</dt><dd>${esc(f.sampling_interval_seconds || "—")} 秒</dd></div><div><dt>最新一轮有效报价</dt><dd>${lastValid} / ${f.pairs} 对</dd></div><div><dt>本期截止</dt><dd>${esc(fmt(f.status.end_at))}</dd></div></dl><div class="callout">${esc(state.deployment?.location === "cloud" ? "此页面由云端服务提供。实际采集状态以心跳和样本时间为准。" : "当前在你的电脑运行。关机或休眠会中断；云端迁移完成前仍需保持电脑运行。")}</div></section></div><section class="panel padded next-step"><span class="smallcaps">下一步关注</span><h3>${esc(top ? reasonText(top.reason)[0] : "积累有效报价")}</h3><p>先提升有效报价覆盖，再比较保守与宽松情景的双腿成交。15 对关系属于同一个 BTC 事件家族，不能当成 15 个独立盈利样本。</p><button id="goRelations" class="primary">查看 ${f.pairs} 对关系 →</button></section><details class="advanced"><summary>最小订单假设与 AI 接入状态</summary><p>主结果同时检查 CLOB 最低份额与 Gamma 最低金额。仅份额敏感性分析记录过 ${f.shares_only_shadow_positive_observations} 次正收益报价，但禁止进入模拟交易；金额最低的实际接受条件仍待核实。</p><p>当前关系使用完整规则和数值证明，不依赖实时模型。还没有证明 AI 带来了额外可执行收益。</p></details>`;
+      }</div></section><section class="panel padded"><div class="sectionhead"><h2>这次研究积累了多少证据？</h2></div><div class="coverage-number">${duration(f.observed_sampling_seconds)}</div><p class="muted smallcopy">经心跳复核的连接观测 · 中断与休眠空档不计入</p>${f.coverage_audit?.excluded_seconds > 0 ? `<p class="smallcopy muted">连接复核另排除 ${duration(f.coverage_audit.excluded_seconds)} 的过期心跳或跨连接区间，原始计数保留在导出记录中。</p>` : ""}<dl class="fact-list"><div><dt>首个样本</dt><dd>${esc(fmt(f.first_sample_at))}</dd></div><div><dt>最近样本</dt><dd>${esc(fmt(f.latest_sample_at))}</dd></div><div><dt>每轮间隔</dt><dd>${esc(f.sampling_interval_seconds || "—")} 秒</dd></div><div><dt>最新一轮有效报价</dt><dd>${lastValid} / ${f.pairs} 对</dd></div><div><dt>本期截止</dt><dd>${esc(fmt(f.status.end_at))}</dd></div></dl><div class="callout">${esc(studyEnded(f) ? "本期观察窗口已经结束，记录保持冻结，不需要为这一期继续运行采集进程。历史数据仍保存在原来的位置。" : state.deployment?.location === "cloud" ? "此页面由云端服务提供。实际采集状态以心跳和样本时间为准。" : "当前在你的电脑运行。关机或休眠会中断；云端迁移完成前仍需保持电脑运行。")}</div></section></div><section class="panel padded next-step"><span class="smallcaps">下一步关注</span><h3>${esc(top ? reasonText(top.reason)[0] : "积累有效报价")}</h3><p>先提升有效报价覆盖，再比较保守与宽松情景的双腿成交。15 对关系属于同一个 BTC 事件家族，不能当成 15 个独立盈利样本。</p><button id="goRelations" class="primary">查看 ${f.pairs} 对关系 →</button></section><details class="advanced"><summary>最小订单假设与 AI 接入状态</summary><p>主结果同时检查 CLOB 最低份额与 Gamma 最低金额。仅份额敏感性分析记录过 ${f.shares_only_shadow_positive_observations} 次正收益报价，但禁止进入模拟交易；金额最低的实际接受条件仍待核实。</p><p>当前关系使用完整规则和数值证明，不依赖实时模型。还没有证明 AI 带来了额外可执行收益。</p></details>`;
     $("#goRelations").onclick = () => {
       tab = "relations";
       render();
