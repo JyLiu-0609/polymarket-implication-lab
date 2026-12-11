@@ -81,6 +81,8 @@ async function refresh() {
         state.trades,
         state.accounts,
         state.last_failure,
+        state.ai_connection,
+        state.discovery_live,
       ]) ===
         JSON.stringify([
           next.progress,
@@ -89,6 +91,8 @@ async function refresh() {
           next.trades,
           next.accounts,
           next.last_failure,
+          next.ai_connection,
+          next.discovery_live,
         ]);
     state = next;
     if (unchanged) return;
@@ -181,7 +185,7 @@ function render() {
   const source = portfolioSource(),
     conservative = source.trades.filter((t) => t.scenario === "conservative");
   const realized = conservative.reduce((a, t) => a + n(t.realized_pnl), 0);
-  const d = r?.discovery,
+  const d = state.discovery_live || r?.discovery,
     dc = d?.catalog;
   const stats =
     tab === "discovery" && mode === "live" && d
@@ -601,7 +605,7 @@ function renderDecision(f) {
 }
 function renderDiscovery() {
   const r = state.run,
-    d = r?.discovery,
+    d = state.discovery_live || r?.discovery,
     c = d?.catalog;
   if (!d || mode === "demo") {
     $("#workspace").innerHTML = emptyPanel(
@@ -612,6 +616,7 @@ function renderDiscovery() {
     );
     return;
   }
+  const ai = state.ai_connection || r.ai;
   const labels = {
     unreviewed: "等待审核",
     needs_review: "规则 / 模型待审核",
@@ -622,7 +627,7 @@ function renderDiscovery() {
   };
   const cross = r.candidates.filter((x) => x.a !== x.b);
   $("#workspace").innerHTML =
-    `<div class="overview-grid"><section class="panel padded"><h2>发现漏斗 · 跨市场关系单独统计</h2><p class="smallcopy muted">以下队列按方向和规则版本去重；同合约 YES＋NO 基准不计入跨市场关系。检索分组不代表独立盈利机会。</p><dl class="fact-list">${d.cross_market_queue_counts.map((x) => `<div><dt>${esc(labels[x.status] || x.status)}</dt><dd>${x.count}</dd></div>`).join("")}</dl><p class="smallcopy">本轮选择 ${r.coverage.semantic_pairs_reviewed} 对跨市场关系、${r.coverage.baselines} 个基准；${r.quote_attempts} 次盘口检查，${r.valid_quotes} 次通过，${r.positive_snapshot_quotes} 次正收益。</p><p class="smallcopy muted">${r.coverage.queue_admission_deferred ? `队列容量限制另延后 ${r.coverage.queue_admission_deferred} 个候选。` : ""}待审核不能解释为关系不成立。通用文字规则尚不能自动授权交易。</p></section><section class="panel padded"><h2>目录覆盖是否真的增加？</h2><dl class="fact-list"><div><dt>本轮目录返回</dt><dd>${c.page_rows_this_scan} 条 / ${c.pages_this_scan} 页</dd></div><div><dt>本轮新增合约 ID</dt><dd>${c.new_market_ids}</dd></div><div><dt>本轮规则变化</dt><dd>${c.changed_rule_ids}</dd></div><div><dt>从上轮游标继续</dt><dd>${c.started_from_saved_cursor ? "是" : "否，本轮从目录开头开始"}</dd></div><div><dt>完成目录遍历次数</dt><dd>${c.cycles_completed}</dd></div><div><dt>最近扫描结束</dt><dd>${esc(fmt(r.finished_at))}</dd></div></dl><p class="smallcopy muted">保留最近 ${c.retained_markets} 份规则，上限 ${c.pool_limit}。目录会变化，这不是同时覆盖全部市场的快照；到页尾后下一轮才回到开头。</p><p class="smallcopy">AI：${r.ai.configured ? "已配置，模型意见仍需复核" : "未配置，通用规则进入待审核队列"} · 本轮调用 ${r.ai.calls_this_scan} 次。</p>${r.catalog_errors.length ? `<p class="negative">目录错误：${esc(r.catalog_errors.join("; "))}</p>` : ""}</section></div><section class="panel padded"><div class="sectionhead"><h2>本轮跨市场候选 · 点击核查完整规则</h2><span class="muted smallcopy">最多展示 12 条，完整记录在审核档案</span></div><div class="reason-list">${
+    `<div class="overview-grid"><section class="panel padded"><h2>发现漏斗 · 跨市场关系单独统计</h2><p class="smallcopy muted">以下队列按方向和规则版本去重；同合约 YES＋NO 基准不计入跨市场关系。检索分组不代表独立盈利机会。</p><dl class="fact-list">${d.cross_market_queue_counts.map((x) => `<div><dt>${esc(labels[x.status] || x.status)}</dt><dd>${x.count}</dd></div>`).join("")}</dl><p class="smallcopy">本轮选择 ${r.coverage.semantic_pairs_reviewed} 对跨市场关系、${r.coverage.baselines} 个基准；${r.quote_attempts} 次盘口检查，${r.valid_quotes} 次通过，${r.positive_snapshot_quotes} 次正收益。</p><p class="smallcopy muted">${r.coverage.queue_admission_deferred ? `队列容量限制另延后 ${r.coverage.queue_admission_deferred} 个候选。` : ""}待审核不能解释为关系不成立。通用文字规则尚不能自动授权交易。</p></section><section class="panel padded"><h2>目录覆盖是否真的增加？</h2><dl class="fact-list"><div><dt>本轮目录返回</dt><dd>${c.page_rows_this_scan} 条 / ${c.pages_this_scan} 页</dd></div><div><dt>本轮新增合约 ID</dt><dd>${c.new_market_ids}</dd></div><div><dt>本轮规则变化</dt><dd>${c.changed_rule_ids}</dd></div><div><dt>从上轮游标继续</dt><dd>${c.started_from_saved_cursor ? "是" : "否，本轮从目录开头开始"}</dd></div><div><dt>完成目录遍历次数</dt><dd>${c.cycles_completed}</dd></div><div><dt>最近扫描结束</dt><dd>${esc(fmt(r.finished_at))}</dd></div></dl><p class="smallcopy muted">保留最近 ${c.retained_markets} 份规则，上限 ${c.pool_limit}。目录会变化，这不是同时覆盖全部市场的快照；到页尾后下一轮才回到开头。</p><p class="smallcopy">AI：${ai.provider === "codex_cli" ? "本机 Codex / " : ""}${ai.configured ? "已接入，模型意见仍需复核" : "未接入，通用规则进入待审核队列"} · 保存的扫描调用 ${r.ai.calls_this_scan} 次。${ai.last_success ? ` 最近模型成功审核 ${esc(fmt(ai.last_success.at))}。` : ""}</p>${r.catalog_errors.length ? `<p class="negative">目录错误：${esc(r.catalog_errors.join("; "))}</p>` : ""}</section></div><section class="panel padded"><div class="sectionhead"><h2>本轮跨市场候选 · 点击核查完整规则</h2><span class="muted smallcopy">最多展示 12 条，完整记录在审核档案</span></div><div class="reason-list">${
       cross
         .slice(0, 12)
         .map(

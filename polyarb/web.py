@@ -76,7 +76,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
                 if parsed.path.startswith('/api/'):
                     store,r,mode=self.context(q)
                     if parsed.path=='/api/state':
+                        from .audit import Reviewer
+                        from .discovery import report as discovery_report
                         self.send(200,{'run':r,'mode':mode,'server_now':utc(),'progress':store.get('status','scan'),
+                            'ai_connection':Reviewer(None,store,cfg,allow_live=mode=='live').status(),
+                            'discovery_live':discovery_report(store) if r and r.get('discovery') and mode=='live' else None,
                             'forward':self.forward_summary(mode),'last_failure':store.get('status','last_failure'),'trades':store.trades(),'accounts':store.accounts(),
                             'timeline':store.timeline(r['id']) if r else [],'emergency_stop':store.get('control','emergency_stop',False),
                             'deployment':self.deployment_info(),
