@@ -114,6 +114,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
                         if not r:
                             raise Blocked('no_run')
                         c=next(c for c in r['candidates'] if c['id']==q.get('id',[''])[0])
+                        if c.get('proof_withdrawn'):raise Blocked('saved_relation_proof_withdrawn')
                         markets=store.get('run_markets',r['id']);a,b=markets[c['a']],markets[c['b']]
                         records=[store.get('book',key) for key in c['book_ids']]
                         ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')

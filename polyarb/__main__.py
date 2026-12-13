@@ -63,6 +63,7 @@ def main():
     q=sub.add_parser('discovery',help='inspect rotating catalog and rule-versioned cross-market queue')
     d=q.add_subparsers(dest='discovery_action',required=True)
     d.add_parser('status')
+    d.add_parser('recheck',help='archive and withdraw outdated duplicate certificates; no model calls')
     q=d.add_parser('queue');q.add_argument('--status');q.add_argument('--offset',type=int,default=0);q.add_argument('--limit',type=int,default=20)
     q=d.add_parser('inspect');q.add_argument('--key',required=True)
     q=d.add_parser('replay');q.add_argument('--capture',default=str(ROOT/'data'/'broad_discovery_capture.json'))
@@ -77,8 +78,9 @@ def main():
             from .audit import Reviewer
             print(dumps(Reviewer(Http(cfg,store),store,cfg).status(),indent=2))
         elif args.command=='discovery':
-            from .discovery import report,queue,inspect,replay
+            from .discovery import report,queue,inspect,replay,recheck
             if args.discovery_action=='status':result=report(store)
+            elif args.discovery_action=='recheck':result=recheck(store)
             elif args.discovery_action=='queue':result=queue(store,args.status,args.offset,args.limit)
             elif args.discovery_action=='replay':result=replay(args.capture)
             elif args.discovery_action=='review':

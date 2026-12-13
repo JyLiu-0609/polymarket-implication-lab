@@ -127,6 +127,25 @@ class PipelineTests(unittest.TestCase):
             r=scan(self.s,NeverNetwork(),self.cfg,demo=True,paper=True)
         self.assertEqual(r['ai']['mode'],'fixed_replay_no_live_model_calls')
         self.assertEqual(r['ai']['calls_this_scan'],0)
+
+    def test_model_packet_keeps_additional_rule_context_and_resolution_mechanism(self):
+        import os
+        from unittest.mock import patch
+        class Fake:
+            def request(self,url,data,headers):
+                self.packet=json.loads(data['messages'][1]['content'])
+                answer={'direction':'A=>B','relation':'unknown','verdict':'needs_review',
+                        'evidence_a':'A text','evidence_b':'B text','rationale':'Override unresolved',
+                        'assumptions':['normal binary'],'counterexample_attempt':'Possible close override','open_questions':['Check override']}
+                return {'choices':[{'message':{'content':json.dumps(answer)}}]}
+        f=Fake()
+        a={'id':'a','description':'A text','additionalContext':'A closing-price exception','resolutionMechanism':'oracle-A'}
+        b={'id':'b','description':'B text'}
+        with patch.dict(os.environ,{'LLM_PROVIDER':'openai_compatible','LLM_MODEL':'test','LLM_API_KEY':'test'}):
+            r=Reviewer(f,self.s,self.cfg).review(a,b,1)
+        self.assertEqual(r['status'],'needs_human_review')
+        self.assertEqual(f.packet['A']['additionalContext'],a['additionalContext'])
+        self.assertEqual(f.packet['A']['resolutionMechanism'],'oracle-A')
     def test_peak_exposure_counts_first_leg_and_existing_inventory(self):
         p,a,b,ra,rb=self.trade_setup()
         ra=copy.deepcopy(ra);rb=copy.deepcopy(rb)

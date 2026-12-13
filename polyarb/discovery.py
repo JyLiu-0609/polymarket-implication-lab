@@ -131,14 +131,16 @@ def select(ranked, baselines, markets, cfg, store):
                                    (k,c['a'],c['b'],c['family'],c['retrieval'],'unreviewed','not_yet_selected',json.dumps(c)))
                         known[k]={'last_review':0,'status':'unreviewed'};slots-=1
                 if not groups[f]:del groups[f]
-    def choose(rows,n):
+    def choose(rows,n,quoted=False):
         groups=defaultdict(deque)
         group_last=defaultdict(float)
+        times={c['queue_key']:(store.get('discovery_quote',c['queue_key'],{}).get('at',0)
+               if quoted else known[c['queue_key']]['last_review']) for c in rows}
         for c in rows:
-            group_last[c['family']]=max(group_last[c['family']],known[c['queue_key']]['last_review'])
+            group_last[c['family']]=max(group_last[c['family']],times[c['queue_key']])
         # Unreviewed first, then least recently reviewed. Across scans this avoids
         # repeatedly spending the finite review quota on the same top ladder.
-        for c in sorted(rows,key=lambda c:(known[c['queue_key']]['last_review'],c['priority'],c['a'],c['b'])):
+        for c in sorted(rows,key=lambda c:(times[c['queue_key']],c['priority'],c['a'],c['b'])):
             groups[c['family']].append(c)
         groups=sorted(groups.values(),key=lambda q:(group_last[q[0]['family']],q[0]['priority']))
         out=[]
@@ -150,12 +152,20 @@ def select(ranked, baselines, markets, cfg, store):
                 if q:remaining.append(q)
             groups=remaining
         return out
-    semantic=choose([c for c in admitted if c['a']!=c['b']],cfg['candidate_limit'])
+    # Discovery must not starve already proven relations of fresh quotes. These
+    # are re-proved below; a queue status alone never authorizes execution.
+    cross=[c for c in admitted if c['a']!=c['b']]
+    reserve=min(cfg['candidate_limit'],max(1,cfg['max_book_pairs']//2))
+    watch=choose([c for c in cross if known[c['queue_key']]['status']=='proven'],reserve,quoted=True)
+    watch_keys={c['queue_key'] for c in watch}
+    semantic=[{**c,'watchlist_recheck':True} for c in watch]
+    semantic+=choose([c for c in cross if c['queue_key'] not in watch_keys],cfg['candidate_limit']-len(watch))
     control=choose([c for c in admitted if c['a']==c['b']],cfg.get('baseline_review_limit',100))
     chosen=semantic+control
     return chosen,{'semantic_pairs_retrieved':len(ranked),'semantic_pairs_reviewed':len(semantic),
                    'baselines':len(control),'selection_limit':cfg['candidate_limit'],
                    'new_semantic_pairs_selected':sum(known[c['queue_key']]['last_review']==0 for c in semantic),
+                   'confirmed_watchlist_rechecks':len(watch),
                    'retrieval_groups_selected':len({c['family'] for c in semantic}),
                    'queue_admission_deferred':len(all_rows)-len(admitted),
                    'filter_note':'Family-balanced retrieval only; groups and similarity are not logical proofs.'}
@@ -166,6 +176,25 @@ def reviewed(store,c,review):
     with store.connect() as db:
         db.execute('UPDATE discovery_queue SET last_review=?,status=?,reason=?,body=? WHERE key=?',
                    (time.time(),review['status'],review['reason'],json.dumps({**c,'review':review,'reviewed_at':utc()}),c['queue_key']))
+
+
+def recheck(store):
+    """Withdraw obsolete deterministic certificates, archiving every prior row."""
+    from .logic import deterministic_review
+    init(store);withdrawn=[]
+    with store.connect() as db:
+        rows=db.execute("SELECT key,body FROM discovery_queue WHERE status='proven' AND a!=b").fetchall()
+    for row in rows:
+        c=json.loads(row['body'])
+        if c.get('review',{}).get('reason')!='identical_explicit_full_rules_and_resolution_parameters':continue
+        saved=inspect(store,row['key']);a,b=[saved['frozen_markets'][leg] for leg in ('a','b')]
+        checked=deterministic_review(a,b,time.time())
+        if checked['status']=='proven':continue
+        store.evidence('withdrawn_discovery_proof',saved)
+        store.event('proof-recheck','certificate_withdrawn',{'key':row['key'],'previous':saved,'replacement':checked})
+        reviewed(store,c,checked);withdrawn.append(row['key'])
+    return {'checked_rows':len(rows),'withdrawn_keys':withdrawn,'model_calls':0,
+            'note':'Withdrawn means no current certificate, not a proof that the direction is false. Original scan evidence is retained.'}
 
 
 def report(store):

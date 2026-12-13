@@ -10,6 +10,8 @@ This is research software, with real public market data and **paper trading only
 
 **Broader discovery, December 11:** five bounded public-data scans ran for **241.788 active seconds**, continuing through the catalog to **4,878 distinct market IDs**. The rule-versioned directed cross-market queue contains **12,042 hypotheses** across 849 retrieval groups; 1,403 received deterministic prechecks, 36 were proven, 1,366 await general-rule/model review, one needs historical evidence and 10,639 remain unselected. Groups are scheduling buckets, not independent alpha samples. Of 300 depth checks, 59 valid quotes were all same-condition controls; **zero qualifying positive quotes** were found. Live model calls and paper attempts were zero. General semantic review and dynamic stream admission remain incomplete. [Discovery workflow and measured limits](docs/DISCOVERY_zh.md) · [Frozen statistics](data/broad_discovery_summary.json). Run `python3 -m polyarb discovery replay` to reproduce a saved real control quote offline.
 
+**Proof correction, December 13:** a generic sports-rule template incorrectly certified different teams as duplicate events. The apparent positive quote from December 12 is withdrawn, not profit. Duplicate checks now require matching nonempty questions and full resolution parameters. `python3 -m polyarb discovery recheck` archives and withdraws outdated duplicate certificates; historical run/quote displays independently recheck these certificates without rewriting source records. BTC/ETH threshold templates remain separate. [Incident and current evidence](docs/PROOF_CORRECTION_zh.md).
+
 ## Run in two commands
 
 Python 3.11+ on macOS or Linux. The basic application uses the standard library and the system TLS-verified `curl` as an optional certificate-store fallback. No account or API key is required.
@@ -88,7 +90,7 @@ If **A implies B**, buy equal quantities of **NO(A) + YES(B)**. For normal binar
 | Yes | Yes | $1 |
 | Yes | No | $0 — must be ruled out |
 
-The $1 floor requires a correct relationship and fully paired positions. It does not guarantee atomic fills or consistent exceptional/oracle resolution. Statistical correlation and information lag do not receive this floor. Same-condition YES+NO is the control strategy. Explicit, grounded duplicate rules and one narrowly recognized Binance BTC threshold template can be checked automatically; other prose remains an AI/human review hypothesis.
+The $1 floor requires a correct relationship and fully paired positions. It does not guarantee atomic fills or consistent exceptional/oracle resolution. Statistical correlation and information lag do not receive this floor. Same-condition YES+NO is the control strategy. Explicit, grounded duplicate rules and narrowly recognized Binance BTC/ETH threshold templates can be checked automatically; other prose remains an AI/human review hypothesis.
 
 Observation windows need **containment**, not equality. A high threshold observed inside the low threshold's window implies the low threshold. Extra past intervals require complete, original-exchange history. Extra future intervals cannot be certified with historical data.
 

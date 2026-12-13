@@ -1,0 +1,158 @@
+{
+  "id": "live-aa1e813dad7c",
+  "finished_at": "2026-12-13T05:53:09.729350+00:00",
+  "duration_seconds": 189.701,
+  "catalog_count": 611,
+  "eligible_count": 146,
+  "quote_attempts": 60,
+  "valid_quotes": 22,
+  "positive_snapshot_quotes": 0,
+  "quote_reasons": {
+    "needs_evidence": 2,
+    "needs_review": 293,
+    "needs_human_review": 2,
+    "stale_book": 27,
+    "rejected": 2,
+    "no_feasible_size:below_minimum_cash,over_budget": 9,
+    "no_positive_size": 22,
+    "invalid_number": 2,
+    "not_sampled_in_this_round": 41
+  },
+  "trades_this_run": [],
+  "label": "BOUNDED PUBLIC REAL-DATA OBSERVATION; no trades, not continuous coverage",
+  "discovery": {
+    "catalog": {
+      "mode": "rotating_sweep",
+      "new_market_ids": 533,
+      "changed_rule_ids": 0,
+      "unique_market_ids_seen": 8112,
+      "retained_markets": 611,
+      "page_rows_this_scan": 600,
+      "pages_this_scan": 6,
+      "cycle": 0,
+      "cycles_completed": 0,
+      "reached_end_this_scan": false,
+      "started_from_saved_cursor": true,
+      "next_cursor_saved": true,
+      "pool_limit": 10000,
+      "cursor_reset_reason": null,
+      "note": "Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples."
+    },
+    "cross_market_queue_counts": [
+      {
+        "status": "needs_evidence",
+        "count": 3
+      },
+      {
+        "status": "needs_human_review",
+        "count": 6
+      },
+      {
+        "status": "needs_review",
+        "count": 2523
+      },
+      {
+        "status": "proven",
+        "count": 11
+      },
+      {
+        "status": "rejected",
+        "count": 9
+      },
+      {
+        "status": "unreviewed",
+        "count": 18757
+      }
+    ],
+    "retrieval_groups": 1519,
+    "recent_reviews": [
+      {
+        "a": "7727075",
+        "b": "7638341",
+        "family": "events:1517893,1540372",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "7681608",
+        "b": "7638341",
+        "family": "events:1517893,1529428",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "692292",
+        "b": "692308",
+        "family": "events:85704",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "3347377",
+        "b": "3347366",
+        "family": "events:798125",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "2054240",
+        "b": "2054246",
+        "family": "events:407284",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "7709577",
+        "b": "3553881",
+        "family": "events:1376006,841086",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "692262",
+        "b": "3347354",
+        "family": "events:798125,85704",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "7705767",
+        "b": "7681645",
+        "family": "events:1529430,1534924",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "7727075",
+        "b": "7681599",
+        "family": "events:1529428,1540372",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "7705767",
+        "b": "7660191",
+        "family": "events:1523646,1534924",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "7681691",
+        "b": "7660191",
+        "family": "events:1523646,1529430",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      },
+      {
+        "a": "7705767",
+        "b": "7638348",
+        "family": "events:1517895,1534924",
+        "status": "needs_review",
+        "reason": "model_budget_exhausted"
+      }
+    ],
+    "note": "Rule-versioned directed hypotheses. Prior verdicts are archived observations, not fresh execution authorization."
+  },
+  "valid_cross_market_quotes": 0,
+  "model_calls": 0
+}
