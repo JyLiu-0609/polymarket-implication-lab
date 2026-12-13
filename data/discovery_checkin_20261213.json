@@ -154,5 +154,8 @@
     "note": "Rule-versioned directed hypotheses. Prior verdicts are archived observations, not fresh execution authorization."
   },
   "valid_cross_market_quotes": 0,
-  "model_calls": 0
+  "model_calls": 0,
+  "catalog_errors": [
+    "request_failed:https://gamma-api.polymarket.com/markets/keyset:curl_transport_error:35"
+  ]
 }

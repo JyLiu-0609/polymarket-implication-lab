@@ -246,6 +246,10 @@ def latest(store):
         if curve:
             r['valid_quotes']-=1
             r['positive_snapshot_quotes']-=int(curve['decision']=='positive_conditional_quote')
+            reasons=r.get('quote_reasons',{})
+            if reasons.get(curve['decision'],0)>0:
+                reasons[curve['decision']]-=1
+                reasons['saved_relation_proof_withdrawn']=reasons.get('saved_relation_proof_withdrawn',0)+1
         c.update(status='needs_review',review=checked,proof_withdrawn=True)
     if corrections:
         r['proof_corrections']={'withdrawn':corrections,'note':'Current proof recheck; original run and books are unchanged.'}

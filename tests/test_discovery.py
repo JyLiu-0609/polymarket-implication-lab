@@ -21,7 +21,7 @@ class DiscoveryTests(unittest.TestCase):
         candidate={**c,'id':'old-candidate','review':old,'status':'positive_conditional_quote',
                    'curve':{'decision':'positive_conditional_quote'}}
         original={'id':'old-run','finished_at':x['sampled_at'],'candidates':[candidate],
-                  'valid_quotes':1,'positive_snapshot_quotes':1}
+                  'valid_quotes':1,'positive_snapshot_quotes':1,'quote_reasons':{'positive_conditional_quote':1}}
         self.s.put('run','old-run',original);self.s.put('latest','run',{'id':'old-run'})
         self.s.put('run_markets','old-run',{a['id']:a,b['id']:b})
         result=recheck(self.s)
@@ -32,6 +32,8 @@ class DiscoveryTests(unittest.TestCase):
         view=latest(self.s)
         self.assertEqual(view['positive_snapshot_quotes'],0)
         self.assertEqual(view['valid_quotes'],0)
+        self.assertEqual(view['quote_reasons']['positive_conditional_quote'],0)
+        self.assertEqual(view['quote_reasons']['saved_relation_proof_withdrawn'],1)
         self.assertTrue(view['candidates'][0]['proof_withdrawn'])
         self.assertNotIn('curve',view['candidates'][0])
         self.assertEqual(self.s.get('run','old-run'),original)
