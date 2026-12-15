@@ -1,0 +1,42 @@
+{
+  "label": "INVALIDATED REAL-DATA SIGNAL; not arbitrage or realized profit",
+  "run_id": "live-60d54638bfb2",
+  "sampled_at": "2026-12-12T04:00:59.991368+00:00",
+  "a": {
+    "id": "2850871",
+    "question": "Will the Boston Celtics make the 2027 NBA Playoffs?",
+    "description": "This market will resolve to \"Yes\" if the listed team clinches a spot in the 2027 NBA Playoffs per the rules of the NBA. Otherwise, the associated market will resolve to \"No\".\n\nIf at any point it becomes impossible for the listed team to advance to the 2027 NBA Playoffs (e.g. they are mathematically eliminated), the associated market will resolve to \"No\". \n\nReaching the Play-In Tournament does not, by itself, qualify a team for the Playoffs and will not resolve this market to \"Yes.\" A team must win its way through the Play-In into the 7-seed or 8-seed to qualify. Losing in the Play-In Tournament (or any associated tiebreaker) resolves this market to \"No.\"\n\nIf the 2027 NBA Playoffs are cancelled, postponed to begin after May 15, 2027, 11:59 PM ET, or the full 16-team playoff field has not been officially confirmed by the NBA within that timeframe, this market will resolve to \"No\".\n\nThe resolution source for this market will be official information from the NBA and/or the clinching team; however, a consensus of credible reporting may also be used.",
+    "conditionId": "0xc77a2565cb8195d53898110051450be4e74e5c535fca87dc6564b84c1fc9ba32",
+    "resolutionSource": "",
+    "endDate": "2027-05-16T03:59:00Z",
+    "createdAt": "2026-07-08T21:32:59.052217Z",
+    "fallbackResolutionType": "none",
+    "resolutionMechanism": "oracle",
+    "version": "v1"
+  },
+  "b": {
+    "id": "2850875",
+    "question": "Will the Cleveland Cavaliers make the 2027 NBA Playoffs?",
+    "description": "This market will resolve to \"Yes\" if the listed team clinches a spot in the 2027 NBA Playoffs per the rules of the NBA. Otherwise, the associated market will resolve to \"No\".\n\nIf at any point it becomes impossible for the listed team to advance to the 2027 NBA Playoffs (e.g. they are mathematically eliminated), the associated market will resolve to \"No\". \n\nReaching the Play-In Tournament does not, by itself, qualify a team for the Playoffs and will not resolve this market to \"Yes.\" A team must win its way through the Play-In into the 7-seed or 8-seed to qualify. Losing in the Play-In Tournament (or any associated tiebreaker) resolves this market to \"No.\"\n\nIf the 2027 NBA Playoffs are cancelled, postponed to begin after May 15, 2027, 11:59 PM ET, or the full 16-team playoff field has not been officially confirmed by the NBA within that timeframe, this market will resolve to \"No\".\n\nThe resolution source for this market will be official information from the NBA and/or the clinching team; however, a consensus of credible reporting may also be used.",
+    "conditionId": "0xdbf626d2c097690179fbd0f7d6d669ef8ad199a32bd41c4b0d82119ed3a5b099",
+    "resolutionSource": "",
+    "endDate": "2027-05-16T03:59:00Z",
+    "createdAt": "2026-07-08T21:32:59.568554Z",
+    "fallbackResolutionType": "none",
+    "resolutionMechanism": "oracle",
+    "version": "v1"
+  },
+  "counterexample": {
+    "A": 1,
+    "B": 0,
+    "NO_A_plus_YES_B_per_pair": 0,
+    "world": "Boston qualifies and Cleveland does not."
+  },
+  "old_quote_invalid": {
+    "quantity": "150.68",
+    "spend": "99.21986",
+    "capital": "99.99326",
+    "net_floor": "50.68674"
+  },
+  "reason": "Identical generic prose referenced different teams in the questions; there is no payoff floor."
+}

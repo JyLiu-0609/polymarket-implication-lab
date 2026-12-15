@@ -64,11 +64,21 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
         rotation=store.get('rotation','baseline',0)%max(len(baseline),1)
         baseline=baseline[rotation:]+baseline[:rotation]
         semantic_rotation=store.get('rotation','semantic',0)%max(len(semantic),1)
-        semantic=semantic[semantic_rotation:]+semantic[:semantic_rotation]
+        watch=[c for c in semantic if c.get('watchlist_recheck')]
+        other=[c for c in semantic if not c.get('watchlist_recheck')]
+        if broad:
+            pos=semantic_rotation%max(len(other),1)
+            semantic=watch+other[pos:]+other[:pos]
+        else:
+            semantic=semantic[semantic_rotation:]+semantic[:semantic_rotation]
         semantic_count=min(len(semantic),max(1,cfg['max_book_pairs']//2))
         baseline_count=min(len(baseline),cfg['max_book_pairs']-semantic_count)
         semantic_count=min(len(semantic),cfg['max_book_pairs']-baseline_count)
         selected=semantic[:semantic_count]+baseline[:baseline_count]
+        if broad:
+            for c in selected:
+                if c['a']!=c['b']:
+                    store.put('discovery_quote',c['queue_key'],{'at':time.time(),'run':run,'stage':'scheduled'})
         store.put('rotation','baseline',rotation+baseline_count)
         store.put('rotation','semantic',semantic_rotation+semantic_count)
         quoted=0;book_errors={};profitable=[];records={}
@@ -220,7 +230,30 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
 
 def latest(store):
     pointer=store.get('latest','run')
-    return store.get('run',pointer['id']) if pointer else None
+    r=store.get('run',pointer['id']) if pointer else None
+    if not r:return r
+    # Present withdrawn duplicate certificates without rewriting source evidence.
+    markets=store.get('run_markets',r['id'],{})
+    corrections=[]
+    for c in r['candidates']:
+        if c.get('review',{}).get('reason')!='identical_explicit_full_rules_and_resolution_parameters':continue
+        a,b=markets.get(c['a']),markets.get(c['b'])
+        if a is None or b is None:continue
+        checked=deterministic_review(a,b,epoch(r['finished_at']))
+        if checked['status']=='proven':continue
+        corrections.append({'candidate_id':c['id'],'reason':checked['reason']})
+        curve=c.pop('curve',None)
+        if curve:
+            r['valid_quotes']-=1
+            r['positive_snapshot_quotes']-=int(curve['decision']=='positive_conditional_quote')
+            reasons=r.get('quote_reasons',{})
+            if reasons.get(curve['decision'],0)>0:
+                reasons[curve['decision']]-=1
+                reasons['saved_relation_proof_withdrawn']=reasons.get('saved_relation_proof_withdrawn',0)+1
+        c.update(status='needs_review',review=checked,proof_withdrawn=True)
+    if corrections:
+        r['proof_corrections']={'withdrawn':corrections,'note':'Current proof recheck; original run and books are unchanged.'}
+    return r
 
 
 def export(store,path):

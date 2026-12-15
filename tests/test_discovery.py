@@ -9,6 +9,36 @@ from polyarb.discovery import select,reviewed,report,queue,inspect
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_withdrawal_archives_proof_and_corrects_view_without_mutating_run(self):
+        from polyarb.util import ROOT
+        from polyarb.discovery import recheck
+        from polyarb.pipeline import latest
+        x=json.loads((ROOT/'data/withdrawn_team_signal.json').read_text());a,b=x['a'],x['b']
+        cs,_=select([{'a':a['id'],'b':b['id'],'retrieval':'topic','priority':5}],[],[a,b],self.cfg,self.s)
+        c=cs[0]
+        old={'status':'proven','reason':'identical_explicit_full_rules_and_resolution_parameters'}
+        reviewed(self.s,c,old)
+        candidate={**c,'id':'old-candidate','review':old,'status':'positive_conditional_quote',
+                   'curve':{'decision':'positive_conditional_quote'}}
+        original={'id':'old-run','finished_at':x['sampled_at'],'candidates':[candidate],
+                  'valid_quotes':1,'positive_snapshot_quotes':1,'quote_reasons':{'positive_conditional_quote':1}}
+        self.s.put('run','old-run',original);self.s.put('latest','run',{'id':'old-run'})
+        self.s.put('run_markets','old-run',{a['id']:a,b['id']:b})
+        result=recheck(self.s)
+        self.assertEqual(result['withdrawn_keys'],[c['queue_key']])
+        self.assertEqual(inspect(self.s,c['queue_key'])['candidate']['status'],'needs_review')
+        self.assertEqual(len(self.s.all('withdrawn_discovery_proof')),1)
+        self.assertEqual(recheck(self.s)['withdrawn_keys'],[])
+        view=latest(self.s)
+        self.assertEqual(view['positive_snapshot_quotes'],0)
+        self.assertEqual(view['valid_quotes'],0)
+        self.assertEqual(view['quote_reasons']['positive_conditional_quote'],0)
+        self.assertEqual(view['quote_reasons']['saved_relation_proof_withdrawn'],1)
+        self.assertTrue(view['candidates'][0]['proof_withdrawn'])
+        self.assertNotIn('curve',view['candidates'][0])
+        self.assertEqual(self.s.get('run','old-run'),original)
+        self.assertEqual(latest(self.s),view)
+
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.s=Store(self.tmp.name)
@@ -132,6 +162,35 @@ class DiscoveryTests(unittest.TestCase):
         directions={(r['a'],r['b']) for r in rows if r['a']!=r['b']}
         self.assertEqual(directions,{('a','b'),('b','a')})
         self.assertEqual(queue(self.s,'unreviewed')['total'],2)
+
+    def test_confirmed_watchlist_is_reserved_and_rotates_independently_of_review_age(self):
+        ms=[{'id':str(i),'description':str(i),'events':[{'id':str(i//2)}]} for i in range(6)]
+        pairs=[{'a':str(i),'b':str(i+1),'retrieval':'topic','priority':5} for i in (0,2,4)]
+        cfg={**self.cfg,'candidate_limit':2,'max_book_pairs':2}
+        first,_=select(pairs,[],ms,cfg,self.s)
+        for c in first:reviewed(self.s,c,{'status':'proven','reason':'test_only'})
+        chosen,cov=select(pairs,[],ms,cfg,self.s)
+        watch=[c for c in chosen if c.get('watchlist_recheck')]
+        self.assertEqual(len(watch),1);self.assertEqual(cov['confirmed_watchlist_rechecks'],1)
+        self.assertTrue(any(c['a']=='4' for c in chosen))
+        self.s.put('discovery_quote',watch[0]['queue_key'],{'at':100,'run':'test'})
+        next_rows,_=select(pairs,[],ms,cfg,self.s)
+        self.assertNotEqual(next(c['queue_key'] for c in next_rows if c.get('watchlist_recheck')),watch[0]['queue_key'])
+
+    def test_old_semantic_rotation_cannot_evict_a_watchlist_quote(self):
+        from polyarb.pipeline import scan
+        from polyarb.demo import DemoClient
+        from polyarb.discovery import init
+        init(self.s)
+        rows=[{'a':'demo-150','b':'demo-100','retrieval':'known','priority':0,'queue_key':'watch','watchlist_recheck':True},
+              {'a':'701491','b':'701496','retrieval':'new','priority':0,'queue_key':'new'},
+              {'a':'demo-150','b':'demo-150','retrieval':'control','priority':2,'queue_key':'control'}]
+        self.s.put('rotation','semantic',1)
+        with patch('polyarb.pipeline.MarketClient',return_value=DemoClient(self.s)),patch('polyarb.pipeline.discover',return_value=(rows,{})):
+            result=scan(self.s,None,{**self.cfg,'max_book_pairs':2},paper=False)
+        states={c['queue_key']:c['status'] for c in result['candidates']}
+        self.assertNotEqual(states['watch'],'deferred_by_book_budget')
+        self.assertEqual(states['new'],'deferred_by_book_budget')
 
     def test_public_real_capture_replays_costs_and_frozen_rule_identity(self):
         from pathlib import Path

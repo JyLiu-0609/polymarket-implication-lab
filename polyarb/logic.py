@@ -1,4 +1,4 @@
-"""Small, explicit theorem checker. Text parsing recognizes one frozen template.
+"""Small, explicit theorem checker. Parsing recognizes frozen BTC/ETH templates.
 Other prose is reviewable but cannot become a deterministic proof by keyword match.
 """
 from __future__ import annotations
@@ -13,6 +13,14 @@ TAIL = '''The resolution source for this market is Binance, specifically the BTC
 
 Please note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.'''
 FIRST = re.compile(r'This market will immediately resolve to "Yes" if any Binance 1 minute candle for Bitcoin \(BTC/USDT\) between (.+?) and (.+?) in the ET timezone has a final "High" price equal to or greater than the price specified in the title\. Otherwise, this market will resolve to "No\."')
+
+# Independently checked full ETH annual rules. No title-only or fuzzy matching.
+ETH_2026_RULES = '''This market will immediately resolve to “Yes” if any Binance 1-minute candle for Ethereum (ETH/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final “High” price equal to or greater than the price specified in the title. Otherwise, this market will resolve to “No.”
+
+The resolution source for this market is Binance, specifically the ETH/USDT “High” prices available at:
+https://www.binance.com/en/trade/ETH_USDT with the chart set to “1m” (one-minute candles) on the top bar.
+
+Please note that the outcome of this market depends solely on the price data from the Binance ETH/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.'''
 
 @dataclass(frozen=True)
 class EventSpec:
@@ -33,11 +41,21 @@ def norm(s):
 
 def parse_event(m):
     text = m.get('description','')
+    if m.get('clarifications') or m.get('additionalContext'):
+        return None
+    eth=re.fullmatch(r'Will Ethereum reach \$([\d,]+) by December 31, 2026\?',m.get('question') or '')
+    if (eth and norm(text)==norm(ETH_2026_RULES)
+        and m.get('resolutionSource')=='https://www.binance.com/en/trade/ETH_USDT'):
+        tz=ZoneInfo('America/New_York')
+        return EventSpec('touch','ETHUSDT','Binance Spot','1m high',
+                         datetime(2025,11,24,14,0,tzinfo=tz).timestamp(),
+                         datetime(2027,1,1,0,0,tzinfo=tz).timestamp(),
+                         str(dec(eth[1].replace(',',''))),rule_version=rule_hash(m))
     parts = text.split('\n\n',1)
     if len(parts)!=2 or norm(parts[1]) != norm(TAIL):
         return None
     f = FIRST.fullmatch(parts[0].strip())
-    q = re.fullmatch(r'Will Bitcoin reach \$([\d,]+) by December 31, 2026\?',m.get('question',''))
+    q = re.fullmatch(r'Will Bitcoin reach \$([\d,]+) by December 31, 2026\?',m.get('question') or '')
     if not f or not q or m.get('resolutionSource') != 'https://www.binance.com/en/trade/BTC_USDT':
         return None
     def date(s):
@@ -102,19 +120,23 @@ def deterministic_review(a,b,known_at,history=None):
           'evidence_a':a.get('description',''),'evidence_b':b.get('description','')}
     if a['id']==b['id']:
         return {**base,'status':'proven','reason':'same_condition_complement','counterexample_attempt':'The same binary condition cannot be both YES and NO.'}
+    if any(m.get('clarifications') or m.get('additionalContext') for m in (a,b)):
+        return {**base,'status':'needs_review','reason':'provided_rule_context_requires_independent_review',
+                'counterexample_attempt':'A clarification or additional rule context may change one predicate or settlement exception.'}
     sa,sb=parse_event(a),parse_event(b)
     if sa and sb:
         p=prove(sa,sb,known_at,history)
         return {**base,**p,'event_a':asdict(sa),'event_b':asdict(sb),
                 'counterexample_attempt':p.get('counterexample','Any A witness also satisfies B at the same timestamp and source.')}
-    # Byte-equivalent text is insufficient when a title/date/creation placeholder
-    # changes its meaning. Only explicit, fully grounded duplicate descriptions pass.
+    # Equal prose can refer to different teams/assets in each question. Require
+    # an identical, nonempty question as well as grounded resolution text.
     text=a.get('description','')
-    placeholders = re.search(r'specified|in the title|listed date|creation|this market|following launch',text,re.I)
     # "This market will resolve" is benign; remove it before placeholder check.
     cleaned=re.sub(r'This market will (?:immediately )?resolve', '', text, flags=re.I)
     placeholders=re.search(r'specified|in the title|listed date|creation|following launch',cleaned,re.I)
-    if (text and norm(text)==norm(b.get('description','')) and not placeholders
+    question=a.get('question') or ''
+    if (text and question and norm(question)==norm(b.get('question') or '')
+        and norm(text)==norm(b.get('description','')) and not placeholders
         and a.get('resolutionSource')==b.get('resolutionSource') and a.get('endDate')==b.get('endDate')
         and a.get('fallbackResolutionType')==b.get('fallbackResolutionType')
         and a.get('resolutionMechanism')==b.get('resolutionMechanism')):

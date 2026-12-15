@@ -59,10 +59,48 @@ class LogicTests(unittest.TestCase):
         m={'id':'x','description':'same'}
         for k in ['question','description','resolutionSource','createdAt','clarifications','version']:
             self.assertNotEqual(rule_hash(m),rule_hash({**m,k:'changed'}))
+
+    def test_exact_ethereum_annual_rules_have_a_separate_asset_proof(self):
+        from polyarb.logic import ETH_2026_RULES
+        cases=json.loads((ROOT/'data/eth_rule_cases.json').read_text());a,b=cases['a'],cases['b']
+        self.assertEqual(parse_event(a).asset,'ETHUSDT')
+        self.assertEqual(parse_event(a).metric,'1m high')
+        self.assertEqual(parse_event(a).start,epoch('2025-11-24T14:00:00-05:00'))
+        self.assertEqual(parse_event(a).end,epoch('2027-01-01T00:00:00-05:00'))
+        self.assertEqual(deterministic_review(a,b,1797039540)['status'],'proven')
+        self.assertEqual(deterministic_review(b,a,1797039540)['status'],'rejected')
+        self.assertEqual(prove(parse_event(a),self.b,1797039540)['status'],'rejected')
+        for changes in [{'description':ETH_2026_RULES+' EXCEPTION: closing price overrides.'},
+                        {'description':ETH_2026_RULES.replace('“High”','“Low”')},
+                        {'resolutionSource':'https://other.example/ETH'},
+                        {'question':'Will Ethereum reach $10,000 by December 31, 2027?'}]:
+            self.assertIsNone(parse_event({**a,**changes}))
+
+    def test_known_rule_context_cannot_silently_authorize_cross_market_buys(self):
+        cases=json.loads((ROOT/'data/eth_rule_cases.json').read_text());a,b=cases['a'],cases['b']
+        for context in [{'clarifications':[{'text':'The closing price governs.'}]},
+                        {'additionalContext':'Only the final close is used.'}]:
+            changed={**b,**context}
+            self.assertIsNone(parse_event(changed))
+            self.assertEqual(deterministic_review(a,changed,1797039540)['status'],'needs_review')
+            # A same-condition control remains complementary under its own rules.
+            self.assertEqual(deterministic_review(changed,changed,1797039540)['status'],'proven')
     def test_outcome_mapping_and_v2(self):
         m={'version':'v2','outcomes':'["No","Yes"]','positionIds':['100','101']}
         self.assertEqual(token(m,'yes'),'101')
         with self.assertRaises(Blocked):token({**m,'positionIds':['100','100']},'yes')
+    def test_shared_team_rule_template_does_not_prove_identical_events(self):
+        text='This market will resolve to "Yes" if the listed team clinches a spot in the 2027 NBA Playoffs per the rules of the NBA. Otherwise, the associated market will resolve to "No".'
+        a={'id':'2850871','question':'Will the Boston Celtics make the 2027 NBA Playoffs?',
+           'description':text,'resolutionSource':'NBA','endDate':'2027-05-15T23:59:00-04:00'}
+        b={**a,'id':'2850875','question':'Will the Cleveland Cavaliers make the 2027 NBA Playoffs?'}
+        self.assertEqual(deterministic_review(a,b,1797048000)['status'],'needs_review')
+        # Celtics qualify and Cavaliers are eliminated: the proposed package pays zero.
+        self.assertEqual(next(r['payout'] for r in payoff(10,10,False) if (r['A'],r['B'])==(1,0)),0)
+        duplicate={**a,'id':'duplicate'}
+        self.assertEqual(deterministic_review(a,duplicate,1797048000)['status'],'proven')
+        for missing in ('',None):
+            self.assertEqual(deterministic_review({**a,'question':missing},{**duplicate,'question':missing},1797048000)['status'],'needs_review')
     def test_ceasefire_agreement_counterexample(self):
         # Agreement Dec 31, effective Jan 2. A=1, B=0 -> zero payout.
         self.assertEqual(next(r['payout'] for r in payoff(10,10,False) if (r['A'],r['B'])==(1,0)),0)
