@@ -1,0 +1,386 @@
+{
+  "label": "Historical public data. One bounded paper-only scan plus a separate pre-scan rule audit. No live or executable price.",
+  "prior_queue_replay": {
+    "BLS_CPI_2026": {
+      "market_ids": [
+        "2241741",
+        "680951",
+        "680952",
+        "680954"
+      ],
+      "rejected": 6,
+      "proven": 6
+    },
+    "BTCUSDT_Dec2026": {
+      "market_ids": [
+        "7494875",
+        "7494876",
+        "7494877",
+        "7494878",
+        "7494879",
+        "7494880",
+        "7494881",
+        "7494882",
+        "7494883",
+        "7494884"
+      ],
+      "proven": 45,
+      "rejected": 45
+    },
+    "ETHUSDT_Dec2026": {
+      "market_ids": [
+        "7494895",
+        "7494896",
+        "7494897",
+        "7494898",
+        "7494899",
+        "7494900",
+        "7494901",
+        "7494902",
+        "7494903"
+      ],
+      "proven": 36,
+      "rejected": 36
+    },
+    "SOLUSDT_Dec2026": {
+      "market_ids": [
+        "7494915",
+        "7494916",
+        "7494917",
+        "7494918",
+        "7494919",
+        "7494920",
+        "7494921",
+        "7494922",
+        "7494923"
+      ],
+      "proven": 36,
+      "rejected": 36
+    },
+    "XRPUSDT_Dec2026": {
+      "market_ids": [
+        "7494948",
+        "7494950",
+        "7494952",
+        "7494954",
+        "7494956",
+        "7494957",
+        "7494959",
+        "7494961",
+        "7494963"
+      ],
+      "proven": 36,
+      "rejected": 36
+    }
+  },
+  "pre_scan_model_advice": {
+    "a": "680951",
+    "b": "2241741",
+    "rule_hash_a": "6515a612de5949136121c7a5d1f59fb940292657623bcdea321262fd02c69d59",
+    "rule_hash_b": "b72600ee88550e03a98643edbd52db7190982e984b43ab4c278a1c1e2cee7d86",
+    "status": "needs_human_review",
+    "reviewed_at": "2026-12-16T09:29:12.429598+00:00",
+    "reviewer": "gpt-6.2-sol",
+    "provider": "codex_cli",
+    "prompt_version": "semantic-audit-v4",
+    "model_answer": {
+      "evidence_a": "This market will resolve to “Yes” if the Consumer Price Index (CPI) increased by greater than the listed percent over the 12 month period ending with any month in 2026 according to the monthly Bureau of Labor Statistics (BLS) reports.",
+      "evidence_b": "This market will resolve to “Yes” if the Consumer Price Index (CPI) increased by greater than the listed percent over the 12 month period ending with any month in 2026 according to the monthly Bureau of Labor Statistics (BLS) reports.",
+      "rationale": "Both oracle-resolved markets use the official BLS monthly CPI news releases and the published one-decimal 12-month change ending in any month of 2026. B’s later listing still leaves all 2026 observation months eligible. The observation is a monthly year-over-year change, distinct from an intramonth touch, an instantaneous reading, a closing value, or an average of inflation rates. Both use strict thresholds, so any eligible reading above 5.0% also exceeds 4.5%. Both freeze revisions to prior figures when the December report is issued and use already available BLS figures if that report misses January 31, 2027 at 11:59 PM ET. Neither has additional context or clarifications that override these rules.",
+      "counterexample_attempt": "For A=1 and B=0, an eligible BLS reading would have to exceed 5.0% while every eligible reading was at most 4.5%. Even the smallest qualifying reading for A, 5.1%, qualifies for B, including if the shared deadline provision applies. In the attempted state, NO(A)+YES(B)=0+0=0, but the rules exclude that state.",
+      "relation": "implies",
+      "direction": "A=>B",
+      "verdict": "supported",
+      "assumptions": [
+        "Both oracles apply the stated rules consistently to the same official BLS releases, with the question titles supplying the listed thresholds.",
+        "The explicit observation window of any month in 2026 governs both markets regardless of listing date.",
+        "The verdict is a research hypothesis based on the supplied rules."
+      ],
+      "open_questions": []
+    },
+    "model_usage": {
+      "input_tokens": 12400,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 524,
+      "reasoning_output_tokens": 41
+    }
+  },
+  "scan": {
+    "id": "live-5368fd056f91",
+    "started_at": "2026-12-16T09:32:46.398845+00:00",
+    "finished_at": "2026-12-16T09:33:35.349636+00:00",
+    "duration_seconds": 48.951,
+    "mode": "LIVE_PUBLIC_DATA_PAPER_ONLY",
+    "catalog_count": 1063,
+    "eligible_count": 369,
+    "catalog_errors": [],
+    "quote_attempts": 60,
+    "valid_quotes": 4,
+    "positive_snapshot_quotes": 0,
+    "latest_valid_pair_at": "2026-12-16T09:33:34.196698+00:00",
+    "trades_this_run": [],
+    "live_orders_enabled": false
+  },
+  "catalog": {
+    "mode": "rotating_sweep",
+    "new_market_ids": 856,
+    "changed_rule_ids": 1,
+    "watch_ids_requested": 52,
+    "watch_ids_refreshed": 52,
+    "unique_market_ids_seen": 8968,
+    "retained_markets": 1063,
+    "page_rows_this_scan": 1000,
+    "pages_this_scan": 10,
+    "cycle": 0,
+    "cycles_completed": 0,
+    "reached_end_this_scan": false,
+    "started_from_saved_cursor": true,
+    "next_cursor_saved": true,
+    "pool_limit": 10000,
+    "cursor_reset_reason": null,
+    "note": "Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples."
+  },
+  "versioned_cross_market_queue": [
+    {
+      "status": "needs_evidence",
+      "count": 3
+    },
+    {
+      "status": "needs_human_review",
+      "count": 6
+    },
+    {
+      "status": "needs_review",
+      "count": 2758
+    },
+    {
+      "status": "proven",
+      "count": 171
+    },
+    {
+      "status": "rejected",
+      "count": 169
+    },
+    {
+      "status": "unreviewed",
+      "count": 19572
+    }
+  ],
+  "model_calls_in_scan": 0,
+  "cross_market_reasons": {
+    "stale_book": 25,
+    "no_feasible_size:below_minimum_cash": 1,
+    "asynchronous_books": 3,
+    "no_feasible_size:below_minimum_cash,over_budget": 1
+  },
+  "same_condition_reasons": {
+    "no_feasible_size:below_minimum_cash,over_budget": 5,
+    "stale_book": 21,
+    "no_positive_size": 4
+  },
+  "gates": {
+    "max_book_age_seconds": 30,
+    "max_book_skew_seconds": 2,
+    "budget_per_trade": "100",
+    "max_request_latency_seconds": 5
+  },
+  "cross_market_book_diagnostics": {
+    "unit": "One token per 10-pair request batch, repeated across batches. Age = local receipt minus exchange timestamp. Initial snapshots only.",
+    "token_batch_pairs": 50,
+    "distinct_tokens": 36,
+    "rest": {
+      "above_30s": 36,
+      "median_age_s": 138.194,
+      "max_local_elapsed_s": 2.176
+    },
+    "websocket": {
+      "above_30s": 36,
+      "median_age_s": 140.59,
+      "max_local_elapsed_s": 1.135
+    },
+    "same_exchange_timestamp": 46
+  },
+  "cross_market_attempts": [
+    {
+      "a": "680951",
+      "b": "2241741",
+      "group": "BLS_CPI_2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494875",
+      "b": "7494876",
+      "group": "BTCUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494895",
+      "b": "7494896",
+      "group": "ETHUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494915",
+      "b": "7494916",
+      "group": "SOLUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494948",
+      "b": "7494950",
+      "group": "XRPUSDT_Dec2026",
+      "first_block": "no_feasible_size:below_minimum_cash"
+    },
+    {
+      "a": "701539",
+      "b": "701541",
+      "group": "events:89519",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "1057883",
+      "b": "701487",
+      "group": "events:89502",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "680952",
+      "b": "2241741",
+      "group": "BLS_CPI_2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494875",
+      "b": "7494877",
+      "group": "BTCUSDT_Dec2026",
+      "first_block": "asynchronous_books"
+    },
+    {
+      "a": "7494895",
+      "b": "7494897",
+      "group": "ETHUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494915",
+      "b": "7494917",
+      "group": "SOLUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494948",
+      "b": "7494952",
+      "group": "XRPUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "1057883",
+      "b": "701488",
+      "group": "events:89502",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "680952",
+      "b": "680951",
+      "group": "BLS_CPI_2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494875",
+      "b": "7494878",
+      "group": "BTCUSDT_Dec2026",
+      "first_block": "asynchronous_books"
+    },
+    {
+      "a": "7494895",
+      "b": "7494898",
+      "group": "ETHUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494915",
+      "b": "7494918",
+      "group": "SOLUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494948",
+      "b": "7494954",
+      "group": "XRPUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "1057883",
+      "b": "701489",
+      "group": "events:89502",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "680954",
+      "b": "2241741",
+      "group": "BLS_CPI_2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494875",
+      "b": "7494879",
+      "group": "BTCUSDT_Dec2026",
+      "first_block": "no_feasible_size:below_minimum_cash,over_budget"
+    },
+    {
+      "a": "7494895",
+      "b": "7494899",
+      "group": "ETHUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494915",
+      "b": "7494919",
+      "group": "SOLUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494948",
+      "b": "7494956",
+      "group": "XRPUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "1057883",
+      "b": "701490",
+      "group": "events:89502",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "680954",
+      "b": "680951",
+      "group": "BLS_CPI_2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494875",
+      "b": "7494880",
+      "group": "BTCUSDT_Dec2026",
+      "first_block": "asynchronous_books"
+    },
+    {
+      "a": "7494895",
+      "b": "7494900",
+      "group": "ETHUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494915",
+      "b": "7494920",
+      "group": "SOLUSDT_Dec2026",
+      "first_block": "stale_book"
+    },
+    {
+      "a": "7494948",
+      "b": "7494957",
+      "group": "XRPUSDT_Dec2026",
+      "first_block": "stale_book"
+    }
+  ]
+}
