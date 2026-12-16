@@ -21,6 +21,35 @@ def init(store):
         ''')
 
 
+def watch_ids(store, seeds, now):
+    """Refresh previously proven pairs even after the rolling pool expires."""
+    from .util import epoch
+    selected=set(seeds)
+    groups=defaultdict(deque)
+    with store.connect() as db:
+        rows=db.execute("""SELECT q.a,q.b,q.family,q.body,sa.rule_hash,sb.rule_hash,
+                            json_extract(ra.body,'$.endDate'),json_extract(rb.body,'$.endDate')
+            FROM discovery_queue q JOIN discovery_seen sa ON sa.id=q.a
+            JOIN discovery_seen sb ON sb.id=q.b JOIN discovery_rules ra ON ra.hash=sa.rule_hash
+            JOIN discovery_rules rb ON rb.hash=sb.rule_hash
+            LEFT JOIN objects o ON o.kind='discovery_quote' AND o.key=q.key
+            WHERE q.status='proven' AND q.a!=q.b ORDER BY coalesce(o.updated,0),q.key""")
+        for a,b,family,body,ha,hb,ea,eb in rows:
+            c=json.loads(body)
+            if (ha,hb)!=(c['rule_hash_a'],c['rule_hash_b']):continue
+            try:
+                if min(epoch(ea),epoch(eb))<=now:continue
+            except Blocked:continue
+            groups[family].append((a,b))
+    # Use only spare space in the existing one-page seed request.
+    while groups and len(selected)<100:
+        for family in list(groups):
+            pair=groups[family].popleft()
+            if len(selected.union(pair))<=100:selected.update(pair)
+            if not groups[family]:del groups[family]
+    return sorted(selected.difference(seeds))
+
+
 def catalog(client, run):
     store,cfg,http=client.store,client.cfg,client.http
     init(store)
@@ -69,11 +98,16 @@ def catalog(client, run):
         store.put('discovery_cursor',key,{'cursor':cursor,'cycle':cycle+int(complete),'updated_at':utc()})
         store.event(run,'catalog_page',{'page':len(pages),'markets':seen_rows,'mode':'rotating_sweep','cycle':cycle})
         if complete:break
-    seeds=cfg.get('seed_market_ids',[])
+    seeds=list(cfg.get('seed_market_ids',[]))
+    watch=watch_ids(store,seeds,time.time())
+    seeds.extend(watch)
+    refreshed=set()
     if seeds:
         try:
             response=http.get(GAMMA+'/markets/keyset',{'id':seeds,'closed':'any','limit':100,'version':cfg['versions']})
-            save(response.get('markets',[]),GAMMA+'/markets/keyset?explicit_seeds')
+            rows=response.get('markets',[])
+            refreshed={str(m['id']) for m in rows}.intersection(watch)
+            save(rows,GAMMA+'/markets/keyset?explicit_seeds')
         except Blocked as e:errors.append('seed_refresh:'+str(e))
     with store.connect() as db:
         # Retain a bounded rolling pool; the small ID ledger preserves deduplication.
@@ -84,6 +118,7 @@ def catalog(client, run):
         unique=db.execute('SELECT count(*) FROM discovery_seen').fetchone()[0]
     if not markets:raise Blocked('catalog_unavailable:'+str(errors))
     progress={'mode':'rotating_sweep','new_market_ids':new_ids,'changed_rule_ids':changed,
+              'watch_ids_requested':len(watch),'watch_ids_refreshed':len(refreshed),
               'unique_market_ids_seen':unique,'retained_markets':len(markets),'page_rows_this_scan':seen_rows,
               'pages_this_scan':len(pages),'cycle':cycle,'cycles_completed':cycle+int(complete),
               'reached_end_this_scan':complete,'started_from_saved_cursor':bool(start_cursor),
