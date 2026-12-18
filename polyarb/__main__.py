@@ -25,11 +25,21 @@ def scan_lock(store):
 
 def run_scan(store,cfg,**kwargs):
     with scan_lock(store):
-        return scan(store,Http(cfg,store),cfg,**kwargs)
+        result=scan(store,Http(cfg,store),cfg,**kwargs)
+        if result.get('discovery') and cfg.get('discovery_stream_seconds',0):
+            # The snapshot run is already durable. Keep later observations
+            # separate from the scan clock, paper accounts and snapshot counts.
+            from .follow import follow
+            report=follow(store,result,cfg)
+            store.put('discovery_stream',result['id'],report)
+            result={**result,'stream_observation':report}
+        return result
 
 
 def compact(r):
     fields=['id','mode','duration_seconds','catalog_count','eligible_count','review_counts','quote_attempts','valid_quotes','positive_snapshot_quotes','quote_reasons','trades_this_run','execution_errors','ai']
+    if 'stream_observation' in r:
+        fields.append('stream_observation')
     return {k:r[k] for k in fields}
 
 
@@ -63,6 +73,9 @@ def main():
     q=sub.add_parser('discovery',help='inspect rotating catalog and rule-versioned cross-market queue')
     d=q.add_subparsers(dest='discovery_action',required=True)
     d.add_parser('status')
+    q=d.add_parser('tick',help='read a saved discovery stream observation by scan ID and one-based tick')
+    q.add_argument('--run',required=True)
+    q.add_argument('--number',type=int,required=True)
     d.add_parser('recheck',help='archive and withdraw outdated duplicate certificates; no model calls')
     q=d.add_parser('queue');q.add_argument('--status');q.add_argument('--offset',type=int,default=0);q.add_argument('--limit',type=int,default=20)
     q=d.add_parser('inspect');q.add_argument('--key',required=True)
@@ -79,7 +92,19 @@ def main():
             print(dumps(Reviewer(Http(cfg,store),store,cfg).status(),indent=2))
         elif args.command=='discovery':
             from .discovery import report,queue,inspect,replay,recheck
-            if args.discovery_action=='status':result=report(store)
+            if args.discovery_action=='status':
+                result=report(store)
+                latest_id=store.get('latest','run',{}).get('id')
+                result['stream_observation']=store.get('discovery_stream',latest_id)
+            elif args.discovery_action=='tick':
+                result=store.get('discovery_tick',f'{args.run}/{args.number}')
+                if result is None:
+                    raise Blocked('unknown_discovery_tick')
+                candidates=store.get('run',args.run)['candidates']
+                by_id={c['id']:c for c in candidates}
+                for row in result['rows']:
+                    c=by_id[row['id']]
+                    row.update(a=c['a'],b=c['b'],queue_key=c['queue_key'])
             elif args.discovery_action=='recheck':result=recheck(store)
             elif args.discovery_action=='queue':result=queue(store,args.status,args.offset,args.limit)
             elif args.discovery_action=='replay':result=replay(args.capture)

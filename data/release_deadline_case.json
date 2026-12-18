@@ -1,0 +1,75 @@
+{
+  "label": "Frozen Gamma rules and advisory opinion. No current price or claim about the release date.",
+  "markets": [
+    {
+      "id": "6264969",
+      "question": "Rockstar releases PC version of GTA VI by March 31, 2027?",
+      "description": "This market will resolve to \"Yes\" if Rockstar Games officially releases a PC version of Grand Theft Auto VI (available for purchase or download on PC, including via the Rockstar Games Launcher, Steam, or Epic Games Store) by the listed date, 11:59 PM ET.\n\nA \"PC version\" refers to a full commercial release of the game for Windows PC. Beta versions, early access, technical tests, or leaked/unofficial builds will not qualify for resolution.\n\nThis market will resolve immediately if the PC version is released by the expiry date. If no PC version is released by the specified date, this market will resolve to \"No\".",
+      "resolutionSource": "",
+      "endDate": "2027-04-01T03:59:00Z",
+      "startDate": "2026-10-26T20:44:12Z",
+      "createdAt": "2026-10-26T20:44:01.72143Z",
+      "conditionId": "0x5422754caa7385a211dca0b3dd9905455e6ed616fde9aed926f65d7c74b4989e",
+      "clobTokenIds": "[\"111811373194949642722510464730324175104552243167922077357082088355964366186892\", \"10858259723130676218090848006535112992807095578015426715542492630042898437087\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x7c3bd45a195616851021e4ee0cba98923cd52ad9cea0d22bba6a6235d2892331",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:22:11.777714+00:00"
+    },
+    {
+      "id": "5144353",
+      "question": "Rockstar releases PC version of GTA VI by June 30, 2027?",
+      "description": "This market will resolve to \"Yes\" if Rockstar Games officially releases a PC version of Grand Theft Auto VI (available for purchase or download on PC, including via the Rockstar Games Launcher, Steam, or Epic Games Store) by the listed date, 11:59 PM ET.\n\nA \"PC version\" refers to a full commercial release of the game for Windows PC. Beta versions, early access, technical tests, or leaked/unofficial builds will not qualify for resolution.\n\nThis market will resolve immediately if the PC version is released by the expiry date. If no PC version is released by the specified date, this market will resolve to \"No\".",
+      "resolutionSource": "",
+      "endDate": "2027-07-01T03:59:00Z",
+      "startDate": "2026-09-30T00:08:46Z",
+      "createdAt": "2026-09-30T00:08:33.514157Z",
+      "conditionId": "0x32c540c5bdb9871b9a2268ff80d8730cf73b8fe051185ae3405221145a6d5f8e",
+      "clobTokenIds": "[\"102070049631666583897270373705915773050702516908816247118619491623048417621426\", \"65654187880030429339477052489391022255998977065694801082068551668909279878886\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x25edc796afef8ab2d9f825292e3ae13b27b7d710a318cded626b728e29a64ef1",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-16T09:32:54.184291+00:00"
+    }
+  ],
+  "advice": {
+    "rule_hash_a": "24223408d8a539243acd8beeda11472db600b868905b1fd17326d449511e825a",
+    "rule_hash_b": "90c644d2cc60d5c3f7a972c4a8340f0ad5a6e0bbf96e5cba9f7c2a749a1f54c2",
+    "reviewed_at": "2026-12-18T01:51:54.946629+00:00",
+    "status": "needs_human_review",
+    "prompt_version": "semantic-audit-v4",
+    "reviewer": "gpt-6.2-sol",
+    "provider": "codex_cli",
+    "model_answer": {
+      "evidence_a": "This market will resolve immediately if the PC version is released by the expiry date.",
+      "evidence_b": "This market will resolve immediately if the PC version is released by the expiry date.",
+      "rationale": "Both markets use the same qualifying event: Rockstar officially makes the full commercial Windows PC version of GTA VI available for purchase or download. Both exclude betas, early access, technical tests, and leaked or unofficial builds. The operator is an inclusive deadline on the release event. A's March 31, 2027 cutoff at 11:59 PM ET (April 1 at 03:59 UTC) precedes B's June 30 cutoff at 11:59 PM ET (July 1 at 03:59 UTC). Even if the metadata start dates bound observation, B starts earlier, so B's interval contains A's. This is an event-time test with immediate Yes resolution, with no touch, close, or average measurement. Both use oracle resolution, with no designated source or fallback. Additional context and clarifications are null, and no override is supplied.",
+      "counterexample_attempt": "Try A=1 and B=0 with a full commercial Windows PC release exactly at A's cutoff. The same release also qualifies for B, even if it is later delisted. An A=1, B=0 state would give NO(A)+YES(B)=(1-1)+0=0, but the supplied rules rule out that state.",
+      "relation": "implies",
+      "direction": "A=>B",
+      "verdict": "supported",
+      "assumptions": [
+        "Both oracles apply the shared qualifying-release definition and the stated ET deadlines.",
+        "The conclusion is a rule-based research hypothesis and carries no execution certification."
+      ],
+      "open_questions": []
+    },
+    "model_usage": {
+      "input_tokens": 12102,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 392,
+      "reasoning_output_tokens": 0
+    }
+  }
+}

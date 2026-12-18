@@ -110,6 +110,11 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                     ra,rb=records.get(token(a,'no')),records.get(token(b,'yes'))
                     if not ra or not rb:
                         raise Blocked('orderbook_unavailable')
+                    if broad and c['a']!=c['b']:
+                        # Retain the actual REST constraint sources even when
+                        # initial depth fails freshness or synchronization.
+                        c['constraint_ids']=[r.get('constraints_source_snapshot',r.get('snapshot_id'))
+                                             for r in (ra,rb)]
                     ba,bb=Book.parse(ra,a,'no'),Book.parse(rb,b,'yes')
                     curve=size_curve(a,b,ba,bb,sample_now,cfg)
                     # Freeze the receipt time with the quoted book IDs. Later
