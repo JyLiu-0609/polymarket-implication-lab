@@ -143,10 +143,16 @@ def reserve(store,candidate,cap,now):
     """Reserve before inference. Failures and interrupted requests consume a slot."""
     with store.connect() as db:
         db.execute('BEGIN IMMEDIATE')
-        rows=db.execute("SELECT body FROM objects WHERE kind='codex_attempt'").fetchall()
-        used=[v for r in rows if day((v:=json.loads(r[0]))['at'])==day(now)]
+        rows=db.execute("""SELECT json_extract(body,'$.at') AS at,
+            json_extract(body,'$.kind') AS kind,json_extract(body,'$.error') AS error
+            FROM objects WHERE kind='codex_attempt'""").fetchall()
+        used=[dict(r) for r in rows if day(r['at'])==day(now)]
         if len(used)>=cap or any(v.get('error') for v in used):
             return False
+        if candidate.get('kind')=='bridge_search':
+            if (len(used)+2>cap or sum(v.get('kind') in ('bridge_search','nomination') for v in used)>=6
+                    or any(v['kind']=='bridge_search' and now-epoch(v['at'])<7200 for v in rows)):
+                return False
         slot=dict(candidate,at=utc(now),state='started')
         return bool(db.execute("INSERT OR IGNORE INTO objects VALUES('codex_attempt',?,?,?)",
                                (candidate['key'],dumps(slot),now)).rowcount)
@@ -164,6 +170,9 @@ def run_one(store,cfg):
     # Work through the newest slate first. An empty or obsolete slate never
     # silently authorizes a substitute. Reserve the next search for later.
     now=time.time()
+    if cfg.get('cross_discovery'):
+        from .bridges import run
+        return run(store,cfg,used,cap,now)
     slate=next((v for v in used if v.get('kind')=='nomination'),None)
     if slate and slate.get('state')!='nominated':
         return

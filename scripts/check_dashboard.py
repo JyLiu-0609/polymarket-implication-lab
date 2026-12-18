@@ -110,6 +110,19 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert evaluate("document.querySelector('#newEvents').open")
                     assert evaluate("document.querySelectorAll('#newEvents p').length")>0
                 evaluate("document.querySelector('#closeSheet').click()")
+            if evaluate("!!document.querySelector('#bridgeReport')"):
+                evaluate("document.querySelector('#bridgeReport').click()")
+                until("!!document.querySelector('#backDay')")
+                assert '跨领域线索' in evaluate("document.querySelector('#sheetBody').textContent")
+                screenshot('bridge-report',False)
+                if evaluate("!!document.querySelector('[data-bridge]')"):
+                    evaluate("document.querySelector('[data-bridge]').closest('details').open=true")
+                    evaluate("document.querySelector('[data-bridge]').click()")
+                    until("!!document.querySelector('.evidence pre')")
+                    assert 'frozen_markets' in evaluate("document.querySelector('.evidence pre').textContent")
+                evaluate("document.querySelector('#backDay').click()")
+                until("!!document.querySelector('#reportDate')")
+                evaluate("document.querySelector('#closeSheet').click()")
             screenshot('discovery-overview',False)
             evaluate("document.querySelector('[data-pick=events]').click()")
             assert evaluate("listFilter==='events'")
@@ -184,6 +197,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'Discovery mobile overflows'
             time.sleep(.3)
             screenshot('discovery-mobile',False)
+            if evaluate("!!document.querySelector('#bridgeReport')"):
+                evaluate("document.querySelector('#bridgeReport').click()")
+                until("!!document.querySelector('#backDay')")
+                assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+                screenshot('bridge-mobile',False)
+                evaluate("document.querySelector('#closeSheet').click()")
         time.sleep(.2)
         assert evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'Mobile page overflows horizontally'
         screenshot('dashboard-mobile')

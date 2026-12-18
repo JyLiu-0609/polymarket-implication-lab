@@ -103,6 +103,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                         from .intake import daily_cap
                         self.send(200,{**daily(store,q.get('date',[None])[0]),
                                        'codex_daily_cap':daily_cap() if scout and mode=='live' else 0})
+                    elif parsed.path=='/api/discovery/bridge':
+                        from .bridges import inspect
+                        self.send(200,inspect(store,q.get('key',[''])[0]))
                     elif parsed.path=='/api/discovery/day':
                         from .scout import last_day
                         self.send(200,last_day(store))

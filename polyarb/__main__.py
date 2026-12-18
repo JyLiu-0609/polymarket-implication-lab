@@ -74,6 +74,11 @@ def main():
     q=sub.add_parser('discovery',help='inspect rotating catalog and rule-versioned cross-market queue')
     d=q.add_subparsers(dest='discovery_action',required=True)
     d.add_parser('status')
+    q=d.add_parser('bridges',help='read cross-domain research, frozen evidence or a local preview')
+    group=q.add_mutually_exclusive_group()
+    group.add_argument('--key')
+    group.add_argument('--date')
+    group.add_argument('--preview',action='store_true')
     d.add_parser('shortlist',help='preview diverse saved-rule candidates without model calls')
     q=d.add_parser('daily',help='deduplicated observation report by Taipei day');q.add_argument('--date')
     q=d.add_parser('tick',help='read a saved discovery stream observation by scan ID and one-based tick')
@@ -95,7 +100,16 @@ def main():
             print(dumps(Reviewer(Http(cfg,store),store,cfg).status(),indent=2))
         elif args.command=='discovery':
             from .discovery import report,queue,inspect,replay,recheck
-            if args.discovery_action=='shortlist':
+            if args.discovery_action=='bridges':
+                from . import bridges
+                from .survey import report as daily
+                if args.key:
+                    result=bridges.inspect(store,args.key)
+                elif args.preview:
+                    result=bridges.preview(store,cfg)
+                else:
+                    result=daily(store,args.date).get('cross_domain',{})
+            elif args.discovery_action=='shortlist':
                 from .intake import shortlist
                 result=shortlist(store)
             elif args.discovery_action=='daily':

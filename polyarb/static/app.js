@@ -186,6 +186,54 @@ function checks() {
     .sort((a,b)=>Boolean(b.curve)-Boolean(a.curve)||n(b.curve?.best?.net_floor)-n(a.curve?.best?.net_floor)||n(b.first_quote)-n(a.first_quote));
 }
 const names={stocks:'股票与 ETF',consumer:'生活物价',government:'政府运作',science:'科学与数学',energy:'能源价格',sports:'体育总分',politics:'民调',geopolitics:'国际关系',earnings:'企业财报',equities:'股票指数',rates:'利率与通胀',crypto:'加密资产',entertainment:'影视与游戏',other:'其他'};
+const domainName={business:'企业经营',conflict:'军事行动',credit:'债务信用',culture:'文娱',diplomacy:'外交',economy:'经济政策',elections:'选举',energy:'能源',health:'公共卫生',institutions:'政府与人事',law:'司法',legislation:'立法与弹劾',science:'科学',technology:'科技',trade:'贸易',transport:'交通与航运',weather:'天气'};
+function showBridges(d) {
+  const b=d.cross_domain;
+  const status={changed:'规则或状态有变',pending:'等待复核',started:'正在审核',failed:'审核失败',proven:'程序已核实',rejected:'发现反例',needs_review:'证据不足',supported:'模型支持，待验证'};
+  const counts=[['不同事件',b.events],['跨领域提名',b.nominated],['通过程序验证',b.proven]];
+  const readable=(p,text=p.bridge)=>esc(text.replace(/第([0-9]+)项/g,(text,i)=>+i===p.index_a?'合约 A':+i===p.index_b?'合约 B':text));
+  const rows=b.entries.map((p,i)=>`
+    <details class="hypothesis">
+      <summary><small>${esc(domainName[p.domain_a]||p.domain_a)} → ${esc(domainName[p.domain_b]||p.domain_b)} · ${esc(status[p.verdict||p.state]||'待核实')}</small>
+        <b>${p.verdict==='rejected'?'可能的反例 · '+readable(p,p.challenge):readable(p)}</b></summary>
+      <p>A　${esc(p.question_a)}<br>B　${esc(p.question_b)}</p>
+      ${p.verdict==='rejected'?`<small>待检验的原假设</small><p>${readable(p)}</p>`:`<small>初筛时尝试的反例</small><p>${readable(p,p.challenge)}</p>`}
+      <p>若 A 成立而 B 不成立，每组支付为 $0。</p>
+      <small>${p.shared.length?'标题共同词　'+esc(p.shared.join(' · ')):'标题没有共同关键词'}</small>
+      ${p.snapshot?`<button class="link proof" data-bridge="${i}">查看独立审核与原始规则 ${right}</button><div class="evidence"></div>`:''}
+    </details>`).join('');
+  sheet(`<h2>跨领域线索</h2>
+    <p>${esc(d.date)} · 台北时间　Codex 在 ${number(Object.keys(b.topics).length)} 类合约中寻找必然关系。</p>
+    <div class="reportnums">${counts.map(([label,value])=>`<div><small>${label}</small><strong>${number(value)}</strong></div>`).join('')}</div>
+    <p>完整审核 ${number(b.reviews)} 对，${number(b.verdicts.rejected||0)} 对被否决，${number(b.verdicts.needs_review||0)} 对证据不足。${b.nominated?(b.disjoint?'其中有 '+number(b.disjoint)+' 对提名的标题没有共同关键词。':'当日提名的标题仍有共同关键词。'):''}</p>
+    <p class="bridge-note">程序验证通过后才会取价。当日有 ${number(b.priced)} 对可定价，${number(b.positive)} 对达到收益要求。</p>
+    ${rows||'<p>暂时没有可展示的线索。</p>'}
+    ${b.queries?`<details><summary>Codex 还想找什么</summary>${b.query_details.map(q=>`<p>${esc(q.question)}<br>${esc(q.mechanism)}<br><small>${esc(q.terms.join(' · '))}</small></p>`).join('')}</details>`:''}
+    <details><summary>查看搜索范围与计数方式</summary><p>${Object.entries(b.topics).map(([k,v])=>esc(domainName[k]||k)+' '+number(v)).join(' · ')}</p>
+    <p>共 ${number(b.searches)} 批，${number(b.new_events)} 个事件首次进入跨领域搜索。主题按合约结算内容粗分，标题去掉数字、日期和常用词再比较。同一件事可能涉及多个领域，事件 ID 不代表独立收益来源。</p>
+    <p>提出 ${number(b.queries)} 条后续搜索，按上次搜索带回 ${number(b.followup_cards)} 张合约卡片。跨日审核按各自发生日记录。验证数量只计当日扫描中按相同方向和规则版本重新验证的线索。</p></details>
+    <button class="link" id="backDay">返回每日发现</button>`);
+  $('#backDay').onclick=()=>showDay(d);
+  document.querySelectorAll('[data-bridge]').forEach(btn=>btn.onclick=async()=>{
+    const p=b.entries[+btn.dataset.bridge];
+    btn.disabled=true;
+    try{
+      const x=await api('/api/discovery/bridge?mode=live&key='+encodeURIComponent(p.key));
+      if(!btn.isConnected)return;
+      const a=x.review.answer||{};
+      btn.nextElementSibling.innerHTML=`<h3>独立审核</h3><p>${esc(a.rationale||x.review.reason)}</p>
+        <p>${esc(a.counterexample_attempt)}</p>
+        ${['a','b'].map(k=>{
+          const m=x.frozen_markets[k];
+          return `<details><summary>${k.toUpperCase()} · ${esc(m.question)}</summary><p>${esc(m.description)}</p>
+          <small>${esc(m._fetched_at)} · ${esc(m._source)}<br>${esc(p['rule_hash_'+k])}</small></details>`;
+        }).join('')}
+        <details><summary>完整记录与补充条款</summary><pre>${esc(JSON.stringify(x,null,2))}</pre></details>`;
+      btn.hidden=true;
+    }catch(e){btn.disabled=false;toast('暂时无法读取这条规则记录。')}
+  });
+}
+
 function showDay(d){
   const sectors=Object.entries(d.new_group_topics||{}).sort((a,b)=>b[1]-a[1]);
   const top=Math.max(1,...sectors.map(([,count])=>count));
@@ -193,6 +241,7 @@ function showDay(d){
   const rescued=d.recovered_by_reason||{};
   sheet(`<div class="reporthead"><h2>每日发现</h2><input type="date" id="reportDate" aria-label="选择台北日期" max="${esc(state.daily.date)}" value="${esc(d.date)}"></div>
     <p>台北时间 · 已完成 ${number(d.rounds)} 轮，按首次取价记录去重。</p>
+    ${d.cross_domain?`<button class="link" id="dayBridges">查看跨领域线索 ${right}</button>`:''}
     ${d.rounds?`<div class="reportnums">${[['新增事件组',d.new_groups],['其中可定价',d.priced_groups??'—'],['其中正收益',(d.new_events||[]).filter(e=>e.positive).length]].map(([title,value])=>`<div><small>${title}</small><strong>${value==='—'?value:number(value)}</strong></div>`).join('')}</div>
     <p>同一场比赛的多条总分线只算一个事件组。不同事件也可能受同一因素影响。</p>
     ${d.recovery_rounds?`<div class="recovery"><b>同步报价多找回 ${number(d.recovered_requests)} 次可定价记录</b><p>启用后 ${number(d.recovery_rounds)} 轮共 ${number(d.recovery_attempts)} 次取价，能算成本的从 ${number(d.initial_priced)} 次增加到 ${number(d.initial_priced+d.recovered_requests)} 次。其中 ${number(rescued.stale_book||0)} 次原报价过旧，${number(rescued.asynchronous_books||0)} 次两边不同步。</p></div>`:''}
@@ -210,6 +259,7 @@ function showDay(d){
     <h3>Codex 规则审核</h3>
     <p>已用 ${number(d.codex_slots??d.codex_calls)} 个名额，提名 ${number(d.codex_nominated)} 对，完整审核有结论 ${number(d.codex_reviews)} 对，支持 ${number(d.codex_verdicts.supported||0)} 对，失败 ${number(d.codex_errors)} 次。模型建议还需程序独立验证。${d.codex_daily_cap?'后台每日最多 '+number(d.codex_daily_cap)+' 次。':'后台自动审核未启用。'}</p>
     ${d.last_index?.possible_directions!=null?`<details><summary>为什么没有把所有组合都拿去报价？</summary><p>最近一轮开始时，扩展规则库按门槛能列出 ${number(d.last_index.possible_directions)} 个方向，还有 ${number(d.last_index.unrequested_at_start)} 对未取价。它们需要刷新规则和盘口，过期、不同步或深度不足都会被拦下。不同门槛可能属于同一场比赛。</p></details>`:''}`);
+  if($('#dayBridges'))$('#dayBridges').onclick=()=>showBridges(d);
   const date=$('#reportDate');
   date.onchange=async()=>{
     if(!date.value||!date.validity.valid)return;
@@ -264,6 +314,11 @@ function home() {
   if($('#tryExample')) $('#tryExample').onclick=()=>openCase(results[0]);
   $('#workspace').innerHTML=`<div class="sectionhead"><div><h2>组合检查</h2><small>${demo?'固定演示':esc(stamp(r?.finished_at))+(first==null?' · 最近一轮':' · 首次 '+first+' 对 · 复查 '+repeat+' 对')}</small></div>
     <div class="filters" id="pick"></div></div><div id="picks"></div>`;
+  if(today && state.daily.cross_domain){
+    const b=state.daily.cross_domain;
+    $('#workspace').insertAdjacentHTML('afterbegin',`<button id="bridgeReport"><b>Codex 跨领域搜索</b><span>${number(b.events)} 个事件 · ${number(b.nominated)} 条线索 ${right}</span></button>`);
+    $('#bridgeReport').onclick=()=>showBridges(state.daily);
+  }
   if(worker.advisor_error&&!demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">Codex 审核暂停。'+esc(worker.advisor_error)+'</p>');
   if(worker.stream?.state && !['completed','no_eligible_pairs','paused','stopped'].includes(worker.stream.state) && !demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">上一轮盘口跟踪受阻，以下仅展示快照。'+esc(worker.stream.state)+'</p>');
   if(worker.stream?.positive_pairs && !demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">上次跟踪有 '+number(worker.stream.positive_pairs)+' 对出现过正收益报价，成交情况请查看持仓。</p>');

@@ -142,6 +142,10 @@ def discover(markets,cfg,store=None):
         # Full-rule templates can straddle event IDs and identical-text cutoffs.
         from .thresholds import observation
         from .expanded import predicate
+        if cfg.get('cross_discovery'):
+            from .bridges import validated
+            for i,j in validated(store,byid,time.time()):
+                add(i,j,'validated_bridge',-3)
         verified=defaultdict(list)
         for mid,m in byid.items():
             spec=predicate(m)

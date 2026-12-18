@@ -7,7 +7,7 @@ import re
 import time
 
 from .rotation import identity
-from .util import dec, epoch
+from .util import dec, epoch, utc
 
 TAIPEI=ZoneInfo('Asia/Taipei')
 TYPES={'sports','rates','politics','geopolitics','earnings','equities',
@@ -58,7 +58,10 @@ def record(store,r):
             recovered.append([*identity(c),c['initial_quote']['quote_error']])
         rows.append([*identity(c),topic(c),c['family'],c['first_quote'],bool(c.get('curve')),
                      c['status']=='positive_conditional_quote',c['id'] in filled])
-    return dict(day=day(r['finished_at']),recovered=recovered,new_events=new_events,rows=rows,held_compute=sorted(held),
+    bridges=[(c['queue_key'],bool(c.get('curve')),c['status']=='positive_conditional_quote')
+             for c in r['candidates'] if c.get('retrieval')=='validated_bridge'
+             and c['review']['status']=='proven']
+    return dict(bridges=bridges,day=day(r['finished_at']),recovered=recovered,new_events=new_events,rows=rows,held_compute=sorted(held),
                 started=r.get('started_at',r['finished_at']),
                 eligible=r.get('eligible_count'),retrieved=r['coverage'].get('semantic_pairs_retrieved'),
                 event_search=r['discovery']['catalog'].get('event_search',{}),
@@ -69,6 +72,7 @@ def report(store, date=None):
     date=date or day(time.time())
     if datetime.strptime(date,'%Y-%m-%d').date().isoformat()!=date:
         raise ValueError('expected YYYY-MM-DD')
+    observations=[]
     topics=defaultdict(Counter)
     unique=set()
     events=set()
@@ -92,7 +96,11 @@ def report(store, date=None):
         db.execute('BEGIN')
         rounds=[json.loads(row[0]) for row in db.execute("""SELECT body FROM objects
             WHERE kind='scout_round' AND json_extract(body,'$.survey.day')=? ORDER BY updated""",(date,))]
-        calls=[json.loads(row[0]) for row in db.execute("SELECT body FROM objects WHERE kind='codex_attempt'")]
+        midnight=datetime.strptime(date,'%Y-%m-%d').replace(tzinfo=TAIPEI).timestamp()
+        calls=[json.loads(row[0]) for row in db.execute('''SELECT body FROM objects
+            WHERE kind='codex_attempt' AND json_extract(body,'$.at')>=?
+            AND json_extract(body,'$.at')<? ORDER BY updated''',(utc(midnight),utc(midnight+86400)))]
+        skips={row[0] for row in db.execute("SELECT key FROM objects WHERE kind='bridge_skip'")}
         archived_titles={key:json.loads(body) for key,body in db.execute(
             "SELECT key,body FROM objects WHERE kind='event_titles'")}
         # Older sector ledgers predate title snapshots. Reuse the original
@@ -104,6 +112,7 @@ def report(store, date=None):
     for r in rounds:
         blocks.update(r.get('blocked',{}))
         survey=r['survey']
+        observations.extend(survey.get('bridges',[]))
         route=survey.get('event_search',{})
         if route:
             route_rounds+=1
@@ -156,6 +165,9 @@ def report(store, date=None):
                   new_events=list(new_events.values()),recovery_rounds=retry_rounds,
                   recovery_attempts=scanned,initial_priced=initial,recovered_unique=len(recovered),
                   recovered_by_reason=dict(recoveries),recovered_requests=sum(recoveries.values()))
+    if observations or any(c.get('kind','').startswith('bridge_') for c in calls):
+        from .bridges import report as bridge_report
+        more['cross_domain']=bridge_report(calls,skips,observations)
     return dict(**more,date=date,timezone='Asia/Taipei',rounds=len(rounds),attempts=attempts,
                 blocked_requests=dict(blocks),
                 start=rounds[0]['survey']['started'] if rounds else None,
@@ -169,7 +181,7 @@ def report(store, date=None):
                 by_topic=dict(topics),codex_slots=len(calls),
                 codex_nominated=sum(len(c.get('picks',[])) for c in calls),
                 codex_reviews=sum(bool(c.get('verdict')) for c in calls),
-                codex_calls=sum(not c.get('cache_hit') and c.get('state')!='started' for c in calls),codex_verdicts=dict(Counter(c.get('verdict') or c.get('state') for c in calls)),
+                codex_calls=sum(c.get('model_called',not c.get('cache_hit') and c.get('state')!='started') for c in calls),codex_verdicts=dict(Counter(c.get('verdict') or c.get('state') for c in calls)),
                 codex_errors=sum(bool(c.get('error')) for c in calls),
                 last_index=rounds[-1]['survey']['indexed'] if rounds else {},
                 scope='Completed rounds by initial snapshot date. Includes explicitly recorded, fully checked stream recoveries.' if retry_rounds else 'Completed survey-enabled background rounds by snapshot date. No uptime extrapolation. Stream-only signals excluded.')
