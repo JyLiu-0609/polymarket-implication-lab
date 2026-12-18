@@ -50,5 +50,8 @@
   "discovery_storage_limit_bytes": 1073741824,
   "baseline_review_limit": 100,
   "model_max_input_chars": 30000,
-  "codex_timeout_seconds": 120
+  "codex_timeout_seconds": 120,
+  "revisit_limit": 12,
+  "revisit_seconds": 600,
+  "control_quote_limit": 2
 }

@@ -1,0 +1,53 @@
+{
+  "label": "Two frozen public rule versions, same movie and All Critics score. No executable quotes.",
+  "markets": [
+    {
+      "id": "7513151",
+      "question": "Will \"Artificial\" score at least 94 on the Rotten Tomatoes Tomatometer?",
+      "description": "This market will resolve to \"Yes\" if the displayed Rotten Tomatoes \"All Critics\" Tomatometer score for Artificial is at least equal to the specified number at 10:00 AM ET on January 11, 2027. Otherwise, this market will resolve to \"No\".\n\nIf, for any reason, the resolution data is unavailable at this market's specified end time, the resolution source will be checked until the relevant data is available. This market will resolve to \"No\" if no data is available by January 15, 2027, 11:59 PM ET.",
+      "resolutionSource": "",
+      "endDate": "2027-01-11T15:00:00Z",
+      "startDate": "2026-12-01T19:35:35Z",
+      "createdAt": "2026-12-01T19:34:36.327076Z",
+      "conditionId": "0x010e8ba873af78fdb35295c2ff94649536000000000000000000000000000000",
+      "clobTokenIds": "[\"478012591686506529997335927787847778119429616724676056700908179975831552000\", \"478012591686506529997335927787847778119429616724676056700908179975831552001\"]",
+      "positionIds": [
+        "478012591686506529997335927787847778119429616724676056700908179975831552000",
+        "478012591686506529997335927787847778119429616724676056700908179975831552001"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x010e8ba873af78fdb35295c2ff94649536000000000000000000000000000000",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-18T05:34:26.119903+00:00"
+    },
+    {
+      "id": "7513145",
+      "question": "Will \"Artificial\" score at least 82 on the Rotten Tomatoes Tomatometer?",
+      "description": "This market will resolve to \"Yes\" if the displayed Rotten Tomatoes \"All Critics\" Tomatometer score for Artificial is at least equal to the specified number at 10:00 AM ET on January 11, 2027. Otherwise, this market will resolve to \"No\".\n\nIf, for any reason, the resolution data is unavailable at this market's specified end time, the resolution source will be checked until the relevant data is available. This market will resolve to \"No\" if no data is available by January 15, 2027, 11:59 PM ET.",
+      "resolutionSource": "",
+      "endDate": "2027-01-11T15:00:00Z",
+      "startDate": "2026-12-01T19:35:35Z",
+      "createdAt": "2026-12-01T19:34:32.948057Z",
+      "conditionId": "0x010c97b1c27d588e94b48c4854bdd0d20b000000000000000000000000000000",
+      "clobTokenIds": "[\"474561969451681367782435660198086860548733096904472311184205923753794732032\", \"474561969451681367782435660198086860548733096904472311184205923753794732033\"]",
+      "positionIds": [
+        "474561969451681367782435660198086860548733096904472311184205923753794732032",
+        "474561969451681367782435660198086860548733096904472311184205923753794732033"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x010c97b1c27d588e94b48c4854bdd0d20b000000000000000000000000000000",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-18T01:55:30.101760+00:00"
+    }
+  ]
+}

@@ -62,10 +62,13 @@ async function api(path, opts) {
   return x;
 }
 async function refresh() {
-  if (refreshing) return;
+  if (refreshing || $('#sheet').open) return;
+  const requestedMode=mode;
   refreshing = true;
   try {
-    const next = await api("/api/state?mode=" + mode);
+    const requested=requestedMode;
+    const next = await api("/api/state?mode=" + requested);
+    if(requested!==mode)return;
     const changed = state?.run?.id !== next.run?.id;
     if (state?.forward?.cohort_id !== next.forward?.cohort_id) {
       pairSelected = null;
@@ -75,7 +78,7 @@ async function refresh() {
       state &&
       !changed &&
       JSON.stringify([
-        state.progress,
+        state.scout, state.progress,
         state.forward,
         state.deployment,
         state.trades,
@@ -85,7 +88,7 @@ async function refresh() {
         state.discovery_live,
       ]) ===
         JSON.stringify([
-          next.progress,
+          next.scout, next.progress,
           next.forward,
           next.deployment,
           next.trades,
@@ -106,9 +109,13 @@ async function refresh() {
       if (best) await choose(best.id);
     }
   } catch (e) {
+    const status=$('#decision .status');
+    if(status) status.innerHTML='<i class="warn"></i>连接中断 · 保留上次结果';
+    if(state?.scout)state.scout.stage='disconnected';
     toast("连接错误：" + e.message);
   } finally {
     refreshing = false;
+    if (!state && mode !== requestedMode) refresh();
   }
 }
 function rows() {
@@ -144,6 +151,172 @@ function rows() {
         n(b.curve?.best?.net_floor) - n(a.curve?.best?.net_floor),
     );
 }
+let listFilter = 'all', listLimit = 6;
+const icon = (d) => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="'+d+'"/></svg>';
+const right = icon('M9 6l6 6-6 6');
+const glyphs = ['M5 3v18M3 5h4M3 19h4M10 12h11M15.5 6.5v11', 'M8 12a4 4 0 0 0 7 3l5-5a4 4 0 0 0-6-6l-3 3M16 12a4 4 0 0 0-7-3l-5 5a4 4 0 0 0 6 6l3-3', 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2', 'M4 18V6m0 12h16M8 13l4-4 3 3 6-7'];
+const number = x => x == null ? '—' : Number(x).toLocaleString('en-US');
+const stamp = x => x ? new Date(x).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}) : '尚未采样';
+
+function heroArt() {
+  // Project an inclined, rippled ring as a fine mesh of coloured contours.
+  const paths=[];
+  for(let j=0;j<82;j++) {
+    const u=j/81, points=[];
+    for(let i=0;i<181;i++) {
+      const t=i*Math.PI/90, w=t*3+u*3.4, r=86+u*47+17*Math.cos(w);
+      const x=r*Math.cos(t), y=r*Math.sin(t)*.85+28*Math.sin(w+.5);
+      points.push((x*.94+y*.34).toFixed(1)+','+(y*.94-x*.34).toFixed(1));
+    }
+    paths.push('<path d="M'+points.join('L')+'Z"/>');
+  }
+  return '<svg aria-hidden="true" class="orbit" viewBox="-245 -165 490 330"><defs>'+
+    '<linearGradient id="iris" x1="0%" x2="80%" y1="20%" y2="80%"><stop stop-color="#8ce6ff"/><stop offset=".31" stop-color="#187cff"/><stop offset=".68" stop-color="#4852f9"/><stop offset="1" stop-color="#c7abff"/></linearGradient>'+
+    '<radialGradient id="pearl" cx="32%" cy="20%" r="82%"><stop stop-color="#fff"/><stop offset=".28" stop-color="#d9f4ff"/><stop offset=".62" stop-color="#76adff"/><stop offset=".92" stop-color="#4557ef"/><stop offset="1" stop-color="#a68bff"/></radialGradient>'+
+    '<radialGradient id="fog"><stop stop-color="#849cff" stop-opacity=".34"/><stop offset="1" stop-color="#b4d6ff" stop-opacity="0"/></radialGradient></defs>'+
+    '<circle r="166" fill="url(#fog)"/><g transform="rotate(-25)" stroke="#90b6ed" stroke-width=".65" fill="none"><ellipse rx="220" ry="79" opacity=".65"/><ellipse rx="184" ry="152" opacity=".36"/></g>'+
+    '<g class="mesh" stroke="url(#iris)" stroke-width=".92" opacity=".86" fill="none">'+paths.join('')+'</g>'+
+    '<circle r="40" fill="url(#pearl)"/><g fill="url(#pearl)"><circle cx="-193" cy="64" r="10"/><circle cx="159" cy="-119" r="6"/><circle cx="144" cy="94" r="4"/></g></svg>';
+}
+const art=heroArt();
+function checks() {
+  return (state.run?.candidates||[]).filter(c=>c.a!==c.b && c.review.status==='proven' && c.status!=='deferred_by_book_budget' && !c.quote_error?.startsWith('metadata_revalidation:'))
+    .sort((a,b)=>Boolean(b.curve)-Boolean(a.curve)||n(b.curve?.best?.net_floor)-n(a.curve?.best?.net_floor)||n(b.first_quote)-n(a.first_quote));
+}
+function home() {
+  const r=state.run, demo=mode==='demo', worker=state.scout||{}, active=worker.enabled,
+    results=checks(), positive=results.filter(c=>c.status==='positive_conditional_quote'),
+    valid=results.filter(c=>c.curve), catalog=r?.discovery?.catalog,
+    blocked=results.length-valid.length, funded=state.trades?.filter(t=>r?.trades_this_run?.includes(t.id)).length,
+    first=r?.coverage?.first_quotes, repeat=r?.coverage?.repeat_quotes;
+  const busy=state.progress?.running, issue=worker.error||r?.catalog_errors?.[0]||
+    (r?.book_errors && results.length && results.every(c=>!c.constraint_ids) && Object.values(r.book_errors)[0]),
+    label=demo?'合成示例':state.deployment?.read_only?'只读记录':state.emergency_stop?'紧急停止':issue?'数据连接异常':worker.pausing?'正在暂停':active?(busy?'扫描新市场':worker.stage==='stream'?'跟踪盘口':'持续扫描中'):busy?'单次扫描中':'持续扫描已暂停';
+  const headline=demo?'体验一次模拟套利':!r?'寻找市场里的价差':positive.length?'发现 '+positive.length+' 对正收益报价':!valid.length?'有效报价不足':'暂未发现套利机会';
+  let summary=!r?'扫描 Polymarket，寻找买入成本低于最低支付的合约组合。':
+    !results.length?'这轮没有可取价的跨市场组合。':
+    '检查了 '+results.length+' 对组合，'+(valid.length?valid.length+' 对能计算成本':'暂时都无法可靠估价')+
+    (valid.length && blocked?'，另 '+blocked+' 对数据或下单条件不足':'')+'。';
+  if(r?.coverage?.quoted_groups && !demo) summary='检查了 '+r.coverage.quoted_groups+' 个事件组的 '+results.length+' 对组合，其中 '+valid.length+' 对能计算成本。';
+  if(!demo && !positive.length && !valid.length && results.length) summary=results.length+' 对组合未通过报价或订单检查，暂时无法判断收益。';
+  if(positive.length) summary='报价来自保存的快照，仍需核对下单限制和实际成交。';
+  if(funded) summary+='本轮有模拟记录，可在持仓查看。';
+  if(demo) summary='从一对比特币合约开始，看看价差、费用和只成交一边的风险。';
+  const action = demo?'<button class="primary" id="tryExample">查看示例 '+right+'</button>':state.deployment?.read_only?'':
+    '<button class="primary" id="watch" '+(worker.pausing?'disabled':'')+'>'+icon(active?'M8 5v14M16 5v14':'M7 4l12 8-12 8Z')+(active?'暂停扫描':'开始持续扫描')+'</button>'+
+    (active?'<button class="link" id="activity">运行详情 '+right+'</button>':'<button class="link" id="scan" '+(busy?'disabled':'')+'>扫描一次 '+right+'</button>');
+  $('#decision').innerHTML=`<div class="hero">${art}<div class="copy">
+    <div class="status"><i class="${issue?'warn':active||busy?'on':''}"></i>${label}<span></span>仅模拟交易</div>
+    <h2>${headline}</h2><p>${summary}</p><div class="actions">${action}</div></div></div>`;
+  const metrics=demo?[['示例合约',r?.catalog_count],['跨市场组合',results.length],['可计算成本',valid.length],['正收益报价',positive.length]]:
+    [['新增合约',catalog?.new_market_ids],['首次取价',first],['再次跟踪',repeat],['可计算成本',valid.length]];
+  $('#metrics').innerHTML=metrics.map(([title,count],i)=>`<div><small>${icon(glyphs[i])}${title}</small><strong>${number(count)}</strong></div>`).join('');
+  if($('#watch')) $('#watch').onclick=()=>watch(!active);
+  if($('#scan')) $('#scan').onclick=scanOnce;
+  if($('#activity')) $('#activity').onclick=activity;
+  if($('#tryExample')) $('#tryExample').onclick=()=>openCase(results[0]);
+  $('#workspace').innerHTML=`<div class="sectionhead"><div><h2>组合检查</h2><small>${demo?'固定演示':esc(stamp(r?.finished_at))+' · 最近一轮'}</small></div>
+    <div class="filters" id="pick"></div></div><div id="picks"></div>`;
+  if(worker.stream?.state && !['completed','no_eligible_pairs','paused','stopped'].includes(worker.stream.state) && !demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">上一轮盘口跟踪受阻，以下仅展示快照。'+esc(worker.stream.state)+'</p>');
+  if(worker.stream?.positive_pairs && !demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">上次跟踪有 '+number(worker.stream.positive_pairs)+' 对出现过正价差，仅作观察，尚未核对成交。</p>');
+  if(issue&&!demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="error">连接或扫描受阻，保留上次结果。'+esc(issue)+'</p>');
+  renderList();
+}
+function describe(c){
+  const a=c.question_a,b=c.question_b, asset=a.match(/Bitcoin|Ethereum|Solana|XRP/i)?.[0]?.toLowerCase();
+  const info={bitcoin:['₿','比特币','BTC'],ethereum:['♦','以太坊','ETH'],solana:['≋','Solana','SOL'],xrp:['X','瑞波币','XRP']}[asset];
+  const price=x=>x.match(/\$[0-9,.]+/)?.[0];
+  const family=c.review.measurement?.family||'';
+  if(family.startsWith('Tomatometer:')){
+    const m=c.review.measurement;
+    return ['other','★',family.split(':').slice(2).join(':')+' · 影评人评分','低于 '+m.threshold_a+' 分  +  至少 '+m.threshold_b+' 分'];
+  }
+  if(info&&price(a)&&price(b)&&family.includes('_low_'))
+    return [asset,info[0],info[1]+' · 12 月最低价','高于 '+price(a)+'  +  不高于 '+price(b)];
+  if(info&&price(a)&&price(b)&&family.includes('_close_')){
+    const day=family.split('_close_')[1].slice(5,10).replace('-',' 月 ');
+    return [asset,info[0],info[1]+' · '+day+' 日美东午间收盘','不高于 '+price(a)+'  +  高于 '+price(b)];
+  }
+  if(info&&price(a)&&price(b)&&a.includes('reach')&&b.includes('reach')) {
+    const window=a.includes('in December')?'12 月':a.includes('2026')?'2026 年底前':'';
+    return [asset,info[0],info[1]+' · '+window+'触价','未触及 '+price(a)+'  +  触及 '+price(b)];
+  }
+  if(c.review.measurement?.family==='BLS_CPI_2026')return ['cpi','%','美国通胀 · 2026 年','不超过 '+a.match(/[\d.]+%/)[0]+'  +  超过 '+b.match(/[\d.]+%/)[0]];
+  if(c.review.measurement?.family==='GTA_VI_Windows_release') return ['release','VI','GTA VI · 电脑版发行','3 月底前未发行  +  6 月底前发行'];
+  return ['other','↗',a,b];
+}
+function renderList(){
+  const all=checks(), rows=all.filter(c=>listFilter==='all'||(listFilter==='new'?c.first_quote===true:listFilter==='repeat'?c.first_quote===false:!!c.curve));
+  $('#pick').innerHTML=[['all','全部'],['new','首次'],['repeat','跟踪'],['priced','有报价']].map(([key,title])=>
+    '<button data-pick="'+key+'" class="'+(key===listFilter?'active':'')+'">'+title+'</button>').join('');
+  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{listFilter=b.dataset.pick;listLimit=6;renderList()});
+  const html=rows.slice(0,listLimit).map((c,i)=>{
+    const [type,symbol,title,legs]=describe(c), q=c.curve?.best, why=c.quote_error||'',
+      reason=q?n(q.net_floor)>0?'正收益快照':'成本过高':why==='stale_book'?'报价过旧':why==='asynchronous_books'?'报价不同步':reasonText(why)[0];
+    return `<button class="pick" data-case="${i}"><span class="coin ${type}">${symbol}</span>
+      <span class="pair"><b>${esc(title)}</b><small>${esc(legs)}</small></span>
+      <span class="source">${c.first_quote==null?'':c.first_quote?'首次取价':'再次跟踪'}</span>
+      <span class="outcome ${q?n(q.net_floor)>0?'positive':'negative':''}">${q?money(q.net_floor):''}<small>${esc(reason)}</small></span>${right}</button>`;
+  }).join('');
+  $('#picks').innerHTML=(html?'<div class="picks">'+html+'</div>':emptyPanel(all.length?'这个分类暂无组合':'等待跨市场报价',all.length?'试试其他分类。':'有结果后会在这里列出每一对的成本与原因。'))+
+    (rows.length>listLimit?'<button class="more">显示更多 · 还有 '+(rows.length-listLimit)+' 对</button>':'');
+  document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>openCase(rows[+b.dataset.case]));
+  if($('.more')) $('.more').onclick=()=>{listLimit+=10;renderList()};
+}
+function sheet(html){
+  $('#sheetBody').innerHTML=html;
+  if(!$('#sheet').open) $('#sheet').showModal();
+  $('#sheet').scrollTop=0;
+}
+async function openCase(c){
+  if(!c)return;
+  const run=state.run.id, context=mode;
+  try{
+    const evidence=await api('/api/detail?mode='+mode+'&run='+encodeURIComponent(run)+'&id='+encodeURIComponent(c.id));
+    if(run!==state?.run?.id||context!==mode)return;
+    detail=evidence;
+    const q=c.curve?.best, why=reasonText(c.quote_error);
+    const text=q?`买入 ${esc(q.quantity)} 组，含费成本 ${money(q.spend)}，最低支付 ${money(q.conditional_payout_floor)}。预留 ${money(q.buffer)} 后，净下界为 ${money(q.net_floor)}。${n(q.quantity)>n(state.run.config.max_unhedged_shares)?'该规模超过单腿敞口上限。':''}`:esc(why[1]);
+    sheet('<small>'+(mode==='demo'?'合成演示':'报价快照 · '+esc(stamp(state.run.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p><div id="detail"></div>');
+    renderDetail();
+  }catch(e){toast('请刷新后查看这条记录。')}
+}
+async function activity(){
+  const w=state.scout||{}, s=w.stream;
+  sheet(`<h2>运行详情</h2><p>扫描在本机运行，关闭网页后仍会继续。电脑休眠或关机会中断采集。</p>
+  <div id="day">正在读取过去 24 小时的记录…</div>
+  <dl class="fact-list"><div><dt>最近完成</dt><dd>${esc(stamp(state.run?.finished_at))}</dd></div>
+  <div><dt>本次启动后完成</dt><dd>${number(w.rounds)} 轮</dd></div>
+  <div><dt>本次启动后首次取价的事件组</dt><dd>${number(w.totals?.first_groups)}</dd></div>
+  <div><dt>本次启动后首次取价</dt><dd>${number(w.totals?.first)} 对</dd></div>
+  <div><dt>本次启动后重复跟踪</dt><dd>${number(w.totals?.repeat)} 对次</dd></div>
+  <div><dt>累计见过的合约</dt><dd>${number(state.run?.discovery?.catalog?.unique_market_ids_seen)}</dd></div>
+  <div><dt>最近一轮跟踪时长（连接有效）</dt><dd>${s?.covered_seconds==null?'—':s.covered_seconds+' 秒'}</dd></div>
+  <div><dt>上次跟踪中能计算成本</dt><dd>${number(s?.valid_pairs)} 对</dd></div></dl>
+  <p>同一事件里的不同门槛会形成多对组合。事件组按公开事件 ID 统计，组与组之间也可能有关联。</p>
+  <p>同一对合约互换方向或更新规则都不会重复计入首次取价。跟踪阶段只观察，每轮扫描快照通过成本与风险检查后才会模拟下单。后台不调用付费模型。</p>`);
+  const target=$('#day');
+  try{
+    const d=await api('/api/discovery/day?mode=live');
+    target.innerHTML=`<h3>过去 24 小时 · ${number(d.rounds)} 轮已完成</h3>
+      <p>新覆盖 ${number(d.first_groups)} 个事件组，首次取价 ${number(d.first)} 对，重复 ${number(d.repeat)} 次。快照中有 ${number(d.valid)} 次能计算成本，${number(d.positive)} 次为正。</p>
+      <p>有效盘口跟踪 ${number(Math.round(d.covered_seconds))} 秒。跟踪中有 ${number(d.stream_positive)} 对次出现正价差。</p>
+      ${d.rounds?`<details><summary>最近几轮的首次与重复取价</summary>
+      <div class="tablewrap"><table><thead><tr><th>扫描时间</th><th>首次</th><th>重复</th><th>可定价</th></tr></thead><tbody>
+      ${d.recent.map(r=>`<tr><td>${esc(stamp(r.at))}</td><td>${number(r.first)}</td><td>${number(r.repeat)}</td><td>${number(r.valid)}</td></tr>`).join('')}
+      </tbody></table></div></details>`:''}`;
+  }catch(e){target.textContent='跨轮统计暂不可用。'}
+
+}
+async function watch(enabled){
+  $('#watch').disabled=true;
+  try{
+    await api('/api/watch',{method:'POST',headers:{'Content-Type':'application/json','X-Lab-Action':'1'},body:JSON.stringify({enabled})});
+    toast(enabled?'已启动本机持续扫描':'已请求暂停，本轮处理完后停止');
+    await refresh();
+  }catch(e){toast(e.message);if($('#watch')) $('#watch').disabled=false}
+}
+
 function render() {
   if (!state) return;
   const opened = new Set(
@@ -159,114 +332,24 @@ function render() {
         end: document.activeElement.selectionEnd,
       }
     : null;
-  const r = state.run,
-    f = tab === "discovery" ? null : state.forward;
+  const r = state.run, f=state.forward;
   $("#demoMode").classList.toggle("active", mode === "demo");
   $("#liveMode").classList.toggle("active", mode === "live");
-  $("#notice").className = "notice" + (mode === "live" ? " live" : "");
-  $("#notice").textContent =
-    mode === "demo"
-      ? "演示模式：行情与成交均为合成数据，用来解释流程；演示盈利不是实际研究成果。"
-      : "真实公开行情，仅模拟交易。所有结论都受规则、新鲜度、交易成本与实际成交条件约束。";
-  const status =
-    tab === "discovery"
-      ? {
-          label: state.progress?.running ? "市场扫描中" : "广域发现 · 保存结果",
-          tone: state.progress?.running ? "positive" : "muted",
-        }
-      : runningStatus(f);
-  $("#connection").innerHTML =
-    `<span class="statusline ${status.tone}"><i class="dot"></i>${esc(mode === "demo" ? "固定演示" : status.label)}</span><span>${mode === "demo" ? "合成快照" : studyEnded(f) ? "历史记录 · 观察窗口已结束" : state.deployment?.location === "cloud" ? "云端服务" : "本机运行 · 关机 / 休眠会暂停"}</span><span>${tab === "discovery" ? "最近扫描结束" : "最新采样"} ${esc(fmt(tab === "discovery" ? r?.finished_at : f?.latest_sample_at || r?.latest_valid_pair_at))}</span>${state.deployment?.error ? `<span class="negative">云端状态：${esc(state.deployment.collector_state === "storage_limit" ? "已达存储上限，采集暂停" : "采集器恢复中")}</span>` : ""}`;
-  $("#scan").hidden = !!state.deployment?.read_only;
-  $("#scan").disabled = !!state.progress?.running;
-  $("#scan").textContent = state.progress?.running
-    ? "市场扫描中…"
-    : "扫描更多市场";
-  const source = portfolioSource(),
-    conservative = source.trades.filter((t) => t.scenario === "conservative");
-  const realized = conservative.reduce((a, t) => a + n(t.realized_pnl), 0);
-  const d = state.discovery_live || r?.discovery,
-    dc = d?.catalog;
-  const stats =
-    tab === "discovery" && mode === "live" && d
-      ? [
-          [
-            "累计去重合约",
-            dc.unique_market_ids_seen,
-            `本轮新增 ${dc.new_market_ids} · 保留 ${dc.retained_markets} 份完整规则`,
-          ],
-          [
-            "跨市场候选队列",
-            d.cross_market_queue_counts.reduce((s, x) => s + x.count, 0),
-            `${d.retrieval_groups} 个检索事件组，非独立盈利样本`,
-          ],
-          [
-            "本轮首次审核关系",
-            r.coverage.new_semantic_pairs_selected,
-            `本轮审核 ${r.coverage.semantic_pairs_reviewed} 对跨市场关系`,
-          ],
-          [
-            "正收益报价",
-            r.positive_snapshot_quotes,
-            "仍需通过双腿成交和一致结算；不代表已盈利",
-          ],
-        ]
-      : mode === "live" && f
-        ? [
-            [
-              "监测关系",
-              `${f.pairs} 对`,
-              `${f.market_count} 份合约 · ${f.independent_event_families} 类事件，关系相互依赖`,
-            ],
-            [
-              "通过报价检查",
-              `${f.valid_observations} 次`,
-              `累计 ${f.ticks * f.pairs} 次关系检查，重复样本单独计数`,
-            ],
-            [
-              "正收益报价",
-              `${f.positive_observations} 次`,
-              "已扣费用与缓冲，仍需验证双腿成交",
-            ],
-            [
-              "已实现模拟收益",
-              money(realized),
-              "保守情景 · 等待结算的支付额另列",
-            ],
-          ]
-        : [
-            [
-              "目录合约",
-              r?.catalog_count ?? "—",
-              mode === "demo" ? "历史规则案例 + 合成合约" : "最近一次单次扫描",
-            ],
-            ["通过报价检查", r?.valid_quotes ?? 0, "完整深度、费用和时间检查"],
-            [
-              "正收益报价",
-              r?.positive_snapshot_quotes ?? 0,
-              mode === "demo"
-                ? "合成机会，仅用于教学"
-                : "保存的扫描结果，不是当前报价",
-            ],
-            [
-              "已实现模拟收益",
-              money(realized),
-              mode === "demo"
-                ? "合成结算 · 保守情景"
-                : "历史扫描账户，与持续研究分开",
-            ],
-          ];
-  $("#metrics").innerHTML = stats
-    .map(
-      (m) =>
-        `<div class="metric"><label>${esc(m[0])}</label><strong>${esc(m[1])}</strong><small>${esc(m[2])}</small></div>`,
-    )
-    .join("");
-  renderDecision(f);
-  document
-    .querySelectorAll("nav button")
-    .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  if (tab === "discovery") renderDiscovery();
+  const demo=mode==='demo', landing=tab==='discovery', study=['overview','relations'].includes(tab);
+  $('#notice').hidden=!demo;
+  $('#notice').textContent=demo?'演示模式 · 全部行情与成交均为合成示例':'';
+  $('#metrics').hidden=!landing;
+  $('#tools').hidden=landing||tab==='portfolio';
+  document.querySelectorAll('[data-tab]').forEach(b=>{
+    const current=b.closest('nav')&& !landing && tab!=='portfolio'?'research':tab;
+    b.classList.toggle('active',b.dataset.tab===current);
+  });
+  if(!landing){
+    $('#decision').innerHTML='<h2 class="page-title">'+(tab==='portfolio'?'模拟持仓':'研究')+'</h2>';
+    if(study)renderDecision(f);
+  }
+  if(landing)home();
+  else if(tab==='queue')renderDiscovery();
   else if (tab === "overview") renderOverview();
   else if (tab === "relations") renderRelations();
   else if (tab === "portfolio") renderPortfolio();
@@ -274,7 +357,7 @@ function render() {
     if (!r) {
       $("#workspace").innerHTML = emptyPanel(
         "还没有单次扫描档案",
-        "持续研究正在另一条独立流程中进行；点击“监测中的关系”查看它的结果。",
+        "在发现页开始扫描，或切换至演示。",
       );
       return;
     }
@@ -322,7 +405,7 @@ function renderCandidates() {
   const rs = rows(),
     reject = archiveTab === "rejected";
   $("#workspace").innerHTML =
-    `<div class="sectionhead"><h2>${reject ? "拒绝与待核实 / 保留误杀线索" : "机会账本 / 每一个数字都有来源"}</h2><div class="filters"><input id="search" aria-label="筛选候选" placeholder="搜索合约或状态" value="${esc(filter)}"><small>${rs.length} RECORDS</small></div></div><div class="panel tablewrap"><table><thead><tr><th>RELATION / NO(A) + YES(B)</th><th>状态</th><th>每腿份数</th><th>资金＋缓冲</th><th>条件净收益</th></tr></thead><tbody>${
+    `<div class="sectionhead"><h2>${reject ? "拒绝与待核实" : "最近一轮"}</h2><div class="filters"><input id="search" aria-label="筛选候选" placeholder="搜索合约或状态" value="${esc(filter)}"><small>${rs.length} RECORDS</small></div></div><div class="panel tablewrap"><table><thead><tr><th>RELATION / NO(A) + YES(B)</th><th>状态</th><th>每腿份数</th><th>资金＋缓冲</th><th>条件净收益</th></tr></thead><tbody>${
       rs
         .slice(0, 150)
         .map(
@@ -349,7 +432,10 @@ function renderCandidates() {
 }
 async function choose(id) {
   try {
-    detail = await api(`/api/detail?mode=${mode}&id=${encodeURIComponent(id)}`);
+    const run=state?.run?.id, archive=archiveTab;
+    const data = await api(`/api/detail?mode=${mode}&id=${encodeURIComponent(id)}`);
+    if(tab!=='research'||archive!==archiveTab||state?.run?.id!==run)return;
+    detail=data;
     selected = id;
     render();
   } catch (e) {
@@ -365,7 +451,7 @@ function chart(rows) {
     ymax = Math.max(0.1, ...pts.map((p) => p[1]));
   const x = (v) => 40 + (v / xmax) * 410,
     y = (v) => 125 - ((v - ymin) / (ymax - ymin)) * 105;
-  return `<svg class="chart" viewBox="0 0 470 160" role="img" aria-label="不同份数下的条件净收益，横轴份数，纵轴美元"><line x1="40" y1="${y(0)}" x2="450" y2="${y(0)}" stroke="#314b60" stroke-dasharray="4 3"/><line x1="40" y1="15" x2="40" y2="125" stroke="#253a4d"/><polyline fill="none" stroke="#83f4c8" stroke-width="2.5" points="${pts.map((p) => x(p[0]) + "," + y(p[1])).join(" ")}"/>${pts.map((p) => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3" fill="#83f4c8"><title>${p[0]} shares / $${p[1].toFixed(4)}</title></circle>`).join("")}<text x="0" y="20" font-size="9" fill="#7895af">$${ymax.toFixed(2)}</text><text x="0" y="127" font-size="9" fill="#7895af">$${ymin.toFixed(2)}</text><text x="40" y="145" font-size="9" fill="#7895af">0 shares</text><text x="400" y="145" font-size="9" fill="#7895af">${xmax} shares</text></svg>`;
+  return `<svg class="chart" viewBox="0 0 470 160" role="img" aria-label="不同份数下的条件净收益，横轴份数，纵轴美元"><line x1="40" y1="${y(0)}" x2="450" y2="${y(0)}" stroke="#b0bbc9" stroke-dasharray="4 3"/><line x1="40" y1="15" x2="40" y2="125" stroke="#b7c4d5"/><polyline fill="none" stroke="#007aff" stroke-width="2.5" points="${pts.map((p) => x(p[0]) + "," + y(p[1])).join(" ")}"/>${pts.map((p) => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3" fill="#007aff"><title>${p[0]} shares / $${p[1].toFixed(4)}</title></circle>`).join("")}<text x="0" y="20" font-size="9" fill="#7895af">$${ymax.toFixed(2)}</text><text x="0" y="127" font-size="9" fill="#7895af">$${ymin.toFixed(2)}</text><text x="40" y="145" font-size="9" fill="#7895af">0 shares</text><text x="400" y="145" font-size="9" fill="#7895af">${xmax} shares</text></svg>`;
 }
 function renderDetail() {
   const target = $("#detail");
@@ -389,7 +475,7 @@ function renderDetail() {
     $("#calculate").onclick = async () => {
       try {
         const x = await api(
-          `/api/quote?mode=${mode}&id=${c.id}&quantity=${encodeURIComponent($("#quantity").value)}`,
+          `/api/quote?mode=${mode}&run=${encodeURIComponent(state.run.id)}&id=${c.id}&quantity=${encodeURIComponent($("#quantity").value)}`,
         );
         $("#calcresult").textContent =
           `${$("#quantity").value}份 / 资金 ${money(x.quote.capital)} / 条件净收益 ${money(x.quote.net_floor)} · ${fmt(x.sampled_at)} 固定快照`;
@@ -401,9 +487,9 @@ function renderDetail() {
 function renderTimeline() {
   const r = state.run;
   $("#workspace").innerHTML =
-    `<div class="sectionhead"><h2>完整记录 / 从发现到结果</h2><small>${esc(r.id)}</small></div><div class="researchnote">本轮实际运行 ${esc(r.duration_seconds)} 秒 · ${r.catalog_count} 份目录合约 · ${r.quote_attempts} 组盘口校验。${mode === "demo" ? "演示使用固定逻辑时钟；墙上时间只记录程序运行。" : "这是短时前瞻采样，没有历史订单簿回测或长期绩效推断。"}</div><div class="panel">${state.timeline.map((e) => `<div class="timeline-item"><span class="mono">${esc(new Date(e.at * 1000).toLocaleTimeString("zh-CN", { hour12: false }))}</span><b>${esc(e.stage)}</b><details><summary>查看此步骤证据</summary><pre>${esc(JSON.stringify(e.body, null, 2))}</pre></details></div>`).join("")}</div><details><summary>执行错误 / 保留所有阻塞原因</summary><pre class="rule">${esc(JSON.stringify(r.execution_errors, null, 2))}</pre></details>`;
+    `<div class="sectionhead"><h2>本轮执行记录</h2><small>${esc(r.id)}</small></div><div class="researchnote">本轮实际运行 ${esc(r.duration_seconds)} 秒 · ${r.catalog_count} 份目录合约 · ${r.quote_attempts} 组盘口校验。${mode === "demo" ? "演示使用固定逻辑时钟；墙上时间只记录程序运行。" : "这是短时前瞻采样，没有历史订单簿回测或长期绩效推断。"}</div><div class="panel">${state.timeline.map((e) => `<div class="timeline-item"><span class="mono">${esc(new Date(e.at * 1000).toLocaleTimeString("zh-CN", { hour12: false }))}</span><b>${esc(e.stage)}</b><details><summary>查看此步骤证据</summary><pre>${esc(JSON.stringify(e.body, null, 2))}</pre></details></div>`).join("")}</div><details><summary>执行错误 / 保留所有阻塞原因</summary><pre class="rule">${esc(JSON.stringify(r.execution_errors, null, 2))}</pre></details>`;
 }
-document.querySelectorAll("nav button").forEach(
+document.querySelectorAll("[data-tab]").forEach(
   (b) =>
     (b.onclick = () => {
       tab = b.dataset.tab;
@@ -412,7 +498,10 @@ document.querySelectorAll("nav button").forEach(
       if (tab === "research" && rows().length) choose(rows()[0].id);
     }),
 );
+$("#closeSheet").onclick = () => $("#sheet").close();
+$("#sheet").onclose = () => { $("#sheetBody").replaceChildren(); if(tab==='discovery')detail=null;refresh(); };
 $("#demoMode").onclick = () => {
+  listFilter="all";
   mode = "demo";
   state = null;
   selected = null;
@@ -420,13 +509,14 @@ $("#demoMode").onclick = () => {
   refresh();
 };
 $("#liveMode").onclick = () => {
+  listFilter="all";
   mode = "live";
   state = null;
   selected = null;
   detail = null;
   refresh();
 };
-$("#scan").onclick = async () => {
+async function scanOnce() {
   try {
     await api("/api/scan", {
       method: "POST",
@@ -446,7 +536,7 @@ $("#scan").onclick = async () => {
 $("#export").onclick = async () => {
   try {
     const x = await api(
-      mode === "live" && state.forward && tab !== "research"
+      mode === "live" && state.forward && ["overview","relations"].includes(tab)
         ? "/api/forward"
         : "/api/export?mode=" + mode,
     );
@@ -462,7 +552,7 @@ $("#export").onclick = async () => {
     toast(e.message);
   }
 };
-refresh();
+window.addEventListener("DOMContentLoaded",refresh);
 setInterval(refresh, 5000);
 
 function duration(seconds) {
@@ -481,7 +571,7 @@ function studyEnded(f) {
   );
 }
 function runningStatus(f) {
-  if (!f) return { label: "尚未启动持续研究", tone: "muted" };
+  if (!f) return { label: "未启动研究", tone: "muted" };
   if (studyEnded(f)) return { label: "本期研究已结束", tone: "muted" };
   if (!f.status?.responsive)
     return { label: "采集已暂停或心跳中断", tone: "negative" };
@@ -543,7 +633,7 @@ function emptyPanel(title, text) {
   return `<div class="panel empty"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
 }
 function portfolioSource() {
-  return mode === "live" && state?.forward
+  return mode === "live" && state?.forward && !state?.run?.discovery
     ? {
         trades: state.forward.trades || [],
         accounts: state.forward.accounts || [],
@@ -565,12 +655,6 @@ function renderDecision(f) {
     title = "先看懂流程，再判断有没有收益。";
     text =
       "示例展示“发现关系 → 计算成本 → 两腿模拟成交”。其中一条腿可能只成交一部分，理论支付保证也会随之改变。";
-  } else if (tab === "discovery") {
-    title = state.run?.discovery
-      ? "先扩大机会发现，再验证能否成交。"
-      : "广域发现等待下一轮真实扫描。";
-    text =
-      "扫描跨轮继续翻页，保留去重合约与规则版本，让不同事件组轮流进入审核。旧的 15 对固定研究单列保存；相似候选、待审核关系和可执行正收益分别统计。";
   } else if (f) {
     if (studyEnded(f)) {
       title = "本期观察窗口已结束。";
@@ -612,7 +696,7 @@ function renderDiscovery() {
       "持续发现新的合约与关系",
       mode === "demo"
         ? "合成演示用于理解计算与执行。扫描与审核档案中可查看演示案例。"
-        : "点击“扫描更多市场”开始一轮有界扫描；下一轮将从保存的目录游标继续，而不是再次只看流动性最高的一千份。旧固定关系组的结果在左侧单列。",
+        : "请在发现页开始扫描。",
     );
     return;
   }
@@ -693,7 +777,7 @@ async function loadDiscoveryQueue() {
       `/api/discovery/queue?mode=${mode}&status=${encodeURIComponent(discoveryFilter)}&offset=${discoveryOffset}`,
     );
     if (
-      tab !== "discovery" ||
+      tab !== "queue" ||
       mode !== sourceMode ||
       discoveryFilter !== requestedFilter ||
       discoveryOffset !== requestedOffset ||
@@ -720,7 +804,7 @@ async function loadDiscoveryQueue() {
               `/api/discovery/detail?mode=${sourceMode}&key=${encodeURIComponent(button.dataset.queueKey)}`,
             );
             if (
-              tab !== "discovery" ||
+              tab !== "queue" ||
               mode !== sourceMode ||
               !$("#queueDetail")
             )
@@ -733,7 +817,7 @@ async function loadDiscoveryQueue() {
         }),
     );
   } catch (e) {
-    if (tab === "discovery") toast("候选队列：" + e.message);
+    if (tab === "queue") toast("候选队列：" + e.message);
   }
 }
 function renderOverview() {
@@ -830,25 +914,23 @@ function renderPortfolio() {
     ["lenient", "宽松情景", "允许使用可见深度的 100%"],
   ];
   $("#workspace").innerHTML =
-    `<div class="sectionhead"><h2>${source.forward ? "持续研究的模拟账户" : "单次扫描 / 演示模拟账户"}</h2><span class="pill">两个情景分别记账</span></div><div class="accountgrid">${scenarios
+    `<div class="sectionhead"><h2>${source.forward ? "持续研究的模拟账户" : "模拟账户"}</h2><span class="pill">两个情景分别记账</span></div><div class="accountgrid">${scenarios
       .map(([key, label, desc]) => {
         const a = source.accounts.find((a) => a.id.endsWith(key)),
           ts = trades.filter((t) => t.scenario === key),
           pending = ts.filter(
             (t) => !["settled_demo", "canceled_unfilled"].includes(t.status),
           );
-        return `<section class="panel account"><h3>${label}</h3><p class="muted smallcopy">${desc} · ${ts.length} 笔模拟记录</p><div class="numbers"><div><small>可用模拟资金</small><strong>${a ? money(a.available_cash) : source.forward && state.forward.paper_initial_capital ? money(state.forward.paper_initial_capital) : "尚未建账"}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(ts.reduce((a, t) => a + n(t.realized_pnl), 0))}</strong></div><div><small>未结算资金占用</small><strong>${money(pending.reduce((a, t) => a + n(t.cash_spent), 0))}</strong></div><div><small>未配对份额</small><strong>${pending.reduce((a, t) => a + n(t.unhedged_shares), 0)} 份</strong></div></div><p class="smallcopy muted">${!a ? "显示预设初始资金；尚未因成交创建账户。" : "待结算支付和估值不会记成已实现利润。"}</p></section>`;
+        return `<section class="panel account"><h3>${label}</h3><p class="muted smallcopy">${desc} · ${ts.length} 笔模拟记录</p><div class="numbers"><div><small>可用模拟资金</small><strong>${a ? money(a.available_cash) : source.forward && state.forward.paper_initial_capital ? money(state.forward.paper_initial_capital) : "暂无持仓"}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(ts.reduce((a, t) => a + n(t.realized_pnl), 0))}</strong></div><div><small>未结算资金占用</small><strong>${money(pending.reduce((a, t) => a + n(t.cash_spent), 0))}</strong></div><div><small>未配对份额</small><strong>${pending.reduce((a, t) => a + n(t.unhedged_shares), 0)} 份</strong></div></div><p class="smallcopy muted">${!a ? "显示预设初始资金；尚未因成交创建账户。" : "待结算支付和估值不会记成已实现利润。"}</p></section>`;
       })
       .join(
         "",
       )}</div><div class="callout">没有符合条件的正收益报价时，模拟器不会强行交易。部分成交后，两腿未配对的份额仍承担价格风险；两个情景的收益不能相加当成一个组合。</div>${trades.length ? `<div class="panel tablewrap"><table><thead><tr><th>成交情景</th><th>A / B 成交份额</th><th>买入成本</th><th>待结算最低支付</th><th>已实现</th><th>状态与证据</th></tr></thead><tbody>${trades.map((t) => `<tr><td>${t.scenario === "conservative" ? "保守" : "宽松"}</td><td>${esc(t.fills_a.filled)} / ${esc(t.fills_b.filled)}</td><td>${money(t.cash_spent)}</td><td>${money(t.conditional_pending_payout_floor)}</td><td>${money(t.realized_pnl)}</td><td><details><summary>${esc({ pending_resolution: "等待结算", unhedged_partial: "部分成交，存在敞口", canceled_unfilled: "未成交，已取消", settled_demo: "演示已结算" }[t.status] || t.status)}</summary><p>最近估值 ${money(t.mark_pnl)} · ${esc(fmt(t.mark_at))}</p><pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details></td></tr>`).join("")}</tbody></table></div>` : emptyPanel("还没有生成模拟成交", "这是正常的研究结果：先通过规则和可成交报价检查，才会尝试模拟交易。")}`;
 }
 function showExplanation() {
-  $("#workspace").innerHTML =
+  const explanation =
     `<section class="panel padded lesson"><span class="eyebrow">一分钟理解策略</span><h2>为什么是 NO(A) + YES(B)？</h2><p>假设 A 是“触及 15 万美元”，B 是“触及 10 万美元”。同一来源、符合包含关系的观察时间内，A 发生必然意味着 B 发生。</p><table><thead><tr><th>A 发生？</th><th>B 发生？</th><th>NO(A) + YES(B) 每对支付</th></tr></thead><tbody><tr><td>否</td><td>否</td><td>$1 + $0 = $1</td></tr><tr><td>否</td><td>是</td><td>$1 + $1 = $2</td></tr><tr><td>是</td><td>是</td><td>$0 + $1 = $1</td></tr></tbody></table><p class="callout">如果出现“A 是、B 否”，支付会是 $0。这就是为什么必须先严格证明包含关系，不能用“两个事件通常相关”代替。</p><p>理论上每对最低支付 $1，不代表一定盈利。买入总成本必须足够低，两腿必须都能按计划成交，还要满足费用、最小订单、数据时效和结算前提。</p><button id="backOverview" class="primary">回到研究总览</button></section>`;
-  $("#backOverview").onclick = () => {
-    tab = "overview";
-    render();
-  };
+  sheet(explanation);
+  $("#backOverview").onclick = () => $("#sheet").close();
 }
 $("#explain").onclick = showExplanation;

@@ -1,0 +1,101 @@
+{
+  "label": "Frozen public Gamma rules. No execution prices.",
+  "markets": [
+    {
+      "id": "7494935",
+      "question": "Will Solana dip to $10 in December?",
+      "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for SOL/USDT during the month specified in the title (from 00:00 AM ET on the first day to 11:59 PM ET on the last), has a final Low price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the SOL/USDT Low prices available at https://www.binance.com/en/trade/SOL_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance SOL/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "resolutionSource": "https://www.binance.com/en/trade/SOL_USDT",
+      "endDate": "2027-01-01T05:00:00Z",
+      "startDate": "2026-12-01T05:07:35Z",
+      "createdAt": "2026-12-01T05:07:26.098023Z",
+      "conditionId": "0x0193041ce2f37d83afe88cf1d876b2ba23000000000000000000000000000000",
+      "clobTokenIds": "[\"712067752870326740115441486172688940544852955797399586605914063997339959296\", \"712067752870326740115441486172688940544852955797399586605914063997339959297\"]",
+      "positionIds": [
+        "712067752870326740115441486172688940544852955797399586605914063997339959296",
+        "712067752870326740115441486172688940544852955797399586605914063997339959297"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x0193041ce2f37d83afe88cf1d876b2ba23000000000000000000000000000000",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:14:35.894258+00:00"
+    },
+    {
+      "id": "7494933",
+      "question": "Will Solana dip to $20 in December?",
+      "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for SOL/USDT during the month specified in the title (from 00:00 AM ET on the first day to 11:59 PM ET on the last), has a final Low price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the SOL/USDT Low prices available at https://www.binance.com/en/trade/SOL_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance SOL/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "resolutionSource": "https://www.binance.com/en/trade/SOL_USDT",
+      "endDate": "2027-01-01T05:00:00Z",
+      "startDate": "2026-12-01T05:07:35Z",
+      "createdAt": "2026-12-01T05:07:25.860098Z",
+      "conditionId": "0x010566ac5685f06cfa3149eb98fb75b5aa000000000000000000000000000000",
+      "clobTokenIds": "[\"461855708257314156656764499795019396789325541670863665775059066437941329920\", \"461855708257314156656764499795019396789325541670863665775059066437941329921\"]",
+      "positionIds": [
+        "461855708257314156656764499795019396789325541670863665775059066437941329920",
+        "461855708257314156656764499795019396789325541670863665775059066437941329921"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x010566ac5685f06cfa3149eb98fb75b5aa000000000000000000000000000000",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:14:25.187040+00:00"
+    },
+    {
+      "id": "7580390",
+      "question": "Will the price of Ethereum be above $1,100 on December 11?",
+      "description": "This market will resolve to \"Yes\" if the Binance 1 minute candle for ETH/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final \"Close\" price higher than the price specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the ETH/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/ETH_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nPlease note that this market is about the price according to Binance ETH/USDT, not according to other exchanges or trading pairs.\n\nPrice precision is determined by the number of decimal places in the source.",
+      "resolutionSource": "https://www.binance.com/en/trade/ETH_USDT",
+      "endDate": "2026-12-11T17:00:00Z",
+      "startDate": "2026-12-04T17:00:12Z",
+      "createdAt": "2026-12-04T17:00:02.123301Z",
+      "conditionId": "0x01847357d29ef166cd85d2b2f1a1bb2567000000000000000000000000000000",
+      "clobTokenIds": "[\"686332729660220674603179909646828442434965888776450350550608073686186459136\", \"686332729660220674603179909646828442434965888776450350550608073686186459137\"]",
+      "positionIds": [
+        "686332729660220674603179909646828442434965888776450350550608073686186459136",
+        "686332729660220674603179909646828442434965888776450350550608073686186459137"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x01847357d29ef166cd85d2b2f1a1bb2567000000000000000000000000000000",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:15:20.489846+00:00"
+    },
+    {
+      "id": "7580393",
+      "question": "Will the price of Ethereum be above $1,200 on December 11?",
+      "description": "This market will resolve to \"Yes\" if the Binance 1 minute candle for ETH/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final \"Close\" price higher than the price specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the ETH/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/ETH_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nPlease note that this market is about the price according to Binance ETH/USDT, not according to other exchanges or trading pairs.\n\nPrice precision is determined by the number of decimal places in the source.",
+      "resolutionSource": "https://www.binance.com/en/trade/ETH_USDT",
+      "endDate": "2026-12-11T17:00:00Z",
+      "startDate": "2026-12-04T17:00:11Z",
+      "createdAt": "2026-12-04T17:00:02.402965Z",
+      "conditionId": "0x01d45220ce58ae045378098705fe24f247000000000000000000000000000000",
+      "clobTokenIds": "[\"827451253965826859654632667689166329751478290370020699824711099687532232704\", \"827451253965826859654632667689166329751478290370020699824711099687532232705\"]",
+      "positionIds": [
+        "827451253965826859654632667689166329751478290370020699824711099687532232704",
+        "827451253965826859654632667689166329751478290370020699824711099687532232705"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x01d45220ce58ae045378098705fe24f247000000000000000000000000000000",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:15:16.103011+00:00"
+    }
+  ]
+}

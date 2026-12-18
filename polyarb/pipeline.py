@@ -15,6 +15,8 @@ from .demo import DemoClient,DEMO_NOW
 
 def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
     run=('demo-v1-'+digest(cfg)[:12]) if demo else 'live-'+uuid.uuid4().hex[:12]
+    if hasattr(store,'begin'):
+        store.begin(run)
     started=time.time();now=DEMO_NOW if demo else started
     client=DemoClient(store) if demo else MarketClient(http,store,cfg)
     reviewer=Reviewer(http,store,cfg,allow_live=not demo)
@@ -37,7 +39,8 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
             except Blocked as e:
                 excluded[str(e)]+=1
         markets={str(m['id']):m for m in catalog['markets']}
-        store.put('run_markets',run,markets)
+        if demo or cfg.get('catalog_mode')!='sweep':
+            store.put('run_markets',run,markets)
         broad=not demo and cfg.get('catalog_mode')=='sweep'
         candidates,coverage=discover(eligible,cfg,store if broad else None)
         store.event(run,'discovered',{'catalog_count':len(markets),'eligible':len(eligible),'candidates':len(candidates),**coverage})
@@ -64,21 +67,19 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
         rotation=store.get('rotation','baseline',0)%max(len(baseline),1)
         baseline=baseline[rotation:]+baseline[:rotation]
         semantic_rotation=store.get('rotation','semantic',0)%max(len(semantic),1)
-        watch=[c for c in semantic if c.get('watchlist_recheck')]
-        other=[c for c in semantic if not c.get('watchlist_recheck')]
         if broad:
-            pos=semantic_rotation%max(len(other),1)
-            semantic=watch+other[pos:]+other[:pos]
+            from .rotation import history, mark_requested, plan
+            past=history(store)
+            with store.connect() as db:
+                groups={row[0] for row in db.execute('SELECT family FROM quoted_groups')}
+            selected=plan(semantic,baseline,markets,cfg,past,time.time(),groups)
         else:
             semantic=semantic[semantic_rotation:]+semantic[:semantic_rotation]
-        semantic_count=min(len(semantic),max(1,cfg['max_book_pairs']//2))
-        baseline_count=min(len(baseline),cfg['max_book_pairs']-semantic_count)
-        semantic_count=min(len(semantic),cfg['max_book_pairs']-baseline_count)
-        selected=semantic[:semantic_count]+baseline[:baseline_count]
-        if broad:
-            for c in selected:
-                if c['a']!=c['b']:
-                    store.put('discovery_quote',c['queue_key'],{'at':time.time(),'run':run,'stage':'scheduled'})
+            semantic_count=min(len(semantic),max(1,cfg['max_book_pairs']//2))
+            baseline_count=min(len(baseline),cfg['max_book_pairs']-semantic_count)
+            selected=semantic[:cfg['max_book_pairs']-baseline_count]+baseline[:baseline_count]
+        baseline_count=sum(c['a']==c['b'] for c in selected)
+        semantic_count=len(selected)-baseline_count
         store.put('rotation','baseline',rotation+baseline_count)
         store.put('rotation','semantic',semantic_rotation+semantic_count)
         quoted=0;book_errors={};profitable=[];records={}
@@ -103,6 +104,8 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                 if not batch:continue
             ids=[token(markets[c[k]],side) for c in batch for k,side in [('a','no'),('b','yes')]]
             batch_records,errors=client.books(ids);records.update(batch_records);book_errors.update(errors)
+            if broad:
+                mark_requested(store,batch,run)
             sample_now=client.clock if demo else time.time()
             for c in batch:
                 a,b=markets[c['a']],markets[c['b']]
@@ -132,7 +135,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
             if c['id'] not in selected_ids:
                 c.update(status='deferred_by_book_budget',quote_error='not_sampled_in_this_round')
         trades=[];execution_errors=[]
-        if paper:
+        if paper and (not cfg.get('background') or store.get('control','watch',False)):
             choices=sorted(profitable,key=lambda c:dec(c['curve']['best']['net_floor']),reverse=True)
             is_diagnostic=False
             if not choices and diagnostic:
@@ -208,7 +211,14 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
         if broad:
             from .discovery import report as discovery_report
             discovery=discovery_report(store)
-            store.put('run_markets',run,markets)
+            coverage.update(first_quotes=sum(c.get('first_quote') is True for c in selected),
+                            repeat_quotes=sum(c.get('first_quote') is False for c in selected),
+                            first_groups=sum(bool(c.get('first_group')) for c in selected),
+                            quoted_groups=len({c['family'] for c in selected if 'first_quote' in c
+                                               and c.get('family','unclassified')!='unclassified'}),
+                            control_quotes=baseline_count)
+            touched={c[leg] for c in reviewed for leg in 'ab'}
+            store.put('run_markets',run,{mid:markets[mid] for mid in touched})
         result={'id':run,'mode':'SYNTHETIC_DEMO' if demo else 'LIVE_PUBLIC_DATA_PAPER_ONLY','started_at':utc(started),'finished_at':utc(),
                 'logical_time':utc(client.clock) if demo else None,'duration_seconds':round(time.time()-started,3),
                 'catalog_count':len(markets),'eligible_count':len(eligible),'excluded':dict(excluded),'coverage':coverage,

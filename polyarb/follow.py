@@ -86,7 +86,8 @@ def follow(store, result, cfg):
     remaining = limit - directory_bytes(store.directory) - 2*1024*1024
     if remaining <= 0:
         return {**report, 'state': 'storage_limit'}
-    directory = store.directory/'discovery_stream'/run
+    root = store.directory/'discovery_stream'
+    directory = (root/'rolling' if cfg.get('background') else root)/run
     tape_limit = min(cfg.get('forward_tape_limit_bytes', 512*1024*1024), remaining)
     collector = Collector(constraints, directory, {**cfg, 'forward_tape_limit_bytes': tape_limit},
                           check_sequences=True)
@@ -100,6 +101,9 @@ def follow(store, result, cfg):
     collector.start()
     try:
         while time.time() < end and time.monotonic() < deadline:
+            if cfg.get('background') and not store.get('control','watch',False):
+                report['state'] = 'paused'
+                break
             if store.get('control', 'emergency_stop', False):
                 report['state'] = 'stopped'
                 break

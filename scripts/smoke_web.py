@@ -40,6 +40,16 @@ with tempfile.TemporaryDirectory(prefix='implication-web-') as directory:
    assert e.code==403
   assert read('/api/state?mode=live')['emergency_stop'] is False
   assert read('/api/forward') is None
+  assert not read('/api/state?mode=live')['scout']['enabled']
+  for value,code in [('false',200),('"true"',422)]:
+   req=urllib.request.Request(base+'/api/watch',data=('{"enabled":'+value+'}').encode(),
+       headers={'Content-Type':'application/json','X-Lab-Action':'1'})
+   try:
+    with urllib.request.urlopen(req,timeout=3) as response:
+     assert code==response.status and json.load(response)['enabled'] is False
+   except urllib.error.HTTPError as exc:
+    assert code==exc.code
+  assert read('/api/state?mode=demo')['scout'] is None
   # Forward results remain distinct from the synthetic demo and ordinary scan.
   from polyarb.store import Store
   from polyarb.forward import init_tables,save_tick
