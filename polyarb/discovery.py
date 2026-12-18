@@ -62,7 +62,7 @@ def catalog(client, run):
     key=digest(params);state=store.get('discovery_cursor',key,{})
     cursor=state.get('cursor');start_cursor=cursor
     cycle=state.get('cycle',0);pages=[];errors=[];seen_rows=0;new_ids=0;changed=0;complete=False
-    started=time.time();cursor_reset=None
+    started=time.time();cursor_reset=None;fetched=[]
     def save(rows,source):
         nonlocal new_ids,changed
         at=time.time()
@@ -89,6 +89,7 @@ def catalog(client, run):
                 store.put('discovery_cursor',key,{'cursor':None,'cycle':cycle,'reset_reason':cursor_reset,'updated_at':utc()})
                 continue
             errors.append(str(e));break
+        fetched.extend(rows)
         save(rows,GAMMA+'/markets/keyset')
         seen_rows+=len(rows)
         pages.append({'cursor':cursor,'next_cursor':nxt,'count':len(rows),'at':utc()})
@@ -99,14 +100,36 @@ def catalog(client, run):
         store.event(run,'catalog_page',{'page':len(pages),'markets':seen_rows,'mode':'rotating_sweep','cycle':cycle})
         if complete:break
     seeds=list(cfg.get('seed_market_ids',[]))
-    watch=watch_ids(store,seeds,time.time())
-    seeds.extend(watch)
-    refreshed=set()
-    if seeds:
+    frontier={};additions=[];recent_count=recent_new=0
+    if cfg.get('background'):
+        from .frontier import refresh_ids
+        # Liquidity order can take hours to wrap. Sample new listings without
+        # moving the sweep cursor. Duplicates still pass through the ID ledger.
         try:
-            response=http.get(GAMMA+'/markets/keyset',{'id':seeds,'closed':'any','limit':100,'version':cfg['versions']})
+            latest=http.get(GAMMA+'/markets/keyset',{**params,'order':'createdAt','limit':min(100,cfg['page_size'])})
+            recent=latest.get('markets')
+            if not isinstance(recent,list):
+                raise Blocked('invalid_recent_listings')
+            prior=new_ids
+            save(recent,GAMMA+'/markets/keyset?order=createdAt&ascending=false')
+            fetched.extend(recent)
+            recent_count,recent_new=len(recent),new_ids-prior
+        except Blocked as e:
+            errors.append('latest_listings:'+str(e))
+        additions,frontier=refresh_ids(store,cfg,fetched,min(240,2*cfg['max_book_pairs']))
+    watch=watch_ids(store,seeds,time.time())
+    seeds.extend(watch[:max(0,300-len(seeds)-len(additions))])
+    seeds+=sorted(set(additions)-set(seeds))
+    watch=sorted(set(watch).intersection(seeds))
+    refreshed=set()
+    for offset in range(0,len(seeds),100):
+        try:
+            response=http.get(GAMMA+'/markets/keyset',{'id':seeds[offset:offset+100],'closed':'any','limit':100,'version':cfg['versions']})
             rows=response.get('markets',[])
-            refreshed={str(m['id']) for m in rows}.intersection(watch)
+            if cfg.get('background'):
+                from .frontier import enroll
+                enroll(store,rows,cfg)
+            refreshed.update({str(m['id']) for m in rows}.intersection(watch))
             save(rows,GAMMA+'/markets/keyset?explicit_seeds')
         except Blocked as e:errors.append('seed_refresh:'+str(e))
     with store.connect() as db:
@@ -118,7 +141,8 @@ def catalog(client, run):
         markets=[json.loads(r[0]) for r in db.execute('SELECT body FROM discovery_pool WHERE seen>=? ORDER BY id',(cutoff,))]
         unique=db.execute('SELECT count(*) FROM discovery_seen').fetchone()[0]
     if not markets:raise Blocked('catalog_unavailable:'+str(errors))
-    progress={'mode':'rotating_sweep','new_market_ids':new_ids,'changed_rule_ids':changed,
+    progress={'mode':'rotating_sweep','frontier':frontier,'new_market_ids':new_ids,'changed_rule_ids':changed,
+              'latest_rows':recent_count,'latest_new_ids':recent_new,
               'watch_ids_requested':len(watch),'watch_ids_refreshed':len(refreshed),
               'unique_market_ids_seen':unique,'retained_markets':len(markets),'page_rows_this_scan':seen_rows,
               'pages_this_scan':len(pages),'cycle':cycle,'cycles_completed':cycle+int(complete),
@@ -213,16 +237,21 @@ def select(ranked, baselines, markets, cfg, store):
     # are re-proved below; a queue status alone never authorizes execution.
     cross=[c for c in admitted if c['a']!=c['b']]
     reserve=min(max(1,cfg['candidate_limit']//2),cfg['max_book_pairs']+cfg.get('revisit_limit',12))
-    watch=choose([c for c in cross if known[c['queue_key']]['status']=='proven'],reserve,quoted=True)
+    # Recheck whole templates before general prose. Do not spend this reserve
+    # repeatedly rechecking the same pair when others still await first pricing.
+    watch=choose([c for c in cross if known[c['queue_key']]['status']=='proven'
+                  or c['retrieval']=='verified_cross_sector'],reserve,quoted=True)
     watch_keys={c['queue_key'] for c in watch}
-    semantic=[{**c,'watchlist_recheck':True} for c in watch]
+    semantic=[{**c,'watchlist_recheck':known[c['queue_key']]['status']=='proven'} for c in watch]
+    confirmed=sum(c['watchlist_recheck'] for c in semantic)
     semantic+=choose([c for c in cross if c['queue_key'] not in watch_keys],cfg['candidate_limit']-len(watch))
     control=choose([c for c in admitted if c['a']==c['b']],cfg.get('baseline_review_limit',100))
     chosen=semantic+control
     return chosen,{'semantic_pairs_retrieved':len(ranked),'semantic_pairs_reviewed':len(semantic),
                    'baselines':len(control),'selection_limit':cfg['candidate_limit'],
                    'new_semantic_pairs_selected':sum(known[c['queue_key']]['last_review']==0 for c in semantic),
-                   'confirmed_watchlist_rechecks':len(watch),
+                   'confirmed_watchlist_rechecks':confirmed,
+                   'template_priority_checks':len(watch)-confirmed,
                    'retrieval_groups_selected':len({c['family'] for c in semantic}),
                    'queue_admission_deferred':len(all_rows)-len(admitted),
                    'transient_reviews':sum(bool(c.get('transient')) for c in chosen),

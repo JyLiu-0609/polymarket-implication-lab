@@ -74,6 +74,8 @@ def main():
     q=sub.add_parser('discovery',help='inspect rotating catalog and rule-versioned cross-market queue')
     d=q.add_subparsers(dest='discovery_action',required=True)
     d.add_parser('status')
+    d.add_parser('shortlist',help='preview diverse saved-rule candidates without model calls')
+    q=d.add_parser('daily',help='deduplicated observation report by Taipei day');q.add_argument('--date')
     q=d.add_parser('tick',help='read a saved discovery stream observation by scan ID and one-based tick')
     q.add_argument('--run',required=True)
     q.add_argument('--number',type=int,required=True)
@@ -93,7 +95,13 @@ def main():
             print(dumps(Reviewer(Http(cfg,store),store,cfg).status(),indent=2))
         elif args.command=='discovery':
             from .discovery import report,queue,inspect,replay,recheck
-            if args.discovery_action=='status':
+            if args.discovery_action=='shortlist':
+                from .intake import shortlist
+                result=shortlist(store)
+            elif args.discovery_action=='daily':
+                from .survey import report as daily
+                result=daily(store,args.date)
+            elif args.discovery_action=='status':
                 result=report(store)
                 latest_id=store.get('latest','run',{}).get('id')
                 result['stream_observation']=store.get('discovery_stream',latest_id)
@@ -101,7 +109,7 @@ def main():
                 result['last_day']=last_day(store)
                 result['watch_requested']=store.get('control','watch',False)
                 result['recent_background_rounds']=[
-                    {k:v for k,v in row.items() if k not in ('checks','stream')}
+                    {k:v for k,v in row.items() if k not in ('checks','stream','survey')}
                     | {'covered_seconds':row['stream'].get('covered_seconds',0),
                        'stream_positive':row['stream'].get('positive_pairs',0)}
                     for row in store.all('scout_round',10)]

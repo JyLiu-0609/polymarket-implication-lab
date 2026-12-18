@@ -10,7 +10,7 @@
     "v2"
   ],
   "candidate_limit": 300,
-  "max_book_pairs": 60,
+  "max_book_pairs": 150,
   "model_call_limit": 4,
   "model_max_output_tokens": 1800,
   "max_book_age_seconds": 30,

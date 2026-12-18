@@ -1,0 +1,391 @@
+{
+  "label": "Public full-game sample. Truncated to eight ask levels per leg. Fixed sampling time, no fills.",
+  "a": {
+    "id": "7838336",
+    "question": "Packers vs. Bears: O/U 48.5",
+    "description": "In the upcoming NFL football game between Packers and Bears, originally scheduled for Friday, December 25, 2026 at 1:00 PM ET (as of creation of the first market related to the event):\n\nThis market will resolve to \"Over\" if the Packers and Bears combine to score 49 or more points in this game.\n\nIf the combined total is less than 49, this market will resolve to \"Under\".\n\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, December 27, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.",
+    "resolutionSource": "https://www.nfl.com/scores",
+    "endDate": "2026-12-25T18:00:00Z",
+    "startDate": "2026-12-15T17:04:04Z",
+    "createdAt": "2026-12-15T17:02:53.269375Z",
+    "conditionId": "0x0134d73b099bf6dff2ea5503de1b5b9556000000000000000000000000000000",
+    "clobTokenIds": "[\"545674363065126345735755394791484126373118448941639232666019486005129641984\", \"545674363065126345735755394791484126373118448941639232666019486005129641985\"]",
+    "positionIds": [
+      "545674363065126345735755394791484126373118448941639232666019486005129641984",
+      "545674363065126345735755394791484126373118448941639232666019486005129641985"
+    ],
+    "outcomes": "[\"Over\", \"Under\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x0134d73b099bf6dff2ea5503de1b5b9556000000000000000000000000000000",
+    "active": true,
+    "closed": false,
+    "acceptingOrders": true,
+    "tradingEligible": true,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+    },
+    "orderMinSize": 5,
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+    "_fetched_at": "2026-12-18T06:24:24.052947+00:00",
+    "liquidityNum": 4639.104,
+    "sportsMarketType": "totals",
+    "gameStartTime": "2026-12-25 18:00:00+00",
+    "line": 48.5,
+    "groupItemTitle": "O/U 48.5",
+    "events": [
+      {
+        "id": "1543127",
+        "title": "Packers vs. Bears"
+      }
+    ]
+  },
+  "b": {
+    "id": "7838335",
+    "question": "Packers vs. Bears: O/U 46.5",
+    "description": "In the upcoming NFL football game between Packers and Bears, originally scheduled for Friday, December 25, 2026 at 1:00 PM ET (as of creation of the first market related to the event):\n\nThis market will resolve to \"Over\" if the Packers and Bears combine to score 47 or more points in this game.\n\nIf the combined total is less than 47, this market will resolve to \"Under\".\n\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, December 27, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.",
+    "resolutionSource": "https://www.nfl.com/scores",
+    "endDate": "2026-12-25T18:00:00Z",
+    "startDate": "2026-12-15T17:04:05Z",
+    "createdAt": "2026-12-15T17:02:53.014623Z",
+    "conditionId": "0x0123720170f7e109f30ccb73a3021cc237000000000000000000000000000000",
+    "clobTokenIds": "[\"514939333790938828137578358976131225338180817665607942437492487013808472064\", \"514939333790938828137578358976131225338180817665607942437492487013808472065\"]",
+    "positionIds": [
+      "514939333790938828137578358976131225338180817665607942437492487013808472064",
+      "514939333790938828137578358976131225338180817665607942437492487013808472065"
+    ],
+    "outcomes": "[\"Over\", \"Under\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x0123720170f7e109f30ccb73a3021cc237000000000000000000000000000000",
+    "active": true,
+    "closed": false,
+    "acceptingOrders": true,
+    "tradingEligible": true,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.15
+    },
+    "orderMinSize": 5,
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+    "_fetched_at": "2026-12-18T06:24:24.052947+00:00",
+    "liquidityNum": 3814.38,
+    "sportsMarketType": "totals",
+    "gameStartTime": "2026-12-25 18:00:00+00",
+    "line": 46.5,
+    "groupItemTitle": "O/U 46.5",
+    "events": [
+      {
+        "id": "1543127",
+        "title": "Packers vs. Bears"
+      }
+    ]
+  },
+  "book_a": {
+    "raw": {
+      "market": "0x0134d73b099bf6dff2ea5503de1b5b9556000000000000000000000000000000",
+      "asset_id": "545674363065126345735755394791484126373118448941639232666019486005129641985",
+      "timestamp": "1797575048141",
+      "hash": "83dfaf0bc9609dac622be40be49fa733a51645f4",
+      "bids": [],
+      "asks": [
+        {
+          "price": "0.54",
+          "size": "5"
+        },
+        {
+          "price": "0.55",
+          "size": "620.72"
+        },
+        {
+          "price": "0.56",
+          "size": "500"
+        },
+        {
+          "price": "0.58",
+          "size": "500"
+        },
+        {
+          "price": "0.6",
+          "size": "750"
+        },
+        {
+          "price": "0.64",
+          "size": "750"
+        },
+        {
+          "price": "0.68",
+          "size": "10"
+        },
+        {
+          "price": "0.7",
+          "size": "500"
+        }
+      ],
+      "min_order_size": "5",
+      "tick_size": "0.01",
+      "neg_risk": false,
+      "last_trade_price": "",
+      "version": "v2"
+    },
+    "sent_at": 1797575067.998911,
+    "received_at": 1797575068.9665039,
+    "origin": "live",
+    "method": "POST /books",
+    "source": "https://clob.polymarket.com"
+  },
+  "book_b": {
+    "raw": {
+      "market": "0x0123720170f7e109f30ccb73a3021cc237000000000000000000000000000000",
+      "asset_id": "514939333790938828137578358976131225338180817665607942437492487013808472064",
+      "timestamp": "1797575048141",
+      "hash": "da44f6df67661a79a6b59960a661b0e417d73e50",
+      "bids": [],
+      "asks": [
+        {
+          "price": "0.68",
+          "size": "50"
+        },
+        {
+          "price": "0.69",
+          "size": "500"
+        },
+        {
+          "price": "0.7",
+          "size": "510"
+        },
+        {
+          "price": "0.72",
+          "size": "765"
+        },
+        {
+          "price": "0.75",
+          "size": "770"
+        },
+        {
+          "price": "0.79",
+          "size": "1035"
+        },
+        {
+          "price": "0.84",
+          "size": "1000"
+        },
+        {
+          "price": "0.89",
+          "size": "1363"
+        }
+      ],
+      "min_order_size": "5",
+      "tick_size": "0.01",
+      "neg_risk": false,
+      "last_trade_price": "",
+      "version": "v2"
+    },
+    "sent_at": 1797575067.998911,
+    "received_at": 1797575068.9665039,
+    "origin": "live",
+    "method": "POST /books",
+    "source": "https://clob.polymarket.com"
+  },
+  "review": {
+    "a": "7838336",
+    "b": "7838335",
+    "rule_hash_a": "0b8cbc1317aad6861df5302d4698c7ad28e3a385237a22149d1e2025290f6ab2",
+    "rule_hash_b": "09bd50b2bf0ec779874843003d1f7b1ff8fb4297625f28c452f55160f5e249fb",
+    "direction": "A=>B",
+    "reviewer": "verified-predicates-v1",
+    "assumptions": [
+      "Normal binary resolution follows the frozen rules consistently.",
+      "No material external clarification; onchain bulletin-board updates are not ingested."
+    ],
+    "evidence_a": "In the upcoming NFL football game between Packers and Bears, originally scheduled for Friday, December 25, 2026 at 1:00 PM ET (as of creation of the first market related to the event):\n\nThis market will resolve to \"Over\" if the Packers and Bears combine to score 49 or more points in this game.\n\nIf the combined total is less than 49, this market will resolve to \"Under\".\n\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, December 27, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.",
+    "evidence_b": "In the upcoming NFL football game between Packers and Bears, originally scheduled for Friday, December 25, 2026 at 1:00 PM ET (as of creation of the first market related to the event):\n\nThis market will resolve to \"Over\" if the Packers and Bears combine to score 47 or more points in this game.\n\nIf the combined total is less than 47, this market will resolve to \"Under\".\n\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, December 27, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.",
+    "measurement": {
+      "topic": "sports",
+      "group": "bcb016897b11f08bfb136563c263f6d5c1c6320901c7bad7a98e0b0797dc14a3",
+      "metric": "NFL football full-game points",
+      "operator": ">",
+      "window": "Friday, December 25, 2026 at 1:00 PM ET / Sunday, December 27, 2026, 11:59 PM ET",
+      "start": 0,
+      "family": "sports",
+      "threshold_a": "48.5",
+      "threshold_b": "46.5",
+      "source": "https://www.nfl.com/scores",
+      "legs": [
+        "Under",
+        "Over"
+      ],
+      "no_result": "Common 50-50 payout is 1 per pair.",
+      "abandonment": "Any already determined Over at the high line also determines Over at the low line."
+    },
+    "status": "proven",
+    "reason": "verified_shared_predicate_and_nested_cutoffs",
+    "counterexample_attempt": "The same final score above A exceeds B. A shared split pays 1. If only the lower Over is locked at abandonment, Under(A) plus Over(B) pays 1.5."
+  },
+  "observed_epoch": 1797575068.9665039,
+  "config": {
+    "max_markets": 1000,
+    "page_size": 100,
+    "catalog_ttl_seconds": 300,
+    "min_liquidity": "100",
+    "min_volume_24h": "0",
+    "topics": [],
+    "versions": [
+      "v1",
+      "v2"
+    ],
+    "candidate_limit": 300,
+    "max_book_pairs": 150,
+    "model_call_limit": 0,
+    "model_max_output_tokens": 1800,
+    "max_book_age_seconds": 30,
+    "max_book_skew_seconds": 2,
+    "max_request_latency_seconds": 5,
+    "request_timeout_seconds": 15,
+    "retries": 2,
+    "workers": 4,
+    "quantity_step": "0.01",
+    "max_shares": "1000",
+    "budget_per_trade": "100",
+    "paper_capital": "1000",
+    "max_unhedged_shares": "20",
+    "buffer_per_pair": "0.005",
+    "fixed_cost": "0.02",
+    "min_net_profit": "0.01",
+    "execution_delay_seconds": 0.5,
+    "conservative_depth_fraction": "0.5",
+    "scan_interval_seconds": 60,
+    "seed_market_ids": [
+      "701491",
+      "701496",
+      "1345531",
+      "568117",
+      "667068",
+      "2243897",
+      "2264328",
+      "1005344",
+      "1005343",
+      "4319441",
+      "2413330"
+    ],
+    "catalog_mode": "sweep",
+    "discovery_pool_limit": 10000,
+    "discovery_pool_ttl_seconds": 86400,
+    "discovery_queue_limit": 50000,
+    "discovery_storage_limit_bytes": 1073741824,
+    "baseline_review_limit": 100,
+    "model_max_input_chars": 30000,
+    "codex_timeout_seconds": 120,
+    "revisit_limit": 12,
+    "revisit_seconds": 600,
+    "control_quote_limit": 0,
+    "background": true,
+    "book_transport": "rest",
+    "discovery_stream_seconds": 60
+  },
+  "saved_best": {
+    "quantity": "9.19",
+    "a": {
+      "filled": "9.19",
+      "unfilled": "0.00",
+      "notional": "5.0045",
+      "fees": "0.1140",
+      "fills": [
+        {
+          "price": "0.54",
+          "shares": "5",
+          "fee": "0.0621"
+        },
+        {
+          "price": "0.55",
+          "shares": "4.19",
+          "fee": "0.0519"
+        }
+      ],
+      "vwap": "0.5445593035908596300326441785"
+    },
+    "b": {
+      "filled": "9.19",
+      "unfilled": "0.00",
+      "notional": "6.2492",
+      "fees": "0.1000",
+      "fills": [
+        {
+          "price": "0.68",
+          "shares": "9.19",
+          "fee": "0.1000"
+        }
+      ],
+      "vwap": "0.68"
+    },
+    "fee_a": {
+      "rate": "0.05",
+      "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+    },
+    "fee_b": {
+      "rate": "0.05",
+      "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+    },
+    "spend": "11.4677",
+    "buffer": "0.06595",
+    "capital": "11.53365",
+    "conditional_payout_floor": "9.19",
+    "net_floor": "-2.34365",
+    "return_on_capital": "-0.2032010681787638778704052923",
+    "payoff_table": [
+      {
+        "A": 0,
+        "B": 0,
+        "admissible": true,
+        "payout": "9.19"
+      },
+      {
+        "A": 0,
+        "B": 1,
+        "admissible": true,
+        "payout": "18.38"
+      },
+      {
+        "A": 1,
+        "B": 0,
+        "admissible": false,
+        "payout": "0.00"
+      },
+      {
+        "A": 1,
+        "B": 1,
+        "admissible": true,
+        "payout": "9.19"
+      }
+    ],
+    "common_depth": "14998",
+    "snapshot_a": "bdf74d64edeb0c6a06afa140d62ee3f61b1b9825a7a5afff2036d0dfc7987e16",
+    "snapshot_b": "696ef41868665a537015e8d91f957fa505160f1c5d2fed4730703ecc15f189bd",
+    "age_a": 20.847752809524536,
+    "age_b": 20.847752809524536,
+    "skew_seconds": 0.0,
+    "maturity": 1798221600.0,
+    "settlement_time_known": false,
+    "maturity_note": "metadata deadline only; duration requirements, disputes and redemption can extend capital lockup",
+    "abnormal_resolution_floor": "0",
+    "relation_failure_loss": "-11.53365",
+    "normal_binary_assumption": true,
+    "execution_ready": false,
+    "minimum_policy": "both_share_and_cash",
+    "request_latency_measured_a": true,
+    "request_latency_measured_b": true
+  }
+}

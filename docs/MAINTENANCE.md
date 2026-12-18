@@ -124,6 +124,12 @@ Next bounded scan should repeat the short opt-in follow-up and check real covere
 
 Use one local service per database. To start a new deployment, use `python -m polyarb --data-dir runtime/continuous serve --watch --port 8766`. For an existing deployment, reuse its actual data directory and port. Check the saved watch preference with `discovery status`. Respect user pauses and emergency stops. Verify `/api/state?mode=live` and the timestamps of at least two completed rounds. A saved preference alone cannot establish uptime.
 
-Daily maintenance checks the worker, storage, novel groups, fresh and repeat requests, pricing blocks and paper records. Avoid a competing CLI scan. Background cycles use zero inference calls. Keep separate review work bounded and require independent proof for any model suggestion. Storage guard and original fixed cohort remain unchanged.
+Daily maintenance checks the worker, storage, novel groups, fresh and repeat requests, pricing blocks and paper records. Avoid a competing CLI scan. Background pricing uses no inference. When local Codex is enabled, check the separate daily budget before any review work. Require independent proof for every model suggestion. Storage guard and original fixed cohort remain unchanged.
 
 The first three cycles added 1,232 market IDs. Of 180 cross-market requests, 178 were new combinations in just 14 groups, seven new. Snapshot pricing succeeded for 18 and none had positive net floors. Stream coverage reached 163.915 seconds in 244.655 elapsed seconds. Recompute breadth from [the public ledger](../data/orbit_trial.json). Later cycles included the All Critics template. Next work should prioritize more independently verifiable event types, reducing sync failures and assessing sustained novelty after the initial backlog runs out.
+
+## 2026-12-18 · Daily sector review
+
+Run `discovery daily --date YYYY-MM-DD` for the previous Taipei date and `discovery daily` for today in the active data directory. Separate new event groups, first pair requests, first pairs priced, positive snapshots and conservative paired fills. Check coverage gaps, stale and asynchronous requests, queue capacity and pending refreshed IDs. Inspect the latest-listings counts and the saved liquidity cursor separately. An empty day can indicate downtime.
+
+Use `discovery shortlist` without starting another scanner. For an opted-in local worker, allow up to four automatic Codex slots per Taipei day including nominations. Do not add manual calls to this schedule. Review the evidence for new predicates, prioritizing underrepresented sectors. [Twelve-round reference](SECTORS_zh.md).

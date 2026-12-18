@@ -1,0 +1,112 @@
+[
+  {
+    "signature": "966ad029e36755005c22a7dac1e14f95004f94b0c5457d1f3686230783c50516",
+    "example": "4178729",
+    "question": "Will\\ the\\ 30\\-year\\ Treasury\\ yield\\ hit\\ ([0-9]+\\.[0-9]+)%\\ before\\ 2027\\?",
+    "topic": "rates",
+    "operator": ">=",
+    "metric": "Treasury par yield, 30 Yr (%)",
+    "window": "September 3, 2026 through Dec 31, 2026. No qualifying data by Jan 14, 2027 23:59 ET resolves No.",
+    "relative": false
+  },
+  {
+    "signature": "4306e3f5e8005666dda9324f6f41823cf1e0de7c79b5904cea2b0699508a199f",
+    "example": "4178732",
+    "question": "Will\\ the\\ 30\\-year\\ Treasury\\ yield\\ dip\\ below\\ ([0-9]+\\.[0-9]+)%\\ before\\ 2027\\?",
+    "topic": "rates",
+    "operator": "<",
+    "metric": "Treasury par yield, 30 Yr (%)",
+    "window": "September 2, 2026 through Dec 31, 2026. No qualifying data by Jan 14, 2027 23:59 ET resolves No.",
+    "relative": false
+  },
+  {
+    "signature": "14b0dbcf696ec4a6540a0176f6676a1b396aad6863be23a60f352dac613ca5ad",
+    "example": "4178748",
+    "question": "Will\\ the\\ 5\\-year\\ Treasury\\ yield\\ hit\\ ([0-9]+\\.[0-9]+)%\\ before\\ 2027\\?",
+    "topic": "rates",
+    "operator": ">=",
+    "metric": "Treasury par yield, 5 Yr (%)",
+    "window": "September 3, 2026 through Dec 31, 2026. No qualifying data by Jan 14, 2027 23:59 ET resolves No.",
+    "relative": false
+  },
+  {
+    "signature": "30c5745ae4d59801c3f893f57728a2694e2a3f72b02eb6eb7edba73e4f713a1f",
+    "example": "4178752",
+    "question": "Will\\ the\\ 5\\-year\\ Treasury\\ yield\\ dip\\ below\\ ([0-9]+\\.[0-9]+)%\\ before\\ 2027\\?",
+    "topic": "rates",
+    "operator": "<",
+    "metric": "Treasury par yield, 5 Yr (%)",
+    "window": "September 3, 2026 through Dec 31, 2026. No qualifying data by Jan 14, 2027 23:59 ET resolves No.",
+    "relative": false
+  },
+  {
+    "signature": "3a8f6b4adb9918958c3ef18f00e00f24bf4f6b76f28b14ea962c6c4a645f768f",
+    "example": "665370",
+    "question": "Will Trump's approval rating hit (\\d+(?:\\.\\d+)?)% in 2026\\?",
+    "topic": "politics",
+    "operator": "<=",
+    "metric": "Finalized Silver Bulletin Trump approval (%)",
+    "window": "2026 calendar year. Same RealClearPolitics fallback and Jan 4 noon ET cutoff.",
+    "relative": false
+  },
+  {
+    "signature": "1d637327129ebb4235cca23c2c04600bc8bdacca7be64b3beae1eb12e96e348d",
+    "example": "7360811",
+    "question": "Will Anthropic \\(ANT\\) Q4 revenue be above \\$(\\d+(?:\\.\\d+)?)B\\?",
+    "topic": "earnings",
+    "operator": ">",
+    "metric": "Anthropic official Q4 revenue (USD billions), range midpoint",
+    "window": "Q4 FY2026. No annualized estimates or later revisions. Absent by April 30, 2027 23:59 ET resolves No.",
+    "relative": false
+  },
+  {
+    "signature": "be8d4354aeedca3b2f6eca391ab69c3ba0c8692a258ecb8cd46ec5854c474063",
+    "example": "3701687",
+    "question": "Russia x Ukraine ceasefire agreement by ([A-Za-z]+ \\d+, 20\\d\\d)\\?",
+    "topic": "geopolitics",
+    "operator": "<=",
+    "metric": "Russia and Ukraine general ceasefire agreement, not its effective date",
+    "window": "By the specified date at 23:59 ET, only nested opening windows.",
+    "relative": true
+  },
+  {
+    "signature": "9a27ad9e6719adc9c0633e131caace20e56a761bcb058d293942c38f0161b318",
+    "example": "1125385",
+    "question": "Will S&P 500 \\(SPX\\) hit \\$([0-9]{1,3}(?:,[0-9]{3})+) \\(HIGH\\) in December\\?",
+    "topic": "equities",
+    "operator": ">=",
+    "metric": "S&P 500 regular hours 1m HIGH",
+    "window": "From creation through final December 2026 session. Same ordered fallback chain.",
+    "relative": true
+  },
+  {
+    "signature": "5719191baad38a727770fbf01932e2704e23276884e8f9c7254faefde31927fa",
+    "example": "1125394",
+    "question": "Will S&P 500 \\(SPX\\) hit \\$([0-9]{1,3}(?:,[0-9]{3})+) \\(LOW\\) in December\\?",
+    "topic": "equities",
+    "operator": "<=",
+    "metric": "S&P 500 regular hours 1m LOW",
+    "window": "From creation through final December 2026 session. Same ordered fallback chain.",
+    "relative": true
+  },
+  {
+    "signature": "c9a30993b07a52518912b77c684cd8f40b34ba4d74f5a15cc091b4e7b3c2ac1a",
+    "example": "5194901",
+    "question": "Will\\ the\\ 2\\-year\\ Treasury\\ yield\\ dip\\ below\\ ([0-9]+\\.[0-9]+)%\\ before\\ 2027\\?",
+    "topic": "rates",
+    "operator": "<",
+    "metric": "Treasury par yield, 2 Yr (%)",
+    "window": "Creation through Dec 31, 2026. Missing data deadline Jan 14, 2027 23:59 ET.",
+    "relative": true
+  },
+  {
+    "signature": "f2f774f9955a0df9e48268c23e5ee4a5b37f01858fe11af5650b3e8affde415f",
+    "example": "5194888",
+    "question": "Will\\ the\\ 2\\-year\\ Treasury\\ yield\\ hit\\ ([0-9]+\\.[0-9]+)%\\ before\\ 2027\\?",
+    "topic": "rates",
+    "operator": ">=",
+    "metric": "Treasury par yield, 2 Yr (%)",
+    "window": "Creation through Dec 31, 2026. Missing data deadline Jan 14, 2027 23:59 ET.",
+    "relative": true
+  }
+]

@@ -141,6 +141,16 @@ def discover(markets,cfg,store=None):
     if store is not None:
         # Full-rule templates can straddle event IDs and identical-text cutoffs.
         from .thresholds import observation
+        from .expanded import predicate
+        verified=defaultdict(list)
+        for mid,m in byid.items():
+            spec=predicate(m)
+            if spec:
+                verified[spec.group].append((spec.rank,mid))
+        for group in verified.values():
+            for (x,a),(y,b) in combinations(sorted(group,reverse=True),2):
+                if x>y:
+                    add(a,b,'verified_cross_sector',-2)
         families=defaultdict(list)
         for mid,m in byid.items():
             spec=observation(m)

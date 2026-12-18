@@ -165,7 +165,7 @@ summary,.textbutton,.reason-item button{color:var(--blue);font-size:14px}
   .hero{padding:24px 21px;border-radius:23px;min-height:246px}
   .hero h2{font-size:clamp(22px,6.5vw,30px);letter-spacing:-.8px;margin:22px 0 11px;max-width:77%}
   .copy{max-width:100%;width:100%}
-  .copy p{font-size:13px;max-width:72%}
+  .copy p{font-size:13px;max-width:66%}
   .orbit{width:48%;right:-12%;height:auto;top:19%}
   .status{font-size:12px}
   .actions{gap:7px;margin-top:21px}
@@ -189,4 +189,28 @@ summary,.textbutton,.reason-item button{color:var(--blue);font-size:14px}
   .numbers strong{font-size:19px}
   .controls button,.archive-nav button{padding:9px 10px;font-size:12px}
   footer{justify-content:center}
+}
+#dailyReport,.reporthead,#dailyReport span,.sectors>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#dailyReport{grid-column:1/-1;margin:0 4.2% 18px;padding:0;border:0;border-radius:0;background:none;text-align:left;font-size:16px}
+#dailyReport span{color:var(--blue);font-size:14px;font-weight:500}
+#dailyReport+div{border-left:none}
+.reporthead{flex-wrap:wrap;margin-right:34px}
+.reporthead h2{margin:0}
+.reporthead input{font:inherit;font-size:14px;max-width:168px}
+.reportnums,.sectors{display:grid;gap:12px;margin:20px 0}
+.reportnums{grid-template-columns:repeat(3,1fr);padding:18px 20px;border-radius:17px;background:#f3f7fc}
+.reportnums strong{display:block;font-size:26px;line-height:1.4}
+.sectors>div span{width:92px;font-size:14px}
+.sectors>div b{min-width:42px;text-align:right}
+.sectors progress{flex:1;min-width:0;height:8px;border:none;border-radius:8px;overflow:hidden;background:#edf2f8;accent-color:#257df4}
+.sectors progress::-webkit-progress-bar{background:#edf2f8}
+.sectors progress::-webkit-progress-value{border-radius:9px;background:#3486f6}
+.sport{background:#e3f7ee;color:#14835c}
+@media(max-width:700px){
+  #dailyReport{font-size:14px;margin:0 5% 12px}
+  #dailyReport span{font-size:12px}
+  .reportnums{padding:12px;gap:6px}
+  .reportnums small{font-size:11px}
+  .reportnums strong{font-size:22px}
+  .sectionhead>div:first-child{flex-wrap:wrap;gap:6px}
 }

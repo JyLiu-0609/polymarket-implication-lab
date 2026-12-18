@@ -1,0 +1,919 @@
+{
+  "label": "Frozen public rules and historical Codex advice. No authorization for execution.",
+  "markets": [
+    {
+      "id": "1125385",
+      "question": "Will S&P 500 (SPX) hit $9,300 (HIGH) in December?",
+      "description": "This market will resolve to \"Yes\" if, at any point between market creation and market close on the final day of trading for December 2026, any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price. Otherwise, this market will resolve to \"No.\"\n\nAll prices recorded during regular trading hours of the primary exchange for the instrument, as reflected in Yahoo Finance's 1-minute interval (\"1m\") data, will be considered.\n\nPeriods when the market is officially closed (e.g., holidays or maintenance breaks) will not be considered.\n\nAll times referenced are local to the primary exchange on which the index trades.\n\nThe resolution source for this market is Yahoo Finance — specifically, the 1-minute interval (\"1m\") chart data for S&P 500 (SPX) available at https://finance.yahoo.com/quote/%5EGSPC/. If, at market close on the final day of trading of December 2026, price data is unavailable from Yahoo Finance for any relevant period, price data from Wall Street Journal Markets, Google Finance, and Market Watch will be used, in that order. If price data is not available for the relevant period from any of these sources by December 31, 2026, 11:59 PM ET, this market will resolve based on the available data at that time.",
+      "resolutionSource": "https://finance.yahoo.com/quote/%5EGSPC/",
+      "endDate": "2026-12-31T21:00:00Z",
+      "startDate": "2026-01-07T02:33:16.039159Z",
+      "createdAt": "2026-01-06T22:33:18.78729Z",
+      "conditionId": "0x68a1e8127a8ade826ac92a01c2e815bd2fcf887396fdb8ed8835ec39e77909ec",
+      "clobTokenIds": "[\"12879182838615001977657942721005710639239286820034954788519954050861040463689\", \"105059771114115326573919006409809016935353420442719758833116881252886852940937\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xa61a4472b2b701cbc0cd0332069821a45547886764b7e82dab8d48401065cf28",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.05,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-18T05:43:18.141795+00:00",
+      "liquidityNum": 5248.31955,
+      "groupItemTitle": "↑ $9,300",
+      "events": [
+        {
+          "id": "148014",
+          "title": "What will S&P 500 (SPX) hit by end of December?"
+        }
+      ]
+    },
+    {
+      "id": "1125386",
+      "question": "Will S&P 500 (SPX) hit $8,600 (HIGH) in December?",
+      "description": "This market will resolve to \"Yes\" if, at any point between market creation and market close on the final day of trading for December 2026, any 1-minute candle for S&P 500 (SPX) shows a final \"High\" price equal to or above the listed price. Otherwise, this market will resolve to \"No.\"\n\nAll prices recorded during regular trading hours of the primary exchange for the instrument, as reflected in Yahoo Finance's 1-minute interval (\"1m\") data, will be considered.\n\nPeriods when the market is officially closed (e.g., holidays or maintenance breaks) will not be considered.\n\nAll times referenced are local to the primary exchange on which the index trades.\n\nThe resolution source for this market is Yahoo Finance — specifically, the 1-minute interval (\"1m\") chart data for S&P 500 (SPX) available at https://finance.yahoo.com/quote/%5EGSPC/. If, at market close on the final day of trading of December 2026, price data is unavailable from Yahoo Finance for any relevant period, price data from Wall Street Journal Markets, Google Finance, and Market Watch will be used, in that order. If price data is not available for the relevant period from any of these sources by December 31, 2026, 11:59 PM ET, this market will resolve based on the available data at that time.",
+      "resolutionSource": "https://finance.yahoo.com/quote/%5EGSPC/",
+      "endDate": "2026-12-31T21:00:00Z",
+      "startDate": "2026-01-07T02:33:10.632019Z",
+      "createdAt": "2026-01-06T22:33:19.098541Z",
+      "conditionId": "0x2db4eeedaaaf26e7c5eea272a1a3cdef49597fafa7e276e90633bcd21a2e1014",
+      "clobTokenIds": "[\"53922549030543978215333253766419735056447441502498298111817805912289885355535\", \"98971194655273274265773399209232582288372163541464302554397493944132947263297\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x776ea18fbc176b18d4481e1d8e90f1c1e6d51f5de85c1e252b6a54f6da759a82",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.05,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-18T05:37:20.183457+00:00",
+      "liquidityNum": 6596.97782,
+      "groupItemTitle": "↑ $8,600",
+      "events": [
+        {
+          "id": "148014",
+          "title": "What will S&P 500 (SPX) hit by end of December?"
+        }
+      ]
+    },
+    {
+      "id": "1125393",
+      "question": "Will S&P 500 (SPX) hit $6,200 (LOW) in December?",
+      "description": "This market will resolve to \"Yes\" if, at any point between market creation and market close on the final day of trading for December 2026, any 1-minute candle for S&P 500 (SPX) shows a final \"Low\" price equal to or below the listed price. Otherwise, this market will resolve to \"No.\"\n\nAll prices recorded during regular trading hours of the primary exchange for the instrument, as reflected in Yahoo Finance's 1-minute interval (\"1m\") data, will be considered.\n\nPeriods when the market is officially closed (e.g., holidays or maintenance breaks) will not be considered.\n\nAll times referenced are local to the primary exchange on which the index trades.\n\nThe resolution source for this market is Yahoo Finance — specifically, the 1-minute interval (\"1m\") chart data for S&P 500 (SPX) available at https://finance.yahoo.com/quote/%5EGSPC/. If, at market close on the final day of trading of December 2026, price data is unavailable from Yahoo Finance for any relevant period, price data from Wall Street Journal Markets, Google Finance, and Market Watch will be used, in that order. If price data is not available for the relevant period from any of these sources by December 31, 2026, 11:59 PM ET, this market will resolve based on the available data at that time.",
+      "resolutionSource": "https://finance.yahoo.com/quote/%5EGSPC/",
+      "endDate": "2026-12-31T21:00:00Z",
+      "startDate": "2026-01-07T02:33:17.052204Z",
+      "createdAt": "2026-01-06T22:33:21.832486Z",
+      "conditionId": "0x63e5bdd1d9079da369f41a2f5c3b7e6ce3dd7effcadcdd23387dd59447ce80fe",
+      "clobTokenIds": "[\"49955818039428095386956976055681140865441561732095652149645714273344189549953\", \"10782920532051361072076687669890405896526996812795956171945826276379276762229\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x7564df0193923c5eefeda9599a1c74f28755f1f624a1679eff82914047f971e3",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.05,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:22:04.743044+00:00",
+      "liquidityNum": 18138.62244,
+      "groupItemTitle": "↓ $6,200",
+      "events": [
+        {
+          "id": "148014",
+          "title": "What will S&P 500 (SPX) hit by end of December?"
+        }
+      ]
+    },
+    {
+      "id": "1125394",
+      "question": "Will S&P 500 (SPX) hit $5,800 (LOW) in December?",
+      "description": "This market will resolve to \"Yes\" if, at any point between market creation and market close on the final day of trading for December 2026, any 1-minute candle for S&P 500 (SPX) shows a final \"Low\" price equal to or below the listed price. Otherwise, this market will resolve to \"No.\"\n\nAll prices recorded during regular trading hours of the primary exchange for the instrument, as reflected in Yahoo Finance's 1-minute interval (\"1m\") data, will be considered.\n\nPeriods when the market is officially closed (e.g., holidays or maintenance breaks) will not be considered.\n\nAll times referenced are local to the primary exchange on which the index trades.\n\nThe resolution source for this market is Yahoo Finance — specifically, the 1-minute interval (\"1m\") chart data for S&P 500 (SPX) available at https://finance.yahoo.com/quote/%5EGSPC/. If, at market close on the final day of trading of December 2026, price data is unavailable from Yahoo Finance for any relevant period, price data from Wall Street Journal Markets, Google Finance, and Market Watch will be used, in that order. If price data is not available for the relevant period from any of these sources by December 31, 2026, 11:59 PM ET, this market will resolve based on the available data at that time.",
+      "resolutionSource": "https://finance.yahoo.com/quote/%5EGSPC/",
+      "endDate": "2026-12-31T21:00:00Z",
+      "startDate": "2026-01-07T02:33:12.933502Z",
+      "createdAt": "2026-01-06T22:33:22.208741Z",
+      "conditionId": "0x6331d6322a6398a5b42be7cd2ce72c87bbc69276eaea5866620828018165cee3",
+      "clobTokenIds": "[\"34357288327330056667349828087095149953359155962095457849915526561277102684498\", \"104477985901749223594677388800543397922757806638026174807361727202743116183429\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x418804f16742178c430ae46bdbf447df0b8623e722ad759fec2a06e8cc913dd0",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.05,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:18:58.209468+00:00",
+      "liquidityNum": 22212.69197,
+      "groupItemTitle": "↓ $5,800",
+      "events": [
+        {
+          "id": "148014",
+          "title": "What will S&P 500 (SPX) hit by end of December?"
+        }
+      ]
+    },
+    {
+      "id": "3701687",
+      "question": "Russia x Ukraine ceasefire agreement by March 31, 2027?",
+      "description": "This market will resolve to “Yes” if there is a ceasefire agreement between Russia and Ukraine by the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nA ceasefire agreement refers to any mutually-agreed suspension of direct military engagement between Russia and Ukraine, which is either officially announced by both countries or confirmed by a consensus of credible reporting to have been mutually agreed by both countries.\n\nA broader peace deal, normalization agreement, political framework, truce, or humanitarian pause will qualify if it includes a mutually agreed suspension of direct military engagement, to be effective on a specified date. Agreements that outline future negotiations or de-escalation measures without an explicit, dated commitment to stop fighting will not qualify.\n\nAny form of informal understanding, backchannel communication, de-escalation without an announced agreement, or unilateral pause in hostilities will not be considered a ceasefire agreement.\n\nOnly agreements which constitute a general pause in the conflict will qualify. Agreements which only apply to specific conflict categories (e.g. restrictions on certain target categories or certain locations) will not qualify.\n\nIf a qualifying agreement is officially reached before this market’s end date, this market will resolve to “Yes,” regardless of whether the ceasefire agreement officially takes effect after that date.\n\nThe primary resolution sources for this market will be official information from the governments of Russia and Ukraine and a consensus of credible reporting.",
+      "resolutionSource": "",
+      "endDate": "2027-04-01T03:59:00Z",
+      "startDate": "2026-08-18T16:24:29.196255Z",
+      "createdAt": "2026-08-18T16:21:59.010423Z",
+      "conditionId": "0x2ef59a55bf60ef28edad3a6eaa6ea9bcecbafa721dc9d0d1e73eb2c74516debd",
+      "clobTokenIds": "[\"32668038714838009503048724507695709034548046391432510979670931857193321545220\", \"22144059323655611809949759926042476461018597367798553209033271867379022290417\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x471527db8b3c825c19e649b925fce8a4133d204e5ac356975eeb87c3498b6a49",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": false,
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:14:35.894258+00:00",
+      "liquidityNum": 49581.4104,
+      "groupItemTitle": "March 31, 2027",
+      "events": [
+        {
+          "id": "478472",
+          "title": "Russia x Ukraine ceasefire agreement by...?"
+        }
+      ]
+    },
+    {
+      "id": "3701688",
+      "question": "Russia x Ukraine ceasefire agreement by June 30, 2027?",
+      "description": "This market will resolve to “Yes” if there is a ceasefire agreement between Russia and Ukraine by the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nA ceasefire agreement refers to any mutually-agreed suspension of direct military engagement between Russia and Ukraine, which is either officially announced by both countries or confirmed by a consensus of credible reporting to have been mutually agreed by both countries.\n\nA broader peace deal, normalization agreement, political framework, truce, or humanitarian pause will qualify if it includes a mutually agreed suspension of direct military engagement, to be effective on a specified date. Agreements that outline future negotiations or de-escalation measures without an explicit, dated commitment to stop fighting will not qualify.\n\nAny form of informal understanding, backchannel communication, de-escalation without an announced agreement, or unilateral pause in hostilities will not be considered a ceasefire agreement.\n\nOnly agreements which constitute a general pause in the conflict will qualify. Agreements which only apply to specific conflict categories (e.g. restrictions on certain target categories or certain locations) will not qualify.\n\nIf a qualifying agreement is officially reached before this market’s end date, this market will resolve to “Yes,” regardless of whether the ceasefire agreement officially takes effect after that date.\n\nThe primary resolution sources for this market will be official information from the governments of Russia and Ukraine and a consensus of credible reporting.",
+      "resolutionSource": "",
+      "endDate": "2027-07-01T03:59:00Z",
+      "startDate": "2026-08-18T16:24:26.339542Z",
+      "createdAt": "2026-08-18T16:22:28.765597Z",
+      "conditionId": "0x1e4ad3d340dbb9149ec6d2873bf6f519bddc1eb0f89665605fd90d226dd06b78",
+      "clobTokenIds": "[\"12371044810334815945437204785566448598704969234268355196784616531601747425896\", \"22565697898866902421827249753073724853716728364324058991133494578952317785355\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xc6ef8e0b00faedeb902e3fc261d261571d775326a198edf60c13eceb2a993412",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": false,
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:13:47.373988+00:00",
+      "liquidityNum": 136398.5798,
+      "groupItemTitle": "June 30, 2027",
+      "events": [
+        {
+          "id": "478472",
+          "title": "Russia x Ukraine ceasefire agreement by...?"
+        }
+      ]
+    },
+    {
+      "id": "4178729",
+      "question": "Will the 30-year Treasury yield hit 5.70% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 30-year yield reaches or is higher than the listed value for any date between September 3, 2026 and December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 30-year yield reaches or is higher than the listed value, or once data is available for December 31, 2026. If no qualifying value is published and data is not available for December 31, 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specifically the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"30 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+      "resolutionSource": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+      "endDate": "2026-12-31T00:00:00Z",
+      "startDate": "2026-09-03T01:05:39Z",
+      "createdAt": "2026-09-03T01:05:16.093687Z",
+      "conditionId": "0xda546092a75bd4894ddacb2aba229d1bd71f2735107cd0821bbe64225c2d45cb",
+      "clobTokenIds": "[\"80334185598337143415900185670117620503898810148605192115905745046148901303213\", \"6570160011142793537315469886656138697466850450483452364816729048127897781472\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x46b59244bce32da4949a649572c5b02514191790786b71ae9cac4da0807af1f3",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:15:24.400164+00:00",
+      "liquidityNum": 32280.65148,
+      "groupItemTitle": "5.70%",
+      "events": [
+        {
+          "id": "956929",
+          "title": "How high will 30-year Treasury yield go before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "4178732",
+      "question": "Will the 30-year Treasury yield dip below 4.60% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 30-year yield is lower than the listed value for any date between September 2, 2026 and December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 30-year yield is lower than the listed value, or once data is available for December 31, 2026. If no qualifying value is published and data is not available for December 31, 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specially the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"30 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+      "resolutionSource": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+      "endDate": "2026-12-31T00:00:00Z",
+      "startDate": "2026-09-03T01:05:40Z",
+      "createdAt": "2026-09-03T01:05:16.838999Z",
+      "conditionId": "0x8b6c84cac4896699f05cf8b660ec0e24fc0a38a8fe2fe3c80e185ab98bda5fba",
+      "clobTokenIds": "[\"13185637010952296755517466726303070304297731015557770422507327424411262563484\", \"101352429912531171571718559406526871895627373071754143787253650470469100614930\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x612766a91148adcded50fcf1fd16328c00de9880fec28083182867dd97c70b30",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:15:18.274082+00:00",
+      "liquidityNum": 36450.52132,
+      "groupItemTitle": "Below 4.60%",
+      "events": [
+        {
+          "id": "956930",
+          "title": "How low will 30-year Treasury yield get before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "4178734",
+      "question": "Will the 30-year Treasury yield dip below 4.90% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 30-year yield is lower than the listed value for any date between September 2, 2026 and December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 30-year yield is lower than the listed value, or once data is available for December 31, 2026. If no qualifying value is published and data is not available for December 31, 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specially the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"30 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+      "resolutionSource": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+      "endDate": "2026-12-31T00:00:00Z",
+      "startDate": "2026-09-03T01:05:41Z",
+      "createdAt": "2026-09-03T01:05:17.310938Z",
+      "conditionId": "0xe5a66b8d5d9b870bfda701e9cb470f5dc4b7ce59aaf48231068767a3be02be7d",
+      "clobTokenIds": "[\"51003754765173506517921668700141547687548144811197204956101829947220875171638\", \"17135337838590459615566318312599122784184129040182684648370807058679672211518\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x1296bf9422e095ba88cbe5f98f9a119a9b2802e43be4ed86e06f65941302c24a",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:21:56.824211+00:00",
+      "liquidityNum": 20633.44322,
+      "groupItemTitle": "Below 4.90%",
+      "events": [
+        {
+          "id": "956930",
+          "title": "How low will 30-year Treasury yield get before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "4178748",
+      "question": "Will the 5-year Treasury yield hit 5.10% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 5-year yield reaches or is higher than the listed value for any date between September 3, 2026 and December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 5-year yield reaches or is higher than the listed value, or once data is available for December 31, 2026. If no qualifying value is published and data is not available for December 31, 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specifically the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"5 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+      "resolutionSource": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+      "endDate": "2026-12-31T00:00:00Z",
+      "startDate": "2026-09-03T01:05:45Z",
+      "createdAt": "2026-09-03T01:05:22.413872Z",
+      "conditionId": "0x8934fde98c0de180274d65947e23dd30d5d2fd12b7b89f008d635cf5b87917aa",
+      "clobTokenIds": "[\"38366704766705697912380574592248342443134582353706882316826436724536115369026\", \"9431243950215227645237088284913289531670372792569113953295691041441962712639\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x8551bbcc875881251de263427be2a94488b817409c869876d0241d7be74ab5be",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:18:51.331630+00:00",
+      "liquidityNum": 24607.68508,
+      "groupItemTitle": "5.10%",
+      "events": [
+        {
+          "id": "956931",
+          "title": "How high will 5-year Treasury yield go before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "4178752",
+      "question": "Will the 5-year Treasury yield dip below 4.20% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 5-year yield is lower than the listed value for any date between September 3, 2026 and December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 5-year yield is lower than the listed value, or once data is available for December 31, 2026. If no qualifying value is published and data is not available for December 31, 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specifically the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"5 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+      "resolutionSource": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+      "endDate": "2026-12-31T00:00:00Z",
+      "startDate": "2026-09-03T01:06:07Z",
+      "createdAt": "2026-09-03T01:05:46.171059Z",
+      "conditionId": "0xd822b224fd41a050c8ee13cb0659502ab5788f42d4665debcc8c0fe065fdc96c",
+      "clobTokenIds": "[\"88147592862485780989695591118608847409709758592198462775332075701823033092297\", \"53551157983855300542761206908847946472697586610291383888009501644964753181512\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x5193424e280deaee04c2a67c23d872152df994f8e9efa5b31d4e3ffa0f6f583f",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T13:00:26.060863+00:00",
+      "liquidityNum": 12383.27101,
+      "groupItemTitle": "Below 4.20%",
+      "events": [
+        {
+          "id": "956932",
+          "title": "How low will 5-year Treasury yield get before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "665369",
+      "question": "Will Trump's approval rating hit 35% in 2026?",
+      "description": "This market will resolve to “Yes” if Donald Trump’s approval rating according to Silver Bulletin is equal to or below the listed value for any date between January 1 and December 31, 2026. Otherwise, this market will resolve to “No”.\n\nNote that the approval ratings for this date must be finalized before it is considered for this market (namely once the next data point is available, the previous one is finalized).\n\nThis market's resolution source will be Silver Bulletin' approval rating poll aggregator, https://www.natesilver.net/p/trump-approval-ratings-nate-silver-bulletin, specifically the approval rating indicated by the green trend line for the resolution date. Changes in the methodology by which Silver Bulletin calculates the approval rating will have no bearing on the resolution of this market. If Silver Bulletin's approval rating becomes permanently unavailable, RealClearPolitics will be used.\n\nIf the approval rating for December 31 is not published by January 4, 2027, 12:00 PM ET (noon), this market will resolve according to all previous datapoints.",
+      "resolutionSource": "https://www.natesilver.net/p/trump-approval-ratings-nate-silver-bulletin",
+      "endDate": "2027-01-04T17:00:00Z",
+      "startDate": "2025-11-05T17:50:16.881532Z",
+      "createdAt": "2025-11-04T19:47:54.554607Z",
+      "conditionId": "0xd2e96e78b5a59e12b4d60d6b8426aa93dc6edf2ed7d711509481050c347856b3",
+      "clobTokenIds": "[\"11757632442906872075873289411824889013105987655747527211681949526321998978169\", \"59353305818029738816191108789322198932264431706341880247880930065423650898458\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x084d574df8942c8e2d705b36ce17ac01da59f57515503fe8df7fb5b354b62c80",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-12T03:57:27.777473+00:00",
+      "liquidityNum": 10541.4304,
+      "groupItemTitle": "35%",
+      "events": [
+        {
+          "id": "73128",
+          "title": "How low will Trump's approval rating go in 2026?"
+        }
+      ]
+    },
+    {
+      "id": "665370",
+      "question": "Will Trump's approval rating hit 30% in 2026?",
+      "description": "This market will resolve to “Yes” if Donald Trump’s approval rating according to Silver Bulletin is equal to or below the listed value for any date between January 1 and December 31, 2026. Otherwise, this market will resolve to “No”.\n\nNote that the approval ratings for this date must be finalized before it is considered for this market (namely once the next data point is available, the previous one is finalized).\n\nThis market's resolution source will be Silver Bulletin' approval rating poll aggregator, https://www.natesilver.net/p/trump-approval-ratings-nate-silver-bulletin, specifically the approval rating indicated by the green trend line for the resolution date. Changes in the methodology by which Silver Bulletin calculates the approval rating will have no bearing on the resolution of this market. If Silver Bulletin's approval rating becomes permanently unavailable, RealClearPolitics will be used.\n\nIf the approval rating for December 31 is not published by January 4, 2027, 12:00 PM ET (noon), this market will resolve according to all previous datapoints.",
+      "resolutionSource": "https://www.natesilver.net/p/trump-approval-ratings-nate-silver-bulletin",
+      "endDate": "2027-01-04T17:00:00Z",
+      "startDate": "2025-11-05T17:50:19.015282Z",
+      "createdAt": "2025-11-04T19:47:54.969283Z",
+      "conditionId": "0x0065f53147e934a9abe047976407bb96bde0a70139af5ae93cfe1a2fdf958afa",
+      "clobTokenIds": "[\"38816444614478228607897758708068129912452557060067379017603503696338343539641\", \"48666726557007585081381865213426517317614787545431803238606513829409546486482\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x5654fb806f0f0955501cdb6c9ad3dbf2c38cf928a8268cf7c3766880464eb249",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:18:56.594473+00:00",
+      "liquidityNum": 23370.73601,
+      "groupItemTitle": "30%",
+      "events": [
+        {
+          "id": "73128",
+          "title": "How low will Trump's approval rating go in 2026?"
+        }
+      ]
+    },
+    {
+      "id": "7360799",
+      "question": "Will Anthropic (ANT) Q4 revenue be above $21.5B?",
+      "description": "This market will resolve to “Yes” if Anthropic's revenue (total “Revenue” in its statements of operations; not “Run-Rate Revenue” or any other annualized figure) for the upcoming fourth fiscal quarter (Anthropic's fourth quarter of fiscal year 2026, the three months ended December 31, 2026), as reported in its official company earnings materials, is above the listed amount. Otherwise, this market will resolve to “No”.\n\nThe company trades under the ticker listed in the market title as of the creation of this market.\n\nThe specified metric will be considered as reported in the company’s official earnings materials. Subsequent revisions will not be considered. The fourth-quarter figure must be stated in those materials; a figure calculated from full-year and nine-month totals will not be considered.\n\nIf the specified company’s official earnings materials for the specified quarter are released, and the specified metric is not included, this market will resolve to “No”.\n\nIf the specified company does not release quarterly earnings materials for the specified quarter by April 30, 2027, 11:59 PM ET, this market will resolve to “No”.\n\nIf the specified metric is reported as a range rather than a specific number, the midpoint of the range will be used for resolution of this market.\n\nThe resolution source for this market is Anthropic's official company earnings materials, including press releases, investor presentations, and regulatory filings.\n\nNote: This market will resolve based on the most numerically precise version of the specified metric reported in the company’s official earnings materials. Only the specified metric will be considered; alternate versions that differ in definition or scope from the specified metric will not be considered.",
+      "resolutionSource": "",
+      "endDate": "2027-02-26T23:00:00Z",
+      "startDate": "2026-11-26T00:47:38Z",
+      "createdAt": "2026-11-26T00:47:15.50109Z",
+      "conditionId": "0xf2375b81c50588fd21c9b71d049813f6724042d33fe550d8f4cfd88e62520a2c",
+      "clobTokenIds": "[\"89653952633865625740309027866062035964746432427395516528233839168365502525575\", \"17085440911044287323003229446715534197000239706764887433144792762138213716482\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x1cd0ff999fe11862150bf99523dcdb7650dec689859e5de230276412434ca473",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0,
+        "takerOnly": true,
+        "rebateRate": 0
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:22:06.503978+00:00",
+      "liquidityNum": 17761.6809,
+      "groupItemTitle": "$21.5B",
+      "events": [
+        {
+          "id": "1461200",
+          "title": "Will Anthropic (ANT) Q4 revenue be above __?"
+        }
+      ]
+    },
+    {
+      "id": "7360811",
+      "question": "Will Anthropic (ANT) Q4 revenue be above $23B?",
+      "description": "This market will resolve to “Yes” if Anthropic's revenue (total “Revenue” in its statements of operations; not “Run-Rate Revenue” or any other annualized figure) for the upcoming fourth fiscal quarter (Anthropic's fourth quarter of fiscal year 2026, the three months ended December 31, 2026), as reported in its official company earnings materials, is above the listed amount. Otherwise, this market will resolve to “No”.\n\nThe company trades under the ticker listed in the market title as of the creation of this market.\n\nThe specified metric will be considered as reported in the company’s official earnings materials. Subsequent revisions will not be considered. The fourth-quarter figure must be stated in those materials; a figure calculated from full-year and nine-month totals will not be considered.\n\nIf the specified company’s official earnings materials for the specified quarter are released, and the specified metric is not included, this market will resolve to “No”.\n\nIf the specified company does not release quarterly earnings materials for the specified quarter by April 30, 2027, 11:59 PM ET, this market will resolve to “No”.\n\nIf the specified metric is reported as a range rather than a specific number, the midpoint of the range will be used for resolution of this market.\n\nThe resolution source for this market is Anthropic's official company earnings materials, including press releases, investor presentations, and regulatory filings.\n\nNote: This market will resolve based on the most numerically precise version of the specified metric reported in the company’s official earnings materials. Only the specified metric will be considered; alternate versions that differ in definition or scope from the specified metric will not be considered.",
+      "resolutionSource": "",
+      "endDate": "2027-02-26T23:00:00Z",
+      "startDate": "2026-11-26T00:47:38Z",
+      "createdAt": "2026-11-26T00:47:19.345393Z",
+      "conditionId": "0x98b3d7fd5143e99c1d4f598725ddd8ee99b34c128177419b24387abfbeab4969",
+      "clobTokenIds": "[\"7344304735412028523683034866821539674334976405141342524965762311817877534519\", \"17556089750472677185682953783862971057707260886270664575049732258182584864512\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x4ae7b07fb3b65b879f8eaf8067862983ff9ea93fd58d774285a1b48bba53dd98",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0,
+        "takerOnly": true,
+        "rebateRate": 0
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-11T10:18:56.594473+00:00",
+      "liquidityNum": 23079.6143,
+      "groupItemTitle": "$23B",
+      "events": [
+        {
+          "id": "1461200",
+          "title": "Will Anthropic (ANT) Q4 revenue be above __?"
+        }
+      ]
+    },
+    {
+      "id": "5194901",
+      "question": "Will the 2-year Treasury yield dip below 4.20% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 2-year yield is lower than the listed value for any date from market creation to December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 2-year yield is lower than the listed value, or once data is available for the final business day of 2026. If no qualifying value is published and data is not available for the final business day of 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specifically the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"2 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+      "resolutionSource": "",
+      "endDate": "2027-01-01T04:59:00Z",
+      "startDate": "2026-10-01T23:38:42Z",
+      "createdAt": "2026-10-01T23:38:29.978624Z",
+      "conditionId": "0x20e3a80fc231577cf278ddea1b39734a84225d118982deab4373b1714c7932bd",
+      "clobTokenIds": "[\"115197885797437671483027810225293978939154578494164963068150445165358156675111\", \"81991974224848081923797954695143757431376806102128051051991207585969222423992\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xd764265cf4bd4841cc39fe423692d86fda2f610ee47313910a4ad58b2d485a84",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-18T05:58:31.874492+00:00",
+      "liquidityNum": 3191.29009,
+      "groupItemTitle": "Below 4.20%",
+      "events": [
+        {
+          "id": "1116515",
+          "title": "How low will 2-year Treasury yield get before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "5194902",
+      "question": "Will the 2-year Treasury yield dip below 4.10% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 2-year yield is lower than the listed value for any date from market creation to December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 2-year yield is lower than the listed value, or once data is available for the final business day of 2026. If no qualifying value is published and data is not available for the final business day of 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specifically the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"2 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+      "resolutionSource": "",
+      "endDate": "2027-01-01T04:59:00Z",
+      "startDate": "2026-10-01T23:38:42Z",
+      "createdAt": "2026-10-01T23:38:30.236433Z",
+      "conditionId": "0xe61010f0ed5e4d43deb17b7fe7e2e899dcdd453de3250bc793fdcd56c5340859",
+      "clobTokenIds": "[\"65098970405519600163603173332474890579499349161509081534588680250930340477091\", \"59594773741256745408438983868342513851639589505480399818513156494546627163218\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x8556e3688da923dc211dd2764837b22e8a100276e2eb25e75988adc98837711a",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-18T06:01:36.904977+00:00",
+      "liquidityNum": 2872.52875,
+      "groupItemTitle": "Below 4.10%",
+      "events": [
+        {
+          "id": "1116515",
+          "title": "How low will 2-year Treasury yield get before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "5194888",
+      "question": "Will the 2-year Treasury yield hit 4.90% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 2-year yield reaches or is higher than the listed value for any date from market creation to December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 2-year yield reaches or is higher than the listed value, or once data is available for the final business day of 2026. If no qualifying value is published and data is not available for the final business day of 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specifically the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"2 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+      "resolutionSource": "",
+      "endDate": "2027-01-01T04:59:00Z",
+      "startDate": "2026-10-01T23:37:59Z",
+      "createdAt": "2026-10-01T23:37:44.305324Z",
+      "conditionId": "0xea2590e990456ee92ecdce851ccce6f0164c46b39044f308da5e84e75e443c57",
+      "clobTokenIds": "[\"64347331751948650892055452974723137417595315656612023941543186050978341140121\", \"80222020791697906795622958063980319927633849693725268430667166552757030444226\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x5af34e6a872aa2396743e12dda9c2fc3f3aba2d4c23de21de922654ecf5729ab",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.25
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-18T06:28:10.644374+00:00",
+      "liquidityNum": 1870.6056,
+      "groupItemTitle": "4.90%",
+      "events": [
+        {
+          "id": "1116514",
+          "title": "How high will 2-year Treasury yield go before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "7277872",
+      "question": "Will the average Ornn B300 rental price in December 2027 be above $17.00?",
+      "description": "This market will resolve to \"Yes\" if the average Ornn B300 index value in December 2027 is above the specified price. Otherwise, this market will resolve to \"No\".\n\nThe average Ornn B300 index value in December 2027 is the arithmetic mean of the finalized daily settled values of the Ornn OCPI-B300 index dated within December 2027, as published by Ornn, rounded to the nearest cent. A daily settled value is considered finalized once the following day's settled value is published. Revisions made after a value has been finalized will not be considered.\n\nThe resolution source for this market is Ornn (data.ornn.com), specifically the Ornn Compute Price Index for the B300 (OCPI-B300), currently displayed at https://data.ornn.com/markets/b300.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the expected original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution.\n\nIf any value for December 2027 is not finalized by 11:59 PM ET on the 7th calendar day after December 2027 ends, this market will resolve using the finalized values available at that time.\n\nIf Ornn discontinues the OCPI-B300 index, the page becomes unavailable, or Ornn materially changes the index methodology or unit of measure, and as a result no finalized OCPI-B300 values dated within December 2027 are available by 11:59 PM ET on January 7, 2028, another credible source of B300 rental price data will be considered. If no such source is available, this market will resolve 50-50.",
+      "resolutionSource": "https://data.ornn.com/markets/b300",
+      "endDate": "2028-01-01T04:59:00Z",
+      "startDate": "2026-11-23T03:01:37Z",
+      "createdAt": "2026-11-23T03:01:09.024727Z",
+      "conditionId": "0xd314c348e4508e4366ef20a295e38ea07af8b6a75163dbe54b9481547297ebfb",
+      "clobTokenIds": "[\"406257592481074174239900128702283138630374555994599482679183551685114460747\", \"14302926463087446016897136665235741214566229199143677870254924919095333175644\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x7f62deb03e380615dd41c7f068ecef4f3f662fcb32032973d3aafa546329d6f0",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0,
+        "takerOnly": true,
+        "rebateRate": 0
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-18T05:58:31.874492+00:00",
+      "liquidityNum": 3197.9249301,
+      "groupItemTitle": "Above $17.00",
+      "events": [
+        {
+          "id": "1445747",
+          "title": "B300 average rental price in December 2027?"
+        }
+      ]
+    },
+    {
+      "id": "7277874",
+      "question": "Will the average Ornn B300 rental price in December 2027 be above $15.00?",
+      "description": "This market will resolve to \"Yes\" if the average Ornn B300 index value in December 2027 is above the specified price. Otherwise, this market will resolve to \"No\".\n\nThe average Ornn B300 index value in December 2027 is the arithmetic mean of the finalized daily settled values of the Ornn OCPI-B300 index dated within December 2027, as published by Ornn, rounded to the nearest cent. A daily settled value is considered finalized once the following day's settled value is published. Revisions made after a value has been finalized will not be considered.\n\nThe resolution source for this market is Ornn (data.ornn.com), specifically the Ornn Compute Price Index for the B300 (OCPI-B300), currently displayed at https://data.ornn.com/markets/b300.\n\nIn the case that the Resolution Source publishes data, sufficient to settle a Market, that is clearly erroneous and the result of technical or operational error, or of unauthorized interference with the Resolution Source or its data, the Market may remain open for a period of up to seven (7) calendar days (ET) from the time of the expected original release, in anticipation of a correction by the Resolution Source. If the Resolution Source publishes a corrected value within that period, that value will be eligible for resolution.\n\nIf any value for December 2027 is not finalized by 11:59 PM ET on the 7th calendar day after December 2027 ends, this market will resolve using the finalized values available at that time.\n\nIf Ornn discontinues the OCPI-B300 index, the page becomes unavailable, or Ornn materially changes the index methodology or unit of measure, and as a result no finalized OCPI-B300 values dated within December 2027 are available by 11:59 PM ET on January 7, 2028, another credible source of B300 rental price data will be considered. If no such source is available, this market will resolve 50-50.",
+      "resolutionSource": "https://data.ornn.com/markets/b300",
+      "endDate": "2028-01-01T04:59:00Z",
+      "startDate": "2026-11-23T03:01:37Z",
+      "createdAt": "2026-11-23T03:01:09.863178Z",
+      "conditionId": "0x57bd907cbb55a096f016652eacfbd1f48eb11bd6532c7c425bba5094e7288498",
+      "clobTokenIds": "[\"73081769053333195971980817643071391064159053561968804213497684231352240162266\", \"9933466735562393531652216065213816866976516505702761460650908323064497357367\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xd79cc18ffec069312e536d66e06d4530cd271d643c6f37eb6d453441ca885621",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "feesEnabled": true,
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0,
+        "takerOnly": true,
+        "rebateRate": 0
+      },
+      "orderMinSize": 5,
+      "_source": "https://gamma-api.polymarket.com/markets/keyset",
+      "_fetched_at": "2026-12-18T06:05:35.969402+00:00",
+      "liquidityNum": 2604.3502,
+      "groupItemTitle": "Above $15.00",
+      "events": [
+        {
+          "id": "1445747",
+          "title": "B300 average rental price in December 2027?"
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "a": "7360811",
+      "b": "7360799",
+      "rule_hash_a": "04773528c2a49f0431949278890c3fc3044dc527d24c884e973daeb27de90e6d",
+      "rule_hash_b": "700ae3f58f0a5c9b6bcb7ef4659a9198a2d715613cc68b409c1d4b87615395cc",
+      "provider": "codex_cli",
+      "reviewer": "gpt-6.2-sol",
+      "prompt_version": "semantic-audit-v4",
+      "model_answer": {
+        "evidence_a": "This market will resolve to “Yes” if Anthropic's revenue (total “Revenue” in its statements of operations; not “Run-Rate Revenue” or any other annualized figure) for the upcoming fourth fiscal quarter (Anthropic's fourth quarter of fiscal year 2026, the three months ended December 31, 2026), as reported in its official company earnings materials, is above the listed amount.",
+        "evidence_b": "This market will resolve to “Yes” if Anthropic's revenue (total “Revenue” in its statements of operations; not “Run-Rate Revenue” or any other annualized figure) for the upcoming fourth fiscal quarter (Anthropic's fourth quarter of fiscal year 2026, the three months ended December 31, 2026), as reported in its official company earnings materials, is above the listed amount.",
+        "rationale": "Both markets apply a strict greater-than test to the same reported fiscal Q4 2026 revenue. Both use Anthropic’s official earnings materials, including press releases, investor presentations, and regulatory filings. The rules require a directly stated quarterly figure, exclude subsequent revisions and figures derived from annual and nine-month totals, select the most precise qualifying report, and use the midpoint of a reported range. Both resolve No if timely materials omit the metric or if materials are absent by April 30, 2027, at 11:59 PM ET. The shared metadata end time is February 26, 2027, at 23:00 UTC. The three months ended December 31, 2026 define the revenue period, and the ET deadline governs publication. Touch, instant, close, and average price tests are inapplicable. Under the shared rules, a qualifying figure above A’s $23B threshold exceeds B’s $21.5B threshold.",
+        "counterexample_attempt": "A=1 and B=0 would require a qualifying figure above $23B for A and either a figure at or below $21.5B or a No exception for B. The figure is shared, and both No exceptions apply to both markets, so this state is impossible under the stated rules. If it occurred, NO(A)+YES(B)=0+0=0.",
+        "relation": "implies",
+        "direction": "A=>B",
+        "verdict": "supported",
+        "assumptions": [
+          "The titles supply the thresholds, and the shared metadata end time does not override the explicit ET publication deadline.",
+          "Both markets specify oracle resolution and an equal_split fallback. This research hypothesis assumes consistent application of the written rules and does not certify execution.",
+          "Both additionalContext and clarifications are null, and the supplied records contain no overriding rule."
+        ],
+        "open_questions": []
+      },
+      "model_usage": {
+        "input_tokens": 12544,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 589,
+        "reasoning_output_tokens": 0
+      },
+      "reviewed_at": "2026-12-18T06:02:29.394142+00:00"
+    },
+    {
+      "a": "4178732",
+      "b": "4178734",
+      "rule_hash_a": "ff30ad3c54944b07f27fb9fa16e34464cde168095d458b342c9e49fb3b912823",
+      "rule_hash_b": "7eef1cb9f85608f4e5f41ee11540eb557f06250cdb00a07ec15c7fe19f2bff4b",
+      "provider": "codex_cli",
+      "reviewer": "gpt-6.2-sol",
+      "prompt_version": "semantic-audit-v4",
+      "model_answer": {
+        "evidence_a": "This market will resolve to \"Yes\" if the Treasury 30-year yield is lower than the listed value for any date between September 2, 2026 and December 31, 2026.",
+        "evidence_b": "If no qualifying value is published and data is not available for December 31, 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".",
+        "rationale": "Both oracles use the same U.S. Treasury Daily Treasury Par Yield Curve Rates “30 Yr” column for September 2 through December 31, 2026. The one-second difference in market start metadata does not change those observation dates. The trigger is any qualifying published daily value, rather than an intraday touch, an instant, a separate closing quote, or a period average. A value strictly below 4.60% is also strictly below 4.90%. Both rules resolve Yes as soon as a qualifying value is published. Otherwise they resolve No when December 31 data becomes available or, if those data remain unavailable and no value has qualified, at the January 14, 2027, 11:59 PM ET cutoff. Both list no fallback, and neither supplies additional context or clarifications that override these rules.",
+        "counterexample_attempt": "For A=1 and B=0, A needs an eligible published value below 4.60%, while B needs to reach its No condition without any eligible value below 4.90%. A's qualifying value also qualifies for B under the shared timing rules, so the attempted state fails. If that state were possible, NO(A)+YES(B)=0+0=0.",
+        "relation": "implies",
+        "direction": "A=>B",
+        "verdict": "supported",
+        "assumptions": [
+          "Both oracles apply the written rules to the same Treasury publication sequence, including identical treatment of any revisions and the shared cutoff. The implication is a research hypothesis."
+        ],
+        "open_questions": []
+      },
+      "model_usage": {
+        "input_tokens": 12332,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 519,
+        "reasoning_output_tokens": 73
+      },
+      "reviewed_at": "2026-12-18T06:02:50.042081+00:00"
+    },
+    {
+      "a": "3701687",
+      "b": "3701688",
+      "rule_hash_a": "fdd2d3075611973eaa2a5ed824853a2c0809d3d62bd31537817923b64819b892",
+      "rule_hash_b": "b3bfdcb8b933e6c3b35ee7f3f0fc28aeafa0d6597cde2629684244ea2c0a525f",
+      "provider": "codex_cli",
+      "reviewer": "gpt-6.2-sol",
+      "prompt_version": "semantic-audit-v4",
+      "model_answer": {
+        "evidence_a": "This market will resolve to “Yes” if there is a ceasefire agreement between Russia and Ukraine by the specified date, 11:59 PM ET.",
+        "evidence_b": "If a qualifying agreement is officially reached before this market’s end date, this market will resolve to “Yes,” regardless of whether the ceasefire agreement officially takes effect after that date.",
+        "rationale": "A’s March 31, 2027 cutoff at 11:59 PM ET (April 1 at 03:59 UTC) precedes B’s June 30 cutoff at 11:59 PM ET (July 1 at 03:59 UTC). B’s recorded start also precedes A’s, so A has no extra observation interval. Both oracles apply the same event rule and use official information from both governments and a consensus of credible reporting. A qualifying event is a mutually agreed general suspension of direct military engagement, announced by both governments or confirmed by a consensus of credible reporting. Both exclude informal understandings, unilateral pauses, limited-scope agreements, and negotiations or de-escalation without a dated commitment to stop fighting. Both count a qualifying agreement reached by the cutoff even if it takes effect later. The operator is occurrence by a deadline. Touch, instant sampling, close, average, and a ten-calendar-day duration are inapplicable. Neither market has a fallback, additional context, or clarifications.",
+        "counterexample_attempt": "Suppose both governments announce a qualifying general ceasefire agreement on March 30 with a July 15 effective date. A resolves Yes, and B also resolves Yes because the agreement was reached before both deadlines. The attempted A=1, B=0 state would pay NO(A)+YES(B)=0+0=0, but the supplied rules exclude that state.",
+        "relation": "implies",
+        "direction": "A=>B",
+        "verdict": "supported",
+        "assumptions": [
+          "The supplied v1 rules govern both oracle resolutions, and the same facts and qualifying evidence are applied consistently.",
+          "This is a rule-based research hypothesis about the direction A=>B."
+        ],
+        "open_questions": []
+      },
+      "model_usage": {
+        "input_tokens": 12426,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 524,
+        "reasoning_output_tokens": 57
+      },
+      "reviewed_at": "2026-12-18T06:03:10.506893+00:00"
+    },
+    {
+      "a": "665370",
+      "b": "665369",
+      "rule_hash_a": "0b1be52a1e3bc78063a0bd88bbb4783c003535b6b6ae3a1ba85be0667b8eab16",
+      "rule_hash_b": "461e8d372abc35c79902edb6e7474c44da179010decd65a01edaf523be432601",
+      "provider": "codex_cli",
+      "reviewer": "gpt-6.2-sol",
+      "prompt_version": "semantic-audit-v4",
+      "model_answer": {
+        "evidence_a": "This market will resolve to “Yes” if Donald Trump’s approval rating according to Silver Bulletin is equal to or below the listed value for any date between January 1 and December 31, 2026.",
+        "evidence_b": "This market will resolve to “Yes” if Donald Trump’s approval rating according to Silver Bulletin is equal to or below the listed value for any date between January 1 and December 31, 2026.",
+        "rationale": "Both markets use the same January 1 through December 31, 2026 series of dated approval estimates from Silver Bulletin’s green trend line. A point qualifies once the next data point is available. The trigger is a finalized daily estimate, with no intraday touch, instantaneous reading, closing value, or period-average test. A methodology change leaves the rules in force. Permanent unavailability triggers the shared RealClearPolitics fallback. If the December 31 figure is unpublished by January 4, 2027 at noon ET (17:00 UTC), both use prior datapoints. Both resolve by oracle, and neither has additional context or clarifications. Any eligible value at or below 30% is also at or below 35%.",
+        "counterexample_attempt": "A=1 and B=0 would require an eligible value at or below 30% for A while every eligible value for B exceeds 35%. The same value qualifies for B, so that state is impossible under the shared rules. In that hypothetical state, NO(A)+YES(B)=0+0=0.",
+        "relation": "implies",
+        "direction": "A=>B",
+        "verdict": "supported",
+        "assumptions": [
+          "The listed thresholds are 30% for A and 35% for B, as stated in their questions.",
+          "The oracle applies the identical source, date, finalization, and exception rules consistently across both markets. The implication is a research hypothesis about those rules."
+        ],
+        "open_questions": []
+      },
+      "model_usage": {
+        "input_tokens": 12328,
+        "cached_input_tokens": 9600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 431,
+        "reasoning_output_tokens": 0
+      },
+      "reviewed_at": "2026-12-18T06:03:38.225234+00:00"
+    }
+  ]
+}
