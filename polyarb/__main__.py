@@ -66,6 +66,7 @@ def main():
     q=f.add_parser('replay');q.add_argument('--capture',default=str(ROOT/'data'/'forward_validation_capture.json'))
     q=f.add_parser('inspect');q.add_argument('--pair',required=True);q.add_argument('--tick',type=int)
     q=sub.add_parser('serve');q.add_argument('--port',type=int,default=8765);q.add_argument('--host',default='127.0.0.1');q.add_argument('--read-only',action='store_true')
+    q.add_argument('--watch',action='store_true',help='start local continuous discovery unless paused in this data directory')
     q=sub.add_parser('export');q.add_argument('--out',default='runtime/export.json');q.add_argument('--demo',action='store_true')
     sub.add_parser('history',help='verify exact BTC extra window using Binance 1m candles')
     sub.add_parser('status')
@@ -96,6 +97,14 @@ def main():
                 result=report(store)
                 latest_id=store.get('latest','run',{}).get('id')
                 result['stream_observation']=store.get('discovery_stream',latest_id)
+                from .scout import last_day
+                result['last_day']=last_day(store)
+                result['watch_requested']=store.get('control','watch',False)
+                result['recent_background_rounds']=[
+                    {k:v for k,v in row.items() if k not in ('checks','stream')}
+                    | {'covered_seconds':row['stream'].get('covered_seconds',0),
+                       'stream_positive':row['stream'].get('positive_pairs',0)}
+                    for row in store.all('scout_round',10)]
             elif args.discovery_action=='tick':
                 result=store.get('discovery_tick',f'{args.run}/{args.number}')
                 if result is None:
@@ -155,7 +164,7 @@ def main():
                     time.sleep(args.interval if args.interval is not None else cfg['scan_interval_seconds'])
         elif args.command=='serve':
             from .web import serve
-            serve(args.data_dir,cfg,args.port,args.host,args.read_only)
+            serve(args.data_dir,cfg,args.port,args.host,args.read_only,args.watch)
         elif args.command=='export':
             print(export(store,args.out))
         elif args.command=='history':

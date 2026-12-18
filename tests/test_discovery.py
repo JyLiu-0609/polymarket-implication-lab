@@ -190,7 +190,8 @@ class DiscoveryTests(unittest.TestCase):
             result=scan(self.s,None,{**self.cfg,'max_book_pairs':2},paper=False)
         states={c['queue_key']:c['status'] for c in result['candidates']}
         self.assertNotEqual(states['watch'],'deferred_by_book_budget')
-        self.assertEqual(states['new'],'deferred_by_book_budget')
+        self.assertNotEqual(states['new'],'deferred_by_book_budget')
+        self.assertEqual(states['control'],'deferred_by_book_budget')
 
     def test_public_real_capture_replays_costs_and_frozen_rule_identity(self):
         from pathlib import Path

@@ -79,16 +79,31 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
         if evaluate('!!state.run?.discovery'):
-            assert '累计去重合约' in evaluate("document.querySelector('#metrics').textContent")
+            assert '首次取价' in evaluate("document.querySelector('#metrics').textContent")
+            if evaluate("!!document.querySelector('#activity')"):
+                evaluate("document.querySelector('#activity').click()")
+                until("!!document.querySelector('#day h3')")
+                assert '本次启动后首次取价' in evaluate("document.querySelector('#sheetBody').textContent")
+                evaluate("document.querySelector('#closeSheet').click()")
+            screenshot('discovery-overview',False)
+            evaluate("document.querySelector('[data-pick=priced]').click()")
+            if evaluate("!!document.querySelector('[data-case]')"):
+                evaluate("document.querySelector('[data-case]').click()")
+                until("document.querySelector('#sheet').open && !!document.querySelector('#detail')")
+                screenshot('quote-detail',False)
+                evaluate("document.querySelector('#closeSheet').click()")
+            evaluate("document.querySelector('[data-pick=all]').click()")
+            evaluate("document.querySelector('[data-tab=research]').click()")
+            evaluate("document.querySelector('[data-tab=queue]').click()")
             if evaluate("state.ai_connection?.provider === 'codex_cli' && !!state.ai_connection.last_success"):
                 assert '本机 Codex' in evaluate("document.querySelector('#workspace').textContent")
                 assert '最近模型成功审核' in evaluate("document.querySelector('#workspace').textContent")
             until("document.querySelectorAll('[data-queue-key]').length > 0")
-            screenshot('discovery-overview',False)
             evaluate("document.querySelector('[data-queue-key]').click()")
             until("!!document.querySelector('#queueDetail details[open]')")
             assert 'frozen_markets' in evaluate("document.querySelector('#queueDetail').textContent")
-            screenshot('discovery-queue-evidence')
+            screenshot('discovery-queue-evidence',False)
+            evaluate("document.querySelector('[data-tab=discovery]').click()")
         screenshot('dashboard-desktop')
         # Completed windows are saved results, not a request to resume collection.
         evaluate('''window._savedStudyState=state;refreshing=true;
@@ -119,6 +134,11 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         evaluate("document.querySelector('#demoMode').click()")
         until("mode === 'demo' && state?.mode === 'demo'")
         assert '合成' in evaluate("document.querySelector('#notice').textContent")
+        evaluate("document.querySelector('[data-tab=discovery]').click()")
+        assert not evaluate("!!document.querySelector('#watch')")
+        evaluate("document.querySelector('#tryExample').click()")
+        until("document.querySelector('#sheet').open && !!document.querySelector('#detail')")
+        evaluate("document.querySelector('#closeSheet').click()")
         evaluate("document.querySelector('[data-tab=research]').click()")
         until("document.querySelectorAll('[data-id]').length > 0")
         evaluate("document.querySelector('[data-id]').click()")
@@ -132,8 +152,9 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
         if evaluate('!!state.run?.discovery'):
             evaluate("document.querySelector('[data-tab=discovery]').click()")
-            until("document.querySelectorAll('[data-queue-key]').length > 0")
+            until("!!document.querySelector('#picks')")
             assert evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'Discovery mobile overflows'
+            time.sleep(.3)
             screenshot('discovery-mobile',False)
         time.sleep(.2)
         assert evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'Mobile page overflows horizontally'

@@ -119,3 +119,11 @@ Scan live-d916f7c13c7a took 40.405 seconds. It added 882 unique IDs to reach 9,8
 A separate 90-second observation window for the same 30 pairs credited zero continuous seconds. An unnumbered initial snapshot followed by a numbered change triggered 19 spurious reconnects. Replaying all 19 segments after the fix accepted their first numbered changes. No further live scan was performed. The opt-in discovery collector handles per-outcome epoch/seq fields under the official market feed protocol. Existing fixed-cohort behavior and evidence remain untouched.
 
 Next bounded scan should repeat the short opt-in follow-up and check real covered seconds, duplicate/gap behavior, synchronized pairs, feasible sizes and net floors. Keep the cash, freshness and exposure gates. No direct execution from stream diagnostics.
+
+## 2026-12-18 · Orbit continuous discovery
+
+Use one local service per database. To start a new deployment, use `python -m polyarb --data-dir runtime/continuous serve --watch --port 8766`. For an existing deployment, reuse its actual data directory and port. Check the saved watch preference with `discovery status`. Respect user pauses and emergency stops. Verify `/api/state?mode=live` and the timestamps of at least two completed rounds. A saved preference alone cannot establish uptime.
+
+Daily maintenance checks the worker, storage, novel groups, fresh and repeat requests, pricing blocks and paper records. Avoid a competing CLI scan. Background cycles use zero inference calls. Keep separate review work bounded and require independent proof for any model suggestion. Storage guard and original fixed cohort remain unchanged.
+
+The first three cycles added 1,232 market IDs. Of 180 cross-market requests, 178 were new combinations in just 14 groups, seven new. Snapshot pricing succeeded for 18 and none had positive net floors. Stream coverage reached 163.915 seconds in 244.655 elapsed seconds. Recompute breadth from [the public ledger](../data/orbit_trial.json). Later cycles included the All Critics template. Next work should prioritize more independently verifiable event types, reducing sync failures and assessing sustained novelty after the initial backlog runs out.

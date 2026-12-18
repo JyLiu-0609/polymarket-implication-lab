@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import sqlite3
+import zlib
 import time
 from contextlib import nullcontext
 from pathlib import Path
@@ -15,6 +16,10 @@ class Store:
             db.executescript('''
             PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS objects(kind TEXT, key TEXT, body TEXT, updated REAL, PRIMARY KEY(kind,key));
+            CREATE TABLE IF NOT EXISTS scout_cache(kind TEXT, key TEXT, run TEXT, body BLOB, updated REAL,
+                PRIMARY KEY(kind,key,run));
+            CREATE INDEX IF NOT EXISTS scout_runs ON scout_cache(run);
+            CREATE TABLE IF NOT EXISTS scout_disposable(run TEXT PRIMARY KEY, at REAL);
             CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, run TEXT, stage TEXT, at REAL, body TEXT);
             CREATE TABLE IF NOT EXISTS trades(id TEXT PRIMARY KEY, account TEXT, body TEXT, cost TEXT, at REAL);
             CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY, cash TEXT, initial TEXT);
@@ -33,12 +38,18 @@ class Store:
     def get(self, kind, key, default=None):
         with self.connect() as db:
             row = db.execute('SELECT body FROM objects WHERE kind=? AND key=?', (kind, key)).fetchone()
-        return json.loads(row[0]) if row else default
+            if row:
+                return json.loads(row[0])
+            if kind in ('book','run','run_markets','discovery_tick'):
+                row = db.execute('SELECT body FROM scout_cache WHERE kind=? AND key=? LIMIT 1', (kind,key)).fetchone()
+        return json.loads(zlib.decompress(row[0])) if row else default
 
     def all(self, kind, limit=200):
         with self.connect() as db:
-            rows = db.execute('SELECT body FROM objects WHERE kind=? ORDER BY updated DESC LIMIT ?', (kind, limit)).fetchall()
-        return [json.loads(r[0]) for r in rows]
+            rows = db.execute("""SELECT body,updated FROM objects WHERE kind=? UNION ALL
+                SELECT body,updated FROM scout_cache WHERE kind=? ORDER BY updated DESC LIMIT ?""",
+                (kind, kind, limit)).fetchall()
+        return [json.loads(zlib.decompress(r[0]) if isinstance(r[0],bytes) else r[0]) for r in rows]
 
     def evidence(self, kind, value):
         return self.put(kind, digest(value), value)
@@ -55,7 +66,7 @@ class Store:
     def trades(self, account=None, db=None):
         with (nullcontext(db) if db is not None else self.connect()) as db:
             rows = db.execute('SELECT body FROM trades' + (' WHERE account=?' if account else '') + ' ORDER BY at DESC', (account,) if account else ()).fetchall()
-        return [json.loads(r[0]) for r in rows]
+        return [json.loads(zlib.decompress(r[0]) if isinstance(r[0],bytes) else r[0]) for r in rows]
 
     def accounts(self, db=None):
         with (nullcontext(db) if db is not None else self.connect()) as db:

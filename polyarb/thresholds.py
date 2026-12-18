@@ -1,5 +1,7 @@
 """Exact common-observation rule families. No title-only proof or inferred data."""
 import re
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from .markets import token
 from .util import Blocked, dec, epoch
 
@@ -17,10 +19,66 @@ The resolution source for this market is Binance, specifically the {symbol}/USDT
 
 Please note that the outcome of this market depends solely on the price data from the Binance {symbol}/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.'''
 
+CLOSE_TEXT = '''This market will resolve to "Yes" if the Binance 1 minute candle for {symbol}/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final "Close" price higher than the price specified in the title. Otherwise, this market will resolve to "No".
+
+The resolution source for this market is Binance, specifically the {symbol}/USDT "Close" prices currently available at https://www.binance.com/en/trade/{symbol}_USDT with "1m" and "Candles" selected on the top bar.
+
+Please note that this market is about the price according to Binance {symbol}/USDT, not according to other exchanges or trading pairs.
+
+Price precision is determined by the number of decimal places in the source.'''
+
+LOW_TEXT = MONTH_TEXT.replace('High', 'Low').replace('or greater than', 'or lower than')
+
 ASSETS = {'Bitcoin': 'BTC', 'Ethereum': 'ETH', 'Solana': 'SOL', 'XRP': 'XRP'}
 CPI_QUESTION = re.compile(r'Will inflation reach more than ([0-9]+(?:\.[0-9])?)% in 2026\?')
 MONTH_QUESTION = re.compile(
     r'Will (Bitcoin|Ethereum|Solana|XRP) reach \$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+(?:\.[0-9]+)?) in December\?')
+
+
+CLOSE_QUESTION = re.compile(
+    r'Will the price of (Bitcoin|Ethereum|Solana|XRP) be above \$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+(?:\.[0-9]+)?) on ([A-Z][a-z]+) ([0-9]{1,2})\?')
+LOW_QUESTION = re.compile(MONTH_QUESTION.pattern.replace(' reach ', ' dip to '))
+MONTHS = "January February March April May June July August September October November December".split()
+
+
+SCORE_QUESTION = re.compile(r'Will "([^"\n]{1,120})" score at least (100|[1-9]?[0-9]) on the Rotten Tomatoes Tomatometer\?')
+SCORE_TEXT = """This market will resolve to "Yes" if the displayed Rotten Tomatoes "All Critics" Tomatometer score for {film} is at least equal to the specified number at 10:00 AM ET on {check}. Otherwise, this market will resolve to "No".
+
+If, for any reason, the resolution data is unavailable at this market's specified end time, the resolution source will be checked until the relevant data is available. This market will resolve to "No" if no data is available by {cutoff}, 11:59 PM ET."""
+
+
+def movie(m, match, body):
+    film, score = match.groups()
+    try:
+        check = datetime.fromtimestamp(epoch(m.get('endDate')), ZoneInfo('America/New_York'))
+    except (ValueError, OverflowError, OSError):
+        return None
+    def label(day):
+        return f'{MONTHS[day.month-1]} {day.day}, {day.year}'
+    if (check.weekday() != 0 or check.strftime('%H:%M:%S.%f') != '10:00:00.000000'
+            or m.get('resolutionSource') != '' or film.strip() != film
+            or body != SCORE_TEXT.format(film=film, check=label(check),
+                                         cutoff=label(check+timedelta(days=4))).split()):
+        return None
+    return ('Tomatometer:'+check.date().isoformat()+':'+film, dec(score))
+
+
+def noon(m, match, body):
+    symbol, price, month, day = match.groups()
+    symbol = ASSETS[symbol]
+    if (m.get('resolutionSource') != f'https://www.binance.com/en/trade/{symbol}_USDT'
+            or body != CLOSE_TEXT.format(symbol=symbol).split()):
+        return None
+    try:
+        et = ZoneInfo('America/New_York')
+        end = datetime.fromtimestamp(epoch(m.get('endDate')), et)
+        start = datetime.fromtimestamp(epoch(m.get('createdAt')), et)
+    except (ValueError, OverflowError, OSError):
+        return None
+    if (end.strftime('%H:%M:%S.%f') != '12:00:00.000000' or day != str(end.day)
+            or month != MONTHS[end.month-1] or not 0 < (end-start).total_seconds() <= 32*86400):
+        return None
+    return (symbol+'USDT_close_'+end.isoformat(), dec(price.replace(',', '')))
 
 
 def observation(m):
@@ -39,7 +97,14 @@ def observation(m):
             and m.get('resolutionSource') == 'https://www.bls.gov/bls/news-release/cpi.htm'
             and m.get('endDate') == '2027-01-01T04:59:00Z' and body == CPI_TEXT.split()):
         return ('BLS_CPI_2026', dec(cpi[1]))
-    month = MONTH_QUESTION.fullmatch(question)
+    film = SCORE_QUESTION.fullmatch(question)
+    if film and m.get('version') == 'v2' and m.get('fallbackResolutionType') == 'equal_split':
+        return movie(m, film, body)
+    daily = CLOSE_QUESTION.fullmatch(question)
+    if daily and m.get('version') == 'v2' and m.get('fallbackResolutionType') == 'equal_split':
+        return noon(m, daily, body)
+    dip = LOW_QUESTION.fullmatch(question)
+    month = dip or MONTH_QUESTION.fullmatch(question)
     # Only the full-month December 2026 issuance. Later creation-relative
     # contracts in the same event explicitly exclude earlier price action.
     if (month and m.get('version') == 'v2' and m.get('fallbackResolutionType') == 'equal_split'
@@ -52,8 +117,8 @@ def observation(m):
             return None
         symbol = ASSETS[month[1]]
         if (m.get('resolutionSource') == f'https://www.binance.com/en/trade/{symbol}_USDT'
-                and body == MONTH_TEXT.format(symbol=symbol).split()):
-            return (symbol + 'USDT_Dec2026', dec(month[2].replace(',', '')))
+                and body == (LOW_TEXT if dip else MONTH_TEXT).format(symbol=symbol).split()):
+            return (symbol + ('USDT_low_Dec2026' if dip else 'USDT_Dec2026'), dec(month[2].replace(',', '')))
     return None
 
 
@@ -66,6 +131,37 @@ def common_threshold(a, b):
     cpi = family == 'BLS_CPI_2026'
     spec = {'family': family, 'source': a['resolutionSource'], 'timezone': 'America/New_York',
             'operator': '>' if cpi else '>=', 'threshold_a': str(high), 'threshold_b': str(low)}
+    if family.startswith('Tomatometer:'):
+        spec.update(source='Rotten Tomatoes All Critics Tomatometer (explicit in both rules)',
+                    metric='Displayed score, percentage points', check_at=a['endDate'],
+                    fallback='First available score until Friday 23:59 ET, then both resolve No.')
+        if high < low:
+            return {'status':'rejected','reason':'lower_score_does_not_imply_higher',
+                    'measurement':spec,'counterexample_attempt':
+                    f'A score of {high} meets A only. NO(A)+YES(B) pays 0.'}
+        return {'status':'proven','reason':'same_film_time_critics_and_score_cutoff',
+                'measurement':spec,'counterexample_attempt':
+                'Any score meeting A meets B. If no score arrives by the shared cutoff both resolve No.'}
+    if '_close_' in family:
+        spec.update(operator='>', metric='Binance spot final 1m Close, USDT',
+                    close_at=family.split('_close_')[1])
+        if high < low:
+            return {'status':'rejected','reason':'lower_close_does_not_imply_higher',
+                    'measurement':spec,'counterexample_attempt':
+                    f'Close at {low} is strictly above A only. NO(A)+YES(B) pays 0.'}
+        return {'status':'proven','reason':'same_noon_close_and_nested_thresholds',
+                'measurement':spec,'counterexample_attempt':
+                'The same final one-minute close strictly above A is strictly above B.'}
+    if '_low_' in family:
+        spec.update(operator='<=', metric='Binance spot final 1m Low, USDT',
+                    start='2026-12-01T00:00:00-05:00', end_exclusive='2027-01-01T00:00:00-05:00')
+        if high > low:
+            return {'status':'rejected','reason':'higher_low_does_not_imply_lower',
+                    'measurement':spec,'counterexample_attempt':
+                    f'A monthly minimum of {high} meets A only. NO(A)+YES(B) pays 0.'}
+        return {'status':'proven','reason':'same_month_low_and_nested_thresholds',
+                'measurement':spec,'counterexample_attempt':
+                'Any final Low at or below A also satisfies the higher B threshold.'}
     if cpi:
         spec.update(metric='BLS published 12-month CPI change, percentage points, one decimal',
                     observation_months='2026-01 through 2026-12 inclusive',

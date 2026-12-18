@@ -14,7 +14,7 @@ from .pipeline import latest
 from .pricing import Book,quote
 
 
-def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
+def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
     from .__main__ import run_scan
     directory_root=directory
     password=os.environ.get('DASHBOARD_PASSWORD','')
@@ -25,6 +25,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
     live=Store(directory);demo=Store(Path(directory)/'demo')
     if not latest(demo):
         run_scan(demo,cfg,demo=True,paper=True)
+    from .scout import Scout
+    if watch and read_only:
+        raise Blocked('read_only_watch_disabled')
     class Handler(BaseHTTPRequestHandler):
         def send(self,status,value,content_type='application/json; charset=utf-8'):
             body=value if isinstance(value,bytes) else dumps(value).encode()
@@ -34,7 +37,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
             self.send_header('Cache-Control','no-store')
             self.send_header('X-Content-Type-Options','nosniff')
             self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'")
-            self.end_headers();self.wfile.write(body)
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
         def authenticate(self):
             if expected_auth is None or hmac.compare_digest(self.headers.get('Authorization','').encode(),expected_auth.encode()):
                 return True
@@ -51,7 +58,10 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
             if mode not in ('demo','live'):
                 raise Blocked('invalid_mode')
             store=demo if mode=='demo' else live
-            return store,latest(store),mode
+            r=latest(store)
+            if query.get('run') and (not r or r['id']!=query['run'][0]):
+                raise Blocked('snapshot_changed_refresh_to_recalculate')
+            return store,r,mode
         def forward_summary(self,mode):
             from .cloud import active_directory
             directory=active_directory(Path(directory_root))
@@ -84,9 +94,13 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
                             'forward':self.forward_summary(mode),'last_failure':store.get('status','last_failure'),'trades':store.trades(),'accounts':store.accounts(),
                             'timeline':store.timeline(r['id']) if r else [],'emergency_stop':store.get('control','emergency_stop',False),
                             'deployment':self.deployment_info(),
+                            'scout':scout.snapshot() if mode=='live' and scout else None,
                             'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_scan_click_scan_to_refresh'})
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/discovery/day':
+                        from .scout import last_day
+                        self.send(200,last_day(store))
                     elif parsed.path=='/api/discovery/queue':
                         from .discovery import queue
                         self.send(200,queue(store,q.get('status',[None])[0],int(q.get('offset',['0'])[0]),int(q.get('limit',['20'])[0])))
@@ -165,7 +179,15 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
                 if length>4096:
                     raise Blocked('request_too_large')
                 body=json.loads(self.rfile.read(length) or b'{}')
-                if self.path=='/api/scan':
+                if not isinstance(body,dict):
+                    raise Blocked('object_required')
+                if self.path=='/api/watch':
+                    scout.set_enabled(body.get('enabled'))
+                    self.send(200,scout.snapshot())
+                elif self.path=='/api/scan':
+                    status=scout.snapshot()
+                    if status['enabled'] or status['pausing']:
+                        self.send(409,{'error':'pause_watch_before_manual_scan'});return
                     if live.get('status','scan',{}).get('running'):
                         self.send(409,{'error':'scan_already_running'});return
                     # Claim immediately so double clicks cannot spawn unbounded jobs.
@@ -187,10 +209,15 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False):
             except (ValueError,Blocked) as e:
                 self.send(422,{'error':str(e)})
     server=ThreadingHTTPServer((host,port),Handler)
+    scout=None if read_only else Scout(live,cfg,watch)
+    if scout:
+        scout.thread.start()
     print(f'Implication Lab: http://{host}:{port} — paper trading only',flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        if scout:
+            scout.close()
         server.server_close()

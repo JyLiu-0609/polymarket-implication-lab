@@ -138,6 +138,17 @@ def discover(markets,cfg,store=None):
         key=(a,b)
         if a!=b and (key not in pairs or p<pairs[key]['priority']):
             pairs[key]={'a':a,'b':b,'retrieval':kind,'priority':p}
+    if store is not None:
+        # Full-rule templates can straddle event IDs and identical-text cutoffs.
+        from .thresholds import observation
+        families=defaultdict(list)
+        for mid,m in byid.items():
+            spec=observation(m)
+            if spec:
+                families[spec[0]].append((spec[1],mid))
+        for name,group in families.items():
+            for (_,a),(_,b) in combinations(sorted(group,reverse=not name.endswith('USDT_low_Dec2026')),2):
+                add(a,b,'common_observation_threshold',-1)
     for group in events.values():
         # Bound huge ladders by neighboring IDs plus numeric high-to-low pairs.
         specs={k:parse_event(byid[k]) for k in group}

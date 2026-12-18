@@ -114,7 +114,8 @@ def catalog(client, run):
         db.execute('DELETE FROM discovery_pool WHERE seen<?',(time.time()-cfg.get('discovery_pool_ttl_seconds',86400),))
         db.execute('DELETE FROM discovery_pool WHERE id NOT IN (SELECT id FROM discovery_pool ORDER BY seen DESC,id LIMIT ?)',
                    (cfg.get('discovery_pool_limit',10000),))
-        markets=[json.loads(r[0]) for r in db.execute('SELECT body FROM discovery_pool ORDER BY id')]
+        cutoff=time.time()-cfg['catalog_ttl_seconds'] if cfg.get('background') else 0
+        markets=[json.loads(r[0]) for r in db.execute('SELECT body FROM discovery_pool WHERE seen>=? ORDER BY id',(cutoff,))]
         unique=db.execute('SELECT count(*) FROM discovery_seen').fetchone()[0]
     if not markets:raise Blocked('catalog_unavailable:'+str(errors))
     progress={'mode':'rotating_sweep','new_market_ids':new_ids,'changed_rule_ids':changed,
@@ -142,40 +143,61 @@ def select(ranked, baselines, markets, cfg, store):
     init(store);byid={str(m['id']):m for m in markets}
     limit=cfg.get('discovery_queue_limit',50000)
     # Current rules get new keys. Older verdicts cannot authorize changed rules.
+    hashes={k:rule_hash(v) for k,v in byid.items()}
     all_rows=[]
-    for c in ranked+baselines:
-        a,b=byid[c['a']],byid[c['b']]
-        all_rows.append({**c,'queue_key':digest([c['a'],c['b'],rule_hash(a),rule_hash(b)]),'family':family(a,b),
-                         'rule_hash_a':rule_hash(a),'rule_hash_b':rule_hash(b)})
+    background=cfg.get('background',False)
+    for c in ranked+([] if background else baselines):
+        ha,hb=hashes[c['a']],hashes[c['b']]
+        all_rows.append({**c,'queue_key':digest([c['a'],c['b'],ha,hb]),'family':family(byid[c['a']],byid[c['b']]),
+                         'rule_hash_a':ha,'rule_hash_b':hb})
     with store.connect() as db:
         known={r['key']:dict(r) for r in db.execute('SELECT key,last_review,status FROM discovery_queue')}
         slots=max(0,limit-len(known));admitted=[]
+        # Reserve capacity for hard rules. At saturation still check new
+        # templates in the run, without evicting any archived queue entry.
+        general=min(32,max(0,slots-2000)) if background else slots
+        saved_rules={r[0] for r in db.execute('SELECT hash FROM discovery_rules')}
         # Interleave families even when admitting into a full bounded queue.
         groups=defaultdict(deque)
         for c in all_rows:groups[c['family']].append(c)
         while groups:
             for f in list(groups):
                 c=groups[f].popleft();k=c['queue_key']
-                if k in known or slots>0:
+                strict=background and c['priority']<=0
+                if strict and not slots and k not in known:
+                    admitted.append({**c,'transient':True})
+                    known[k]={'last_review':0,'status':'unreviewed'}
+                elif k in known or (slots>0 and (strict or general>0)):
                     admitted.append(c)
                     for leg in ('a','b'):
+                        if c['rule_hash_'+leg] in saved_rules:
+                            continue
+                        saved_rules.add(c['rule_hash_'+leg])
                         db.execute('INSERT OR IGNORE INTO discovery_rules VALUES(?,?)',
                                    (c['rule_hash_'+leg],json.dumps(byid[c[leg]])))
                     if k not in known:
                         db.execute('INSERT OR IGNORE INTO discovery_queue VALUES(?,?,?,?,?,0,?,?,?)',
                                    (k,c['a'],c['b'],c['family'],c['retrieval'],'unreviewed','not_yet_selected',json.dumps(c)))
                         known[k]={'last_review':0,'status':'unreviewed'};slots-=1
+                        if not strict:general-=1
                 if not groups[f]:del groups[f]
     def choose(rows,n,quoted=False):
         groups=defaultdict(deque)
         group_last=defaultdict(float)
-        times={c['queue_key']:(store.get('discovery_quote',c['queue_key'],{}).get('at',0)
+        from .rotation import identity,history,hint
+        past=history(store) if quoted else {}
+        times={c['queue_key']:(past.get(identity(c),0)
                if quoted else known[c['queue_key']]['last_review']) for c in rows}
+        if quoted:
+            with store.connect() as db:
+                for key,body in db.execute("SELECT key,body FROM objects WHERE kind='discovery_quote'"):
+                    if key in times:
+                        times[key]=max(times[key],json.loads(body).get('at',0))
         for c in rows:
             group_last[c['family']]=max(group_last[c['family']],times[c['queue_key']])
         # Unreviewed first, then least recently reviewed. Across scans this avoids
         # repeatedly spending the finite review quota on the same top ladder.
-        for c in sorted(rows,key=lambda c:(times[c['queue_key']],c['priority'],c['a'],c['b'])):
+        for c in sorted(rows,key=lambda c:(times[c['queue_key']],hint(c,byid) if quoted else c['priority'],c['a'],c['b'])):
             groups[c['family']].append(c)
         groups=sorted(groups.values(),key=lambda q:(group_last[q[0]['family']],q[0]['priority']))
         out=[]
@@ -190,7 +212,7 @@ def select(ranked, baselines, markets, cfg, store):
     # Discovery must not starve already proven relations of fresh quotes. These
     # are re-proved below; a queue status alone never authorizes execution.
     cross=[c for c in admitted if c['a']!=c['b']]
-    reserve=min(cfg['candidate_limit'],max(1,cfg['max_book_pairs']//2))
+    reserve=min(max(1,cfg['candidate_limit']//2),cfg['max_book_pairs']+cfg.get('revisit_limit',12))
     watch=choose([c for c in cross if known[c['queue_key']]['status']=='proven'],reserve,quoted=True)
     watch_keys={c['queue_key'] for c in watch}
     semantic=[{**c,'watchlist_recheck':True} for c in watch]
@@ -203,6 +225,7 @@ def select(ranked, baselines, markets, cfg, store):
                    'confirmed_watchlist_rechecks':len(watch),
                    'retrieval_groups_selected':len({c['family'] for c in semantic}),
                    'queue_admission_deferred':len(all_rows)-len(admitted),
+                   'transient_reviews':sum(bool(c.get('transient')) for c in chosen),
                    'filter_note':'Family-balanced retrieval only; groups and similarity are not logical proofs.'}
 
 

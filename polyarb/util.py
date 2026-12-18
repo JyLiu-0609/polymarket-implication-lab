@@ -64,6 +64,9 @@ def load_config(path=None):
         base.update(json.loads(Path(path).read_text()))
     if base.get('catalog_mode','ranked') not in ('ranked','sweep'):
         raise Blocked('invalid_catalog_mode')
+    for key in ('revisit_limit','revisit_seconds','control_quote_limit'):
+        if type(base.get(key)) is not int or base[key]<0:
+            raise Blocked('invalid_config:'+key)
     seconds=base.get('discovery_stream_seconds',0)
     if type(seconds) is not int or not 0<=seconds<=180:
         raise Blocked('invalid_config:discovery_stream_seconds')

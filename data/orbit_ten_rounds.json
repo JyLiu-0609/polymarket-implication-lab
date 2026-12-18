@@ -1,0 +1,186 @@
+{
+  "label": "First ten local background rounds including the three in orbit_trial.json. Deployment pauses and one reconnect included. Public counts only. No simulated orders.",
+  "started_at": "2026-12-18T05:31:33.079031+00:00",
+  "finished_at": "2026-12-18T05:44:29.879883+00:00",
+  "elapsed_seconds": 776.801,
+  "fields": {
+    "at": "snapshot time UTC",
+    "new": "previously unseen market IDs",
+    "first": "first book request per unordered ID pair",
+    "repeat": "repeat snapshot requests",
+    "valid": "priced snapshots including revisits",
+    "positive": "positive snapshot quotes",
+    "stream_seconds": "verified connection seconds excluding gaps",
+    "stream_positive": "distinct positive pairs in this follow interval"
+  },
+  "rounds": [
+    {
+      "id": "live-fe4c6752bd11",
+      "at": "2026-12-18T05:31:49.105918+00:00",
+      "new": 375,
+      "first": 60,
+      "repeat": 0,
+      "valid": 3,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [
+        "events:1545443",
+        "events:1550355",
+        "events:1550357",
+        "events:1555721",
+        "events:1561076",
+        "events:1566751"
+      ],
+      "stream_state": "completed",
+      "stream_seconds": 54.585,
+      "stream_reconnects": 0,
+      "stream_positive": 0
+    },
+    {
+      "id": "live-4edadc8dcf3e",
+      "at": "2026-12-18T05:33:14.317009+00:00",
+      "new": 411,
+      "first": 60,
+      "repeat": 0,
+      "valid": 8,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [
+        "events:1545445"
+      ],
+      "stream_state": "completed",
+      "stream_seconds": 54.582,
+      "stream_reconnects": 0,
+      "stream_positive": 0
+    },
+    {
+      "id": "live-74fecab98309",
+      "at": "2026-12-18T05:34:37.054732+00:00",
+      "new": 446,
+      "first": 58,
+      "repeat": 2,
+      "valid": 7,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [],
+      "stream_state": "completed",
+      "stream_seconds": 54.748,
+      "stream_reconnects": 0,
+      "stream_positive": 0
+    },
+    {
+      "id": "live-657f4d3f7bfe",
+      "at": "2026-12-18T05:36:02.879721+00:00",
+      "new": 431,
+      "first": 42,
+      "repeat": 10,
+      "valid": 8,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [],
+      "stream_state": "completed",
+      "stream_seconds": 54.553,
+      "stream_reconnects": 0,
+      "stream_positive": 0
+    },
+    {
+      "id": "live-41d8e65958d3",
+      "at": "2026-12-18T05:37:26.440697+00:00",
+      "new": 411,
+      "first": 28,
+      "repeat": 7,
+      "valid": 4,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [],
+      "stream_state": "paused",
+      "stream_seconds": 52.636,
+      "stream_reconnects": 0,
+      "stream_positive": 0
+    },
+    {
+      "id": "live-f3cef17a0db8",
+      "at": "2026-12-18T05:39:02.484783+00:00",
+      "new": 467,
+      "first": 28,
+      "repeat": 12,
+      "valid": 10,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [
+        "events:1491229",
+        "events:1555719",
+        "events:1561074"
+      ],
+      "stream_state": "completed",
+      "stream_seconds": 50.512,
+      "stream_reconnects": 0,
+      "stream_positive": 0
+    },
+    {
+      "id": "live-0ee0aa04c5c7",
+      "at": "2026-12-18T05:40:26.000909+00:00",
+      "new": 450,
+      "first": 12,
+      "repeat": 12,
+      "valid": 0,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [
+        "events:1577847"
+      ],
+      "stream_state": "completed",
+      "stream_seconds": 54.649,
+      "stream_reconnects": 0,
+      "stream_positive": 0
+    },
+    {
+      "id": "live-4401a1a88957",
+      "at": "2026-12-18T05:41:48.602501+00:00",
+      "new": 462,
+      "first": 8,
+      "repeat": 12,
+      "valid": 0,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [
+        "events:1566739",
+        "events:1572331"
+      ],
+      "stream_state": "completed",
+      "stream_seconds": 55.096,
+      "stream_reconnects": 0,
+      "stream_positive": 0
+    },
+    {
+      "id": "live-9b7d62ce5177",
+      "at": "2026-12-18T05:43:10.820856+00:00",
+      "new": 421,
+      "first": 3,
+      "repeat": 12,
+      "valid": 1,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [],
+      "stream_state": "skipped_for_pause",
+      "stream_seconds": 0,
+      "stream_reconnects": 0,
+      "stream_positive": 0
+    },
+    {
+      "id": "live-bbf9b21b8409",
+      "at": "2026-12-18T05:43:29.322679+00:00",
+      "new": 458,
+      "first": 0,
+      "repeat": 12,
+      "valid": 1,
+      "positive": 0,
+      "trades": 0,
+      "new_event_groups": [],
+      "stream_state": "completed",
+      "stream_seconds": 48.341,
+      "stream_reconnects": 1,
+      "stream_positive": 0
+    }
+  ]
+}

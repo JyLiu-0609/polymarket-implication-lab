@@ -1,84 +1,41 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Implication Lab · 套利研究看板</title>
-    <link rel="stylesheet" href="/style.css" />
-    <script defer src="/app.js"></script>
-  </head>
-  <body>
-    <aside>
-      <a class="brand" href="/"
-        ><span class="brandmark">∴</span
-        ><span
-          >IMPLICATION<br /><b>LAB</b><small>预测市场 · 套利研究</small></span
-        ></a
-      >
-      <div class="navcaption">研究工作台</div>
-      <nav aria-label="主要导航">
-        <button data-tab="discovery" class="active">
-          <span>市场发现</span><small>01</small>
-        </button>
-        <button data-tab="overview">
-          <span>固定组研究</span><small>02</small>
-        </button>
-        <button data-tab="relations">
-          <span>监测中的关系</span><small>02</small>
-        </button>
-        <button data-tab="portfolio">
-          <span>模拟账户</span><small>03</small>
-        </button>
-        <button data-tab="research">
-          <span>扫描与审核档案</span><small>04</small>
-        </button>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Orbit · 预测市场套利</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="/" aria-label="Orbit 首页">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" stroke-width="4"/><ellipse cx="20" cy="20" rx="21" ry="7" transform="rotate(-38 20 20)" stroke-width="2.5"/><circle cx="32" cy="7" r="3.8" fill="#237aff" stroke="white" stroke-width="1.5"/></svg>Orbit
+      </a>
+      <nav aria-label="主导航">
+        <button data-tab="discovery" class="active">发现</button>
+        <button data-tab="portfolio">持仓</button>
+        <button data-tab="research">研究</button>
       </nav>
-      <div class="side-note">
-        <span class="smallcaps">这个项目在做什么？</span>
-        <h3>A ⇒ B</h3>
-        <p>
-          寻找“如果 A 成立，B 就一定成立”的合约，再检查组合是否买得足够便宜。
-        </p>
-        <button id="explain" class="textbutton">用一个例子理解 →</button>
+      <div class="mode" aria-label="数据模式"><button id="liveMode" class="active">真实行情</button><button id="demoMode">演示</button></div>
+    </div>
+  </header>
+  <main>
+    <div id="notice" class="notice"></div>
+    <section id="decision" aria-label="本轮结论"></section>
+    <div id="metrics" class="metrics"></div>
+    <div id="tools" hidden>
+      <div class="controls">
+        <button data-tab="research">扫描记录</button><button data-tab="queue">规则审核</button>
+        <button data-tab="overview">历史实验</button><button data-tab="relations">实验关系</button>
       </div>
-      <div class="side-foot">
-        <span class="dot"></span> 仅模拟交易<small
-          >没有钱包，不使用真实资金</small
-        >
-      </div>
-    </aside>
-    <main>
-      <header>
-        <div class="breadcrumb">RESEARCH <span>/</span> 预测市场套利</div>
-        <div class="header-actions">
-          <button id="export" class="textbutton">导出研究摘要</button
-          ><span class="version">v1.1</span>
-        </div>
-      </header>
-      <section class="heading">
-        <div>
-          <span class="eyebrow">EVIDENCE BEFORE EDGE</span>
-          <h1>套利研究看板<span>.</span></h1>
-          <p>看清运行状态、机会与风险，再查看每一步证据。</p>
-        </div>
-        <div class="controls">
-          <div class="mode" aria-label="数据模式">
-            <button id="liveMode" class="active">真实行情</button
-            ><button id="demoMode">演示数据</button>
-          </div>
-          <button id="scan" class="textbutton">扫描更多市场</button>
-        </div>
-      </section>
-      <div id="notice" class="notice"></div>
-      <div id="connection" class="connection"></div>
-      <section id="decision" aria-label="研究结论"></section>
-      <div id="metrics" class="metrics"></div>
-      <section id="workspace"></section>
-      <footer>
-        <span>IMPLICATION LAB / 每个判断都有证据</span
-        ><span>报价机会 ≠ 实际成交 · 模拟收益 ≠ 真实盈利</span>
-      </footer>
-    </main>
-    <div id="toast" role="status"></div>
-  </body>
+      <button id="export">导出数据</button>
+    </div>
+    <section id="workspace"></section>
+    <footer><span>Orbit &nbsp;·&nbsp; Polymarket 公开行情 &nbsp;·&nbsp; 仅模拟交易</span><button id="explain">套利是怎么计算的？</button></footer>
+  </main>
+  <dialog id="sheet"><button id="closeSheet" aria-label="关闭">×</button><div id="sheetBody"></div></dialog>
+  <div id="toast" role="status"></div>
+</body>
 </html>

@@ -1,24 +1,34 @@
-# Implication Lab
+# Orbit · Implication Lab
 
-**Evidence before edge.** An auditable Polymarket research workbench: prove a relationship, price actual ask depth, then stress it with sequential paper orders.
+Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
 [中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md) · [Cloud deployment](docs/CLOUD_DEPLOYMENT.md) · [看板阅读指南](docs/DASHBOARD_zh.md)
 
 This is research software, with real public market data and **paper trading only**. It contains no wallet integration, signing keys, or live-order endpoint. No executable positive-profit portfolio has been verified in the recorded samples. Unavailable or stale data is reported as a coverage limitation, never as proof that no opportunities exist.
 
-**December 18 update.** One cross-market pair passed depth, timing and pricing checks in a 40.405-second scan of 1,000 catalog rows. The December ETH 3,000 → 1,900 pair would cost $99.01386 including fees for 94.34 pairs, against a conditional $94.34 floor. It also exceeds the 20-share sequential exposure limit. No order was placed. The separate 90-second stream trial credited **zero** continuous seconds due to a sequence handling defect. Its fix passed an offline message replay and awaits another live trial. [Evidence](docs/DISCOVERY_zh.md) · [Scan and coverage](data/discovery_checkin_20261218.json).
+![Orbit discovery with a real December 18 snapshot](docs/screenshots/orbit.png)
 
-Reproduce the frozen cross-market cost calculation locally with `python3 -m polyarb discovery replay --capture data/eth_cross_capture_20261218.json`. Only the best asks were needed within the $100 budget.
+## Start the local scanner
 
-**December 16 discovery update.** A 48.951-second scan added 856 market IDs (8,968 seen cumulatively). A separate audit of 41 contracts found 159 valid implication directions across five related threshold ladders. Only 30 cross-market pairs reached pricing in this scan. **Zero passed** — 25 failed freshness, three failed synchronization and two lacked a feasible order size. Four valid same-condition controls had no positive size. No paper orders. [Evidence and limitations](docs/DISCOVERY_zh.md) · [Frozen scan summary](data/discovery_checkin_20261216.json).
+On macOS or Linux with Python 3.11 or newer, run these commands from the repository root.
 
-**Completed first forward study:** the December 6–9, 2026 fixed 72-hour calendar window recorded 13,005 ticks / 195,075 checks for 15 implications in one dependent BTC family. Heartbeat-audited connection sampling was **31.2455 hours (43.40%)**, not uninterrupted 72-hour coverage. There were **zero primary-valid quotes, zero qualifying positive quotes and zero paper fills**; paired-fill rate is not estimable with zero attempts. Among 11,297 calculable shares-only sensitivity observations, one had a +$0.0047 fee-adjusted cash edge before reserve; the best remained **−$0.0403 per 5 pairs after reserve**, failed primary cash minimums and could not generate a plan. Reserve is retained capital, not a realized expense. [Final report and next experiments](docs/FORWARD_FINAL_zh.md) · [Frozen final statistics](data/forward_final_summary.json). The original horizon is closed and will not be extended; no cloud resources were provisioned.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[stream]'
+python -m polyarb serve --watch
+```
 
-**Broader discovery, December 11:** five bounded public-data scans ran for **241.788 active seconds**, continuing through the catalog to **4,878 distinct market IDs**. The rule-versioned directed cross-market queue contains **12,042 hypotheses** across 849 retrieval groups; 1,403 received deterministic prechecks, 36 were proven, 1,366 await general-rule/model review, one needs historical evidence and 10,639 remain unselected. Groups are scheduling buckets, not independent alpha samples. Of 300 depth checks, 59 valid quotes were all same-condition controls; **zero qualifying positive quotes** were found. Live model calls and paper attempts were zero. General semantic review and dynamic stream admission remain incomplete. [Discovery workflow and measured limits](docs/DISCOVERY_zh.md) · [Frozen statistics](data/broad_discovery_summary.json). Run `python3 -m polyarb discovery replay` to reproduce a saved real control quote offline.
+Open [localhost:8765](http://127.0.0.1:8765). **发现** shows the latest snapshot. Select any pair for costs and rules, **持仓** for paper fills, or **研究** for the audit queue. Use **演示** for synthetic data. The server continues after the tab closes. Sleep, shutdown or quitting the server interrupts collection. Pause from the page to persist that choice across restarts.
 
-**Proof correction, December 13:** a generic sports-rule template incorrectly certified different teams as duplicate events. The apparent positive quote from December 12 is withdrawn, not profit. Duplicate checks now require matching nonempty questions and full resolution parameters. `python3 -m polyarb discovery recheck` archives and withdraws outdated duplicate certificates; historical run/quote displays independently recheck these certificates without rewriting source records. BTC/ETH threshold templates remain separate. [Incident and current evidence](docs/PROOF_CORRECTION_zh.md).
+Every round fetches up to 500 catalog rows plus targeted refreshes, prioritizes previously unpriced combinations, and requests up to 60 cross-market snapshots. The same two IDs count once across both directions and all rule versions. A new rule version still needs a fresh proof. Returning pairs get at most 12 unused slots after a 10-minute cooldown. A 60-second depth subscription then observes eligible pairs. Only fresh scan snapshots can trigger paper plans. Background scans make zero model calls.
 
-## Run in two commands
+**First three live rounds on December 18, 2026** · 244.655 seconds elapsed, 1,232 new market IDs, **178 first pair requests and 2 revisits**. They spanned 14 event groups, including 7 previously unseen groups. Only 18 snapshots were priceable. All 18 failed to cover costs and reserves. No paper trades. Confirmed stream coverage was 163.915 seconds. [Reproducible request ledger](data/orbit_trial.json) · [Method, storage and limits](docs/DISCOVERY_zh.md) · [Mobile view](docs/screenshots/orbit-mobile.png).
+
+**What happened after the backlog ran down?** Across the [first ten rounds](data/orbit_ten_rounds.json), including the three above, first-time pair requests fell from 60 to zero. The last round still added 458 market IDs. In 776.801 elapsed seconds we recorded 4,332 new IDs, 299 first pair requests, 79 revisits and only 13 new event groups. None of the 42 priceable snapshots had positive net value. Expanding the range of provable rules remains the main discovery challenge.
+
+## Offline demo and CLI
+
 
 Python 3.11+ on macOS or Linux. The basic application uses the standard library and the system TLS-verified `curl` as an optional certificate-store fallback. No account or API key is required.
 
@@ -27,7 +37,7 @@ python3 -m polyarb demo
 python3 -m polyarb serve
 ```
 
-Open [localhost:8765](http://127.0.0.1:8765). The default **市场发现** view separates newly discovered markets, rule-versioned cross-market hypotheses, pending reviews and qualifying quotes. A fresh clone shows an honest empty state. Switch to **演示数据** for the synthetic teaching example; fixed studies and archived scans have separate views and accounts.
+With a fresh data directory, plain `serve` waits for the first scan. Use just one scanner per directory. Pause the web worker before running a standalone scan.
 
 ```bash
 # One bounded real-data scan. Only positive quotes may enter paper execution.
@@ -73,13 +83,29 @@ After installing `.[stream]`, run `python -m polyarb forward prepare`, then `pyt
 
 ## Running without your laptop
 
-A paid always-on cloud instance can run the collector and read-only dashboard independently of the laptop. The repository includes a single-service Render blueprint, generated dashboard login, persistent storage and process supervision. **Cloud provisioning still requires a connected account and an approved budget; no hosted deployment is claimed yet.** See [deployment, cost estimate, restart verification and storage limits](docs/CLOUD_DEPLOYMENT.md).
-
-![Research overview — real short forward sample, not multi-day performance](docs/screenshots/overview.png)
+A paid always-on cloud instance can run the collector and read-only dashboard independently of the laptop. The existing cloud package targets the separate fixed-cohort study. The repository includes a single-service Render blueprint, generated dashboard login, persistent storage and process supervision. **Cloud provisioning still requires a connected account and an approved budget; no hosted deployment is claimed yet.** See [deployment, cost estimate, restart verification and storage limits](docs/CLOUD_DEPLOYMENT.md).
 
 The dashboard leads with the evidence-supported conclusion, explains blockers in Chinese and keeps raw rules/depth one level deeper. [How to read it](docs/DASHBOARD_zh.md).
 
-## Delivery measurements
+## Earlier measurements
+
+<details>
+<summary>Earlier December studies and proof corrections</summary>
+
+**December 18 update.** One cross-market pair passed depth, timing and pricing checks in a 40.405-second scan of 1,000 catalog rows. The December ETH 3,000 → 1,900 pair would cost $99.01386 including fees for 94.34 pairs, against a conditional $94.34 floor. It also exceeds the 20-share sequential exposure limit. No order was placed. The separate 90-second stream trial credited **zero** continuous seconds due to a sequence handling defect. The Orbit trial above verified the fix on a new sample. [Evidence](docs/DISCOVERY_zh.md) · [Scan and coverage](data/discovery_checkin_20261218.json).
+
+Reproduce the frozen cross-market cost calculation locally with `python3 -m polyarb discovery replay --capture data/eth_cross_capture_20261218.json`. Only the best asks were needed within the $100 budget.
+
+**December 16 discovery update.** A 48.951-second scan added 856 market IDs (8,968 seen cumulatively). A separate audit of 41 contracts found 159 valid implication directions across five related threshold ladders. Only 30 cross-market pairs reached pricing in this scan. **Zero passed** — 25 failed freshness, three failed synchronization and two lacked a feasible order size. Four valid same-condition controls had no positive size. No paper orders. [Evidence and limitations](docs/DISCOVERY_zh.md) · [Frozen scan summary](data/discovery_checkin_20261216.json).
+
+**Completed first forward study:** the December 6–9, 2026 fixed 72-hour calendar window recorded 13,005 ticks / 195,075 checks for 15 implications in one dependent BTC family. Heartbeat-audited connection sampling was **31.2455 hours (43.40%)**, not uninterrupted 72-hour coverage. There were **zero primary-valid quotes, zero qualifying positive quotes and zero paper fills**; paired-fill rate is not estimable with zero attempts. Among 11,297 calculable shares-only sensitivity observations, one had a +$0.0047 fee-adjusted cash edge before reserve; the best remained **−$0.0403 per 5 pairs after reserve**, failed primary cash minimums and could not generate a plan. Reserve is retained capital, not a realized expense. [Final report and next experiments](docs/FORWARD_FINAL_zh.md) · [Frozen final statistics](data/forward_final_summary.json). The original horizon is closed and will not be extended; no cloud resources were provisioned.
+
+**Broader discovery, December 11:** five bounded public-data scans ran for **241.788 active seconds**, continuing through the catalog to **4,878 distinct market IDs**. The rule-versioned directed cross-market queue contains **12,042 hypotheses** across 849 retrieval groups; 1,403 received deterministic prechecks, 36 were proven, 1,366 await general-rule/model review, one needs historical evidence and 10,639 remain unselected. Groups are scheduling buckets, not independent alpha samples. Of 300 depth checks, 59 valid quotes were all same-condition controls; **zero qualifying positive quotes** were found. Live model calls and paper attempts were zero. General semantic review and dynamic stream admission remain incomplete. [Discovery workflow and measured limits](docs/DISCOVERY_zh.md) · [Frozen statistics](data/broad_discovery_summary.json). Run `python3 -m polyarb discovery replay` to reproduce a saved real control quote offline.
+
+**Proof correction, December 13:** a generic sports-rule template incorrectly certified different teams as duplicate events. The apparent positive quote from December 12 is withdrawn, not profit. Duplicate checks now require matching nonempty questions and full resolution parameters. `python3 -m polyarb discovery recheck` archives and withdraws outdated duplicate certificates; historical run/quote displays independently recheck these certificates without rewriting source records. BTC/ETH threshold templates remain separate. [Incident and current evidence](docs/PROOF_CORRECTION_zh.md).
+
+</details>
+
 
 Seven bounded real-data rounds ran for **392.362 seconds** of active scanning: **1,167 distinct catalog IDs**, **280 pair checks**, and **40 valid control-strategy observations**, with **zero positive quotes**. No cross-market pair passed the complete depth/size checks. Three explicitly negative-edge diagnostic paper plans exercised execution; one failed to fill its second leg. Real-data realized P&L is **$0**. See the [measured results](docs/RESULTS_zh.md) for coverage and failed checks.
 
@@ -106,7 +132,7 @@ The delivery verification retrieved **106,365 contiguous Binance BTC/USDT one-mi
 
 All money calculations use `Decimal`. A quote sweeps **asks**, charges each leg's own explicit market fee schedule, checks identity/tick/share precision, market state, minimum size, request latency, book age and cross-leg skew, then applies a configurable buffer. Unknown fee schedules are blocked. Category labels and metadata probability prices never supply executable costs.
 
-Defaults: up to 1,000 catalog rows per round plus explicit seeds, continuing from the last cursor; 10,000 retained markets; 300 cross-market review slots and 100 controls; 60 book-pair checks; 30-second book age; 2-second skew; 5-second request latency; $100 per trade; 20-share sequential exposure cap. Filters, retention, protocol versions, liquidity, size, scan frequency and model-call limits are configurable in `config.json`; use `--config overrides.json` **before** the subcommand. Negative-risk and non-YES/NO markets are counted but excluded from the current strategy.
+Standalone scan defaults include up to 1,000 catalog rows per round plus explicit seeds, continuing from the last cursor; 10,000 retained markets; 300 cross-market review slots and 100 control reviews with up to two spare book slots for controls, 60 total book-pair checks, 30-second book age; 2-second skew; 5-second request latency; $100 per trade; 20-share sequential exposure cap. Filters, retention, protocol versions, liquidity, size, scan frequency and model-call limits are configurable in `config.json`; use `--config overrides.json` **before** the subcommand. Negative-risk and non-YES/NO markets are counted but excluded from the current strategy.
 
 Current official order documentation defines the CLOB minimum in shares, while Gamma documentation describes its minimum in cash. The engine conservatively checks **both**. This can exclude otherwise valid small trades; it is an explicit research limitation. Fees are rounded upward per displayed price level; counterpart-level rounding is not reproduced. Buffers are reserved separately from spent cash. Deadlines are metadata, not guaranteed redemption dates; no annualized-return claim is made.
 
@@ -132,6 +158,6 @@ Structured results include direction, exact rule evidence, assumptions, a counte
 
 `runtime/` contains private SQLite/WAL state, immutable book snapshots, rule versions, events, plans, paper accounts and raw historical chunks; it is ignored by Git. Keep it across worker restarts. `data/` contains a small, labeled public reproduction bundle; original archives and bulk data remain local. [Architecture and research boundaries](docs/METHOD.md) explain the trust model, counterexamples, source/version changes and what the AFT paper does and does not establish for this project.
 
-The dashboard has a dark, restrained research-workbench design, candidate filters, full-rule disclosures, size/depth curves, rejected cases, scenario accounts, a traceable timeline, and JSON export. The ordinary server binds to localhost and checks action headers/origin. The optional hosted supervisor requires a password, serves a read-only dashboard behind the provider HTTPS proxy and keeps cloud activation separate from code upload.
+The dashboard has candidate filters, full-rule disclosures, size/depth curves, rejected cases, scenario accounts, a traceable timeline, and JSON export. The ordinary server binds to localhost and checks action headers/origin. The optional hosted supervisor requires a password, serves a read-only dashboard behind the provider HTTPS proxy and keeps cloud activation separate from code upload.
 
 MIT applies to original project code. Third-party rules, prices, documentation and research retain their owners' rights; see [sources and data conditions](docs/SOURCES.md). This repository is not affiliated with Polymarket or Binance.
