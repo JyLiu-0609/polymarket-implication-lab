@@ -100,7 +100,7 @@ def catalog(client, run):
         store.event(run,'catalog_page',{'page':len(pages),'markets':seen_rows,'mode':'rotating_sweep','cycle':cycle})
         if complete:break
     seeds=list(cfg.get('seed_market_ids',[]))
-    frontier={};additions=[];recent_count=recent_new=0
+    frontier={};additions=[];recent_count=recent_new=0;routes={};targeted=[]
     if cfg.get('background'):
         from .frontier import refresh_ids
         # Liquidity order can take hours to wrap. Sample new listings without
@@ -116,9 +116,13 @@ def catalog(client, run):
             recent_count,recent_new=len(recent),new_ids-prior
         except Blocked as e:
             errors.append('latest_listings:'+str(e))
+        if cfg.get('event_search'):
+            from .routes import discover_events
+            targeted,routes=discover_events(http,store,cfg)
+            seeds.extend(mid for mid in targeted if mid not in seeds)
         additions,frontier=refresh_ids(store,cfg,fetched,min(240,2*cfg['max_book_pairs']))
     watch=watch_ids(store,seeds,time.time())
-    seeds.extend(watch[:max(0,300-len(seeds)-len(additions))])
+    seeds.extend(watch[:max(0,300+len(targeted)-len(seeds)-len(additions))])
     seeds+=sorted(set(additions)-set(seeds))
     watch=sorted(set(watch).intersection(seeds))
     refreshed=set()
@@ -130,7 +134,8 @@ def catalog(client, run):
                 from .frontier import enroll
                 enroll(store,rows,cfg)
             refreshed.update({str(m['id']) for m in rows}.intersection(watch))
-            save(rows,GAMMA+'/markets/keyset?explicit_seeds')
+            save([{**m,'_event_target':True} if str(m['id']) in targeted else m for m in rows],
+                 GAMMA+'/markets/keyset?explicit_seeds')
         except Blocked as e:errors.append('seed_refresh:'+str(e))
     with store.connect() as db:
         # Retain a bounded rolling pool; the small ID ledger preserves deduplication.
@@ -142,7 +147,7 @@ def catalog(client, run):
         unique=db.execute('SELECT count(*) FROM discovery_seen').fetchone()[0]
     if not markets:raise Blocked('catalog_unavailable:'+str(errors))
     progress={'mode':'rotating_sweep','frontier':frontier,'new_market_ids':new_ids,'changed_rule_ids':changed,
-              'latest_rows':recent_count,'latest_new_ids':recent_new,
+              'latest_rows':recent_count,'latest_new_ids':recent_new,'event_search':routes,
               'watch_ids_requested':len(watch),'watch_ids_refreshed':len(refreshed),
               'unique_market_ids_seen':unique,'retained_markets':len(markets),'page_rows_this_scan':seen_rows,
               'pages_this_scan':len(pages),'cycle':cycle,'cycles_completed':cycle+int(complete),
@@ -183,7 +188,11 @@ def select(ranked, baselines, markets, cfg, store):
         saved_rules={r[0] for r in db.execute('SELECT hash FROM discovery_rules')}
         # Interleave families even when admitting into a full bounded queue.
         groups=defaultdict(deque)
-        for c in all_rows:groups[c['family']].append(c)
+        def targeted(c):
+            return (',' not in c['family'] and byid[c['a']].get('_event_target')
+                    and byid[c['b']].get('_event_target'))
+        for c in sorted(all_rows,key=lambda c:not targeted(c)):
+            groups[c['family']].append(c)
         while groups:
             for f in list(groups):
                 c=groups[f].popleft();k=c['queue_key']

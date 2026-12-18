@@ -147,3 +147,67 @@ class FollowTests(unittest.TestCase):
             path.write_text(json.dumps({'discovery_stream_seconds': value}))
             with self.assertRaisesRegex(Blocked, 'discovery_stream_seconds'):
                 load_config(path)
+
+    def test_recover_only_same_tick_and_keep_constraints_and_initial_failure(self):
+        from polyarb.follow import recover,summarize
+        from polyarb.util import digest
+        self.c.update(quote_error='stale_book',first_quote=True)
+        result=dict(id='round',config=self.cfg,candidates=[self.c],valid_quotes=0,positive_snapshot_quotes=0)
+        records=self.state.capture(self.legs)
+        curves={}
+        self.assertIn('best',observe(self.pair,records,self.now,self.cfg,curves))
+        for change in ({'connection_session':'second'},{'constraints_source_snapshot':'wrong'},
+                       {'received_at':self.now-40,'sent_at':self.now-40},{'origin':'synthetic'},{'tape_ref':None}):
+            invalid={**records,'demo-100-yes':{**records['demo-100-yes'],**change}}
+            self.assertFalse(recover(self.store,result,self.markets,invalid,curves,1,self.now))
+            self.assertNotIn('stream_tick',self.c)
+        self.assertTrue(recover(self.store,result,self.markets,records,curves,2,self.now))
+        self.assertFalse(recover(self.store,result,self.markets,records,curves,3,self.now))
+        self.assertEqual(self.c['stream_tick'],2)
+        self.assertEqual(self.c['initial_quote']['quote_error'],'stale_book')
+        for key in self.c['book_ids']:
+            self.assertEqual(digest(self.store.get('book',key)),key)
+        report={}
+        summarize(result,report)
+        self.assertEqual(report['recovered_by_reason'],{'stale_book':1})
+        self.assertEqual(result['rest_valid_quotes'],0)
+        self.assertEqual(result['valid_quotes'],1)
+
+    def test_follow_paper_worker_routes_a_recovered_signal_once(self):
+        self.store.put('run_markets','run',self.markets)
+        self.store.put('control','watch',True)
+        self.c.update(quote_error='asynchronous_books',first_quote=True)
+        cfg=dict(self.cfg,background=True)
+        result=dict(id='run',config=cfg,mode='LIVE_PUBLIC_DATA_PAPER_ONLY',candidates=[self.c],
+                    valid_quotes=0,positive_snapshot_quotes=0,trades_this_run=[],execution_errors=[])
+        clock=[self.now]
+        with patch('polyarb.follow.Collector') as factory, patch('polyarb.follow.available',return_value=True), \
+                patch('polyarb.follow.time') as timer,patch('polyarb.pipeline.paper_choices',return_value=([],['recheck'])) as execute:
+            timer.time.side_effect=timer.monotonic.side_effect=lambda:clock[0]
+            timer.sleep.side_effect=lambda delta:clock.__setitem__(0,clock[0]+delta)
+            stream=factory.return_value
+            stream.fatal=None
+            stream.state=self.state
+            stream.status=dict(frames=2,reconnects=0)
+            stream.capture.side_effect=self.state.capture
+            stream.snapshot_status.side_effect=lambda at:dict(
+                state='connected',connection_healthy=True,connection_session='connection',updated_at=utc(at))
+            r=follow(self.store,result,cfg,paper=True)
+        execute.assert_called_once()
+        self.assertEqual(r['recovered_pairs'],1)
+        self.assertEqual(result['positive_snapshot_quotes'],1)
+        self.assertEqual(result['execution_errors'],['recheck'])
+        self.assertFalse(self.store.trades())
+
+    def test_shared_token_rebinds_only_equal_constraints(self):
+        from polyarb.follow import bind
+        records=self.state.capture(self.legs)
+        x=records['demo-150-no']
+        x['constraints_source_snapshot']='another-batch'
+        row=observe(self.pair,records,self.now,self.cfg,{},self.legs)
+        self.assertEqual(row['constraints'],self.c['constraint_ids'])
+        self.assertEqual(x['constraints_source_snapshot'],'another-batch')
+        for k,v in [('min_order_size','999'),('tick_size','0.33'),('market','wrong'),('neg_risk',True),('asset_id','other')]:
+            changed={**records,'demo-150-no':{**x,'raw':{**x['raw'],k:v}}}
+            with self.assertRaisesRegex(Blocked,'stream_constraints_differ'):
+                bind(changed,self.legs)

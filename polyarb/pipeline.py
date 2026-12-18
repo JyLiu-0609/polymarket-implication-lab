@@ -110,7 +110,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
             for c in batch:
                 a,b=markets[c['a']],markets[c['b']]
                 try:
-                    ra,rb=records.get(token(a,'no')),records.get(token(b,'yes'))
+                    ra,rb=batch_records.get(token(a,'no')),batch_records.get(token(b,'yes'))
                     if not ra or not rb:
                         raise Blocked('orderbook_unavailable')
                     if broad and c['a']!=c['b']:
@@ -141,45 +141,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
             if not choices and diagnostic:
                 choices=sorted([c for c in selected if c.get('curve')],key=lambda c:dec(c['curve']['best']['net_floor']),reverse=True)
                 is_diagnostic=True
-            for c in choices:
-                a,b=markets[c['a']],markets[c['b']]
-                try:
-                    if not demo:
-                        a,b=client.refresh(c['a']),client.refresh(c['b'])
-                        if rule_hash(a)!=c['review']['rule_hash_a'] or rule_hash(b)!=c['review']['rule_hash_b']:
-                            raise Blocked('rules_changed_before_plan')
-                    q=min(dec(c['curve']['best']['quantity']),dec(cfg['max_unhedged_shares']))
-                    ba,bb=[Book.parse(records[token(m,side)],m,side) for m,side in [(a,'no'),(b,'yes')]]
-                    nq=quote(a,b,ba,bb,q,client.clock if demo else time.time(),cfg)
-                    plan=make_plan(run,c,c['review'],q,a,b,ba,bb,nq,cfg,is_diagnostic)
-                    plan['metadata_snapshot_a']=store.evidence('market',a)
-                    plan['metadata_snapshot_b']=store.evidence('market',b)
-                    store.put('plan',plan['id'],plan);store.event(run,'planned',{'plan_id':plan['id'],'candidate':c['id'],'diagnostic':is_diagnostic})
-                    # Observe a new first-leg book and then a later second-leg
-                    # book. Limits stay at the original decision snapshot.
-                    first,_=client.books([token(a,'no')]);t1=client.clock if demo else time.time()
-                    if not demo:
-                        time.sleep(cfg['execution_delay_seconds'])
-                    second,_=client.books([token(b,'yes')]);t2=client.clock if demo else time.time()
-                    if token(a,'no') not in first:
-                        raise Blocked('first_execution_book_missing')
-                    rb=second.get(token(b,'yes'),{})
-                    for scenario in ('conservative','lenient'):
-                        trade=execute(store,plan,scenario,a,b,first[token(a,'no')],rb,t1,t2,cfg)
-                        trades.append(trade)
-                    marks,_=client.books([token(a,'no'),token(b,'yes')]);tm=client.clock if demo else time.time()
-                    for i,t in enumerate(trades):
-                        try:
-                            trades[i]=mark(store,t,a,b,[marks[token(a,'no')],marks[token(b,'yes')]],tm,cfg)
-                        except (Blocked,KeyError) as e:
-                            execution_errors.append('valuation:'+str(e))
-                    if demo:
-                        # Settle lenient only. Conservative remains open to show
-                        # bid valuation, paired floor and unequal fills separately.
-                        trades=[settle_demo(store,t,0,0) if t['scenario']=='lenient' else t for t in trades]
-                    break
-                except (Blocked,KeyError) as e:
-                    execution_errors.append(c['id']+':'+str(e))
+            trades,execution_errors=paper_choices(store,client,cfg,run,markets,choices,demo,is_diagnostic)
         # Revalue pre-existing holdings on every scan, including restarted runs.
         if not demo:
             missing_tokens=[]
@@ -286,3 +248,60 @@ def export(store,path):
             'exported_at':utc(),'data_notice':'Public metadata and limited public depth snapshots; not a historical backtest.'}
     atomic_json(path,bundle)
     return path
+
+
+def paper_choices(store,client,cfg,run,markets,choices,demo=False,is_diagnostic=False):
+    """At most one sequential paper plan. Pin each leg to its exact decision snapshot."""
+    trades=[];execution_errors=[]
+    for c in choices:
+        if cfg.get('background') and not store.get('control','watch',False):
+            break
+        if store.get('control','emergency_stop',False):
+            break
+        a,b=markets[c['a']],markets[c['b']]
+        try:
+            if not demo:
+                a,b=client.refresh(c['a']),client.refresh(c['b'])
+                if rule_hash(a)!=c['review']['rule_hash_a'] or rule_hash(b)!=c['review']['rule_hash_b']:
+                    raise Blocked('rules_changed_before_plan')
+            q=min(dec(c['curve']['best']['quantity']),dec(cfg['max_unhedged_shares']))
+            decision=[]
+            for ref,m,side in zip(c['book_ids'],(a,b),('no','yes')):
+                raw=store.get('book',ref)
+                if not raw or digest(raw)!=ref:
+                    raise Blocked('missing_decision_evidence')
+                decision.append(Book.parse({**raw,'snapshot_id':ref},m,side))
+            ba,bb=decision
+            nq=quote(a,b,ba,bb,q,client.clock if demo else time.time(),cfg)
+            plan=make_plan(run,c,c['review'],q,a,b,ba,bb,nq,cfg,is_diagnostic)
+            plan['metadata_snapshot_a']=store.evidence('market',a)
+            plan['metadata_snapshot_b']=store.evidence('market',b)
+            store.put('plan',plan['id'],plan);store.event(run,'planned',{'plan_id':plan['id'],'candidate':c['id'],'diagnostic':is_diagnostic})
+            # Observe a new first-leg book and then a later second-leg
+            # book. Limits stay at the original decision snapshot.
+            first,_=client.books([token(a,'no')]);t1=client.clock if demo else time.time()
+            if not demo:
+                time.sleep(cfg['execution_delay_seconds'])
+            second,_=client.books([token(b,'yes')]);t2=client.clock if demo else time.time()
+            if token(a,'no') not in first:
+                raise Blocked('first_execution_book_missing')
+            rb=second.get(token(b,'yes'),{})
+            for scenario in ('conservative','lenient'):
+                trade=execute(store,plan,scenario,a,b,first[token(a,'no')],rb,t1,t2,cfg)
+                trades.append(trade)
+            marks,_=client.books([token(a,'no'),token(b,'yes')]);tm=client.clock if demo else time.time()
+            for i,t in enumerate(trades):
+                try:
+                    trades[i]=mark(store,t,a,b,[marks[token(a,'no')],marks[token(b,'yes')]],tm,cfg)
+                except (Blocked,KeyError) as e:
+                    execution_errors.append('valuation:'+str(e))
+            if demo:
+                # Settle lenient only. Conservative remains open to show
+                # bid valuation, paired floor and unequal fills separately.
+                trades=[settle_demo(store,t,0,0) if t['scenario']=='lenient' else t for t in trades]
+            break
+        except (Blocked,KeyError) as e:
+            execution_errors.append(c['id']+':'+str(e))
+            if trades:
+                break
+    return trades,execution_errors

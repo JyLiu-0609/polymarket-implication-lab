@@ -1,0 +1,724 @@
+{
+  "origin": "Selected Gamma event and market rules, 2026-12-18 UTC. Only rule-relevant fields.",
+  "markets": [
+    {
+      "id": "7735406",
+      "question": "Will the December 2026 government shutdown last 7 days or more?",
+      "description": "This market will resolve to \"Yes\" if a US federal government shutdown begins between December 12, 2026, 12:00 AM ET and December 20, 2026, 11:59 PM ET and the government remains shut down for the listed number of calendar days or more, inclusive of the beginning and ending dates. Otherwise, this market will resolve to \"No\".\n\nA qualifying government shutdown begins on the first calendar day on which a lapse in appropriations is in effect at 10:00 AM ET causing federal agencies to suspend non-excepted operations, as announced by the Office of Personnel Management (OPM) or other official U.S. Government sources. A lapse in appropriations where no federal agencies suspend non-excepted operations does not qualify. If more than one shutdown begins in this period, only the first will count.\n\nThe end date of the shutdown will be determined by the date on which the funding bill required to reopen the government is signed by the President or otherwise enacted. The announcement of an impending reopening will not qualify.\n\nDays are counted as calendar days, inclusive of the beginning and ending dates, with weekends and holidays included.\n\nPartial shutdowns count as shutdowns; announcements of office closures due to holidays or inclement weather do not qualify as a shutdown.\n\nIf no qualifying shutdown begins between December 12, 2026, 12:00 AM ET and December 20, 2026, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution sources for this market will be OPM's Operating Status page (https://www.opm.gov/policy-data-oversight/snow-dismissal-procedures/current-status/), information from official U.S. Government sources, and a consensus of credible reporting.",
+      "resolutionSource": "",
+      "endDate": "2027-02-01T04:59:00Z",
+      "startDate": "2026-12-10T21:53:22Z",
+      "createdAt": "2026-12-10T21:52:20.088525Z",
+      "conditionId": "0x011757f5cfc0bd65409576c6a7b17977b1000000000000000000000000000000",
+      "clobTokenIds": "[\"493557410071206399913983517542421252802197079177616610017735321017720504320\", \"493557410071206399913983517542421252802197079177616610017735321017720504321\"]",
+      "positionIds": [
+        "493557410071206399913983517542421252802197079177616610017735321017720504320",
+        "493557410071206399913983517542421252802197079177616610017735321017720504321"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x011757f5cfc0bd65409576c6a7b17977b1000000000000000000000000000000",
+      "events": [
+        {
+          "id": "1541832",
+          "title": "How long will the December government shutdown last?"
+        }
+      ]
+    },
+    {
+      "id": "7735405",
+      "question": "Will the December 2026 government shutdown last 4 days or more?",
+      "description": "This market will resolve to \"Yes\" if a US federal government shutdown begins between December 12, 2026, 12:00 AM ET and December 20, 2026, 11:59 PM ET and the government remains shut down for the listed number of calendar days or more, inclusive of the beginning and ending dates. Otherwise, this market will resolve to \"No\".\n\nA qualifying government shutdown begins on the first calendar day on which a lapse in appropriations is in effect at 10:00 AM ET causing federal agencies to suspend non-excepted operations, as announced by the Office of Personnel Management (OPM) or other official U.S. Government sources. A lapse in appropriations where no federal agencies suspend non-excepted operations does not qualify. If more than one shutdown begins in this period, only the first will count.\n\nThe end date of the shutdown will be determined by the date on which the funding bill required to reopen the government is signed by the President or otherwise enacted. The announcement of an impending reopening will not qualify.\n\nDays are counted as calendar days, inclusive of the beginning and ending dates, with weekends and holidays included.\n\nPartial shutdowns count as shutdowns; announcements of office closures due to holidays or inclement weather do not qualify as a shutdown.\n\nIf no qualifying shutdown begins between December 12, 2026, 12:00 AM ET and December 20, 2026, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution sources for this market will be OPM's Operating Status page (https://www.opm.gov/policy-data-oversight/snow-dismissal-procedures/current-status/), information from official U.S. Government sources, and a consensus of credible reporting.",
+      "resolutionSource": "",
+      "endDate": "2027-02-01T04:59:00Z",
+      "startDate": "2026-12-10T21:53:22Z",
+      "createdAt": "2026-12-10T21:52:18.849397Z",
+      "conditionId": "0x01c29c638aeae0b57c83c85330c1777644000000000000000000000000000000",
+      "clobTokenIds": "[\"796160535244811684371267216658591542482798597233838426309469760858563280896\", \"796160535244811684371267216658591542482798597233838426309469760858563280897\"]",
+      "positionIds": [
+        "796160535244811684371267216658591542482798597233838426309469760858563280896",
+        "796160535244811684371267216658591542482798597233838426309469760858563280897"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x01c29c638aeae0b57c83c85330c1777644000000000000000000000000000000",
+      "events": [
+        {
+          "id": "1541832",
+          "title": "How long will the December government shutdown last?"
+        }
+      ]
+    },
+    {
+      "id": "3090816",
+      "question": "Will CMI declare a Millennium Prize Problem solved by December 31, 2026?",
+      "description": "This market will resolve to \"Yes\" if the Clay Mathematics Institute (CMI) awards a Millennium Prize for any of the six remaining unsolved Millennium Prize Problems, or otherwise officially declares any of these problems solved on its website or in an official communication, by 11:59 PM ET on the date specified in the title. Otherwise, this market will resolve to \"No\".\n\nThis market will resolve solely based on a qualifying declaration by CMI that one of the six remaining unsolved Millennium Prize Problems has been solved, regardless of whether the solution takes the form of a positive proof, counterexample, disproof, or any other resolution accepted by CMI.\n\nA Millennium Prize award will qualify as an official declaration, but is not required; an official CMI statement that a problem has been solved is sufficient on its own. Whether the solution was produced in whole or in part by artificial intelligence, and whether any recipient accepts or declines a prize, will not be considered.\n\nA published or publicly posted proof will not qualify on its own, regardless of its acceptance by the mathematical community. \n\nThe primary resolution source will be official information from the Clay Mathematics Institute (e.g., https://www.claymath.org); however, a consensus of credible reporting may be used to confirm that a qualifying CMI declaration or award has occurred.",
+      "resolutionSource": "https://www.claymath.org",
+      "endDate": "2027-01-01T04:59:00Z",
+      "startDate": "2026-07-24T21:07:53.624785Z",
+      "createdAt": "2026-07-24T21:05:15.41816Z",
+      "conditionId": "0x24d28f36ea7fb7c729b108e3992b4df869a0112e6f2aa546d43f80a0a9136e40",
+      "clobTokenIds": "[\"45565240149392050142546950784985477240716466215486323573506793454356200062569\", \"3356568285299819338090841293573027386643722118263767544500604381116882141082\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xe6bc49cac67aefb5a8f9da37de4d514f1e91f28dda8bae5518ae7986909654db",
+      "events": [
+        {
+          "id": "745118",
+          "title": "Will CMI declare a Millennium Prize Problem solved by ___?"
+        }
+      ]
+    },
+    {
+      "id": "3090817",
+      "question": "Will CMI declare a Millennium Prize Problem solved by December 31, 2027?",
+      "description": "This market will resolve to \"Yes\" if the Clay Mathematics Institute (CMI) awards a Millennium Prize for any of the six remaining unsolved Millennium Prize Problems, or otherwise officially declares any of these problems solved on its website or in an official communication, by 11:59 PM ET on the date specified in the title. Otherwise, this market will resolve to \"No\".\n\nThis market will resolve solely based on a qualifying declaration by CMI that one of the six remaining unsolved Millennium Prize Problems has been solved, regardless of whether the solution takes the form of a positive proof, counterexample, disproof, or any other resolution accepted by CMI.\n\nA Millennium Prize award will qualify as an official declaration, but is not required; an official CMI statement that a problem has been solved is sufficient on its own. Whether the solution was produced in whole or in part by artificial intelligence, and whether any recipient accepts or declines a prize, will not be considered.\n\nA published or publicly posted proof will not qualify on its own, regardless of its acceptance by the mathematical community. \n\nThe primary resolution source will be official information from the Clay Mathematics Institute (e.g., https://www.claymath.org); however, a consensus of credible reporting may be used to confirm that a qualifying CMI declaration or award has occurred.",
+      "resolutionSource": "https://www.claymath.org",
+      "endDate": "2028-01-01T04:59:00Z",
+      "startDate": "2026-07-24T21:08:40.059136Z",
+      "createdAt": "2026-07-24T21:05:15.580213Z",
+      "conditionId": "0xc1c7b5a6803c6df65d9443a780997845be9709bedb35b6ca829a57f9f55d34fc",
+      "clobTokenIds": "[\"13434683105110406557450572647987803375932624503690314665359956597968387516554\", \"66552465440224598691451639706989865863754158785947081762251605193864519800044\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xdfd121f16a6ca7c057a32ae75d95d77f7c845d9205d313beb766908ed5177883",
+      "events": [
+        {
+          "id": "745118",
+          "title": "Will CMI declare a Millennium Prize Problem solved by ___?"
+        }
+      ]
+    },
+    {
+      "id": "1845687",
+      "question": "Will ground beef hit $7 per pound in 2026?",
+      "description": "This market will resolve to \"Yes\" if the figure for \"Average Price: Ground Beef, 100% Beef (Cost per Pound/453.6 Grams) in U.S. City Average\" reaches or exceeds the listed figure for any month of 2026 as published by the St. Louis Fed (https://fred.stlouisfed.org/series/APU0000703112). Otherwise, this market will resolve to \"No\".\n\nThe St. Louis Fed bases its numbers for ground beef prices on the BLS's CPI release. This market will immediately resolve to \"Yes\" upon a qualifying update of the St. Louis Fed's chart. If no data for any month of 2026 is released by the scheduled date for the January 2027 CPI release, this market will resolve according to the data for 2026 already available at that time.\n\nThe resolution source for this market measures prices to the third decimal place. Thus, this is the level of precision that will be used when resolving the market.",
+      "resolutionSource": "https://fred.stlouisfed.org/series/APU0000703112",
+      "endDate": "2027-01-01T04:59:00Z",
+      "startDate": "2026-04-03T15:13:15.32191Z",
+      "createdAt": "2026-04-03T15:09:28.347413Z",
+      "conditionId": "0x49ee620e6e0ae23a7a52f53d03336c5fb289906c62d22836f1cceea50908dc4f",
+      "clobTokenIds": "[\"58574967067515763882840646397051652131253044039341591095186440044974054360818\", \"14114644887924842940801601618114582550073669361143472141992324750492920994489\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xa0a119e52413185cedd54ba13765f631b431309e121930ab4e1b4bf40bb73a73",
+      "events": [
+        {
+          "id": "339867",
+          "title": "Will ground beef hit __ in 2026?"
+        }
+      ]
+    },
+    {
+      "id": "1845688",
+      "question": "Will ground beef hit $8 per pound in 2026?",
+      "description": "This market will resolve to \"Yes\" if the figure for \"Average Price: Ground Beef, 100% Beef (Cost per Pound/453.6 Grams) in U.S. City Average\" reaches or exceeds the listed figure for any month of 2026 as published by the St. Louis Fed (https://fred.stlouisfed.org/series/APU0000703112). Otherwise, this market will resolve to \"No\".\n\nThe St. Louis Fed bases its numbers for ground beef prices on the BLS's CPI release. This market will immediately resolve to \"Yes\" upon a qualifying update of the St. Louis Fed's chart. If no data for any month of 2026 is released by the scheduled date for the January 2027 CPI release, this market will resolve according to the data for 2026 already available at that time.\n\nThe resolution source for this market measures prices to the third decimal place. Thus, this is the level of precision that will be used when resolving the market.",
+      "resolutionSource": "https://fred.stlouisfed.org/series/APU0000703112",
+      "endDate": "2027-01-01T04:59:00Z",
+      "startDate": "2026-04-03T15:13:17.254865Z",
+      "createdAt": "2026-04-03T15:09:28.856921Z",
+      "conditionId": "0x4d92632a8f30a2c1bd7cfca50093715f6270542c681466483c9f3193be15cda0",
+      "clobTokenIds": "[\"40193461750821259928105886381670033711209494984518857437883682340481793796856\", \"41774093251806032644582527413451583639976705293866269600111803053376129074347\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xa12f175055053d79882dd7a267fc51a1ba6a61e576e8058e50f4e8d59338cb37",
+      "events": [
+        {
+          "id": "339867",
+          "title": "Will ground beef hit __ in 2026?"
+        }
+      ]
+    },
+    {
+      "id": "7476589",
+      "question": "Will US gas hit $3.80 (High) in December?",
+      "description": "This market will resolve to \"Yes\" if the US national average price of regular gasoline published by AAA is equal to or above the specified price for any date from December 1, 2026 through December 31, 2026. Otherwise, this market will resolve to \"No\".\n\nThis market resolves based on the US national average price of regular gasoline published by AAA at https://gasprices.aaa.com/ in the \"National Average Gas Prices\" table under the \"Regular\" column and the \"Current Avg.\" row.\n\nEach date's price is the price displayed at 10:00 AM ET on that date, provided that at that time the \"Price as of\" date shown on the webpage is that date and the \"Yesterday Avg.\" row in the same column shows the previous date's price. If either condition is not met at 10:00 AM ET, the price will be observed at the first time on that date at which both are met; if both are not met by 11:59 PM ET on that date, the price displayed in the table at that time will be used. If AAA does not display the US national average price of regular gasoline in the table at the time of observation, the price displayed elsewhere on the webpage will be used.\n\nIf AAA displays no US national average price of regular gasoline on the specified webpage at any time on one or more dates within the specified month, this market will resolve based on the prices observed for the remaining dates.\n\nThe resolution source for this market will be the American Automobile Association (AAA) (https://gasprices.aaa.com/).\n\nNote: AAA currently publishes gas prices to four decimal places (e.g., $4.3718). The price will be used as published, without rounding.",
+      "resolutionSource": "https://gasprices.aaa.com/",
+      "endDate": "2026-12-31T15:00:00Z",
+      "startDate": "2026-11-30T15:14:20Z",
+      "createdAt": "2026-11-30T15:14:11.46164Z",
+      "conditionId": "0x19e014d3fb3f978c5b01bfdefc4680ffd1b817c45c0e0aa411b4d1720495ad1c",
+      "clobTokenIds": "[\"28649320810129656414579671107271877526436001041156352845858056521290116099184\", \"90605493136330579655495202063344263832985741587538037662377677406718243355358\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xcdfcb27d32e0de780c060c85e6d2ed8a0a32211cb83001206f28576c7873e594",
+      "events": [
+        {
+          "id": "1484346",
+          "title": "What will gas hit by end of December?"
+        }
+      ]
+    },
+    {
+      "id": "7476590",
+      "question": "Will US gas hit $3.75 (High) in December?",
+      "description": "This market will resolve to \"Yes\" if the US national average price of regular gasoline published by AAA is equal to or above the specified price for any date from December 1, 2026 through December 31, 2026. Otherwise, this market will resolve to \"No\".\n\nThis market resolves based on the US national average price of regular gasoline published by AAA at https://gasprices.aaa.com/ in the \"National Average Gas Prices\" table under the \"Regular\" column and the \"Current Avg.\" row.\n\nEach date's price is the price displayed at 10:00 AM ET on that date, provided that at that time the \"Price as of\" date shown on the webpage is that date and the \"Yesterday Avg.\" row in the same column shows the previous date's price. If either condition is not met at 10:00 AM ET, the price will be observed at the first time on that date at which both are met; if both are not met by 11:59 PM ET on that date, the price displayed in the table at that time will be used. If AAA does not display the US national average price of regular gasoline in the table at the time of observation, the price displayed elsewhere on the webpage will be used.\n\nIf AAA displays no US national average price of regular gasoline on the specified webpage at any time on one or more dates within the specified month, this market will resolve based on the prices observed for the remaining dates.\n\nThe resolution source for this market will be the American Automobile Association (AAA) (https://gasprices.aaa.com/).\n\nNote: AAA currently publishes gas prices to four decimal places (e.g., $4.3718). The price will be used as published, without rounding.",
+      "resolutionSource": "https://gasprices.aaa.com/",
+      "endDate": "2026-12-31T15:00:00Z",
+      "startDate": "2026-11-30T15:14:21Z",
+      "createdAt": "2026-11-30T15:14:11.688225Z",
+      "conditionId": "0x1078f5370171b44beaf547f4d05855f94dbede025c8265290acffac4f71a72ea",
+      "clobTokenIds": "[\"45813674062614384488849345490099681606841454342740047457412467986931855296323\", \"435073444641315431250493693211623943422707643128348260650167604399791428800\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x89b7c693a417a563e21826329a7686e2f29fc91fc23a4f63119969f58ae84b8c",
+      "events": [
+        {
+          "id": "1484346",
+          "title": "What will gas hit by end of December?"
+        }
+      ]
+    },
+    {
+      "id": "7476598",
+      "question": "Will US gas hit $3.35 (Low) in December?",
+      "description": "This market will resolve to \"Yes\" if the US national average price of regular gasoline published by AAA is equal to or below the specified price for any date from December 1, 2026 through December 31, 2026. Otherwise, this market will resolve to \"No\".\n\nThis market resolves based on the US national average price of regular gasoline published by AAA at https://gasprices.aaa.com/ in the \"National Average Gas Prices\" table under the \"Regular\" column and the \"Current Avg.\" row.\n\nEach date's price is the price displayed at 10:00 AM ET on that date, provided that at that time the \"Price as of\" date shown on the webpage is that date and the \"Yesterday Avg.\" row in the same column shows the previous date's price. If either condition is not met at 10:00 AM ET, the price will be observed at the first time on that date at which both are met; if both are not met by 11:59 PM ET on that date, the price displayed in the table at that time will be used. If AAA does not display the US national average price of regular gasoline in the table at the time of observation, the price displayed elsewhere on the webpage will be used.\n\nIf AAA displays no US national average price of regular gasoline on the specified webpage at any time on one or more dates within the specified month, this market will resolve based on the prices observed for the remaining dates.\n\nThe resolution source for this market will be the American Automobile Association (AAA) (https://gasprices.aaa.com/).\n\nNote: AAA currently publishes gas prices to four decimal places (e.g., $4.3718). The price will be used as published, without rounding.",
+      "resolutionSource": "https://gasprices.aaa.com/",
+      "endDate": "2026-12-31T15:00:00Z",
+      "startDate": "2026-11-30T15:14:22Z",
+      "createdAt": "2026-11-30T15:14:13.425634Z",
+      "conditionId": "0x75bdd9d026a2e57aaf547e48a2b405203e7c49db0ed97804b5c0704c8eb55f2d",
+      "clobTokenIds": "[\"44450118135018635648158354949233670606690889607738134677347759704249871966848\", \"42522602895375479990068324501348819061386487945457753143011264519422413526454\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xe8942c3f2a9ea557527a3526b81ce1f4af2b4483fd0c8bf94c7963ba56c8e138",
+      "events": [
+        {
+          "id": "1484346",
+          "title": "What will gas hit by end of December?"
+        }
+      ]
+    },
+    {
+      "id": "7476600",
+      "question": "Will US gas hit $3.25 (Low) in December?",
+      "description": "This market will resolve to \"Yes\" if the US national average price of regular gasoline published by AAA is equal to or below the specified price for any date from December 1, 2026 through December 31, 2026. Otherwise, this market will resolve to \"No\".\n\nThis market resolves based on the US national average price of regular gasoline published by AAA at https://gasprices.aaa.com/ in the \"National Average Gas Prices\" table under the \"Regular\" column and the \"Current Avg.\" row.\n\nEach date's price is the price displayed at 10:00 AM ET on that date, provided that at that time the \"Price as of\" date shown on the webpage is that date and the \"Yesterday Avg.\" row in the same column shows the previous date's price. If either condition is not met at 10:00 AM ET, the price will be observed at the first time on that date at which both are met; if both are not met by 11:59 PM ET on that date, the price displayed in the table at that time will be used. If AAA does not display the US national average price of regular gasoline in the table at the time of observation, the price displayed elsewhere on the webpage will be used.\n\nIf AAA displays no US national average price of regular gasoline on the specified webpage at any time on one or more dates within the specified month, this market will resolve based on the prices observed for the remaining dates.\n\nThe resolution source for this market will be the American Automobile Association (AAA) (https://gasprices.aaa.com/).\n\nNote: AAA currently publishes gas prices to four decimal places (e.g., $4.3718). The price will be used as published, without rounding.",
+      "resolutionSource": "https://gasprices.aaa.com/",
+      "endDate": "2026-12-31T15:00:00Z",
+      "startDate": "2026-11-30T15:14:22Z",
+      "createdAt": "2026-11-30T15:14:13.883399Z",
+      "conditionId": "0x4443d0c50996e690619126ff1ae20e81b4bd08ab023bb9308827c8c78b81e65c",
+      "clobTokenIds": "[\"59088799451371404611373219117051851170272418998229997555105390171763435270808\", \"26772770432345688870033638446168036979483429772903132803785688542999168188517\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x3181ed198116d17eb0151b467852344d954c32037c7bafd08885f68600b16b44",
+      "events": [
+        {
+          "id": "1484346",
+          "title": "What will gas hit by end of December?"
+        }
+      ]
+    },
+    {
+      "id": "7798020",
+      "question": "Will US gas hit $3.54 (High) the week of December 14?",
+      "description": "This market will resolve to \"Yes\" if the US national average price of regular gasoline published by AAA is equal to or above the specified price for any date from Monday, December 14, 2026 through Sunday, December 20, 2026. Otherwise, this market will resolve to \"No\".\n\nThis market resolves based on the US national average price of regular gasoline published by AAA at https://gasprices.aaa.com/ in the \"National Average Gas Prices\" table under the \"Regular\" column and the \"Current Avg.\" row.\n\nEach date's price is the price displayed at 10:00 AM ET on that date, provided that at that time the \"Price as of\" date shown on the webpage is that date and the \"Yesterday Avg.\" row in the same column shows the previous date's price. If either condition is not met at 10:00 AM ET, the price will be observed at the first time on that date at which both are met; if both are not met by 11:59 PM ET on that date, the price displayed in the table at that time will be used. If AAA does not display the US national average price of regular gasoline in the table at the time of observation, the price displayed elsewhere on the webpage will be used.\n\nIf AAA displays no US national average price of regular gasoline on the specified webpage at any time on one or more dates within the specified week, this market will resolve based on the prices observed for the remaining dates.\n\nThe resolution source for this market will be the American Automobile Association (AAA) (https://gasprices.aaa.com/).\n\nNote: AAA currently publishes gas prices to four decimal places (e.g., $4.3718). The price will be used as published, without rounding.",
+      "resolutionSource": "https://gasprices.aaa.com/",
+      "endDate": "2026-12-20T15:00:00Z",
+      "startDate": "2026-12-13T15:07:30Z",
+      "createdAt": "2026-12-13T15:07:20.669282Z",
+      "conditionId": "0x017bab46f102b9707315c1f01cec400d2f000000000000000000000000000000",
+      "clobTokenIds": "[\"670817148753958581660907352842647029472885758740610159303852334833312202752\", \"670817148753958581660907352842647029472885758740610159303852334833312202753\"]",
+      "positionIds": [
+        "670817148753958581660907352842647029472885758740610159303852334833312202752",
+        "670817148753958581660907352842647029472885758740610159303852334833312202753"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x017bab46f102b9707315c1f01cec400d2f000000000000000000000000000000",
+      "events": [
+        {
+          "id": "1555212",
+          "title": "What will gas hit the week of December 14?"
+        }
+      ]
+    },
+    {
+      "id": "7798021",
+      "question": "Will US gas hit $3.52 (High) the week of December 14?",
+      "description": "This market will resolve to \"Yes\" if the US national average price of regular gasoline published by AAA is equal to or above the specified price for any date from Monday, December 14, 2026 through Sunday, December 20, 2026. Otherwise, this market will resolve to \"No\".\n\nThis market resolves based on the US national average price of regular gasoline published by AAA at https://gasprices.aaa.com/ in the \"National Average Gas Prices\" table under the \"Regular\" column and the \"Current Avg.\" row.\n\nEach date's price is the price displayed at 10:00 AM ET on that date, provided that at that time the \"Price as of\" date shown on the webpage is that date and the \"Yesterday Avg.\" row in the same column shows the previous date's price. If either condition is not met at 10:00 AM ET, the price will be observed at the first time on that date at which both are met; if both are not met by 11:59 PM ET on that date, the price displayed in the table at that time will be used. If AAA does not display the US national average price of regular gasoline in the table at the time of observation, the price displayed elsewhere on the webpage will be used.\n\nIf AAA displays no US national average price of regular gasoline on the specified webpage at any time on one or more dates within the specified week, this market will resolve based on the prices observed for the remaining dates.\n\nThe resolution source for this market will be the American Automobile Association (AAA) (https://gasprices.aaa.com/).\n\nNote: AAA currently publishes gas prices to four decimal places (e.g., $4.3718). The price will be used as published, without rounding.",
+      "resolutionSource": "https://gasprices.aaa.com/",
+      "endDate": "2026-12-20T15:00:00Z",
+      "startDate": "2026-12-13T15:07:30Z",
+      "createdAt": "2026-12-13T15:07:20.912341Z",
+      "conditionId": "0x01908a32a10028c9e52373b58c36c86dd3000000000000000000000000000000",
+      "clobTokenIds": "[\"707692631859888690643360248324314348935744951766365310089909183067187052544\", \"707692631859888690643360248324314348935744951766365310089909183067187052545\"]",
+      "positionIds": [
+        "707692631859888690643360248324314348935744951766365310089909183067187052544",
+        "707692631859888690643360248324314348935744951766365310089909183067187052545"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x01908a32a10028c9e52373b58c36c86dd3000000000000000000000000000000",
+      "events": [
+        {
+          "id": "1555212",
+          "title": "What will gas hit the week of December 14?"
+        }
+      ]
+    },
+    {
+      "id": "7583909",
+      "question": "Will Anthropic (ANT) Q1 revenue be above $23B?",
+      "description": "This market will resolve to “Yes” if Anthropic's revenue (total “Revenue” in its statements of operations; not “Run-Rate Revenue” or any other annualized figure) for the upcoming first fiscal quarter (Anthropic's first quarter of fiscal year 2027, the three months ended March 31, 2027), as reported in its official company earnings materials, is above the listed amount. Otherwise, this market will resolve to “No”.\n\nThe company trades under the ticker listed in the market title as of the creation of this market.\n\nThe specified metric will be considered as reported in the company’s official earnings materials. Subsequent revisions will not be considered.\n\nIf the specified company’s official earnings materials for the specified quarter are released, and the specified metric is not included, this market will resolve to “No”.\n\nIf the specified company does not release quarterly earnings materials for the specified quarter by June 30, 2027, 11:59 PM ET, this market will resolve to “No”.\n\nIf the specified metric is reported as a range rather than a specific number, the midpoint of the range will be used for resolution of this market.\n\nThe resolution source for this market is Anthropic's official company earnings materials, including press releases, investor presentations, and regulatory filings.\n\nNote: This market will resolve based on the most numerically precise version of the specified metric reported in the company’s official earnings materials. Only the specified metric will be considered; alternate versions that differ in definition or scope from the specified metric will not be considered.",
+      "resolutionSource": "",
+      "endDate": "2027-05-14T23:00:00Z",
+      "startDate": "2026-12-04T20:08:19Z",
+      "createdAt": "2026-12-04T20:07:35.753225Z",
+      "conditionId": "0x01ec4526c66bf734552a95224004631d18000000000000000000000000000000",
+      "clobTokenIds": "[\"869766021743115230257787538334824893549390808168558317573636403422484758528\", \"869766021743115230257787538334824893549390808168558317573636403422484758529\"]",
+      "positionIds": [
+        "869766021743115230257787538334824893549390808168558317573636403422484758528",
+        "869766021743115230257787538334824893549390808168558317573636403422484758529"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x01ec4526c66bf734552a95224004631d18000000000000000000000000000000",
+      "events": [
+        {
+          "id": "1507881",
+          "title": "Will Anthropic (ANT) Q1 revenue be above __?"
+        }
+      ]
+    },
+    {
+      "id": "7583910",
+      "question": "Will Anthropic (ANT) Q1 revenue be above $25B?",
+      "description": "This market will resolve to “Yes” if Anthropic's revenue (total “Revenue” in its statements of operations; not “Run-Rate Revenue” or any other annualized figure) for the upcoming first fiscal quarter (Anthropic's first quarter of fiscal year 2027, the three months ended March 31, 2027), as reported in its official company earnings materials, is above the listed amount. Otherwise, this market will resolve to “No”.\n\nThe company trades under the ticker listed in the market title as of the creation of this market.\n\nThe specified metric will be considered as reported in the company’s official earnings materials. Subsequent revisions will not be considered.\n\nIf the specified company’s official earnings materials for the specified quarter are released, and the specified metric is not included, this market will resolve to “No”.\n\nIf the specified company does not release quarterly earnings materials for the specified quarter by June 30, 2027, 11:59 PM ET, this market will resolve to “No”.\n\nIf the specified metric is reported as a range rather than a specific number, the midpoint of the range will be used for resolution of this market.\n\nThe resolution source for this market is Anthropic's official company earnings materials, including press releases, investor presentations, and regulatory filings.\n\nNote: This market will resolve based on the most numerically precise version of the specified metric reported in the company’s official earnings materials. Only the specified metric will be considered; alternate versions that differ in definition or scope from the specified metric will not be considered.",
+      "resolutionSource": "",
+      "endDate": "2027-05-14T23:00:00Z",
+      "startDate": "2026-12-04T20:08:19Z",
+      "createdAt": "2026-12-04T20:07:39.838405Z",
+      "conditionId": "0x012b4e03d8bbdbb29756cb6879c79e7797000000000000000000000000000000",
+      "clobTokenIds": "[\"528825712288361958902488068873634211886594175795165297613476996447576522752\", \"528825712288361958902488068873634211886594175795165297613476996447576522753\"]",
+      "positionIds": [
+        "528825712288361958902488068873634211886594175795165297613476996447576522752",
+        "528825712288361958902488068873634211886594175795165297613476996447576522753"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x012b4e03d8bbdbb29756cb6879c79e7797000000000000000000000000000000",
+      "events": [
+        {
+          "id": "1507881",
+          "title": "Will Anthropic (ANT) Q1 revenue be above __?"
+        }
+      ]
+    },
+    {
+      "id": "7492518",
+      "question": "Will Anthropic (ANT) 2027 revenue be above $100B?",
+      "description": "This market will resolve to “Yes” if Anthropic's revenue (total “Revenue” in its statements of operations; not “Run-Rate Revenue” or any other annualized figure) for fiscal year 2027 (the twelve months ending December 31, 2027), as reported in its official company earnings materials, is above the listed amount. Otherwise, this market will resolve to “No”.\n\nThe company trades under the ticker listed in the market title as of the creation of this market.\n\nThe specified metric will be considered as reported in the company’s official earnings materials. Subsequent revisions will not be considered.\n\nIf neither the company’s earnings release for the fourth quarter of fiscal year 2027 nor its annual report on Form 10-K for fiscal year 2027 includes the specified metric, this market will resolve to “No”.\n\nIf the specified company does not report the specified metric for fiscal year 2027 by April 30, 2028, 11:59 PM ET, this market will resolve to “No”.\n\nIf the specified metric is reported as a range rather than a specific number, the midpoint of the range will be used for resolution of this market.\n\nThe resolution source for this market is Anthropic's official company earnings materials, including press releases, investor presentations, and regulatory filings.\n\nNote: This market will resolve based on the most numerically precise version of the specified metric reported in the company’s official earnings materials. Only the specified metric will be considered; alternate versions that differ in definition or scope from the specified metric will not be considered.",
+      "resolutionSource": "",
+      "endDate": "2028-02-25T23:00:00Z",
+      "startDate": "2026-12-01T01:43:29Z",
+      "createdAt": "2026-12-01T01:42:41.297131Z",
+      "conditionId": "0x01ce58c49042e8161f74bd8bf8ba4b60fb000000000000000000000000000000",
+      "clobTokenIds": "[\"816895996948171665368017805845412297517819658469230142954631712064327909376\", \"816895996948171665368017805845412297517819658469230142954631712064327909377\"]",
+      "positionIds": [
+        "816895996948171665368017805845412297517819658469230142954631712064327909376",
+        "816895996948171665368017805845412297517819658469230142954631712064327909377"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x01ce58c49042e8161f74bd8bf8ba4b60fb000000000000000000000000000000",
+      "events": [
+        {
+          "id": "1487417",
+          "title": "Will Anthropic (ANT) 2027 revenue be above __?"
+        }
+      ]
+    },
+    {
+      "id": "7492519",
+      "question": "Will Anthropic (ANT) 2027 revenue be above $120B?",
+      "description": "This market will resolve to “Yes” if Anthropic's revenue (total “Revenue” in its statements of operations; not “Run-Rate Revenue” or any other annualized figure) for fiscal year 2027 (the twelve months ending December 31, 2027), as reported in its official company earnings materials, is above the listed amount. Otherwise, this market will resolve to “No”.\n\nThe company trades under the ticker listed in the market title as of the creation of this market.\n\nThe specified metric will be considered as reported in the company’s official earnings materials. Subsequent revisions will not be considered.\n\nIf neither the company’s earnings release for the fourth quarter of fiscal year 2027 nor its annual report on Form 10-K for fiscal year 2027 includes the specified metric, this market will resolve to “No”.\n\nIf the specified company does not report the specified metric for fiscal year 2027 by April 30, 2028, 11:59 PM ET, this market will resolve to “No”.\n\nIf the specified metric is reported as a range rather than a specific number, the midpoint of the range will be used for resolution of this market.\n\nThe resolution source for this market is Anthropic's official company earnings materials, including press releases, investor presentations, and regulatory filings.\n\nNote: This market will resolve based on the most numerically precise version of the specified metric reported in the company’s official earnings materials. Only the specified metric will be considered; alternate versions that differ in definition or scope from the specified metric will not be considered.",
+      "resolutionSource": "",
+      "endDate": "2028-02-25T23:00:00Z",
+      "startDate": "2026-12-01T01:43:29Z",
+      "createdAt": "2026-12-01T01:42:42.558461Z",
+      "conditionId": "0x011a3b548a8e36bf5cd3d9405f943ac749000000000000000000000000000000",
+      "clobTokenIds": "[\"498660354529084702762431825495217918693335849849556771679492897001913188352\", \"498660354529084702762431825495217918693335849849556771679492897001913188353\"]",
+      "positionIds": [
+        "498660354529084702762431825495217918693335849849556771679492897001913188352",
+        "498660354529084702762431825495217918693335849849556771679492897001913188353"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x011a3b548a8e36bf5cd3d9405f943ac749000000000000000000000000000000",
+      "events": [
+        {
+          "id": "1487417",
+          "title": "Will Anthropic (ANT) 2027 revenue be above __?"
+        }
+      ]
+    },
+    {
+      "id": "677139",
+      "question": "Will the 10-year Treasury yield dip below 3.5% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 10-year yield is lower than the listed value for any date between November 11, 2025 and December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 10-year yield is lower than the listed value, or once data is available for all days in the specified period. If data is not available for all days in the specified period within 14 calendar days (ET) of the end of that period, this market will resolve based on the available data at that time.\n\nThe resolution source for this market is the Department of the treasury, specially the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"10 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2025).",
+      "resolutionSource": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2025",
+      "endDate": "2026-12-31T00:00:00Z",
+      "startDate": "2025-11-12T23:02:22.619699Z",
+      "createdAt": "2025-11-11T19:53:15.72382Z",
+      "conditionId": "0x01cd5a30163eea35cb9cf3cceac52c7334b686aa0116c3fb8281497a8a777d19",
+      "clobTokenIds": "[\"22843583070085866499779544111634722619527116140422802430947064336485548248817\", \"84389491616513714823666614754053572948282834121525668471568267103087673737349\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xce732c54894557bd69abfaa96b4afaf475f063063c0582cbb0e480e488383471",
+      "events": [
+        {
+          "id": "79123",
+          "title": "How low will 10-year Treasury yield get before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "677140",
+      "question": "Will the 10-year Treasury yield dip below 3.0% before 2027?",
+      "description": "This market will resolve to \"Yes\" if the Treasury 10-year yield is lower than the listed value for any date between November 11, 2025 and December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 10-year yield is lower than the listed value, or once data is available for all days in the specified period. If data is not available for all days in the specified period within 14 calendar days (ET) of the end of that period, this market will resolve based on the available data at that time.\n\nThe resolution source for this market is the Department of the treasury, specially the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"10 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2025).",
+      "resolutionSource": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2025",
+      "endDate": "2026-12-31T00:00:00Z",
+      "startDate": "2025-11-12T23:02:23.669795Z",
+      "createdAt": "2025-11-11T19:53:16.275846Z",
+      "conditionId": "0x31c7f076e507e5bf5691bca1e66f620b0bfc16e001242fc638014c9656767f02",
+      "clobTokenIds": "[\"56991425040470014589708152891810902187001753015037609709825153921254989277828\", \"38952357974068357896293012176440716894628591320948514343279282400674861252347\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x1d0cdce0d015424e68f34a4e500cc7ba1a95a1d376431ca72faa18671b4f2bb7",
+      "events": [
+        {
+          "id": "79123",
+          "title": "How low will 10-year Treasury yield get before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "7335894",
+      "question": "Will NVIDIA (NVDA) hit (HIGH) $208 in December?",
+      "description": "This market will resolve to \"Yes\" if, at any point after market creation and during December 2026, any 1-minute candle for NVIDIA (NVDA) has a final \"High\" or \"Low\" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to \"No\".\n\nOnly prices achieved during the regular trading hours of the primary exchange on which the listed security trades (typically 9:30 AM – 4:00 PM ET) will be considered. Prices occurring during pre-market or after-hours trading will not qualify.\n\nPrices will be used at the full precision published by Pyth, without rounding. Only the prices Pyth publishes once per second (its fixed_rate@1000ms feed), which are the prices shown in the 1-minute candles on the Pyth chart, will be considered. Prices published on any Pyth feed with a cadence under 1000ms, including its real-time, 50-millisecond and 200-millisecond feeds, will not be considered. If the Pyth chart displays a price rounded to fewer decimal places than Pyth publishes, the full published value will be used.\n\nPyth's prices for NVIDIA (NVDA), including the prices in its 1-minute candles, are Pyth's aggregate price: the median of the prices submitted by Pyth's data publishers at each moment. They are indicative prices only. They may or may not match the price of any actual trade, and no trade needs to occur at any level shown in a Pyth candle for that price to count. Only Pyth's aggregate price counts; Pyth's best bid, best ask, EMA price and confidence values do not. Pyth's prices for NVIDIA (NVDA) may differ from prices shown by the primary listing exchange or other trading venues, brokers, news sites or other data providers, including the primary exchange's official opening, closing, high and low prices. Except where these rules provide a fallback for a Pyth outage, none of those prices count, even if they differ from Pyth's.\n\nIn the event of a stock split, reverse stock split, or similar corporate action affecting the listed company during the listed time frame, this market will resolve based on split-adjusted prices as displayed on Pyth.\n\nThe target price will be adjusted proportionally to reflect any stock splits. Resolution will be based on the historical price data as shown on Pyth after any adjustments have been applied.\n\nThe resolution source for this market is Pyth — specifically, the NVIDIA (NVDA) \"High\" and \"Low\" prices available at https://pythdata.app/explore/Equity.US.NVDA%2FUSD, with the chart settings configured for 1-minute candles.\n\nHistorical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the \"t=\" parameter. Any timestamp within the listed market time frame may be used to view the relevant candle data (e.g., https://pythdata.app/explore/Equity.US.NVDA%2FUSD?t=1773432000)\n\nIf the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high/low price published by the primary exchange on which the listed security trades will be used to determine whether the listed price was reached during the applicable trading session.",
+      "resolutionSource": "https://pythdata.app/explore/Equity.US.NVDA%2FUSD",
+      "endDate": "2027-01-01T04:59:59.999Z",
+      "startDate": "2026-11-25T05:00:53Z",
+      "createdAt": "2026-11-25T05:00:41.321009Z",
+      "conditionId": "0xc522d583ccead74dba0b6e2a6ef6d78d5c65d30a142c55e816020671df75c5d0",
+      "clobTokenIds": "[\"105824729400375589609875416624249709772729393658983591013731372600484829143722\", \"11042444669579715028270619683878985019834900351733640260286101826355702227800\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x5149cb1b4d84b4e37d36c26633050ea2af3872d7f5f7600191c5f57e56197202",
+      "events": [
+        {
+          "id": "1456669",
+          "title": "What will NVIDIA (NVDA) hit in December 2026?"
+        }
+      ]
+    },
+    {
+      "id": "7335895",
+      "question": "Will NVIDIA (NVDA) hit (HIGH) $200 in December?",
+      "description": "This market will resolve to \"Yes\" if, at any point after market creation and during December 2026, any 1-minute candle for NVIDIA (NVDA) has a final \"High\" or \"Low\" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to \"No\".\n\nOnly prices achieved during the regular trading hours of the primary exchange on which the listed security trades (typically 9:30 AM – 4:00 PM ET) will be considered. Prices occurring during pre-market or after-hours trading will not qualify.\n\nPrices will be used at the full precision published by Pyth, without rounding. Only the prices Pyth publishes once per second (its fixed_rate@1000ms feed), which are the prices shown in the 1-minute candles on the Pyth chart, will be considered. Prices published on any Pyth feed with a cadence under 1000ms, including its real-time, 50-millisecond and 200-millisecond feeds, will not be considered. If the Pyth chart displays a price rounded to fewer decimal places than Pyth publishes, the full published value will be used.\n\nPyth's prices for NVIDIA (NVDA), including the prices in its 1-minute candles, are Pyth's aggregate price: the median of the prices submitted by Pyth's data publishers at each moment. They are indicative prices only. They may or may not match the price of any actual trade, and no trade needs to occur at any level shown in a Pyth candle for that price to count. Only Pyth's aggregate price counts; Pyth's best bid, best ask, EMA price and confidence values do not. Pyth's prices for NVIDIA (NVDA) may differ from prices shown by the primary listing exchange or other trading venues, brokers, news sites or other data providers, including the primary exchange's official opening, closing, high and low prices. Except where these rules provide a fallback for a Pyth outage, none of those prices count, even if they differ from Pyth's.\n\nIn the event of a stock split, reverse stock split, or similar corporate action affecting the listed company during the listed time frame, this market will resolve based on split-adjusted prices as displayed on Pyth.\n\nThe target price will be adjusted proportionally to reflect any stock splits. Resolution will be based on the historical price data as shown on Pyth after any adjustments have been applied.\n\nThe resolution source for this market is Pyth — specifically, the NVIDIA (NVDA) \"High\" and \"Low\" prices available at https://pythdata.app/explore/Equity.US.NVDA%2FUSD, with the chart settings configured for 1-minute candles.\n\nHistorical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the \"t=\" parameter. Any timestamp within the listed market time frame may be used to view the relevant candle data (e.g., https://pythdata.app/explore/Equity.US.NVDA%2FUSD?t=1773432000)\n\nIf the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high/low price published by the primary exchange on which the listed security trades will be used to determine whether the listed price was reached during the applicable trading session.",
+      "resolutionSource": "https://pythdata.app/explore/Equity.US.NVDA%2FUSD",
+      "endDate": "2027-01-01T04:59:59.999Z",
+      "startDate": "2026-11-25T05:00:53Z",
+      "createdAt": "2026-11-25T05:00:41.59075Z",
+      "conditionId": "0x755a829cbd06e843dba3f331b0f79342cb3c8d17d8d27d31066c03cdc8f790d1",
+      "clobTokenIds": "[\"71604997611660358832474383040894944985867928262465563829542778102663059965958\", \"77422365094861187453099270668236103624017530938854556758715993409566565924670\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x9d130c74eba67eb92ebad58aa57fb4ac691d96c3422bc65b6399b6ef3ea761a0",
+      "events": [
+        {
+          "id": "1456669",
+          "title": "What will NVIDIA (NVDA) hit in December 2026?"
+        }
+      ]
+    },
+    {
+      "id": "7335896",
+      "question": "Will NVIDIA (NVDA) hit (HIGH) $192 in December?",
+      "description": "This market will resolve to \"Yes\" if, at any point after market creation and during December 2026, any 1-minute candle for NVIDIA (NVDA) has a final \"High\" or \"Low\" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to \"No\".\n\nOnly prices achieved during the regular trading hours of the primary exchange on which the listed security trades (typically 9:30 AM – 4:00 PM ET) will be considered. Prices occurring during pre-market or after-hours trading will not qualify.\n\nPrices will be used at the full precision published by Pyth, without rounding. Only the prices Pyth publishes once per second (its fixed_rate@1000ms feed), which are the prices shown in the 1-minute candles on the Pyth chart, will be considered. Prices published on any Pyth feed with a cadence under 1000ms, including its real-time, 50-millisecond and 200-millisecond feeds, will not be considered. If the Pyth chart displays a price rounded to fewer decimal places than Pyth publishes, the full published value will be used.\n\nPyth's prices for NVIDIA (NVDA), including the prices in its 1-minute candles, are Pyth's aggregate price: the median of the prices submitted by Pyth's data publishers at each moment. They are indicative prices only. They may or may not match the price of any actual trade, and no trade needs to occur at any level shown in a Pyth candle for that price to count. Only Pyth's aggregate price counts; Pyth's best bid, best ask, EMA price and confidence values do not. Pyth's prices for NVIDIA (NVDA) may differ from prices shown by the primary listing exchange or other trading venues, brokers, news sites or other data providers, including the primary exchange's official opening, closing, high and low prices. Except where these rules provide a fallback for a Pyth outage, none of those prices count, even if they differ from Pyth's.\n\nIn the event of a stock split, reverse stock split, or similar corporate action affecting the listed company during the listed time frame, this market will resolve based on split-adjusted prices as displayed on Pyth.\n\nThe target price will be adjusted proportionally to reflect any stock splits. Resolution will be based on the historical price data as shown on Pyth after any adjustments have been applied.\n\nThe resolution source for this market is Pyth — specifically, the NVIDIA (NVDA) \"High\" and \"Low\" prices available at https://pythdata.app/explore/Equity.US.NVDA%2FUSD, with the chart settings configured for 1-minute candles.\n\nHistorical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the \"t=\" parameter. Any timestamp within the listed market time frame may be used to view the relevant candle data (e.g., https://pythdata.app/explore/Equity.US.NVDA%2FUSD?t=1773432000)\n\nIf the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high/low price published by the primary exchange on which the listed security trades will be used to determine whether the listed price was reached during the applicable trading session.",
+      "resolutionSource": "https://pythdata.app/explore/Equity.US.NVDA%2FUSD",
+      "endDate": "2027-01-01T04:59:59.999Z",
+      "startDate": "2026-11-25T05:00:52Z",
+      "createdAt": "2026-11-25T05:00:41.853377Z",
+      "conditionId": "0xc6f0b0313a96e0363ed84662c1fd0bfd03a05b9da8f1a286e68e3dbb97a3f7ea",
+      "clobTokenIds": "[\"114434369695444484451975340868689901479232849365805838252671005134948751080578\", \"48444797950712623192327808587956611180530463547615478616962953362464023590673\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xa391c4a2db169a93b0fc17d10d1c8b7429b9baf82b4de194826c965b8f7535f0",
+      "events": [
+        {
+          "id": "1456669",
+          "title": "What will NVIDIA (NVDA) hit in December 2026?"
+        }
+      ]
+    },
+    {
+      "id": "7335761",
+      "question": "Will Apple (AAPL) hit (HIGH) $408 in December?",
+      "description": "This market will resolve to \"Yes\" if, at any point after market creation and during December 2026, any 1-minute candle for Apple (AAPL) has a final \"High\" or \"Low\" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to \"No\".\n\nOnly prices achieved during the regular trading hours of the primary exchange on which the listed security trades (typically 9:30 AM – 4:00 PM ET) will be considered. Prices occurring during pre-market or after-hours trading will not qualify.\n\nPrices will be used at the full precision published by Pyth, without rounding. Only the prices Pyth publishes once per second (its fixed_rate@1000ms feed), which are the prices shown in the 1-minute candles on the Pyth chart, will be considered. Prices published on any Pyth feed with a cadence under 1000ms, including its real-time, 50-millisecond and 200-millisecond feeds, will not be considered. If the Pyth chart displays a price rounded to fewer decimal places than Pyth publishes, the full published value will be used.\n\nPyth's prices for Apple (AAPL), including the prices in its 1-minute candles, are Pyth's aggregate price: the median of the prices submitted by Pyth's data publishers at each moment. They are indicative prices only. They may or may not match the price of any actual trade, and no trade needs to occur at any level shown in a Pyth candle for that price to count. Only Pyth's aggregate price counts; Pyth's best bid, best ask, EMA price and confidence values do not. Pyth's prices for Apple (AAPL) may differ from prices shown by the primary listing exchange or other trading venues, brokers, news sites or other data providers, including the primary exchange's official opening, closing, high and low prices. Except where these rules provide a fallback for a Pyth outage, none of those prices count, even if they differ from Pyth's.\n\nIn the event of a stock split, reverse stock split, or similar corporate action affecting the listed company during the listed time frame, this market will resolve based on split-adjusted prices as displayed on Pyth.\n\nThe target price will be adjusted proportionally to reflect any stock splits. Resolution will be based on the historical price data as shown on Pyth after any adjustments have been applied.\n\nThe resolution source for this market is Pyth — specifically, the Apple (AAPL) \"High\" and \"Low\" prices available at https://pythdata.app/explore/Equity.US.AAPL%2FUSD, with the chart settings configured for 1-minute candles.\n\nHistorical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the \"t=\" parameter. Any timestamp within the listed market time frame may be used to view the relevant candle data (e.g., https://pythdata.app/explore/Equity.US.AAPL%2FUSD?t=1773432000)\n\nIf the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high/low price published by the primary exchange on which the listed security trades will be used to determine whether the listed price was reached during the applicable trading session.",
+      "resolutionSource": "https://pythdata.app/explore/Equity.US.AAPL%2FUSD",
+      "endDate": "2027-01-01T04:59:59.999Z",
+      "startDate": "2026-11-25T05:00:16Z",
+      "createdAt": "2026-11-25T05:00:01.924424Z",
+      "conditionId": "0x7f54936973114652e6c7dd4f637c7cee7db1b4227903126d912573c5715fde4e",
+      "clobTokenIds": "[\"6502690851903635014082153416747538339944571292703017456514315529330331326938\", \"115535209534635623566855380413161598545999438708512655503014706105381167664472\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x12fba80cd1109d29eade73be55ea6cbf0d9c09a2a8407619fae6c4b3ac1bf683",
+      "events": [
+        {
+          "id": "1456660",
+          "title": "What will Apple (AAPL) hit in December 2026?"
+        }
+      ]
+    },
+    {
+      "id": "690220",
+      "question": "Will the Fed’s lower bound reach 3.0% or lower before 2027?",
+      "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+      "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+      "endDate": "2026-12-31T00:00:00Z",
+      "startDate": "2025-11-18T20:38:11.80068Z",
+      "createdAt": "2025-11-18T20:00:05.745562Z",
+      "conditionId": "0xdab002228af15d1cb3a161b3a584165eac9010d4419582c3c7d5d07d847c4256",
+      "clobTokenIds": "[\"26400080914353717825164535172852152218307205367782177320628813153770947661147\", \"106108748173868274585572933158072703700594263582753101658047439839580454049190\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x59a0b2c2d482ddc6b883d93112bc67f13bb3026e52774f566a73c328ef6d0647",
+      "events": [
+        {
+          "id": "84803",
+          "title": "What will Fed Rate hit before 2027?"
+        }
+      ]
+    },
+    {
+      "id": "690221",
+      "question": "Will the Fed’s lower bound reach 3.25% or lower before 2027?",
+      "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+      "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+      "endDate": "2026-12-31T00:00:00Z",
+      "startDate": "2025-11-18T20:38:13.858437Z",
+      "createdAt": "2025-11-18T20:01:14.068335Z",
+      "conditionId": "0x70d8f4e6079e98fd9a34a8f6ce00a7dd3a73a924c9d9fab0664d516f38c6f280",
+      "clobTokenIds": "[\"16971068639386640502659657646781431904217162229211786665483266631137687560030\", \"64802821849525198654594823838587160795688367705370150005583834569110585243022\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xba7bf2604361d13bf6b30b4a6fd76adffa58d97e96381d132d0d5ee06a93662f",
+      "events": [
+        {
+          "id": "84803",
+          "title": "What will Fed Rate hit before 2027?"
+        }
+      ]
+    }
+  ],
+  "nomination": {
+    "at": "2026-12-18T06:55:43.615296+00:00",
+    "usage": {
+      "input_tokens": 12616,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 223,
+      "reasoning_output_tokens": 62
+    },
+    "model": "gpt-6.2-sol"
+  },
+  "reviews": [
+    {
+      "a": "690220",
+      "b": "690221",
+      "rule_hash_a": "cc8e23bb06d025428ccf3be9a2c5b0258bdaed6b5339cb92794575bf71220842",
+      "rule_hash_b": "31d3b40eb8f6e29b229d2435fb404d11eaa92ee9898de898067e27fffeecf403",
+      "provider": "codex_cli",
+      "reviewer": "gpt-6.2-sol",
+      "model_answer": {
+        "evidence_a": "This market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET.",
+        "evidence_b": "This market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET.",
+        "rationale": "The titles specify the lower bound and inclusive thresholds of ≤3.0% for A and ≤3.25% for B. Both descriptions use the same generic lower-or-upper-bound wording. For any consistently selected bound, a qualifying instant for A within B’s observation window also qualifies for B. The rules count touches at any point, including emergency moves, with no close or average requirement. Both use the same official Federal Reserve source and oracle mechanism, with early resolution permitted upon publication, no fallback, and no additional context or clarifications. The written cutoff is December 31, 2026 at 12:59 PM ET (17:59 UTC). A’s startDate precedes B’s by 2.057757 seconds. The rules leave the observation start and the precedence of the conflicting endDate metadata unresolved, and complete original data for the possible A-only interval were not provided.",
+        "counterexample_attempt": "If startDate controls eligibility, suppose the official lower bound touched 3.0% during A’s extra interval, rose above 3.25% before B’s start, and stayed above 3.25% throughout B’s window. Then A=1 and B=0, so NO(A)+YES(B)=0+0=0. This scenario is hypothetical. The supplied record cannot verify or exclude it.",
+        "relation": "unknown",
+        "direction": "A=>B",
+        "verdict": "needs_review",
+        "assumptions": [
+          "The titles supply the inclusive operators and lower-bound selection, and the oracle applies that reading consistently to both markets."
+        ],
+        "open_questions": [
+          "Does startDate define each market’s observation start, and does the written ET cutoff govern over endDate?",
+          "If A has an earlier eligible interval, what do the complete original Federal Reserve records show about the lower bound and the effective times of any changes during that interval?"
+        ]
+      },
+      "model_usage": {
+        "input_tokens": 12218,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 652,
+        "reasoning_output_tokens": 137
+      },
+      "reviewed_at": "2026-12-18T06:56:46.457579+00:00",
+      "prompt_version": "semantic-audit-v4",
+      "nominated_check": "Verify that both markets count the same official federal funds target-range lower bound, use the same cutoff, and accept any qualifying reading by that cutoff."
+    },
+    {
+      "a": "7735406",
+      "b": "7735405",
+      "rule_hash_a": "782959e92550b8de2d51999941a08928027455728be3246f8af609952ece9bfd",
+      "rule_hash_b": "7d686a7af7e86138abce96cb5d9feb8ca64d5280f2bfb9d4614fc30b939facf3",
+      "provider": "codex_cli",
+      "reviewer": "gpt-6.2-sol",
+      "model_answer": {
+        "evidence_a": "Days are counted as calendar days, inclusive of the beginning and ending dates, with weekends and holidays included.",
+        "evidence_b": "This market will resolve to \"Yes\" if a US federal government shutdown begins between December 12, 2026, 12:00 AM ET and December 20, 2026, 11:59 PM ET and the government remains shut down for the listed number of calendar days or more, inclusive of the beginning and ending dates.",
+        "rationale": "Both markets count only the first qualifying shutdown beginning in the same ET window, December 12 at 12:00 AM through December 20 at 11:59 PM. The start is the first qualifying calendar day with a lapse in effect at the 10:00 AM ET observation that causes agencies to suspend non-excepted operations. Partial shutdowns qualify. Holiday and weather closures and lapses without qualifying suspensions are excluded. The end date is the date the required funding bill is signed or otherwise enacted. A reopening announcement has no effect on that date. Both count the same inclusive calendar days, including weekends and holidays. A requires at least 7 and B requires at least 4. Both name OPM, official U.S. government sources, and a consensus of credible reporting, and both use oracle resolution with an equal-split fallback. Neither contains additional context or clarifications.",
+        "counterexample_attempt": "A=1 and B=0 would require the same first qualifying shutdown to last at least 7 calendar days and fewer than 4. The hypothetical payout would be NO(A)+YES(B)=(1−1)+0=0, but the shared binary rules exclude that state.",
+        "relation": "implies",
+        "direction": "A=>B",
+        "verdict": "supported",
+        "assumptions": [
+          "The thresholds come from the market questions, and both oracles apply the shared rules to the same official facts.",
+          "The verdict is a research hypothesis about binary resolution under the stated rules. Actual oracle outcomes and fallback activation are unverified."
+        ],
+        "open_questions": []
+      },
+      "model_usage": {
+        "input_tokens": 12578,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 455,
+        "reasoning_output_tokens": 0
+      },
+      "reviewed_at": "2026-12-18T06:57:24.843604+00:00",
+      "prompt_version": "semantic-audit-v4",
+      "nominated_check": "Verify that both markets identify the same December 2026 shutdown and use the same start and end triggers, day-counting convention, and treatment of interrupted funding lapses."
+    },
+    {
+      "a": "3090816",
+      "b": "3090817",
+      "rule_hash_a": "9edc42e528fa7164cafb48a4505260caa177bc2bf88c9e39f7e7bbc54d92d141",
+      "rule_hash_b": "d32916a874c97c2eda334ade9fa464a46a74ec995b203390d05cbe9f377500a0",
+      "provider": "codex_cli",
+      "reviewer": "gpt-6.2-sol",
+      "model_answer": {
+        "evidence_a": "This market will resolve to \"Yes\" if the Clay Mathematics Institute (CMI) awards a Millennium Prize for any of the six remaining unsolved Millennium Prize Problems, or otherwise officially declares any of these problems solved on its website or in an official communication, by 11:59 PM ET on the date specified in the title.",
+        "evidence_b": "This market will resolve to \"Yes\" if the Clay Mathematics Institute (CMI) awards a Millennium Prize for any of the six remaining unsolved Millennium Prize Problems, or otherwise officially declares any of these problems solved on its website or in an official communication, by 11:59 PM ET on the date specified in the title.",
+        "rationale": "Both rules use an inclusive deadline for the same discrete CMI event. A ends December 31, 2026 at 11:59 PM ET (January 1, 2027 at 04:59 UTC). B ends one year later at the same local time. Official CMI information is primary, and credible reporting can confirm a qualifying CMI action. A public proof alone is insufficient. CMI may accept any form of solution, and AI involvement and prize acceptance are immaterial. Both markets use oracle resolution with no fallback or supplied overrides.",
+        "counterexample_attempt": "A qualifying CMI action before A’s deadline, followed by no further CMI action in 2027, still makes both markets Yes. A=1 and B=0 would pay NO(A)+YES(B)=0+0=0, but that state would require B to exclude an event that its rules count.",
+        "relation": "implies",
+        "direction": "A=>B",
+        "verdict": "supported",
+        "assumptions": [
+          "The shared phrase “six remaining unsolved Millennium Prize Problems” identifies the same set in both markets.",
+          "The startDate fields indicate market opening times. The descriptions specify only upper observation bounds, so the roughly 46-second listing gap does not create an A-only observation interval."
+        ],
+        "open_questions": []
+      },
+      "model_usage": {
+        "input_tokens": 12406,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 548,
+        "reasoning_output_tokens": 101
+      },
+      "reviewed_at": "2026-12-18T06:58:00.613854+00:00",
+      "prompt_version": "semantic-audit-v4",
+      "nominated_check": "Verify that both markets accept the same CMI declarations and that the 2027 market’s qualifying window includes declarations made in 2026."
+    }
+  ]
+}

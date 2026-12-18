@@ -23,21 +23,29 @@ Open [localhost:8765](http://127.0.0.1:8765). **发现** shows the latest snapsh
 
 ## What has the scanner found?
 
+After 13 rounds without a new event group, the scanner reached **24 new groups** in [six live rounds](data/route_trial.json) on December 18, 2026. Fourteen had a priceable pair, mostly stocks. **None cleared the profit threshold.** A shared driver can affect multiple groups. The 805-second sample includes 315 seconds of verified stream coverage.
+
+In the five rounds with follow-up pricing, 32 of 295 requests initially had usable depth. Rechecking synchronized updates brought this to 63, with the same age and skew limits. Another 220 requests remained stale or asynchronous. [Results and limitations in Chinese](docs/ROUTES_zh.md) · [Daily dashboard](docs/screenshots/event-day.png) · [Recovery replay](data/stream_recovery.json)
+
+### Earlier evidence
+
 In [12 live rounds on December 18](data/sector_trial.json) the worker saw **9,663 new market IDs**, reached 52 new event groups and requested **1,344 previously unquoted pairs**. Of those, 110 were priceable, **zero** cleared the net profit threshold and no paper orders were sent. Elapsed time was 2,029.908 seconds including a long gap. The separate follow-up stream verified 566.777 seconds of coverage. No daily rate can be inferred.
 
 The [earlier worker](data/orbit_ten_rounds.json) reached zero new pairs by round 10. The new worker requested 124, 119 and 109 first-time pairs in rounds 10–12. **None of these three rounds added an event group**. Sports totals account for 1,271 of the 1,344 new combinations. Different lines on one game share risk. Of 1,476 requests including revisits, 1,130 failed freshness and 180 failed synchronization.
 
 [Daily view](docs/screenshots/daily-report.png) · [Mobile view](docs/screenshots/orbit-mobile.png) · [中文实测报告](docs/SECTORS_zh.md) · [Method and limits](docs/DISCOVERY_zh.md)
 
-The default worker reads up to 1,000 rows along a saved liquidity cursor, samples 100 latest listings and refreshes selected contracts across pages. It checks up to 300 directions and requests up to 150 pairs. A pair counts once across directions and rule versions. Each version needs a new proof. Revisits get at most 12 unused slots after a 10-minute cooldown. A 60-second subscription observes eligible books. Only scan snapshots can trigger paper plans.
+The default worker reads up to 1,000 rows along a saved liquidity cursor, samples 100 latest listings and refreshes selected contracts across pages. It checks up to 300 directions and requests up to 150 pairs. A pair counts once across directions and rule versions. Each version needs a new proof. Revisits get at most 12 unused slots after a 10-minute cooldown. The background worker also rotates two event categories per round. Its 60-second subscription can recover missing quotes from two books in the same session. An eligible positive signal must pass fresh rule, cost and risk checks before sequential paper execution. Standalone CLI follow-ups remain observational.
 
-The worker uses no model by default. [Opt in to local Codex](docs/CODEX_SETUP_zh.md) for up to four slots per Taipei day, including discovery and full-rule review. Advice cannot authorize pricing or execution. The [four saved model opinions](data/sector_cases.json) received three independent confirmations. One agreement still requires historical evidence.
+The worker uses no model by default. [Opt in to local Codex](docs/CODEX_SETUP_zh.md) for up to 24 slots per Taipei day. Each nomination can select three unseen groups for full-rule checks. The [first live slate](data/event_rules.json) produced two supported hypotheses and one unresolved timing question. Advice cannot authorize pricing or execution. The [four saved model opinions](data/sector_cases.json) received three independent confirmations. One agreement still requires historical evidence.
 
 ```bash
 # Read today's local background ledger and prospective review candidates.
 python -m polyarb discovery daily
 python -m polyarb discovery shortlist
-# Replay the committed sports example and independently recount the trial.
+# Replay a recovered quote, a sports example and recount both studies.
+python -m polyarb discovery replay --capture data/stream_recovery.json
+python -m unittest discover -s tests -p test_event_search.py
 python -m polyarb discovery replay --capture data/totals_capture.json
 python -m unittest discover -s tests -p test_sectors.py
 ```

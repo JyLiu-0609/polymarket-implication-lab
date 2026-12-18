@@ -1,0 +1,129 @@
+"""Rotate public event directories independently of market liquidity order."""
+from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
+import time
+
+from .expanded import predicate,registry
+from .markets import tradable, GAMMA
+from .util import Blocked, dec, epoch, utc
+
+TAGS=('stocks','commodities','economy','science','ai','inflation','fed','geopolitics',
+      'movies','tech','politics','weather','music','finance','world')
+
+
+def event_ids(family):
+    return set(family[7:].split(',')) if family.startswith('events:') else set()
+
+
+def quoted_events(store):
+    with store.connect() as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='quoted_groups'").fetchone():
+            return set()
+        return {eid for row in db.execute('SELECT family FROM quoted_groups') for eid in event_ids(row[0])}
+
+
+def leads(events,quoted,cfg,now):
+    """Only select IDs. Require canonical fresh /markets data for all decisions."""
+    groups={}
+    for e in events:
+        eid=str(e.get('id') or '')
+        if not eid or eid in quoted or e.get('closed'):
+            continue
+        buckets=defaultdict(list)
+        generic=[]
+        for m in e.get('markets') or []:
+            try:
+                if m.get('sportsMarketType'):
+                    continue
+                tradable(m,now)
+                if dec(m.get('liquidityNum') or 0)<dec(cfg['min_liquidity']):
+                    continue
+                p=predicate(m)
+                if p:
+                    buckets[p.group].append((p.rank,str(m['id'])))
+                else:
+                    generic.append(str(m['id']))
+            except (ValueError,KeyError,TypeError):
+                continue
+        pairs=[]
+        for items in buckets.values():
+            seq=sorted(items,reverse=True)
+            pairs.extend((a,b) for (x,a),(y,b) in zip(seq,seq[1:]) if x>y)
+        if pairs or len(generic)>1:
+            groups[eid]=(bool(pairs),pairs[:4] or list(zip(generic,generic[1:]))[:2])
+    return groups
+
+
+def discover_events(http,store,cfg):
+    tags=cfg.get('event_tags',TAGS)
+    if not tags:
+        return [],{}
+    turn=store.get('rotation','sector_turn',0)
+    count=min(2,len(tags))
+    selected=[tags[(turn+i)%len(tags)] for i in range(count)]
+    store.put('rotation','sector_turn',(turn+count)%len(tags))
+    quoted=quoted_events(store)
+    ids=[]
+    # A newly reviewed template should not have to wait for a complete
+    # catalog sweep. These IDs only schedule a fresh canonical lookup.
+    now=time.time()
+    templates=[]
+    for spec in registry().values():
+        probe=spec.get('probe')
+        if not probe or probe['event'] in quoted or epoch(probe['expires'])<=now:
+            continue
+        if now-store.get('template_probe',spec['signature'],0)<3600:
+            continue
+        templates.append(probe['event'])
+        ids.extend(probe['ids'])
+        store.put('template_probe',spec['signature'],now)
+        if len(ids)>=24:
+            break
+    # Include promising earlier Codex nominations even after catalog eviction.
+    for v in store.all('codex_attempt',80):
+        if len(ids)>=40:
+            break
+        if v.get('verdict')=='supported' and event_ids(v.get('family',''))-quoted:
+            ids.extend([v['a'],v['b']])
+    def page(tag):
+        params=dict(tag_slug=tag,active='true',closed='false',limit=20,order='liquidity',ascending='false')
+        cursor=store.get('sector_cursor',tag,{}).get('cursor')
+        if cursor:
+            params['after_cursor']=cursor
+        try:
+            result=http.get(GAMMA+'/events/keyset',params)
+            events=result.get('events') if isinstance(result,dict) else None
+            if not isinstance(events,list):
+                raise Blocked('invalid_event_page')
+            nxt=result.get('next_cursor')
+            if nxt and cursor==nxt:
+                raise Blocked('stuck_event_cursor')
+            choices=leads(events,quoted,cfg,time.time())
+            store.put('sector_cursor',tag,dict(cursor=nxt,at=utc()))
+            return choices,dict(events=len(events),unquoted_ladders=len(choices),more=bool(nxt))
+        except Blocked as e:
+            if cursor and ('HTTP 422' in str(e) or 'HTTP 400' in str(e) or str(e)=='stuck_event_cursor'):
+                store.put('sector_cursor',tag,dict(cursor=None,reason='invalid_cursor'))
+            return {},dict(error=str(e)[:140])
+    with ThreadPoolExecutor(max_workers=count) as pool:
+        results=dict(zip(selected,pool.map(page,selected)))
+    # One pair per event before additional lines. Rotate both subjects.
+    groups={}
+    for priority in (True,False):
+        for tag,(items,_) in results.items():
+            for eid,(strict,choices) in items.items():
+                if strict==priority:
+                    groups.setdefault(eid,deque(choices))
+    ids=list(dict.fromkeys(ids))
+    while groups and len(ids)<=98:
+        for eid in list(groups):
+            a,b=groups[eid].popleft()
+            for mid in (a,b):
+                if mid not in ids:
+                    ids.append(mid)
+            if not groups[eid]:
+                del groups[eid]
+            if len(ids)>98:
+                break
+    return ids,dict(tags={k:stats for k,(_,stats) in results.items()},requested=len(ids),
+                    template_events=templates)
