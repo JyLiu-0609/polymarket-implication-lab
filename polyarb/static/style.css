@@ -220,3 +220,22 @@ summary,.textbutton,.reason-item button{color:var(--blue);font-size:14px}
 #pick{flex-wrap:wrap}
 .recovery{margin:20px 0 24px}
 #newEvents{margin:16px 0 24px}
+#bridgeReport,#bridgeReport span{display:flex;align-items:center;gap:6px}
+#bridgeReport{width:100%;justify-content:space-between;margin:14px 0 0;padding:14px 22px;border-radius:18px;background:#eaf2ff;color:#174278;text-align:left;flex-wrap:wrap}
+#bridgeReport span{color:#196acf;font-size:14px}
+#bridgeReport svg{width:16px;height:16px}
+#bridgeReport:hover{background:#dceaff}
+.bridge-note{border-left:3px solid #5c93eb;padding-left:14px}
+.hypothesis{border-top:1px solid var(--line);padding:16px 0 4px;overflow-wrap:anywhere}
+.hypothesis summary{line-height:1.55}
+.hypothesis summary b{display:block;margin-top:6px;color:#151c2c}
+.hypothesis p{margin:10px 0 14px;font-size:15px;white-space:pre-line}
+.hypothesis .proof{display:flex;padding-left:0}
+.hypothesis .proof[hidden]{display:none}
+.hypothesis pre{word-break:break-word;white-space:pre-wrap}
+@media(max-width:520px){
+  #bridgeReport{padding:14px 12px;font-size:13px}
+  #bridgeReport span{font-size:12px}
+}
+.hypothesis summary small{display:inline;color:#1264bd}
+.hypothesis summary b{font-weight:540}

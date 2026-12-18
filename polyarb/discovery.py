@@ -146,6 +146,9 @@ def catalog(client, run):
         markets=[json.loads(r[0]) for r in db.execute('SELECT body FROM discovery_pool WHERE seen>=? ORDER BY id',(cutoff,))]
         unique=db.execute('SELECT count(*) FROM discovery_seen').fetchone()[0]
     if not markets:raise Blocked('catalog_unavailable:'+str(errors))
+    if cfg.get('background') and cfg.get('cross_discovery'):
+        from .bridge_index import archive
+        routes['bridge_pool']=archive(store,markets,cfg)
     progress={'mode':'rotating_sweep','frontier':frontier,'new_market_ids':new_ids,'changed_rule_ids':changed,
               'latest_rows':recent_count,'latest_new_ids':recent_new,'event_search':routes,
               'watch_ids_requested':len(watch),'watch_ids_refreshed':len(refreshed),
@@ -249,7 +252,7 @@ def select(ranked, baselines, markets, cfg, store):
     # Recheck whole templates before general prose. Do not spend this reserve
     # repeatedly rechecking the same pair when others still await first pricing.
     watch=choose([c for c in cross if known[c['queue_key']]['status']=='proven'
-                  or c['retrieval']=='verified_cross_sector'],reserve,quoted=True)
+                  or c['retrieval'] in ('verified_cross_sector','validated_bridge')],reserve,quoted=True)
     watch_keys={c['queue_key'] for c in watch}
     semantic=[{**c,'watchlist_recheck':known[c['queue_key']]['status']=='proven'} for c in watch]
     confirmed=sum(c['watchlist_recheck'] for c in semantic)

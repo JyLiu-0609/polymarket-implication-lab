@@ -54,6 +54,27 @@ def leads(events,quoted,cfg,now):
     return groups
 
 
+def standalone(events,skip,cfg,now):
+    """Include subjects without a ladder. The canonical endpoint supplies all rules."""
+    from .bridge_index import domain
+    result=[]
+    for event in events:
+        eid=str(event.get('id') or '')
+        if not eid or eid in skip or event.get('closed'):
+            continue
+        for m in event.get('markets') or []:
+            try:
+                tradable(m,now)
+                if domain(m) and dec(m.get('liquidityNum') or 0)>=dec(cfg['min_liquidity']):
+                    result.append(str(m['id']))
+                    break
+            except (ValueError,KeyError,TypeError):
+                continue
+        if len(result)>=6:
+            break
+    return result
+
+
 def discover_events(http,store,cfg):
     tags=cfg.get('event_tags',TAGS)
     if not tags:
@@ -83,7 +104,10 @@ def discover_events(http,store,cfg):
     for v in store.all('codex_attempt',80):
         if len(ids)>=40:
             break
-        if v.get('verdict')=='supported' and event_ids(v.get('family',''))-quoted:
+        if v.get('kind')=='bridge_review':
+            if v.get('verdict')=='supported' or v.get('state')=='proven':
+                ids.extend([v['a'],v['b']])
+        elif v.get('verdict')=='supported' and event_ids(v.get('family',''))-quoted:
             ids.extend([v['a'],v['b']])
     def page(tag):
         params=dict(tag_slug=tag,active='true',closed='false',limit=20,order='liquidity',ascending='false')
@@ -100,7 +124,9 @@ def discover_events(http,store,cfg):
                 raise Blocked('stuck_event_cursor')
             choices=leads(events,quoted,cfg,time.time())
             store.put('sector_cursor',tag,dict(cursor=nxt,at=utc()))
-            return choices,dict(events=len(events),unquoted_ladders=len(choices),more=bool(nxt))
+            singles=standalone(events,quoted|set(choices),cfg,now) if cfg.get('cross_discovery') else []
+            return choices,dict(events=len(events),unquoted_ladders=len(choices),more=bool(nxt),
+                                standalone_ids=singles)
         except Blocked as e:
             if cursor and ('HTTP 422' in str(e) or 'HTTP 400' in str(e) or str(e)=='stuck_event_cursor'):
                 store.put('sector_cursor',tag,dict(cursor=None,reason='invalid_cursor'))
@@ -109,6 +135,8 @@ def discover_events(http,store,cfg):
         results=dict(zip(selected,pool.map(page,selected)))
     # One pair per event before additional lines. Rotate both subjects.
     groups={}
+    for _,stats in results.values():
+        ids.extend(stats.get('standalone_ids',[]))
     for priority in (True,False):
         for tag,(items,_) in results.items():
             for eid,(strict,choices) in items.items():

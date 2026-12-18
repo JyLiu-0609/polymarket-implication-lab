@@ -23,6 +23,14 @@ Open [localhost:8765](http://127.0.0.1:8765). **发现** shows the latest snapsh
 
 ## What has the scanner found?
 
+### Hidden dependencies across events
+
+The first live Codex search read **93 distinct events across 16 outcome categories** on December 18. It proposed three links. Two failed a counterexample test and one remained unresolved. None reached pricing. Two were absent from the existing pair queue at inspection. All three still shared title keywords. The next version lets Codex request missing prerequisites across domains and search local rules even when titles share no keywords. This follow-up step has offline tests only so far.
+
+[Review the evidence](data/bridge_cases.json) · [Method and limits in Chinese](docs/BRIDGES_zh.md) · [Dashboard](docs/screenshots/bridge-report.png)
+
+### Market coverage and quote recovery
+
 After 13 rounds without a new event group, the scanner reached **24 new groups** in [six live rounds](data/route_trial.json) on December 18, 2026. Fourteen had a priceable pair, mostly stocks. **None cleared the profit threshold.** A shared driver can affect multiple groups. The 805-second sample includes 315 seconds of verified stream coverage.
 
 In the five rounds with follow-up pricing, 32 of 295 requests initially had usable depth. Rechecking synchronized updates brought this to 63, with the same age and skew limits. Another 220 requests remained stale or asynchronous. [Results and limitations in Chinese](docs/ROUTES_zh.md) · [Daily dashboard](docs/screenshots/event-day.png) · [Recovery replay](data/stream_recovery.json)
@@ -37,12 +45,14 @@ The [earlier worker](data/orbit_ten_rounds.json) reached zero new pairs by round
 
 The default worker reads up to 1,000 rows along a saved liquidity cursor, samples 100 latest listings and refreshes selected contracts across pages. It checks up to 300 directions and requests up to 150 pairs. A pair counts once across directions and rule versions. Each version needs a new proof. Revisits get at most 12 unused slots after a 10-minute cooldown. The background worker also rotates two event categories per round. Its 60-second subscription can recover missing quotes from two books in the same session. An eligible positive signal must pass fresh rule, cost and risk checks before sequential paper execution. Standalone CLI follow-ups remain observational.
 
-The worker uses no model by default. [Opt in to local Codex](docs/CODEX_SETUP_zh.md) for up to 24 slots per Taipei day. Each nomination can select three unseen groups for full-rule checks. The [first live slate](data/event_rules.json) produced two supported hypotheses and one unresolved timing question. Advice cannot authorize pricing or execution. The [four saved model opinions](data/sector_cases.json) received three independent confirmations. One agreement still requires historical evidence.
+The worker uses no model by default. [Opt in to local Codex](docs/CODEX_SETUP_zh.md) for up to 24 slots per Taipei day. Background discovery now presents up to 96 unpaired rule cards per batch and selects up to three hypotheses for blind full-rule checks. The [earlier paired-title search](data/event_rules.json) produced two supported hypotheses and one unresolved timing question. Advice cannot authorize pricing or execution. The [four saved model opinions](data/sector_cases.json) received three independent confirmations. One agreement still requires historical evidence.
 
 ```bash
 # Read today's local background ledger and prospective review candidates.
 python -m polyarb discovery daily
-python -m polyarb discovery shortlist
+python -m polyarb discovery bridges --preview
+python -m polyarb discovery bridges
+python -m unittest discover -s tests -p test_bridges.py
 # Replay a recovered quote, a sports example and recount both studies.
 python -m polyarb discovery replay --capture data/stream_recovery.json
 python -m unittest discover -s tests -p test_event_search.py
