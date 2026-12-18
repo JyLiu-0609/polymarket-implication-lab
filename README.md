@@ -23,7 +23,15 @@ Open [localhost:8765](http://127.0.0.1:8765). **发现** shows the latest snapsh
 
 ## What has the scanner found?
 
-### Hidden dependencies across events
+### Did Codex find anything the existing filter missed?
+
+On December 18, 2026, Codex read **1,200 distinct events** in four batches. It proposed six pairs with no shared title keywords that the existing retriever missed in both directions on the same catalog. Five failed a counterexample test. One needs more evidence. **None qualified for pricing.** The model saw unpaired titles with occasional rule fragments, then read each nominated pair's full rules in a separate session. The baseline retrieved eight other disjoint-title pairs. Neither arm exhaustively audited the 683,114 possible disjoint pairs.
+
+[Experiment and limitations in Chinese](docs/DISJOINT_zh.md) · [Control and six reviews](data/disjoint_trial.json) · [Desktop](docs/screenshots/comparison.png) · [Mobile](docs/screenshots/comparison-mobile.png)
+
+A separate [eight-round pricing replay](data/timing_trial.json) covered 436 pairs across 52 groups, including 412 sports totals. Allowing 2, 5 or 10 seconds between exchange timestamps yielded 32, 38 or 42 priceable pairs. Zero cleared the profit threshold. Only the two-second policy is used for paper decisions. The required margin is $0.01 per trade after fees and a research reserve of $0.02 per trade plus $0.005 per pair. The reserve has yet to be calibrated against fills.
+
+### Earlier cross-domain search
 
 The first live Codex search read **93 distinct events across 16 outcome categories** on December 18. It proposed three links. Two failed a counterexample test and one remained unresolved. None reached pricing. Two were absent from the existing pair queue at inspection. All three still shared title keywords. The next version lets Codex request missing prerequisites across domains and search local rules even when titles share no keywords. This follow-up step has offline tests only so far.
 
@@ -45,11 +53,14 @@ The [earlier worker](data/orbit_ten_rounds.json) reached zero new pairs by round
 
 The default worker reads up to 1,000 rows along a saved liquidity cursor, samples 100 latest listings and refreshes selected contracts across pages. It checks up to 300 directions and requests up to 150 pairs. A pair counts once across directions and rule versions. Each version needs a new proof. Revisits get at most 12 unused slots after a 10-minute cooldown. The background worker also rotates two event categories per round. Its 60-second subscription can recover missing quotes from two books in the same session. An eligible positive signal must pass fresh rule, cost and risk checks before sequential paper execution. Standalone CLI follow-ups remain observational.
 
-The worker uses no model by default. [Opt in to local Codex](docs/CODEX_SETUP_zh.md) for up to 24 slots per Taipei day. Background discovery now presents up to 96 unpaired rule cards per batch and selects up to three hypotheses for blind full-rule checks. The [earlier paired-title search](data/event_rules.json) produced two supported hypotheses and one unresolved timing question. Advice cannot authorize pricing or execution. The [four saved model opinions](data/sector_cases.json) received three independent confirmations. One agreement still requires historical evidence.
+The worker uses no model by default. [Opt in to local Codex](docs/CODEX_SETUP_zh.md) for up to 24 slots per Taipei day. Opted-in discovery targets 1,200 new events per cohort and allows up to ten hypotheses per input batch, subject to the shared quota. The worker waits for new events and templates when the pool runs low. The [earlier paired-title search](data/event_rules.json) produced two supported hypotheses and one unresolved timing question. Advice cannot authorize pricing or execution. The [four saved model opinions](data/sector_cases.json) received three independent confirmations. One agreement still requires historical evidence.
 
 ```bash
 # Read today's local background ledger and prospective review candidates.
 python -m polyarb discovery daily
+python -m polyarb discovery compare
+python -m polyarb discovery timing --rounds 8
+# Legacy preview
 python -m polyarb discovery bridges --preview
 python -m polyarb discovery bridges
 python -m unittest discover -s tests -p test_bridges.py

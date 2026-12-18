@@ -121,7 +121,7 @@ def validate_answer(x,a,b):
         raise Blocked('invalid_model_open_questions')
 
 
-def discover(markets,cfg,store=None):
+def retrieve(markets,cfg,store=None,*,templates=False):
     """Topic/event/asset/temporal retrieval only; never a proof from similarity."""
     byid={str(m['id']):m for m in markets}
     baselines=[{'a':k,'b':k,'retrieval':'same_condition','priority':2} for k in byid]
@@ -138,11 +138,11 @@ def discover(markets,cfg,store=None):
         key=(a,b)
         if a!=b and (key not in pairs or p<pairs[key]['priority']):
             pairs[key]={'a':a,'b':b,'retrieval':kind,'priority':p}
-    if store is not None:
+    if store is not None or templates:
         # Full-rule templates can straddle event IDs and identical-text cutoffs.
         from .thresholds import observation
         from .expanded import predicate
-        if cfg.get('cross_discovery'):
+        if store is not None and cfg.get('cross_discovery'):
             from .bridges import validated
             for i,j in validated(store,byid,time.time()):
                 add(i,j,'validated_bridge',-3)
@@ -185,10 +185,15 @@ def discover(markets,cfg,store=None):
                 continue
             for b in postings[w]:
                 if b!=a:matches[b]+=1
-        for b,n in sorted(matches.items(),key=lambda kv:-kv[1])[:3]:
+        for b,n in sorted(matches.items(),key=lambda kv:(-kv[1],kv[0]))[:3]:
             if n>=2 and abs(epoch(byid[a].get('endDate','1970-01-01T00:00:00Z'))-epoch(byid[b].get('endDate','1970-01-01T00:00:00Z')))<=370*86400:
                 add(a,b,'topic_words_and_time',5)
     ranked=sorted(pairs.values(),key=lambda c:(c['priority'],c['a'],c['b']))
+    return ranked,baselines
+
+
+def discover(markets,cfg,store=None):
+    ranked,baselines=retrieve(markets,cfg,store)
     if store is not None:
         from .discovery import select
         return select(ranked,baselines,markets,cfg,store)
@@ -200,5 +205,5 @@ def discover(markets,cfg,store=None):
     chosen+=free[:cfg['candidate_limit']-len(chosen)]
     chosen_keys={(p['a'],p['b']) for p in chosen}
     chosen += [p for p in ranked if (p['a'],p['b']) not in chosen_keys][:max(0,cfg['candidate_limit']-len(chosen))]
-    return chosen+baselines,{'semantic_pairs_retrieved':len(pairs),'semantic_pairs_reviewed':len(chosen),'baselines':len(baselines),
+    return chosen+baselines,{'semantic_pairs_retrieved':len(ranked),'semantic_pairs_reviewed':len(chosen),'baselines':len(baselines),
                              'selection_limit':cfg['candidate_limit'],'filter_note':'Similarity and temporal proximity retrieve candidates only.'}

@@ -103,6 +103,9 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 until("!!document.querySelector('#reportDate')")
                 assert 'Codex' in evaluate("document.querySelector('#sheetBody').textContent")
                 screenshot('daily-report',False)
+                if evaluate("!!state.daily?.timing?.probe"):
+                    evaluate("document.querySelector('#timingNote').open=true")
+                    assert '卖盘没变' in evaluate("document.querySelector('#timingNote').textContent")
                 if evaluate("state.daily?.recovery_rounds"):
                     assert '同步报价' in evaluate("document.querySelector('#sheetBody').textContent")
                 if evaluate("!!document.querySelector('#newEvents')"):
@@ -114,6 +117,9 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('#bridgeReport').click()")
                 until("!!document.querySelector('#backDay')")
                 assert '跨领域线索' in evaluate("document.querySelector('#sheetBody').textContent")
+                if evaluate("!!state.daily?.comparison"):
+                    assert '额外线索' in evaluate("document.querySelector('#sheetBody').textContent")
+                    assert '逐对比较' in evaluate("document.querySelector('#comparisonScope').textContent")
                 screenshot('bridge-report',False)
                 if evaluate("!!document.querySelector('[data-bridge]')"):
                     evaluate("document.querySelector('[data-bridge]').closest('details').open=true")
@@ -132,6 +138,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('[data-case]').click()")
                 until("document.querySelector('#sheet').open && !!document.querySelector('#detail')")
                 screenshot('quote-detail',False)
+                assert '校准' in evaluate("document.querySelector('#costHelp').textContent")
                 evaluate("document.querySelector('#closeSheet').click()")
             evaluate("document.querySelector('[data-pick=all]').click()")
             evaluate("document.querySelector('[data-tab=research]').click()")

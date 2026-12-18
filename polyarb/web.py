@@ -100,8 +100,13 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                         self.send(200,self.forward_summary('live'))
                     elif parsed.path=='/api/discovery/daily':
                         from .survey import report as daily
+                        from .breadth import report as comparison
                         from .intake import daily_cap
+                        extra={}
+                        if mode=='live' and scout and 'date' not in q:
+                            extra=dict(comparison=comparison(store) or None,timing=store.get('timing','latest'))
                         self.send(200,{**daily(store,q.get('date',[None])[0]),
+                                       **extra,
                                        'codex_daily_cap':daily_cap() if scout and mode=='live' else 0})
                     elif parsed.path=='/api/discovery/bridge':
                         from .bridges import inspect
@@ -129,7 +134,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                         if not c:
                             raise Blocked('candidate_not_found')
                         markets=store.get('run_markets',r['id'])
+                        from .timing import gaps
                         self.send(200,{'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
+                            'timing':gaps(store,c) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,
                             'books':[store.get('book',key) for key in c.get('book_ids',[])],
                             'plans':[p for p in store.all('plan') if p['candidate_id']==cid]})
                     elif parsed.path=='/api/quote':

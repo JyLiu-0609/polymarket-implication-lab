@@ -57,6 +57,7 @@ def leads(events,quoted,cfg,now):
 def standalone(events,skip,cfg,now):
     """Include subjects without a ladder. The canonical endpoint supplies all rules."""
     from .bridge_index import domain
+    from .breadth import eligible
     result=[]
     for event in events:
         eid=str(event.get('id') or '')
@@ -65,7 +66,12 @@ def standalone(events,skip,cfg,now):
         for m in event.get('markets') or []:
             try:
                 tradable(m,now)
-                if domain(m) and dec(m.get('liquidityNum') or 0)>=dec(cfg['min_liquidity']):
+                if cfg.get('comparison_events'):
+                    if not eligible(dict(m,events=[{'id':eid}]),cfg,now):
+                        continue
+                elif not domain(m) or dec(m.get('liquidityNum') or 0)<dec(cfg['min_liquidity']):
+                    continue
+                if m.get('id'):
                     result.append(str(m['id']))
                     break
             except (ValueError,KeyError,TypeError):
@@ -77,6 +83,9 @@ def standalone(events,skip,cfg,now):
 
 def discover_events(http,store,cfg):
     tags=cfg.get('event_tags',TAGS)
+    if cfg.get('comparison_events') and cfg.get('cross_discovery') and 'event_tags' not in cfg:
+        from .breadth import TAGS as more
+        tags=tuple(dict.fromkeys(TAGS+more))
     if not tags:
         return [],{}
     turn=store.get('rotation','sector_turn',0)

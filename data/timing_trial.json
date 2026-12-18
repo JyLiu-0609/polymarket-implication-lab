@@ -1,0 +1,1235 @@
+{
+  "source": "https://clob.polymarket.com/books",
+  "summary": {
+  "skipped": {},
+  "totals": {
+    "pairs": 436,
+    "strict_reasons": {
+      "asynchronous_books": 19,
+      "stale_book": 380,
+      "no_positive_size": 32,
+      "no_feasible_size:below_minimum_cash,over_budget": 4,
+      "no_feasible_size:below_minimum_cash": 1
+    },
+    "same_response": 436,
+    "async_same_response": 19,
+    "without_reserve": 0,
+    "half_reserve": 0,
+    "strict": {
+      "priced": 32,
+      "positive": 0
+    },
+    "s5": {
+      "priced": 38,
+      "positive": 0
+    },
+    "s10": {
+      "priced": 42,
+      "positive": 0
+    }
+  },
+  "rounds": 8,
+  "started": "2026-12-18T08:00:45.011883+00:00",
+  "ended": "2026-12-18T08:22:44.427946+00:00",
+  "at_receipt_differs": 0,
+  "recovered": {
+    "stale_book": 11,
+    "asynchronous_books": 3
+  },
+  "probe": {
+    "started": "2026-12-18T08:34:39.378923+00:00",
+    "ended": "2026-12-18T08:35:37.109730+00:00",
+    "scope": "diagnostic_only",
+    "selected": 91,
+    "refresh": {
+      "requested": 108,
+      "returned": 108,
+      "errors": []
+    },
+    "rules": "4c8da5592bc5b93961d446ca495a89bf95fd835055ebc4a9303422529c4dedfe",
+    "skipped": {},
+    "errors": {},
+    "first": {
+      "pairs": 91,
+      "strict_reasons": {
+        "stale_book": 69,
+        "asynchronous_books": 9,
+        "no_positive_size": 2,
+        "request_latency_exceeded": 10,
+        "no_feasible_size:below_minimum_cash,over_budget": 1
+      },
+      "same_response": 91,
+      "async_same_response": 9,
+      "without_reserve": 0,
+      "half_reserve": 0,
+      "strict": {
+        "priced": 2,
+        "positive": 0
+      },
+      "s5": {
+        "priced": 4,
+        "positive": 0
+      },
+      "s10": {
+        "priced": 7,
+        "positive": 0
+      }
+    },
+    "second": {
+      "pairs": 91,
+      "strict_reasons": {
+        "stale_book": 75,
+        "asynchronous_books": 12,
+        "no_positive_size": 3,
+        "no_feasible_size:below_minimum_cash": 1
+      },
+      "same_response": 91,
+      "async_same_response": 12,
+      "without_reserve": 0,
+      "half_reserve": 0,
+      "strict": {
+        "priced": 3,
+        "positive": 0
+      },
+      "s5": {
+        "priced": 5,
+        "positive": 0
+      },
+      "s10": {
+        "priced": 8,
+        "positive": 0
+      }
+    },
+    "asynchronous_books": {
+      "first_blocked": 9,
+      "same_depth": 8,
+      "same_depth_and_timestamps": 7,
+      "both_advanced": 0,
+      "strict_recovery": 0
+    },
+    "stale_book": {
+      "first_blocked": 69,
+      "same_depth": 68,
+      "same_depth_and_timestamps": 65,
+      "both_advanced": 2,
+      "strict_recovery": 1
+    }
+  },
+  "evidence": "333daf145304c732c52abbcc3a202625597ba635454ee28595ccc643720f8747"
+},
+  "columns": ["a", "b", "exchange_gap", "arrival_gap", "strict", "s5", "s10", "recovered", "without", "half"],
+  "rows": [
+    ["5194902", "5194900", 6.557, 0.0, "asynchronous_books", "asynchronous_books", "no_positive_size", false, null, null],
+    ["7686320", "7686288", 370.687, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7838337", "7838336", 628.117, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7685479", "7685477", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7838058", "7838055", 2.1, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887025", "7887021", 67.651, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7838905", "7838904", 2390.596, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7838622", "7838610", 664.143, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7686706", "7686704", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7684582", "7684579", 56.793, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889965", "7889960", 459.984, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7889934", "7889957", 4.142, 0.0, "asynchronous_books", "no_positive_size", "no_positive_size", true, null, null],
+    ["7888772", "7888778", 26.222, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["5194903", "5194900", 13.977, 0.0, "asynchronous_books", "asynchronous_books", "asynchronous_books", false, null, null],
+    ["5194901", "5194900", 1.902, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["5194903", "5194902", 7.42, 0.0, "asynchronous_books", "asynchronous_books", "no_positive_size", false, null, null],
+    ["5194902", "5194901", 8.459, 0.0, "asynchronous_books", "asynchronous_books", "no_positive_size", false, null, null],
+    ["5194903", "5194901", 15.879, 0.0, "asynchronous_books", "asynchronous_books", "asynchronous_books", false, null, null],
+    ["5194904", "5194900", 10.437, 0.0, "asynchronous_books", "asynchronous_books", "asynchronous_books", false, null, null],
+    ["5194904", "5194903", 3.54, 0.0, "asynchronous_books", "no_positive_size", "no_positive_size", false, null, null],
+    ["5194904", "5194902", 3.88, 0.0, "asynchronous_books", "no_positive_size", "no_positive_size", false, null, null],
+    ["5194904", "5194901", 12.339, 0.0, "asynchronous_books", "asynchronous_books", "asynchronous_books", false, null, null],
+    ["7888781", "7888791", 2.588, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7886241", "7886245", 1.007, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889797", "7889801", 50.726, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887695", "7887687", 78.542, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7682713", "7682710", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7888858", "7888855", 9.596, 0.0, "asynchronous_books", "asynchronous_books", "no_positive_size", false, null, null],
+    ["7685200", "7685197", 0.189, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7890056", "7890054", 93.82, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7683966", "7683949", 0.205, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["701487", "701490", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889991", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889980", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889994", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889988", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889965", "7889956", 82.174, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7889982", "7889992", 0.221, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889968", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889972", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889980", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889988", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889992", 0.221, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889968", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889972", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889980", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889988", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889992", 0.221, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889934", "7889949", 85.437, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7684249", "7684247", 3.975, 0.0, "asynchronous_books", "no_positive_size", "no_positive_size", false, null, null],
+    ["7889621", "7889626", 253.45, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887866", "7887862", 228.428, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7682435", "7682432", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7893763", "7893767", 242.822, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7683315", "7683314", 0.155, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889978", "7889972", 376.133, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889977", "7889971", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["701487", "701489", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889656", "7889653", 192.609, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886236", "7886243", 294.253, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889799", "7889805", 154.883, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7888781", "7888772", 41.376, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886969", "7886971", 120.936, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889978", "7889980", 376.133, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889977", "7889979", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889978", "7889988", 69.955, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889977", "7889983", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889978", "7889992", 376.133, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889977", "7889987", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889980", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889977", "7889991", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889988", 306.397, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889977", "7889994", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889992", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889971", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889964", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889979", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889964", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889983", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889964", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889987", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889964", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889991", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889964", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889994", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889968", 1.134, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889971", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889972", 0.915, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889979", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889980", 0.915, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889983", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889988", 305.263, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889987", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889992", 0.915, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889991", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889968", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889994", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889972", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889971", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889980", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889979", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889988", 306.178, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889983", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889992", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889987", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889968", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889991", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889972", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889994", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889980", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889971", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889988", 306.178, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889979", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889992", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889983", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889968", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889987", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889972", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7888930", "7888927", 175.18, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7684897", "7684894", 314.112, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7888729", "7888733", 283.183, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889753", "7889749", 2.858, 0.0, "asynchronous_books", "no_positive_size", "no_positive_size", false, null, null],
+    ["7890030", "7890032", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889963", 0.21, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889976", 244.911, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["701487", "701488", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889653", "7889657", 129.552, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886967", "7886969", 53.118, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7886234", "7886243", 149.722, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889799", "7889801", 100.823, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889034", "7889040", 14.395, 0.0, "asynchronous_books", "asynchronous_books", "asynchronous_books", true, null, null],
+    ["7888768", "7888791", 29.102, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889963", 0.418, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889961", 1.134, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889973", "7889971", 225.652, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889976", 243.777, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889973", "7889979", 225.652, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889961", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889973", "7889983", 225.652, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889976", 244.692, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889973", "7889987", 225.652, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889961", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889973", "7889991", 225.652, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889976", 244.692, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889973", "7889994", 225.444, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889961", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889969", "7889975", 201.602, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889976", 244.692, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889977", "7889975", 201.602, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889961", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889975", 201.602, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889976", 244.692, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889975", 201.602, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889961", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889975", 201.602, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889976", 244.692, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889975", 201.394, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889978", "7889964", 233.073, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889969", "7889979", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889964", 1.134, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889969", "7889983", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889978", "7889968", 233.073, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889969", "7889987", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889969", "7889991", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889968", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889969", "7889994", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889972", 0.219, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889845", "7889847", 0.017, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7890106", "7890104", 0.101, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7893947", "7893959", 2.815, 0.0, "asynchronous_books", "no_positive_size", "no_positive_size", true, null, null],
+    ["7682995", "7682992", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889954", 11.815, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889957", 125.554, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886988", "7886985", 0.199, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889655", "7889657", 110.636, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["701489", "701490", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7494897", "7494902", 0.378, 0.0, "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", false, null, null],
+    ["7886236", "7886241", 81.672, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889795", "7889805", 47.175, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889038", "7893323", 41.763, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7888772", "7888791", 60.372, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889959", 128.84, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889957", 124.42, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886988", "7886989", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889965", "7889994", 87.689, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889957", 125.335, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886968", "7886969", 29.235, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889969", "7889967", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889957", 125.335, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889977", "7889967", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889957", 125.335, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889967", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889957", 125.335, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889967", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889957", 125.335, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889967", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889953", 114.637, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889967", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889953", 115.552, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889969", "7889963", 0.21, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889953", 115.552, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889977", "7889963", 0.21, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889953", 115.552, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889963", 0.21, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889953", 115.552, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889963", 0.21, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889953", 115.552, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889961", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889969", "7889971", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889964", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7894531", "7893923", 17.943, 0.0, "asynchronous_books", "asynchronous_books", "asynchronous_books", false, null, null],
+    ["7683651", "7683649", 20.101, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7894284", "7894282", 1.23, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887896", "7887892", 38.872, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7894184", "7894186", 17.231, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7893937", "7893944", 36.535, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7889962", "7889947", 51.594, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889666", "7889675", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886984", "7886981", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889993", "7889989", 0.208, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["701488", "701496", 0.008, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7494898", "7494902", 6.809, 0.0, "asynchronous_books", "asynchronous_books", "no_feasible_size:below_minimum_cash,over_budget", false, null, null],
+    ["7886234", "7886241", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889795", "7889801", 57.896, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7889038", "7889019", 3.303, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7888781", "7888768", 25.419, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889947", 52.509, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889670", "7889667", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886984", "7886985", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889969", "7889954", 12.023, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889947", 52.509, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889670", "7889671", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886984", "7886989", 0.199, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889969", "7889959", 38.539, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889947", 52.509, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889670", "7889673", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886986", "7886983", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889977", "7889954", 12.023, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889947", 52.509, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889670", "7889675", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886988", "7886983", 0.199, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889977", "7889959", 38.539, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889947", 52.509, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889672", "7889667", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886978", "7886989", 0.199, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889981", "7889954", 12.023, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889962", "7889949", 71.173, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889672", "7889671", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886982", "7886981", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889981", "7889959", 38.539, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889949", 72.088, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889672", "7889673", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886982", "7886985", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889985", "7889954", 12.023, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889949", 74.508, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889672", "7889675", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886982", "7886989", 0.199, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889985", "7889959", 38.539, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889949", 74.508, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889674", "7889667", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886986", "7886981", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889989", "7889954", 12.023, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889949", 74.508, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889674", "7889671", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886986", "7886985", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889989", "7889959", 38.539, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889949", 74.508, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889674", "7889673", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886986", "7886989", 0.199, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889965", "7889987", 0.21, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889953", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889674", "7889675", 0.0, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7886988", "7886981", 0.199, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7889965", "7889991", 0.21, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7686708", "7686706", 385.555, 0.0, "stale_book", "stale_book", "stale_book", true, null, null],
+    ["7684582", "7684580", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7685762", "7685758", 0.0, 0.0, "no_feasible_size:below_minimum_cash", "no_feasible_size:below_minimum_cash", "no_feasible_size:below_minimum_cash", false, null, null],
+    ["7889801", "7889805", 346.7, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889987", "7889991", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889958", 0.222, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889664", "7889671", 272.699, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886984", "7886979", 412.943, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886252", "7886251", 33.515, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887701", "7887700", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["701489", "701492", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7494899", "7494902", 0.717, 0.0, "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", false, null, null],
+    ["4178732", "4178734", 16.953, 0.0, "asynchronous_books", "asynchronous_books", "asynchronous_books", false, null, null],
+    ["7887864", "7887860", 0.237, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889033", "7893323", 16.406, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7888777", "7888772", 171.052, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7888735", "7888719", 3.83, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889987", "7889994", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889962", 353.881, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889664", "7889673", 272.699, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886982", "7886979", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886252", "7886253", 33.515, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887701", "7887702", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889969", 0.203, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889970", 0.222, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889664", "7889675", 272.699, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886984", "7886987", 412.707, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886254", "7886247", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889973", 372.47, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889974", 0.222, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889666", "7889663", 350.571, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886986", "7886979", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886254", "7886251", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889977", 0.203, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889982", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889670", "7889663", 350.571, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886988", "7886979", 0.209, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886254", "7886253", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889981", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889986", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889672", "7889663", 350.571, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886978", "7886987", 0.236, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886241", "7886243", 0.125, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889989", "7889985", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889970", "7889951", 29.049, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889674", "7889663", 350.571, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886982", "7886987", 0.236, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889991", "7889994", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889974", "7889951", 29.049, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889666", "7889669", 0.029, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886986", "7886987", 0.236, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889969", 0.203, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889951", 28.827, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889670", "7889669", 0.029, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886988", "7886987", 0.027, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889973", 372.47, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889951", 28.827, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889672", "7889669", 0.029, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886984", "7886983", 412.943, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889977", 0.203, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889990", "7889951", 28.827, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889674", "7889669", 0.029, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886978", "7886983", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889981", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889947", 330.057, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889666", "7889667", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886982", "7886983", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889993", "7889985", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889965", "7889979", 336.173, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889955", "7889992", 329.835, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889666", "7889671", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886978", "7886981", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889965", "7889983", 335.97, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889958", "7889949", 375.725, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889666", "7889673", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886978", "7886985", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7682156", "7682155", 1.62, 0.0, "no_positive_size", "no_positive_size", "no_positive_size", false, false, false],
+    ["7883863", "7883855", 36.276, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7838904", "7838903", 1025.305, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7838611", "7838610", 2.433, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889033", "7889019", 213.719, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7888777", "7888768", 141.126, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887695", "7887700", 207.194, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889981", "7889977", 0.203, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889970", 0.222, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886982", "7886975", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889672", "7889661", 288.981, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886248", "7886251", 253.914, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887870", "7887879", 0.207, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889831", "7889842", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["701489", "701491", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7494900", "7494902", 0.841, 0.0, "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", false, null, null],
+    ["4178732", "4178740", 18.593, 0.0, "asynchronous_books", "asynchronous_books", "asynchronous_books", false, null, null],
+    ["7494922", "7494923", 1.75, 0.0, "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", false, null, null],
+    ["7888727", "7888719", 172.666, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887695", "7887702", 207.194, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889983", "7889987", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889982", "7889974", 0.222, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886986", "7886975", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889674", "7889659", 0.127, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886248", "7886253", 266.658, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887878", "7887871", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889835", "7889817", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887689", "7887700", 0.213, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889983", "7889991", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889958", 0.222, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886988", "7886975", 0.209, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889674", "7889661", 288.981, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886250", "7886249", 250.818, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887878", "7887873", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889835", "7889833", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887689", "7887702", 0.213, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889983", "7889994", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889962", 331.724, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886984", "7886977", 105.14, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889666", "7889665", 0.189, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886252", "7886249", 217.303, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887878", "7887877", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889835", "7889838", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887699", "7887690", 74.701, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889969", 0.203, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889970", 0.222, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886978", "7886977", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889670", "7889665", 0.189, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886254", "7886249", 250.818, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887878", "7887879", 0.207, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889835", "7889842", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887699", "7887698", 74.488, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889973", 112.558, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889974", 0.222, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886982", "7886977", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889672", "7889665", 0.189, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886246", "7886253", 0.192, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887864", "7887862", 163.96, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889840", "7889817", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887699", "7887700", 74.488, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889977", 0.203, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889986", "7889982", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886986", "7886977", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889674", "7889665", 0.189, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886250", "7886247", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889840", "7889833", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887699", "7887702", 74.488, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889985", "7889981", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889988", "7889992", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886988", "7886977", 0.209, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889664", "7889667", 272.699, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886250", "7886251", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887701", "7887690", 0.213, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889960", "7889994", 0.203, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886250", "7886253", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889955", "7889980", 329.835, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889662", "7889673", 0.127, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886976", "7886989", 0.209, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889840", "7889838", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7887701", "7887698", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889965", "7889971", 297.554, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886252", "7886247", 33.515, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889955", "7889988", 329.835, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889662", "7889675", 0.127, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7886978", "7886979", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null],
+    ["7889840", "7889842", 0.0, 0.0, "stale_book", "stale_book", "stale_book", false, null, null]
+  ],
+  "repeat_columns": ["a", "b", "first", "second", "same_asks", "unchanged_timestamps", "both_advanced"],
+  "repeated": [
+    ["5194902", "5194900", "stale_book", "stale_book", true, true, false],
+    ["7686320", "7686288", "stale_book", "stale_book", true, true, false],
+    ["7838337", "7838336", "stale_book", "stale_book", true, true, false],
+    ["7685479", "7685477", "stale_book", "stale_book", true, true, false],
+    ["7838058", "7838055", "stale_book", "stale_book", true, true, false],
+    ["7887025", "7887021", "asynchronous_books", "asynchronous_books", true, false, false],
+    ["7838905", "7838904", "stale_book", "stale_book", true, true, false],
+    ["7838622", "7838610", "stale_book", "stale_book", true, true, false],
+    ["7686706", "7686704", "stale_book", "stale_book", true, true, false],
+    ["7684582", "7684579", "stale_book", "stale_book", true, true, false],
+    ["7889965", "7889960", "stale_book", "stale_book", true, false, false],
+    ["7889934", "7889957", "no_positive_size", "no_positive_size", true, true, false],
+    ["7888772", "7888778", "asynchronous_books", "asynchronous_books", true, true, false],
+    ["5194903", "5194900", "stale_book", "stale_book", true, true, false],
+    ["5194901", "5194900", "stale_book", "stale_book", true, true, false],
+    ["5194903", "5194902", "asynchronous_books", "asynchronous_books", true, true, false],
+    ["5194902", "5194901", "stale_book", "stale_book", true, true, false],
+    ["5194903", "5194901", "stale_book", "stale_book", true, true, false],
+    ["5194904", "5194900", "stale_book", "stale_book", true, true, false],
+    ["5194904", "5194903", "no_positive_size", "no_positive_size", true, true, false],
+    ["5194904", "5194902", "asynchronous_books", "asynchronous_books", true, true, false],
+    ["5194904", "5194901", "stale_book", "stale_book", true, true, false],
+    ["7888781", "7888791", "stale_book", "no_positive_size", true, false, true],
+    ["7886241", "7886245", "stale_book", "stale_book", true, true, false],
+    ["7889797", "7889801", "asynchronous_books", "asynchronous_books", false, false, false],
+    ["7887695", "7887687", "stale_book", "stale_book", true, true, false],
+    ["7682713", "7682710", "stale_book", "stale_book", true, true, false],
+    ["7888858", "7888855", "stale_book", "stale_book", true, true, false],
+    ["7685200", "7685197", "stale_book", "stale_book", true, true, false],
+    ["7890056", "7890054", "asynchronous_books", "asynchronous_books", true, true, false],
+    ["7683966", "7683949", "request_latency_exceeded", "asynchronous_books", true, true, false],
+    ["701487", "701490", "request_latency_exceeded", "stale_book", true, true, false],
+    ["7889993", "7889991", "request_latency_exceeded", "stale_book", true, true, false],
+    ["7889982", "7889980", "request_latency_exceeded", "stale_book", true, true, false],
+    ["7889993", "7889994", "request_latency_exceeded", "stale_book", true, true, false],
+    ["7889982", "7889988", "request_latency_exceeded", "stale_book", true, true, false],
+    ["7889965", "7889956", "request_latency_exceeded", "asynchronous_books", true, false, false],
+    ["7889982", "7889992", "request_latency_exceeded", "stale_book", true, true, false],
+    ["7889986", "7889968", "request_latency_exceeded", "stale_book", true, true, false],
+    ["7889986", "7889972", "request_latency_exceeded", "stale_book", true, true, false],
+    ["7889986", "7889980", "stale_book", "stale_book", true, true, false],
+    ["7889986", "7889988", "stale_book", "stale_book", true, true, false],
+    ["7889986", "7889992", "stale_book", "stale_book", true, true, false],
+    ["7889990", "7889968", "stale_book", "stale_book", true, true, false],
+    ["7889990", "7889972", "stale_book", "stale_book", true, true, false],
+    ["7889990", "7889980", "stale_book", "stale_book", true, true, false],
+    ["7889990", "7889988", "stale_book", "stale_book", true, true, false],
+    ["7889990", "7889992", "stale_book", "stale_book", true, true, false],
+    ["7889934", "7889949", "stale_book", "stale_book", true, true, false],
+    ["7684249", "7684247", "stale_book", "stale_book", true, true, false],
+    ["7889621", "7889626", "stale_book", "stale_book", true, true, false],
+    ["7887866", "7887862", "stale_book", "stale_book", true, true, false],
+    ["7682435", "7682432", "stale_book", "no_feasible_size:below_minimum_cash", false, false, true],
+    ["7893763", "7893767", "stale_book", "stale_book", true, true, false],
+    ["7683315", "7683314", "stale_book", "stale_book", true, true, false],
+    ["7889978", "7889972", "stale_book", "stale_book", true, false, false],
+    ["7889753", "7889749", "stale_book", "stale_book", true, true, false],
+    ["7889034", "7889040", "asynchronous_books", "asynchronous_books", true, true, false],
+    ["7893947", "7893959", "stale_book", "stale_book", true, true, false],
+    ["7894531", "7893923", "stale_book", "stale_book", true, true, false],
+    ["7889666", "7889675", "stale_book", "stale_book", true, true, false],
+    ["7886984", "7886981", "stale_book", "stale_book", true, true, false],
+    ["7494898", "7494902", "no_feasible_size:below_minimum_cash,over_budget", "asynchronous_books", false, false, false],
+    ["7886234", "7886241", "asynchronous_books", "asynchronous_books", true, true, false],
+    ["7889670", "7889667", "stale_book", "stale_book", true, true, false],
+    ["7886984", "7886985", "stale_book", "stale_book", true, true, false],
+    ["7889670", "7889671", "stale_book", "stale_book", true, true, false],
+    ["7886984", "7886989", "stale_book", "stale_book", true, true, false],
+    ["7889670", "7889673", "stale_book", "stale_book", true, true, false],
+    ["7886986", "7886983", "stale_book", "stale_book", true, true, false],
+    ["7889670", "7889675", "stale_book", "stale_book", true, true, false],
+    ["7886988", "7886983", "stale_book", "stale_book", true, true, false],
+    ["7889672", "7889667", "stale_book", "stale_book", true, true, false],
+    ["7886978", "7886989", "stale_book", "stale_book", true, true, false],
+    ["7889672", "7889671", "stale_book", "stale_book", true, true, false],
+    ["7886982", "7886981", "stale_book", "stale_book", true, true, false],
+    ["7889672", "7889673", "stale_book", "stale_book", true, true, false],
+    ["7886982", "7886985", "stale_book", "stale_book", true, true, false],
+    ["7889672", "7889675", "stale_book", "stale_book", true, true, false],
+    ["7886982", "7886989", "stale_book", "stale_book", true, true, false],
+    ["7889674", "7889667", "stale_book", "stale_book", true, true, false],
+    ["7886986", "7886981", "stale_book", "stale_book", true, true, false],
+    ["7889674", "7889671", "stale_book", "stale_book", true, true, false],
+    ["7886986", "7886985", "stale_book", "stale_book", true, true, false],
+    ["7889674", "7889673", "stale_book", "stale_book", true, true, false],
+    ["7886986", "7886989", "stale_book", "stale_book", true, true, false],
+    ["7889674", "7889675", "stale_book", "stale_book", true, true, false],
+    ["7886988", "7886981", "stale_book", "stale_book", true, true, false],
+    ["4178732", "4178734", "stale_book", "stale_book", true, true, false],
+    ["7682156", "7682155", "stale_book", "stale_book", true, true, false],
+    ["4178732", "4178740", "asynchronous_books", "asynchronous_books", true, true, false]
+  ],
+  "examples": [
+  {
+    "markets": [
+      {
+        "id": "5194902",
+        "question": "Will the 2-year Treasury yield dip below 4.10% before 2027?",
+        "description": "This market will resolve to \"Yes\" if the Treasury 2-year yield is lower than the listed value for any date from market creation to December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 2-year yield is lower than the listed value, or once data is available for the final business day of 2026. If no qualifying value is published and data is not available for the final business day of 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specifically the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"2 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+        "resolutionSource": "",
+        "endDate": "2027-01-01T04:59:00Z",
+        "startDate": "2026-10-01T23:38:42Z",
+        "createdAt": "2026-10-01T23:38:30.236433Z",
+        "conditionId": "0xe61010f0ed5e4d43deb17b7fe7e2e899dcdd453de3250bc793fdcd56c5340859",
+        "clobTokenIds": "[\"65098970405519600163603173332474890579499349161509081534588680250930340477091\", \"59594773741256745408438983868342513851639589505480399818513156494546627163218\"]",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "negRisk": false,
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "version": "v1",
+        "umaResolutionStatuses": "[]",
+        "questionID": "0x8556e3688da923dc211dd2764837b22e8a100276e2eb25e75988adc98837711a",
+        "active": true,
+        "closed": false,
+        "acceptingOrders": true,
+        "tradingEligible": true,
+        "liquidityNum": 3153.17462,
+        "_fetched_at": "2026-12-18T08:22:40.156418+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+        "events": [
+          {
+            "id": "1116515",
+            "title": "How low will 2-year Treasury yield get before 2027?"
+          }
+        ],
+        "orderMinSize": 5,
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.25
+        },
+        "groupItemTitle": "Below 4.10%"
+      },
+      {
+        "id": "5194900",
+        "question": "Will the 2-year Treasury yield dip below 4.30% before 2027?",
+        "description": "This market will resolve to \"Yes\" if the Treasury 2-year yield is lower than the listed value for any date from market creation to December 31, 2026. Otherwise this market will resolve to \"No\".\n\nThis market will resolve as soon as the Treasury 2-year yield is lower than the listed value, or once data is available for the final business day of 2026. If no qualifying value is published and data is not available for the final business day of 2026 by January 14, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is the Department of the treasury, specifically the data listed under \"Daily Treasury Par Yield Curve Rates\" for the column \"2 Yr\" (see: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).",
+        "resolutionSource": "",
+        "endDate": "2027-01-01T04:59:00Z",
+        "startDate": "2026-10-01T23:38:42Z",
+        "createdAt": "2026-10-01T23:38:29.731971Z",
+        "conditionId": "0x7f7608692ac3e7b42e7065711555aac66e90f3854232289e3739c0995057cfc1",
+        "clobTokenIds": "[\"63015415386553544060549101812668094119686658905201132923048257348303368912042\", \"99110642792202760625730034664018587458889434777343108524782968389584141717513\"]",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "negRisk": false,
+        "fallbackResolutionType": "none",
+        "resolutionMechanism": "oracle",
+        "version": "v1",
+        "umaResolutionStatuses": "[]",
+        "questionID": "0x06746dc35f061d7d7a3f45c6e27ca6dc1f69a8533e4ecf5ec93dcf3052af5dbf",
+        "active": true,
+        "closed": false,
+        "acceptingOrders": true,
+        "tradingEligible": true,
+        "liquidityNum": 2103.85849,
+        "_fetched_at": "2026-12-18T08:22:40.156418+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+        "events": [
+          {
+            "id": "1116515",
+            "title": "How low will 2-year Treasury yield get before 2027?"
+          }
+        ],
+        "orderMinSize": 5,
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.01,
+          "takerOnly": true,
+          "rebateRate": 0.25
+        },
+        "groupItemTitle": "Below 4.30%"
+      }
+    ],
+    "books": [
+      {
+        "raw": {
+          "market": "0xe61010f0ed5e4d43deb17b7fe7e2e899dcdd453de3250bc793fdcd56c5340859",
+          "asset_id": "59594773741256745408438983868342513851639589505480399818513156494546627163218",
+          "timestamp": "1797582153022",
+          "hash": "5fb03a3d2cc3da912b417e62f9eaf71c68ef3940",
+          "asks": [
+            {
+              "price": "0.999",
+              "size": "239.37"
+            },
+            {
+              "price": "0.998",
+              "size": "34.68"
+            },
+            {
+              "price": "0.997",
+              "size": "75.79"
+            },
+            {
+              "price": "0.996",
+              "size": "51.93"
+            },
+            {
+              "price": "0.99",
+              "size": "61.03"
+            },
+            {
+              "price": "0.989",
+              "size": "10.05"
+            },
+            {
+              "price": "0.988",
+              "size": "40"
+            }
+          ],
+          "min_order_size": "5",
+          "tick_size": "0.001",
+          "neg_risk": false,
+          "last_trade_price": ""
+        },
+        "sent_at": 1797582161.6401541,
+        "received_at": 1797582162.4329228,
+        "origin": "live",
+        "method": "POST /books",
+        "source": "https://clob.polymarket.com"
+      },
+      {
+        "raw": {
+          "market": "0x7f7608692ac3e7b42e7065711555aac66e90f3854232289e3739c0995057cfc1",
+          "asset_id": "63015415386553544060549101812668094119686658905201132923048257348303368912042",
+          "timestamp": "1797582146465",
+          "hash": "aa25ca5514e690758ec3d58768b215a2b7ceaf4a",
+          "asks": [
+            {
+              "price": "0.999",
+              "size": "57310.03"
+            },
+            {
+              "price": "0.998",
+              "size": "3500"
+            },
+            {
+              "price": "0.997",
+              "size": "5.95"
+            },
+            {
+              "price": "0.991",
+              "size": "777.77"
+            },
+            {
+              "price": "0.99",
+              "size": "18390"
+            },
+            {
+              "price": "0.989",
+              "size": "5.12"
+            },
+            {
+              "price": "0.985",
+              "size": "1339"
+            },
+            {
+              "price": "0.98",
+              "size": "8881.25"
+            },
+            {
+              "price": "0.97",
+              "size": "5416.67"
+            },
+            {
+              "price": "0.96",
+              "size": "2843.75"
+            },
+            {
+              "price": "0.95",
+              "size": "2112.5"
+            },
+            {
+              "price": "0.949",
+              "size": "6.11"
+            },
+            {
+              "price": "0.94",
+              "size": "1489.58"
+            },
+            {
+              "price": "0.93",
+              "size": "1160.71"
+            },
+            {
+              "price": "0.929",
+              "size": "4225"
+            },
+            {
+              "price": "0.91",
+              "size": "5"
+            },
+            {
+              "price": "0.9",
+              "size": "812.5"
+            },
+            {
+              "price": "0.87",
+              "size": "500"
+            },
+            {
+              "price": "0.837",
+              "size": "42.94"
+            },
+            {
+              "price": "0.836",
+              "size": "21"
+            },
+            {
+              "price": "0.751",
+              "size": "26.25"
+            },
+            {
+              "price": "0.696",
+              "size": "150"
+            },
+            {
+              "price": "0.686",
+              "size": "22.29"
+            },
+            {
+              "price": "0.59",
+              "size": "175"
+            },
+            {
+              "price": "0.589",
+              "size": "20.25"
+            },
+            {
+              "price": "0.16",
+              "size": "59"
+            },
+            {
+              "price": "0.11",
+              "size": "30"
+            },
+            {
+              "price": "0.072",
+              "size": "337.02"
+            },
+            {
+              "price": "0.067",
+              "size": "8.33"
+            },
+            {
+              "price": "0.062",
+              "size": "10"
+            },
+            {
+              "price": "0.061",
+              "size": "25"
+            },
+            {
+              "price": "0.06",
+              "size": "61"
+            },
+            {
+              "price": "0.04",
+              "size": "16.17"
+            }
+          ],
+          "min_order_size": "5",
+          "tick_size": "0.001",
+          "neg_risk": false,
+          "last_trade_price": "0.040"
+        },
+        "sent_at": 1797582161.6401541,
+        "received_at": 1797582162.4329228,
+        "origin": "live",
+        "method": "POST /books",
+        "source": "https://clob.polymarket.com"
+      }
+    ]
+  },
+  {
+    "markets": [
+      {
+        "id": "7886234",
+        "question": "High Point Panthers vs. LSU Tigers: O/U 156.5",
+        "description": "In the upcoming CBB game between High Point Panthers and LSU Tigers, originally scheduled for Friday, December 18, 2026 at 8:00 PM ET (as of creation of the first market related to the event):\n\nThis market will resolve to \"Over\" if the High Point Panthers and LSU Tigers combine to score 157 or more points in this game.\n\nIf the combined total is less than 157, this market will resolve to \"Under\".\n\nThe result will be determined based on the final score including any overtime periods.\n\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, December 20, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.",
+        "resolutionSource": "https://www.ncaa.com/",
+        "endDate": "2026-12-19T01:00:00Z",
+        "startDate": "2026-12-17T19:29:31Z",
+        "createdAt": "2026-12-17T19:29:16.263929Z",
+        "conditionId": "0x01cc70d52f0f4173fec6ec997867ff665d000000000000000000000000000000",
+        "clobTokenIds": "[\"813528392813490967437619541146214891700537996596631517235994515258575159296\", \"813528392813490967437619541146214891700537996596631517235994515258575159297\"]",
+        "positionIds": [
+          "813528392813490967437619541146214891700537996596631517235994515258575159296",
+          "813528392813490967437619541146214891700537996596631517235994515258575159297"
+        ],
+        "outcomes": "[\"Over\", \"Under\"]",
+        "negRisk": false,
+        "fallbackResolutionType": "equal_split",
+        "resolutionMechanism": "oracle",
+        "version": "v2",
+        "umaResolutionStatuses": "[]",
+        "requestId": "0x01cc70d52f0f4173fec6ec997867ff665d000000000000000000000000000000",
+        "active": true,
+        "closed": false,
+        "acceptingOrders": true,
+        "tradingEligible": true,
+        "liquidityNum": 7440.4979,
+        "sportsMarketType": "totals",
+        "_fetched_at": "2026-12-18T08:05:22.746898+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+        "events": [
+          {
+            "id": "1504453",
+            "title": "High Point Panthers vs. LSU Tigers"
+          }
+        ],
+        "orderMinSize": 5,
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.05,
+          "takerOnly": true,
+          "rebateRate": 0.15
+        },
+        "gameStartTime": "2026-12-19 01:00:00+00",
+        "line": 156.5,
+        "groupItemTitle": "O/U 156.5"
+      },
+      {
+        "id": "7886241",
+        "question": "High Point Panthers vs. LSU Tigers: O/U 146.5",
+        "description": "In the upcoming CBB game between High Point Panthers and LSU Tigers, originally scheduled for Friday, December 18, 2026 at 8:00 PM ET (as of creation of the first market related to the event):\n\nThis market will resolve to \"Over\" if the High Point Panthers and LSU Tigers combine to score 147 or more points in this game.\n\nIf the combined total is less than 147, this market will resolve to \"Under\".\n\nThe result will be determined based on the final score including any overtime periods.\n\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, December 20, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.",
+        "resolutionSource": "https://www.ncaa.com/",
+        "endDate": "2026-12-19T01:00:00Z",
+        "startDate": "2026-12-17T19:29:31Z",
+        "createdAt": "2026-12-17T19:29:17.80134Z",
+        "conditionId": "0x012484506f8aec763ad2279efbdb5e5106000000000000000000000000000000",
+        "clobTokenIds": "[\"516832541975612212665611750493429505555276136724486739874267589979184037888\", \"516832541975612212665611750493429505555276136724486739874267589979184037889\"]",
+        "positionIds": [
+          "516832541975612212665611750493429505555276136724486739874267589979184037888",
+          "516832541975612212665611750493429505555276136724486739874267589979184037889"
+        ],
+        "outcomes": "[\"Over\", \"Under\"]",
+        "negRisk": false,
+        "fallbackResolutionType": "equal_split",
+        "resolutionMechanism": "oracle",
+        "version": "v2",
+        "umaResolutionStatuses": "[]",
+        "requestId": "0x012484506f8aec763ad2279efbdb5e5106000000000000000000000000000000",
+        "active": true,
+        "closed": false,
+        "acceptingOrders": true,
+        "tradingEligible": true,
+        "liquidityNum": 6460.011,
+        "sportsMarketType": "totals",
+        "_fetched_at": "2026-12-18T08:05:22.746898+00:00",
+        "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+        "events": [
+          {
+            "id": "1504453",
+            "title": "High Point Panthers vs. LSU Tigers"
+          }
+        ],
+        "orderMinSize": 5,
+        "feesEnabled": true,
+        "feeSchedule": {
+          "exponent": 1,
+          "rate": 0.05,
+          "takerOnly": true,
+          "rebateRate": 0.15
+        },
+        "gameStartTime": "2026-12-19 01:00:00+00",
+        "line": 146.5,
+        "groupItemTitle": "O/U 146.5"
+      }
+    ],
+    "books": [
+      {
+        "raw": {
+          "market": "0x01cc70d52f0f4173fec6ec997867ff665d000000000000000000000000000000",
+          "asset_id": "813528392813490967437619541146214891700537996596631517235994515258575159297",
+          "timestamp": "1797581108000",
+          "hash": "3b1179052fd10ebd500214c14b2114c1fb5c5f3e",
+          "asks": [
+            {
+              "price": "0.99",
+              "size": "5497"
+            },
+            {
+              "price": "0.95",
+              "size": "2000"
+            },
+            {
+              "price": "0.94",
+              "size": "2500"
+            },
+            {
+              "price": "0.86",
+              "size": "2000"
+            },
+            {
+              "price": "0.81",
+              "size": "314.61"
+            },
+            {
+              "price": "0.8",
+              "size": "86.06"
+            },
+            {
+              "price": "0.79",
+              "size": "1000"
+            },
+            {
+              "price": "0.76",
+              "size": "498.88"
+            },
+            {
+              "price": "0.75",
+              "size": "92.62"
+            },
+            {
+              "price": "0.73",
+              "size": "750"
+            },
+            {
+              "price": "0.7",
+              "size": "750"
+            },
+            {
+              "price": "0.68",
+              "size": "750"
+            },
+            {
+              "price": "0.66",
+              "size": "500"
+            },
+            {
+              "price": "0.65",
+              "size": "975"
+            },
+            {
+              "price": "0.63",
+              "size": "183"
+            },
+            {
+              "price": "0.62",
+              "size": "842"
+            },
+            {
+              "price": "0.61",
+              "size": "58"
+            },
+            {
+              "price": "0.6",
+              "size": "221.3"
+            },
+            {
+              "price": "0.58",
+              "size": "101"
+            }
+          ],
+          "min_order_size": "5",
+          "tick_size": "0.01",
+          "neg_risk": false,
+          "last_trade_price": "",
+          "version": "v2"
+        },
+        "sent_at": 1797581129.2336159,
+        "received_at": 1797581130.047771,
+        "origin": "live",
+        "method": "POST /books",
+        "source": "https://clob.polymarket.com"
+      },
+      {
+        "raw": {
+          "market": "0x012484506f8aec763ad2279efbdb5e5106000000000000000000000000000000",
+          "asset_id": "516832541975612212665611750493429505555276136724486739874267589979184037888",
+          "timestamp": "1797581108000",
+          "hash": "0b8a699e6e118f980938497ac4aad4f00f137502",
+          "asks": [
+            {
+              "price": "0.99",
+              "size": "5477"
+            },
+            {
+              "price": "0.96",
+              "size": "1000"
+            },
+            {
+              "price": "0.93",
+              "size": "1000"
+            },
+            {
+              "price": "0.9",
+              "size": "1200"
+            },
+            {
+              "price": "0.89",
+              "size": "1373"
+            },
+            {
+              "price": "0.88",
+              "size": "498.14"
+            },
+            {
+              "price": "0.87",
+              "size": "132.41"
+            },
+            {
+              "price": "0.86",
+              "size": "512.37"
+            },
+            {
+              "price": "0.85",
+              "size": "750"
+            },
+            {
+              "price": "0.84",
+              "size": "129.1"
+            },
+            {
+              "price": "0.83",
+              "size": "150"
+            },
+            {
+              "price": "0.82",
+              "size": "500"
+            },
+            {
+              "price": "0.8",
+              "size": "600"
+            },
+            {
+              "price": "0.79",
+              "size": "500"
+            },
+            {
+              "price": "0.78",
+              "size": "842"
+            },
+            {
+              "price": "0.77",
+              "size": "1589"
+            },
+            {
+              "price": "0.76",
+              "size": "391"
+            },
+            {
+              "price": "0.75",
+              "size": "550.79"
+            },
+            {
+              "price": "0.74",
+              "size": "150"
+            },
+            {
+              "price": "0.72",
+              "size": "131"
+            }
+          ],
+          "min_order_size": "5",
+          "tick_size": "0.01",
+          "neg_risk": false,
+          "last_trade_price": "",
+          "version": "v2"
+        },
+        "sent_at": 1797581129.2336159,
+        "received_at": 1797581130.047771,
+        "origin": "live",
+        "method": "POST /books",
+        "source": "https://clob.polymarket.com"
+      }
+    ]
+  }
+]
+}

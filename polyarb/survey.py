@@ -101,6 +101,16 @@ def report(store, date=None):
             WHERE kind='codex_attempt' AND json_extract(body,'$.at')>=?
             AND json_extract(body,'$.at')<? ORDER BY updated''',(utc(midnight),utc(midnight+86400)))]
         skips={row[0] for row in db.execute("SELECT key FROM objects WHERE kind='bridge_skip'")}
+        shown=set()
+        old=set()
+        for row in db.execute("""SELECT json_extract(c.body,'$.at'),json_extract(t.body,'$.events'),
+            json_extract(t.body,'$.groups[' || json_extract(c.body,'$.group') || ']')
+            FROM objects c JOIN objects t ON t.kind='comparison' AND t.key=json_extract(c.body,'$.trial')
+            WHERE c.kind='codex_attempt' AND json_extract(c.body,'$.kind')='breadth_screen'
+            AND json_extract(c.body,'$.state')='nominated' AND json_extract(c.body,'$.at')<?""",
+            (utc(midnight+86400),)):
+            event_ids=json.loads(row[1])
+            (shown if row[0]>=utc(midnight) else old).update(event_ids[i] for i in json.loads(row[2]))
         archived_titles={key:json.loads(body) for key,body in db.execute(
             "SELECT key,body FROM objects WHERE kind='event_titles'")}
         # Older sector ledgers predate title snapshots. Reuse the original
@@ -165,9 +175,16 @@ def report(store, date=None):
                   new_events=list(new_events.values()),recovery_rounds=retry_rounds,
                   recovery_attempts=scanned,initial_priced=initial,recovered_unique=len(recovered),
                   recovered_by_reason=dict(recoveries),recovered_requests=sum(recoveries.values()))
-    if observations or any(c.get('kind','').startswith('bridge_') for c in calls):
+    if observations or any(c.get('kind','').startswith('bridge_') and not c.get('trial') for c in calls):
         from .bridges import report as bridge_report
         more['cross_domain']=bridge_report(calls,skips,observations)
+    ids=sorted({v['trial'] for v in calls if v.get('trial')})
+    if ids:
+        picks=[p for v in calls if v.get('trial') for p in v.get('picks',[])]
+        more['disjoint']=dict(trials=ids,events=len(shown),first_in_experiments=len(shown-old),
+            nominated=len(picks),outside_baseline=sum(not p['in_baseline'] for p in picks),
+            reviewed_outside_baseline=dict(Counter(v['verdict'] for v in calls if v.get('trial')
+                                                   and v.get('verdict') and not v.get('in_baseline'))))
     return dict(**more,date=date,timezone='Asia/Taipei',rounds=len(rounds),attempts=attempts,
                 blocked_requests=dict(blocks),
                 start=rounds[0]['survey']['started'] if rounds else None,

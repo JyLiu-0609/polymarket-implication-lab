@@ -186,25 +186,38 @@ function checks() {
     .sort((a,b)=>Boolean(b.curve)-Boolean(a.curve)||n(b.curve?.best?.net_floor)-n(a.curve?.best?.net_floor)||n(b.first_quote)-n(a.first_quote));
 }
 const names={stocks:'股票与 ETF',consumer:'生活物价',government:'政府运作',science:'科学与数学',energy:'能源价格',sports:'体育总分',politics:'民调',geopolitics:'国际关系',earnings:'企业财报',equities:'股票指数',rates:'利率与通胀',crypto:'加密资产',entertainment:'影视与游戏',other:'其他'};
-const domainName={business:'企业经营',conflict:'军事行动',credit:'债务信用',culture:'文娱',diplomacy:'外交',economy:'经济政策',elections:'选举',energy:'能源',health:'公共卫生',institutions:'政府与人事',law:'司法',legislation:'立法与弹劾',science:'科学',technology:'科技',trade:'贸易',transport:'交通与航运',weather:'天气'};
-function showBridges(d) {
-  const b=d.cross_domain;
+const domainName={unclassified:'其他',business:'企业经营',conflict:'军事行动',credit:'债务信用',culture:'文娱',diplomacy:'外交',economy:'经济政策',elections:'选举',energy:'能源',health:'公共卫生',institutions:'政府与人事',law:'司法',legislation:'立法与弹劾',science:'科学',technology:'科技',trade:'贸易',transport:'交通与航运',weather:'天气'};
+function showBridges(d,wide=false) {
+  const b=wide?d.comparison:d.cross_domain;
   const status={changed:'规则或状态有变',pending:'等待复核',started:'正在审核',failed:'审核失败',proven:'程序已核实',rejected:'发现反例',needs_review:'证据不足',supported:'模型支持，待验证'};
-  const counts=[['不同事件',b.events],['跨领域提名',b.nominated],['通过程序验证',b.proven]];
+  const counts=wide?[[ '已读事件',b.screened_events],['额外线索',b.missed],['正收益报价',b.missed_positive]]:[['不同事件',b.events],['跨领域提名',b.nominated],['通过程序验证',b.proven]];
   const readable=(p,text=p.bridge)=>esc(text.replace(/第([0-9]+)项/g,(text,i)=>+i===p.index_a?'合约 A':+i===p.index_b?'合约 B':text));
   const rows=b.entries.map((p,i)=>`
     <details class="hypothesis">
-      <summary><small>${esc(domainName[p.domain_a]||p.domain_a)} → ${esc(domainName[p.domain_b]||p.domain_b)} · ${esc(status[p.verdict||p.state]||'待核实')}</small>
-        <b>${p.verdict==='rejected'?'可能的反例 · '+readable(p,p.challenge):readable(p)}</b></summary>
+      <summary><small>${wide?(p.in_baseline?'两种方法都选中':'旧筛选未选中'):esc(domainName[p.domain_a]||p.domain_a)+' → '+esc(domainName[p.domain_b]||p.domain_b)} · ${esc(status[p.verdict||p.state]||'待核实')}</small>
+        <b>${p.translation?esc(p.translation.title):wide?'初筛假设 · '+readable(p):p.verdict==='rejected'?'可能的反例 · '+readable(p,p.challenge):readable(p)}</b>
+        ${p.translation?`<span class="translation">${esc(p.translation.note)}</span>`:''}</summary>
+      ${p.translation?`<small>初筛假设</small><p>${readable(p)}</p>`:''}
       <p>A　${esc(p.question_a)}<br>B　${esc(p.question_b)}</p>
-      ${p.verdict==='rejected'?`<small>待检验的原假设</small><p>${readable(p)}</p>`:`<small>初筛时尝试的反例</small><p>${readable(p,p.challenge)}</p>`}
+      ${!wide&&p.verdict==='rejected'?`<small>待检验的原假设</small><p>${readable(p)}</p>`:`<small>初筛时尝试的反例</small><p>${readable(p,p.challenge)}</p>`}
       <p>若 A 成立而 B 不成立，每组支付为 $0。</p>
-      <small>${p.shared.length?'标题共同词　'+esc(p.shared.join(' · ')):'标题没有共同关键词'}</small>
+      <small>${p.shared?.length?'标题共同词　'+esc(p.shared.join(' · ')):'标题没有共同关键词'}</small>
       ${p.snapshot?`<button class="link proof" data-bridge="${i}">查看独立审核与原始规则 ${right}</button><div class="evidence"></div>`:''}
     </details>`).join('');
-  sheet(`<h2>跨领域线索</h2>
+  const metrics=`<div class="reportnums">${counts.map(([label,value])=>`<div><small>${label}</small><strong>${number(value)}</strong></div>`).join('')}</div>`;
+  const comparison=wide?`
+    <p>${esc(stamp(b.created))} · 最近实验 · ${b.screens_completed} / ${b.group_sizes.length} 批</p>
+    ${metrics}
+    <p>只看标题没有共同关键词的组合，原筛选找到 ${number(b.baseline_disjoint)} 对。Codex 提名 ${number(b.nominated)} 对，其中 ${number(b.missed)} 对是新增线索。</p>
+    <p class="bridge-note">额外线索中，${number(b.missed_verdicts.rejected||0)} 对有反例，${number(b.missed_verdicts.needs_review||0)} 对证据不足。${b.missed_proven?number(b.missed_proven)+' 对通过验证，'+number(b.missed_priced)+' 对可定价。':'尚无一对通过验证进入取价。'}</p>
+    ${b.pending||b.errors?`<p>仍待复核 ${number(b.pending)} 对，调用出错 ${number(b.errors)} 次。</p>`:''}
+    <details id="comparisonScope"><summary>怎样比较这两种方法</summary>
+    <p>选取 ${number(b.events)} 个不同事件，每个事件只留一道题。忽略日期和常用词，保留数值、缩写等信息。旧方法在整份清单找出 ${number(b.baseline_pairs)} 对候选。</p>
+    <p>共有 ${number(b.disjoint_pairs)} 对标题无共同关键词，其中 ${number(b.screened_disjoint)} 对出现在同一批输入里。模型可以自由组对，无法确认它逐对比较过。提名后另开一次审核，只读完整规则。</p>
+    <p>原始提名 ${b.raw} 对，过滤 ${b.raw-b.nominated} 对。即使标题用词不同，事件也可能受同一因素影响。下方逐条标记旧方法是否选中。</p></details>
+    ${rows||'<p>目前还没有符合要求的提名。</p>'}`:`
     <p>${esc(d.date)} · 台北时间　Codex 在 ${number(Object.keys(b.topics).length)} 类合约中寻找必然关系。</p>
-    <div class="reportnums">${counts.map(([label,value])=>`<div><small>${label}</small><strong>${number(value)}</strong></div>`).join('')}</div>
+    ${metrics}
     <p>完整审核 ${number(b.reviews)} 对，${number(b.verdicts.rejected||0)} 对被否决，${number(b.verdicts.needs_review||0)} 对证据不足。${b.nominated?(b.disjoint?'其中有 '+number(b.disjoint)+' 对提名的标题没有共同关键词。':'当日提名的标题仍有共同关键词。'):''}</p>
     <p class="bridge-note">程序验证通过后才会取价。当日有 ${number(b.priced)} 对可定价，${number(b.positive)} 对达到收益要求。</p>
     ${rows||'<p>暂时没有可展示的线索。</p>'}
@@ -212,6 +225,8 @@ function showBridges(d) {
     <details><summary>查看搜索范围与计数方式</summary><p>${Object.entries(b.topics).map(([k,v])=>esc(domainName[k]||k)+' '+number(v)).join(' · ')}</p>
     <p>共 ${number(b.searches)} 批，${number(b.new_events)} 个事件首次进入跨领域搜索。主题按合约结算内容粗分，标题去掉数字、日期和常用词再比较。同一件事可能涉及多个领域，事件 ID 不代表独立收益来源。</p>
     <p>提出 ${number(b.queries)} 条后续搜索，按上次搜索带回 ${number(b.followup_cards)} 张合约卡片。跨日审核按各自发生日记录。验证数量只计当日扫描中按相同方向和规则版本重新验证的线索。</p></details>
+`;
+  sheet(`<h2>跨领域线索</h2>${comparison}
     <button class="link" id="backDay">返回每日发现</button>`);
   $('#backDay').onclick=()=>showDay(d);
   document.querySelectorAll('[data-bridge]').forEach(btn=>btn.onclick=async()=>{
@@ -234,6 +249,15 @@ function showBridges(d) {
   });
 }
 
+function timingNote(t){
+  if(!t?.probe)return '';
+  const r=t.totals,x=t.probe.asynchronous_books;
+  return `<details id="timingNote"><summary>如果多允许几秒时间差呢？</summary>
+    <p>单独实验 · ${esc(stamp(t.probe.ended))}。回放 ${number(r.pairs)} 次取价，保持盘口年龄、网络延迟和本地收取时间差限制。</p>
+    <div class="reportnums">${[['原标准',r.strict],['相差 5 秒内',r.s5],['相差 10 秒内',r.s10]].map(([title,v])=>`<div><small>${title}</small><strong>${v.priced}</strong><small>达标 ${v.positive} 次</small></div>`).join('')}</div>
+    <p>大数字是能计算成本的次数。原标准下，测试相同仓位、取消预留后有 ${r.without_reserve} 次达到收益门槛。</p>
+    <p>另对 ${t.probe.first.pairs} 对组合连续读取两次。第一次有 ${x.first_blocked} 对不同步，其中 ${x.same_depth} 对再读时卖盘没变，${x.same_depth_and_timestamps} 对连两边时间戳也没变。可能是盘口平静，也可能读到了旧数据。只有 ${x.strict_recovery} 对在第二次按原标准算出了成本。实验不会发单。</p></details>`;
+}
 function showDay(d){
   const sectors=Object.entries(d.new_group_topics||{}).sort((a,b)=>b[1]-a[1]);
   const top=Math.max(1,...sectors.map(([,count])=>count));
@@ -256,7 +280,9 @@ function showDay(d){
     <p>共取价 ${number(d.attempts)} 次，涉及 ${number(d.unique)} 对不同组合，其中 ${number(d.priced)} 对能定价，${number(d.positive)} 对出现过正收益报价。按保守假设，两边模拟成交后仍通过收益要求的有 ${number(d.paired)} 对。</p>
     ${d.blocked_requests && d.attempts?`<p>按取价次数统计，报价过旧 ${number(d.blocked_requests.stale_book||0)} 次，两边时间不同步 ${number(d.blocked_requests.asynchronous_books||0)} 次。这些记录无法判断收益。</p>`:''}
     <p>另有 ${number(Math.round(d.covered_seconds))} 秒有效盘口跟踪。同一对反复更新不增加新组合数。模拟结果不代表已实现利润。</p>`:'<p>这一天尚无已完成的扫描记录。</p>'}
+    ${timingNote(d.timing)}
     <h3>Codex 规则审核</h3>
+    ${d.disjoint?`<p>无共同关键词实验中，模型今天看了 ${number(d.disjoint.events)} 个事件，其中 ${number(d.disjoint.first_in_experiments)} 个首次进入这项实验。提名 ${d.disjoint.nominated} 对，旧筛选没有选中的有 ${d.disjoint.outside_baseline} 对。</p>`:''}
     <p>已用 ${number(d.codex_slots??d.codex_calls)} 个名额，提名 ${number(d.codex_nominated)} 对，完整审核有结论 ${number(d.codex_reviews)} 对，支持 ${number(d.codex_verdicts.supported||0)} 对，失败 ${number(d.codex_errors)} 次。模型建议还需程序独立验证。${d.codex_daily_cap?'后台每日最多 '+number(d.codex_daily_cap)+' 次。':'后台自动审核未启用。'}</p>
     ${d.last_index?.possible_directions!=null?`<details><summary>为什么没有把所有组合都拿去报价？</summary><p>最近一轮开始时，扩展规则库按门槛能列出 ${number(d.last_index.possible_directions)} 个方向，还有 ${number(d.last_index.unrequested_at_start)} 对未取价。它们需要刷新规则和盘口，过期、不同步或深度不足都会被拦下。不同门槛可能属于同一场比赛。</p></details>`:''}`);
   if($('#dayBridges'))$('#dayBridges').onclick=()=>showBridges(d);
@@ -314,10 +340,10 @@ function home() {
   if($('#tryExample')) $('#tryExample').onclick=()=>openCase(results[0]);
   $('#workspace').innerHTML=`<div class="sectionhead"><div><h2>组合检查</h2><small>${demo?'固定演示':esc(stamp(r?.finished_at))+(first==null?' · 最近一轮':' · 首次 '+first+' 对 · 复查 '+repeat+' 对')}</small></div>
     <div class="filters" id="pick"></div></div><div id="picks"></div>`;
-  if(today && state.daily.cross_domain){
-    const b=state.daily.cross_domain;
-    $('#workspace').insertAdjacentHTML('afterbegin',`<button id="bridgeReport"><b>Codex 跨领域搜索</b><span>${number(b.events)} 个事件 · ${number(b.nominated)} 条线索 ${right}</span></button>`);
-    $('#bridgeReport').onclick=()=>showBridges(state.daily);
+  if(today && (state.daily.comparison||state.daily.cross_domain)){
+    const wide=!!state.daily.comparison,b=state.daily.comparison||state.daily.cross_domain;
+    $('#workspace').insertAdjacentHTML('afterbegin',`<button id="bridgeReport"><b>${wide?'Codex 发现了什么':'Codex 跨领域搜索'}</b><span>${number(wide?b.screened_events:b.events)} 个事件 · ${number(wide?b.missed:b.nominated)} 条${wide?'额外':''}线索 ${right}</span></button>`);
+    $('#bridgeReport').onclick=()=>showBridges(state.daily,wide);
   }
   if(worker.advisor_error&&!demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">Codex 审核暂停。'+esc(worker.advisor_error)+'</p>');
   if(worker.stream?.state && !['completed','no_eligible_pairs','paused','stopped'].includes(worker.stream.state) && !demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">上一轮盘口跟踪受阻，以下仅展示快照。'+esc(worker.stream.state)+'</p>');
@@ -367,11 +393,12 @@ function renderList(){
   document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{listFilter=b.dataset.pick;listLimit=6;renderList()});
   const html=rows.slice(0,listLimit).map((c,i)=>{
     const [type,symbol,title,legs]=describe(c), q=c.curve?.best, why=c.quote_error||'',
-      reason=q?n(q.net_floor)>0?'正收益快照':'成本过高':why==='stale_book'?'报价过旧':why==='asynchronous_books'?'报价不同步':reasonText(why)[0];
+      pass=c.status==='positive_conditional_quote',
+      reason=q?pass?'正收益快照':n(q.spend)>n(q.conditional_payout_floor)?'含费成本过高':'预留后未达标':why==='stale_book'?'报价过旧':why==='asynchronous_books'?'报价不同步':reasonText(why)[0];
     return `<button class="pick" data-case="${i}"><span class="coin ${type}">${symbol}</span>
       <span class="pair"><b>${esc(title)}</b><small>${esc(legs)}</small></span>
       <span class="source">${c.first_quote==null?'':c.stream_tick?'同步补价':c.first_group?'新事件':c.first_quote?'首次取价':'再次跟踪'}</span>
-      <span class="outcome ${q?n(q.net_floor)>0?'positive':'negative':''}">${q?money(q.net_floor):''}<small>${esc(reason)}</small></span>${right}</button>`;
+      <span class="outcome ${q?pass?'positive':'negative':''}">${q?money(q.net_floor):''}<small>${esc(reason)}</small></span>${right}</button>`;
   }).join('');
   $('#picks').innerHTML=(html?'<div class="picks">'+html+'</div>':emptyPanel(all.length?'这个分类暂无组合':'等待跨市场报价',all.length?'试试其他分类。':'有结果后会在这里列出每一对的成本与原因。'))+
     (rows.length>listLimit?'<button class="more">显示更多 · 还有 '+(rows.length-listLimit)+' 对</button>':'');
@@ -391,8 +418,13 @@ async function openCase(c){
     if(run!==state?.run?.id||context!==mode)return;
     detail=evidence;
     const q=c.curve?.best, why=reasonText(c.quote_error);
+    const cfg=state.run.config,t=evidence.timing;
+    const help=q?`<details id="costHelp"><summary>怎么算才达标</summary>
+      <p>两边都买齐，按规则正常结算。含费成本最多 ${money(n(q.conditional_payout_floor)-n(q.buffer)-n(cfg.min_net_profit))}，整笔才能在预留后至少剩 ${money(cfg.min_net_profit)}。预留前，最低支付减去含费成本为 ${money(n(q.conditional_payout_floor)-n(q.spend))}。</p>
+      <p>风险预留为每笔 ${money(cfg.fixed_cost)} 加每组 ${money(cfg.buffer_per_pair)}。用来给临时变价等误差留余量，尚未按实盘损失校准。模拟账户保留这笔资金，实际手续费已另计。只成交一边的损失可能更大。</p></details>`:
+      t?`<p>交易所时间差 ${n(t.exchange)} 秒，本地接收差 ${n(t.arrival)} 秒，最长请求耗时 ${n(t.request).toFixed(3)} 秒。重新收到同一份数据仍可能过期。后续只有收到合格的新盘口才重新估价。</p>`:'';
     const text=q?`买入 ${esc(q.quantity)} 组，含费成本 ${money(q.spend)}，最低支付 ${money(q.conditional_payout_floor)}。预留 ${money(q.buffer)} 后，净下界为 ${money(q.net_floor)}。${n(q.quantity)>n(state.run.config.max_unhedged_shares)?'该规模超过单腿敞口上限。':''}`:esc(why[1]);
-    sheet('<small>'+(mode==='demo'?'合成演示':(c.stream_tick?'同步补价 · ':'报价快照 · ')+esc(stamp(c.stream_checked_at||state.run.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p><div id="detail"></div>');
+    sheet('<small>'+(mode==='demo'?'合成演示':(c.stream_tick?'同步补价 · ':'报价快照 · ')+esc(stamp(c.stream_checked_at||state.run.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p>'+help+'<div id="detail"></div>');
     renderDetail();
   }catch(e){toast('请刷新后查看这条记录。')}
 }
@@ -525,7 +557,7 @@ function renderCandidates() {
         .slice(0, 150)
         .map(
           (c) =>
-            `<tr class="clickable ${selected === c.id ? "selected" : ""}" data-id="${esc(c.id)}" tabindex="0"><td class="question">${esc(c.question_a)}<span class="subquestion">${c.a === c.b ? "YES + NO · 同一二元条件" : "⇒ " + esc(c.question_b)}</span></td><td>${pill(c.status)}</td><td class="mono">${esc(c.curve?.best?.quantity ?? "—")}</td><td class="mono">${money(c.curve?.best?.capital)}</td><td class="mono ${n(c.curve?.best?.net_floor) > 0 ? "positive" : "negative"}">${money(c.curve?.best?.net_floor)}</td></tr>`,
+            `<tr class="clickable ${selected === c.id ? "selected" : ""}" data-id="${esc(c.id)}" tabindex="0"><td class="question">${esc(c.question_a)}<span class="subquestion">${c.a === c.b ? "YES + NO · 同一二元条件" : "⇒ " + esc(c.question_b)}</span></td><td>${pill(c.status)}</td><td class="mono">${esc(c.curve?.best?.quantity ?? "—")}</td><td class="mono">${money(c.curve?.best?.capital)}</td><td class="mono ${c.status==="positive_conditional_quote" ? "positive" : "negative"}">${money(c.curve?.best?.net_floor)}</td></tr>`,
         )
         .join("") ||
       '<tr><td colspan="5" class="empty">没有符合条件的候选</td></tr>'
@@ -585,7 +617,7 @@ function renderDetail() {
     )
     .join(
       "",
-    )}</div><div class="detailcell"><h4>规模、成本与支付</h4>${q ? `<p><strong class="${n(q.net_floor) > 0 ? "positive" : "negative"}">${money(q.net_floor)}</strong> 条件净收益 · 每腿 ${esc(q.quantity)} 份<br>实际买入与费用 ${money(q.spend)} + 缓冲 ${money(q.buffer)}<br>两腿费率 ${esc(q.fee_a.rate)} / ${esc(q.fee_b.rate)} · 共同卖盘 ${esc(q.common_depth)} 份</p><div class="label">DEPTH CURVE / 横轴份数 · 纵轴净收益美元</div>${chart(c.curve.rows)}<div class="calculator"><input id="quantity" type="number" min="0.01" step="0.01" value="20" aria-label="计算份数"><button id="calculate">计算此仓位</button></div><div class="calcresult" id="calcresult">固定采样时点重算；不代表当前可成交。</div><details><summary>逐档买入、费用、时间与支付矩阵</summary><pre class="rule">${esc(JSON.stringify(q, null, 2))}</pre></details><details><summary>原始订单簿与来源</summary><pre class="rule">${esc(JSON.stringify(detail.books, null, 2))}</pre></details>` : `<div class="empty">报价未通过<br><span class="mono">${esc(c.quote_error || r.reason)}</span><br>数据不可用不能解释为没有机会。</div>`}</div></div></div>`;
+    )}</div><div class="detailcell"><h4>规模、成本与支付</h4>${q ? `<p><strong class="${c.status==="positive_conditional_quote" ? "positive" : "negative"}">${money(q.net_floor)}</strong> 条件净收益 · 每腿 ${esc(q.quantity)} 份<br>实际买入与费用 ${money(q.spend)} + 缓冲 ${money(q.buffer)}<br>两腿费率 ${esc(q.fee_a.rate)} / ${esc(q.fee_b.rate)} · 共同卖盘 ${esc(q.common_depth)} 份</p><div class="label">DEPTH CURVE / 横轴份数 · 纵轴净收益美元</div>${chart(c.curve.rows)}<div class="calculator"><input id="quantity" type="number" min="0.01" step="0.01" value="20" aria-label="计算份数"><button id="calculate">计算此仓位</button></div><div class="calcresult" id="calcresult">固定采样时点重算；不代表当前可成交。</div><details><summary>逐档买入、费用、时间与支付矩阵</summary><pre class="rule">${esc(JSON.stringify(q, null, 2))}</pre></details><details><summary>原始订单簿与来源</summary><pre class="rule">${esc(JSON.stringify(detail.books, null, 2))}</pre></details>` : `<div class="empty">报价未通过<br><span class="mono">${esc(c.quote_error || r.reason)}</span><br>数据不可用不能解释为没有机会。</div>`}</div></div></div>`;
   if (q)
     $("#calculate").onclick = async () => {
       try {
@@ -708,11 +740,11 @@ function reasonText(reason) {
   if (s.includes("stale_market_metadata"))
     return ["合约信息待刷新", "规则、费用或交易约束超过允许的更新时间。"];
   if (s.includes("stale_book"))
-    return ["盘口太旧", "盘口最后更新时间超过 30 秒，暂不能作为可成交证据。"];
+    return ["盘口太旧", `有盘口时间超过 ${n(state?.run?.config?.max_book_age_seconds??30)} 秒，暂时无法确认深度。`];
   if (s.includes("asynchronous_books"))
     return [
       "两腿不同步",
-      "两个盘口的更新时间相差超过 2 秒，无法当作同时可成交。",
+      `两个盘口标记的时间或本地接收时间相差超过 ${n(state?.run?.config?.max_book_skew_seconds??2)} 秒。价差可能还在，需要重新确认。`,
     ];
   if (s.includes("below_minimum_cash") && s.includes("over_budget"))
     return [

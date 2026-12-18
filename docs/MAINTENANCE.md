@@ -136,6 +136,12 @@ Use `discovery shortlist` without starting another scanner. For an opted-in loca
 
 ## 2026-12-18 · Cross-domain review
 
-Read [the search design and frozen cases](BRIDGES_zh.md). Use `discovery bridges` for the current day, `--date YYYY-MM-DD` for yesterday, `--key BRIDGE_KEY` for exact frozen rules and `--preview` for a local dry run. Do not launch a competing scanner. The opted-in local worker now uses unpaired rule cards by default. The legacy paired-title shortlist remains available with cross_discovery disabled. Keep the same atomic daily cap, six searches, two hours between cross-domain searches, pause and emergency stop.
+Read [the search design and frozen cases](BRIDGES_zh.md). Use `discovery bridges` for the current day, `--date YYYY-MM-DD` for yesterday, `--key BRIDGE_KEY` for exact frozen rules and `--preview` for a local dry run. Do not launch a competing scanner. Set comparison_events to zero to reproduce this legacy unpaired-card mode. The legacy paired-title shortlist remains available with cross_discovery disabled. Keep the same atomic daily cap, six searches, two hours between cross-domain searches, pause and emergency stop.
 
 Report distinct events, disjoint title nominations, follow-up search terms and results, blind audits, independently verified directions, priceable books, positive quotes and paired fills separately. Inspect the mechanisms, including false positives from shared sources. Look for new events when the pool dries up. Two reload failures occurred during the local upgrade when a previously loaded caller encountered a changed archive signature. A full restart restored collection. Complete Python changes before reloading the worker and check a completed round after startup.
+
+## 2026-12-18 · Disjoint-title comparison and timing
+
+Read [the comparison and timing report](DISJOINT_zh.md). Check `discovery daily` and the previous Taipei day for disjoint.trials. Use `discovery compare --id TRIAL_ID` without --max-calls to read a trial. Separate first-seen experiment events, co-presented pairs, nominations absent from the frozen control, blind verdicts, exact-version proofs, pricing and paired fills. A wider cohort can span several cycles. Respect a paused service. Avoid manual model calls during scheduled maintenance.
+
+Use `discovery timing --rounds 8` on retained evidence. Report receipt-time reclassification, stale or missing data and the original pass rate alongside sensitivity. Compare repeated depth to exchange clock advancement. Never promote a relaxed observation or heartbeat to paper evidence. Keep new browsing cohorts and older quote samples separate.

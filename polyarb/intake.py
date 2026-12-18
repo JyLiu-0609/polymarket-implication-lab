@@ -170,6 +170,9 @@ def run_one(store,cfg):
     # Work through the newest slate first. An empty or obsolete slate never
     # silently authorizes a substitute. Reserve the next search for later.
     now=time.time()
+    if cfg.get('cross_discovery') and cfg.get('comparison_events'):
+        from .breadth import automatic
+        return automatic(store,cfg,cap,used,now)
     if cfg.get('cross_discovery'):
         from .bridges import run
         return run(store,cfg,used,cap,now)
