@@ -25,6 +25,8 @@ Every round fetches up to 500 catalog rows plus targeted refreshes, prioritizes 
 
 **First three live rounds on December 18, 2026** · 244.655 seconds elapsed, 1,232 new market IDs, **178 first pair requests and 2 revisits**. They spanned 14 event groups, including 7 previously unseen groups. Only 18 snapshots were priceable. All 18 failed to cover costs and reserves. No paper trades. Confirmed stream coverage was 163.915 seconds. [Reproducible request ledger](data/orbit_trial.json) · [Method, storage and limits](docs/DISCOVERY_zh.md) · [Mobile view](docs/screenshots/orbit-mobile.png).
 
+**What happened after the backlog ran down?** Across the [first ten rounds](data/orbit_ten_rounds.json), including the three above, first-time pair requests fell from 60 to zero. The last round still added 458 market IDs. In 776.801 elapsed seconds we recorded 4,332 new IDs, 299 first pair requests, 79 revisits and only 13 new event groups. None of the 42 priceable snapshots had positive net value. Expanding the range of provable rules remains the main discovery challenge.
+
 ## Offline demo and CLI
 
 

@@ -182,3 +182,15 @@ class ScoutTests(unittest.TestCase):
         result=last_day(Store(self.store.directory))
         self.assertEqual((result['first_groups'],result['first'],result['covered_seconds']),(1,2,14.657))
         self.assertEqual(last_day(self.store,time.time()+86401)['first_groups'],0)
+
+    def test_trial_does_not_extrapolate_first_three_rounds(self):
+        first=json.loads((ROOT/'data/orbit_trial.json').read_text())['rounds']
+        runs=json.loads((ROOT/'data/orbit_ten_rounds.json').read_text())['rounds']
+        self.assertEqual([r['id'] for r in first], [r['id'] for r in runs[:3]])
+        self.assertEqual([r['first'] for r in runs],[60,60,58,42,28,28,12,8,3,0])
+        groups=[g for r in runs for g in r['new_event_groups']]
+        self.assertEqual(len(groups),len(set(groups)))
+        self.assertEqual(len(groups),13)
+        for key,total in dict(first=299,repeat=79,new=4332,valid=42,positive=0,
+                              trades=0,stream_positive=0,stream_seconds=479.702).items():
+            self.assertAlmostEqual(sum(r[key] for r in runs),total)
