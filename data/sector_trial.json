@@ -1,0 +1,622 @@
+{
+"label": "Real local paper worker, first completed rounds with sector ledger. Preexisting keys restricted to pairs and groups revisited here. Only summary fields retained. Start and end are first scan and last snapshot. Elapsed also includes final follow-up. Round one has an extended gap. No uptime credited for that gap.",
+"elapsed_seconds": 2029.908,
+"row_fields": [
+  "low_id",
+  "high_id",
+  "topic",
+  "event_group",
+  "first_request_ever",
+  "priced",
+  "positive_snapshot",
+  "conservative_balanced_fill_over_minimum"
+],
+"summary": {
+  "date": "2026-12-18",
+  "timezone": "Asia/Taipei",
+  "rounds": 12,
+  "attempts": 1476,
+  "blocked_requests": {
+    "stale_book": 1130,
+    "asynchronous_books": 180,
+    "no_feasible_size:below_minimum_cash,over_budget": 9,
+    "orderbook_unavailable": 6,
+    "request_latency_exceeded": 12,
+    "empty_ask_book": 8,
+    "no_feasible_size:below_minimum_cash": 8
+  },
+  "start": "2026-12-18T06:08:05.461415+00:00",
+  "end": "2026-12-18T06:40:54.432343+00:00",
+  "covered_seconds": 566.777,
+  "new_markets": 9663,
+  "unique": 1468,
+  "first": 1344,
+  "held_compute": 4,
+  "repeats": 132,
+  "groups": 74,
+  "new_groups": 52,
+  "priced": 123,
+  "positive": 0,
+  "paired": 0,
+  "first_priced": 110,
+  "first_positive": 0,
+  "noncrypto_first": 1344,
+  "by_topic": {
+    "politics": {
+      "unique": 6,
+      "first": 6
+    },
+    "earnings": {
+      "unique": 10,
+      "first": 10,
+      "priced": 2
+    },
+    "sports": {
+      "unique": 1271,
+      "first": 1271,
+      "priced": 106
+    },
+    "rates": {
+      "unique": 46,
+      "first": 38,
+      "priced": 2
+    },
+    "crypto": {
+      "unique": 109,
+      "priced": 12
+    },
+    "equities": {
+      "unique": 9,
+      "first": 9
+    },
+    "entertainment": {
+      "unique": 17,
+      "first": 10,
+      "priced": 1
+    }
+  },
+  "last_index": {
+    "indexed_predicate_groups": 59,
+    "possible_directions": 1855,
+    "unrequested_at_start": 624,
+    "refresh_ids": 227
+  },
+  "scope": "Completed survey-enabled background rounds by snapshot date. No uptime extrapolation. Stream-only signals excluded."
+},
+"prior_pairs": [
+  [
+    "2241741",
+    "680951"
+  ],
+  [
+    "2241741",
+    "680952"
+  ],
+  [
+    "2241741",
+    "680954"
+  ],
+  [
+    "4178729",
+    "4178730"
+  ],
+  [
+    "4178732",
+    "4178734"
+  ],
+  [
+    "5144353",
+    "6264969"
+  ],
+  [
+    "680951",
+    "680952"
+  ],
+  [
+    "680951",
+    "680954"
+  ],
+  [
+    "680952",
+    "680954"
+  ],
+  [
+    "701487",
+    "701488"
+  ],
+  [
+    "701487",
+    "701489"
+  ],
+  [
+    "701487",
+    "701490"
+  ],
+  [
+    "701487",
+    "701491"
+  ],
+  [
+    "701487",
+    "701492"
+  ],
+  [
+    "701487",
+    "701493"
+  ],
+  [
+    "701489",
+    "701493"
+  ],
+  [
+    "701489",
+    "701494"
+  ],
+  [
+    "701489",
+    "701496"
+  ],
+  [
+    "701490",
+    "701491"
+  ],
+  [
+    "701490",
+    "701492"
+  ],
+  [
+    "701539",
+    "701541"
+  ],
+  [
+    "7494876",
+    "7494881"
+  ],
+  [
+    "7494877",
+    "7494882"
+  ],
+  [
+    "7494877",
+    "7494883"
+  ],
+  [
+    "7494878",
+    "7494882"
+  ],
+  [
+    "7494878",
+    "7494883"
+  ],
+  [
+    "7494879",
+    "7494882"
+  ],
+  [
+    "7494879",
+    "7494883"
+  ],
+  [
+    "7494879",
+    "7494884"
+  ],
+  [
+    "7494880",
+    "7494883"
+  ],
+  [
+    "7494880",
+    "7494884"
+  ],
+  [
+    "7494881",
+    "7494884"
+  ],
+  [
+    "7494896",
+    "7494902"
+  ],
+  [
+    "7494897",
+    "7494902"
+  ],
+  [
+    "7494898",
+    "7494902"
+  ],
+  [
+    "7494899",
+    "7494902"
+  ],
+  [
+    "7494899",
+    "7494903"
+  ],
+  [
+    "7494900",
+    "7494903"
+  ],
+  [
+    "7494901",
+    "7494903"
+  ],
+  [
+    "7494902",
+    "7494903"
+  ],
+  [
+    "7494911",
+    "7494912"
+  ],
+  [
+    "7494911",
+    "7494913"
+  ],
+  [
+    "7494911",
+    "7494914"
+  ],
+  [
+    "7494916",
+    "7494923"
+  ],
+  [
+    "7494917",
+    "7494923"
+  ],
+  [
+    "7494918",
+    "7494923"
+  ],
+  [
+    "7494919",
+    "7494923"
+  ],
+  [
+    "7494920",
+    "7494923"
+  ],
+  [
+    "7494921",
+    "7494922"
+  ],
+  [
+    "7494921",
+    "7494923"
+  ],
+  [
+    "7494922",
+    "7494923"
+  ],
+  [
+    "7494930",
+    "7494931"
+  ],
+  [
+    "7494931",
+    "7494933"
+  ],
+  [
+    "7494931",
+    "7494935"
+  ],
+  [
+    "7494950",
+    "7494963"
+  ],
+  [
+    "7494952",
+    "7494961"
+  ],
+  [
+    "7494952",
+    "7494963"
+  ],
+  [
+    "7494954",
+    "7494963"
+  ],
+  [
+    "7494956",
+    "7494963"
+  ],
+  [
+    "7494957",
+    "7494963"
+  ],
+  [
+    "7494959",
+    "7494963"
+  ],
+  [
+    "7494961",
+    "7494963"
+  ],
+  [
+    "7494967",
+    "7494969"
+  ],
+  [
+    "7494967",
+    "7494970"
+  ],
+  [
+    "7494969",
+    "7494970"
+  ],
+  [
+    "7513145",
+    "7513146"
+  ],
+  [
+    "7513145",
+    "7513148"
+  ],
+  [
+    "7513145",
+    "7513151"
+  ],
+  [
+    "7513146",
+    "7513148"
+  ],
+  [
+    "7513146",
+    "7513151"
+  ],
+  [
+    "7513148",
+    "7513151"
+  ],
+  [
+    "7747376",
+    "7747388"
+  ],
+  [
+    "7747392",
+    "7747400"
+  ],
+  [
+    "7747396",
+    "7747400"
+  ],
+  [
+    "7747396",
+    "7747403"
+  ],
+  [
+    "7747396",
+    "7747404"
+  ],
+  [
+    "7747396",
+    "7747406"
+  ],
+  [
+    "7747400",
+    "7747408"
+  ],
+  [
+    "7747403",
+    "7747404"
+  ],
+  [
+    "7747403",
+    "7747406"
+  ],
+  [
+    "7747403",
+    "7747408"
+  ],
+  [
+    "7747404",
+    "7747406"
+  ],
+  [
+    "7747404",
+    "7747408"
+  ],
+  [
+    "7775541",
+    "7775551"
+  ],
+  [
+    "7775541",
+    "7775554"
+  ],
+  [
+    "7775546",
+    "7775548"
+  ],
+  [
+    "7775546",
+    "7775551"
+  ],
+  [
+    "7775546",
+    "7775554"
+  ],
+  [
+    "7775548",
+    "7775551"
+  ],
+  [
+    "7775551",
+    "7775554"
+  ],
+  [
+    "7775551",
+    "7775559"
+  ],
+  [
+    "7775554",
+    "7775559"
+  ],
+  [
+    "7775564",
+    "7775565"
+  ],
+  [
+    "7775564",
+    "7775577"
+  ],
+  [
+    "7775564",
+    "7775579"
+  ],
+  [
+    "7775564",
+    "7775580"
+  ],
+  [
+    "7775565",
+    "7775577"
+  ],
+  [
+    "7775565",
+    "7775579"
+  ],
+  [
+    "7775565",
+    "7775580"
+  ],
+  [
+    "7775577",
+    "7775579"
+  ],
+  [
+    "7799507",
+    "7799509"
+  ],
+  [
+    "7799507",
+    "7799511"
+  ],
+  [
+    "7799509",
+    "7799511"
+  ],
+  [
+    "7799509",
+    "7799517"
+  ],
+  [
+    "7799511",
+    "7799517"
+  ],
+  [
+    "7799524",
+    "7799540"
+  ],
+  [
+    "7799526",
+    "7799540"
+  ],
+  [
+    "7799534",
+    "7799536"
+  ],
+  [
+    "7799534",
+    "7799539"
+  ],
+  [
+    "7799534",
+    "7799540"
+  ],
+  [
+    "7799536",
+    "7799539"
+  ],
+  [
+    "7799536",
+    "7799540"
+  ],
+  [
+    "7819141",
+    "7819142"
+  ],
+  [
+    "7819159",
+    "7819168"
+  ],
+  [
+    "7819159",
+    "7819169"
+  ],
+  [
+    "7819159",
+    "7819170"
+  ],
+  [
+    "7819168",
+    "7819170"
+  ],
+  [
+    "7819168",
+    "7819171"
+  ],
+  [
+    "7819169",
+    "7819171"
+  ],
+  [
+    "7837822",
+    "7837824"
+  ],
+  [
+    "7837824",
+    "7837827"
+  ],
+  [
+    "7837878",
+    "7837927"
+  ],
+  [
+    "7837895",
+    "7837915"
+  ],
+  [
+    "7837895",
+    "7837927"
+  ]
+],
+"prior_groups": [
+  "events:1105987",
+  "events:1488034",
+  "events:1488035",
+  "events:1488036",
+  "events:1488037",
+  "events:1491229",
+  "events:1545443",
+  "events:1545445",
+  "events:1550355",
+  "events:1550357",
+  "events:1555719",
+  "events:1555721",
+  "events:1561074",
+  "events:1561076",
+  "events:1566739",
+  "events:1566751",
+  "events:80773",
+  "events:89502",
+  "events:89519",
+  "events:956929",
+  "events:956930",
+  "events:956932"
+],
+"rounds": [
+{"id":"live-7145fb1db412","at":"2026-12-18T06:08:32.040518+00:00","first":69,"repeat":12,"new":931,"valid":8,"positive":0,"first_groups":20,"blocked":{"stale_book":47,"asynchronous_books":24,"no_feasible_size:below_minimum_cash,over_budget":2},"trades":0,"survey":{"day":"2026-12-18","rows":[["665370","665371","politics","events:73128",true,false,false,false],["7360808","7360811","earnings","events:1461200",true,true,false,false],["7684579","7684580","sports","events:1515488",true,false,false,false],["7685199","7685200","sports","events:1515496",true,false,false,false],["7683651","7683652","sports","events:1515491",true,false,false,false],["7685761","7685762","sports","events:1515498",true,false,false,false],["7686706","7686707","sports","events:1521194",true,false,false,false],["7889732","7889736","sports","events:1504465",true,false,false,false],["7683332","7683334","sports","events:1515493",true,false,false,false],["7684896","7684897","sports","events:1515486",true,false,false,false],["7682990","7682992","sports","events:1515494",true,false,false,false],["7886967","7886969","sports","events:1504469",true,false,false,false],["7888723","7888727","sports","events:1504466",true,false,false,false],["7889661","7889665","sports","events:1504474",true,false,false,false],["7893915","7893921","sports","events:1504435",true,true,false,false],["7887684","7887688","sports","events:1504446",true,false,false,false],["7893938","7893956","sports","events:1504434",true,false,false,false],["7889038","7889040","sports","events:1504439",true,false,false,false],["7889976","7889978","sports","events:1504448",true,false,false,false],["4178730","4178731","rates","events:956929",true,false,false,false],["4178732","4178733","rates","events:956930",true,false,false,false],["4178754","4178756","rates","events:956932",true,false,false,false],["680951","680952","rates","events:80773",false,false,false,false],["701487","701488","crypto","events:89502",false,false,false,false],["7494879","7494882","crypto","events:1488034",false,false,false,false],["7494921","7494922","crypto","events:1488036",false,false,false,false],["7494952","7494961","crypto","events:1488037",false,false,false,false],["7494899","7494902","crypto","events:1488035",false,false,false,false],["7799524","7799540","crypto","events:1555721",false,true,false,false],["7747392","7747400","crypto","events:1545445",false,false,false,false],["7837895","7837915","crypto","events:1566751",false,false,false,false],["7775564","7775577","crypto","events:1550357",false,true,false,false],["7819168","7819170","crypto","events:1561076",false,false,false,false],["665370","665372","politics","events:73128",true,false,false,false],["3565795","3565798","equities","events:148014",true,false,false,false],["7360799","7360803","earnings","events:1461200",true,false,false,false],["7888727","7888743","sports","events:1504466",true,false,false,false],["7887683","7887687","sports","events:1504446",true,true,false,false],["7893956","7893985","sports","events:1504434",true,true,false,false],["4178729","4178731","rates","events:956929",true,false,false,false],["4178733","4178735","rates","events:956930",true,false,false,false],["4178753","4178756","rates","events:956932",true,false,false,false],["665371","665372","politics","events:73128",true,false,false,false],["1125395","1125396","equities","events:148014",true,false,false,false],["7360803","7360808","earnings","events:1461200",true,true,false,false],["7888723","7888743","sports","events:1504466",true,false,false,false],["7887683","7887684","sports","events:1504446",true,false,false,false],["7893938","7893985","sports","events:1504434",true,false,false,false],["4178729","4178730","rates","events:956929",false,false,false,false],["4178734","4178735","rates","events:956930",true,false,false,false],["4178756","4178758","rates","events:956932",true,true,false,false],["665369","665370","politics","events:73128",true,false,false,false],["7360803","7360811","earnings","events:1461200",true,false,false,false],["7888723","7888757","sports","events:1504466",true,false,false,false],["7887683","7887688","sports","events:1504446",true,false,false,false],["7893938","7893959","sports","events:1504434",true,false,false,false],["4178733","4178734","rates","events:956930",true,false,false,false],["4178753","4178754","rates","events:956932",true,false,false,false],["665369","665371","politics","events:73128",true,false,false,false],["1125386","3565795","equities","events:148014",true,false,false,false],["7360783","7360799","earnings","events:1461200",true,false,false,false],["7888727","7888757","sports","events:1504466",true,false,false,false],["7887684","7887687","sports","events:1504446",true,false,false,false],["7893956","7893959","sports","events:1504434",true,false,false,false],["4178732","4178735","rates","events:956930",true,false,false,false],["4178752","4178756","rates","events:956932",true,false,false,false],["665369","665372","politics","events:73128",true,false,false,false],["1125385","3565798","equities","events:148014",true,false,false,false],["7360799","7360808","earnings","events:1461200",true,false,false,false],["7888743","7888757","sports","events:1504466",true,false,false,false],["7887687","7887688","sports","events:1504446",true,false,false,false],["7893959","7893985","sports","events:1504434",true,false,false,false],["4178735","4178736","rates","events:956930",true,false,false,false],["4178752","4178754","rates","events:956932",true,false,false,false],["4178752","4178758","rates","events:956932",true,false,false,false],["7360783","7360803","earnings","events:1461200",true,false,false,false],["4178732","4178736","rates","events:956930",true,false,false,false],["7513145","7513150","entertainment","events:1491229",true,false,false,false],["4178753","4178758","rates","events:956932",true,false,false,false],["7360783","7360808","earnings","events:1461200",true,false,false,false],["4178732","4178738","rates","events:956930",true,false,false,false]],"started":"2026-12-18T06:08:05.461415+00:00","eligible":628,"retrieved":2789,"indexed":{"indexed_predicate_groups":60,"possible_directions":1769,"unrequested_at_start":1765,"refresh_ids":71}},"stream":{"started_at":"2026-12-18T06:08:32.136947+00:00","finished_at":"2026-12-18T06:19:55.262459+00:00","state":"completed","covered_seconds":22.37,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-8f7816aeb68a","at":"2026-12-18T06:21:53.603423+00:00","first":52,"repeat":12,"new":0,"valid":2,"positive":0,"first_groups":13,"blocked":{"orderbook_unavailable":6,"request_latency_exceeded":2,"asynchronous_books":17,"stale_book":34,"no_feasible_size:below_minimum_cash,over_budget":1,"empty_ask_book":1,"no_feasible_size:below_minimum_cash":1},"trades":0,"survey":{"day":"2026-12-18","rows":[["4178754","4178758","rates","events:956932",true,false,false,false],["7683633","7683634","sports","events:1515491",true,false,false,false],["7684577","7684580","sports","events:1515488",true,false,false,false],["7684912","7684914","sports","events:1515486",true,false,false,false],["7685759","7685761","sports","events:1515498",true,false,false,false],["7682989","7682992","sports","events:1515494",true,false,false,false],["7886967","7886968","sports","events:1504469",true,false,false,false],["7887893","7887895","sports","events:1504444",true,false,false,false],["7888768","7888772","sports","events:1504468",true,false,false,false],["7889019","7893323","sports","events:1504439",true,false,false,false],["7889653","7889655","sports","events:1504474",true,false,false,false],["7889732","7889734","sports","events:1504465",true,false,false,false],["7889949","7889957","sports","events:1504448",true,false,false,false],["7893926","7894531","sports","events:1504433",true,true,false,false],["7886234","7886236","sports","events:1504453",true,false,false,false],["7887860","7887862","sports","events:1504460",true,false,false,false],["7888719","7888723","sports","events:1504466",true,false,false,false],["7889795","7889799","sports","events:1504459",true,false,false,false],["7889844","7889846","sports","events:1504461",true,false,false,false],["7890055","7890057","sports","events:1504438",true,false,false,false],["7683948","7683949","sports","events:1515490",true,false,false,false],["7889619","7889628","sports","events:1504475",true,false,false,false],["7893763","7893765","sports","events:1504471",true,false,false,false],["7894281","7894282","sports","events:1504443",true,false,false,false],["7889956","7889960","sports","events:1504449",true,false,false,false],["7685181","7685182","sports","events:1515496",true,false,false,false],["7494881","7494884","crypto","events:1488034",false,false,false,false],["7494898","7494902","crypto","events:1488035",false,false,false,false],["7494919","7494923","crypto","events:1488036",false,false,false,false],["7494950","7494963","crypto","events:1488037",false,false,false,false],["7799526","7799540","crypto","events:1555721",false,false,false,false],["7747396","7747400","crypto","events:1545445",false,false,false,false],["7837878","7837927","crypto","events:1566751",false,false,false,false],["680952","680954","rates","events:80773",false,false,false,false],["701487","701489","crypto","events:89502",false,false,false,false],["1125386","3565798","equities","events:148014",true,false,false,false],["7360799","7360811","earnings","events:1461200",true,false,false,false],["4178738","4178739","rates","events:956930",true,false,false,false],["1125394","1125396","equities","events:148014",true,false,false,false],["7360783","7360811","earnings","events:1461200",true,false,false,false],["4178733","4178736","rates","events:956930",true,false,false,false],["7360783","7360799","earnings","events:1461200",false,false,false,false],["4178734","4178736","rates","events:956930",true,false,false,false],["4178736","4178738","rates","events:956930",true,false,false,false],["4178736","4178739","rates","events:956930",true,false,false,false],["1125387","3565795","equities","events:148014",true,false,false,false],["4178735","4178738","rates","events:956930",true,false,false,false],["1125387","3565798","equities","events:148014",true,false,false,false],["4178735","4178739","rates","events:956930",true,false,false,false],["1125393","3565799","equities","events:148014",true,false,false,false],["4178733","4178738","rates","events:956930",true,true,false,false],["4178733","4178739","rates","events:956930",true,false,false,false],["4178734","4178738","rates","events:956930",true,false,false,false],["3565795","3565798","equities","events:148014",false,false,false,false],["4178734","4178739","rates","events:956930",true,false,false,false],["4178732","4178739","rates","events:956930",true,false,false,false],["4178739","4178740","rates","events:956930",true,false,false,false],["4178738","4178740","rates","events:956930",true,false,false,false],["4178736","4178740","rates","events:956930",true,false,false,false],["4178735","4178740","rates","events:956930",true,false,false,false],["4178733","4178740","rates","events:956930",true,false,false,false],["4178734","4178740","rates","events:956930",true,false,false,false],["4178732","4178740","rates","events:956930",true,false,false,false],["4178732","4178734","rates","events:956930",false,false,false,false]],"started":"2026-12-18T06:20:00.421964+00:00","eligible":95,"retrieved":201,"indexed":{"indexed_predicate_groups":59,"possible_directions":1744,"unrequested_at_start":1672,"refresh_ids":71}},"stream":{"started_at":"2026-12-18T06:21:53.656740+00:00","finished_at":"2026-12-18T06:22:54.410922+00:00","state":"completed","covered_seconds":55.583,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-459a01015053","at":"2026-12-18T06:23:50.630617+00:00","first":102,"repeat":12,"new":853,"valid":11,"positive":0,"first_groups":10,"blocked":{"stale_book":73,"asynchronous_books":28,"no_feasible_size:below_minimum_cash,over_budget":2},"trades":0,"survey":{"day":"2026-12-18","rows":[["7893934","7893946","sports","events:1504435",true,false,false,false],["7888937","7888940","sports","events:1504455",true,false,false,false],["7889745","7889749","sports","events:1504463",true,false,false,false],["7890030","7890034","sports","events:1504445",true,true,false,false],["7890111","7890115","sports","events:1504436",true,false,false,false],["7893925","7893938","sports","events:1504434",true,false,false,false],["7894179","7894181","sports","events:1504452",true,false,false,false],["7888851","7888854","sports","events:1504458",true,true,false,false],["7682432","7682434","sports","events:1509925",true,false,false,false],["7682710","7682711","sports","events:1515495",true,false,false,false],["7684282","7684285","sports","events:1515489",true,false,false,false],["7686284","7686288","sports","events:1515500",true,false,false,false],["7775551","7775554","crypto","events:1550355",false,false,false,false],["7819168","7819171","crypto","events:1561076",false,false,false,false],["7887892","7887894","sports","events:1504444",true,false,false,false],["7888777","7888781","sports","events:1504468",true,true,false,false],["7893945","7893951","sports","events:1504433",true,false,false,false],["7886241","7886243","sports","events:1504453",true,false,false,false],["7887862","7887864","sports","events:1504460",true,false,false,false],["7889801","7889805","sports","events:1504459",true,false,false,false],["7889846","7889848","sports","events:1504461",true,false,false,false],["7683946","7683949","sports","events:1515490",true,false,false,false],["7889603","7889607","sports","events:1504475",true,false,false,false],["7893762","7893763","sports","events:1504471",true,false,false,false],["7894282","7894530","sports","events:1504443",true,false,false,false],["7889956","7889965","sports","events:1504449",true,false,false,false],["7683634","7683651","sports","events:1515491",true,false,false,false],["7684894","7684896","sports","events:1515486",true,false,false,false],["7685758","7685761","sports","events:1515498",true,false,false,false],["7682992","7682993","sports","events:1515494",true,false,false,false],["7886968","7886969","sports","events:1504469",true,false,false,false],["7889033","7889038","sports","events:1504439",true,false,false,false],["7889655","7889657","sports","events:1504474",true,false,false,false],["7889734","7889736","sports","events:1504465",true,false,false,false],["7889934","7889949","sports","events:1504448",true,false,false,false],["7888727","7888735","sports","events:1504466",true,false,false,false],["7685197","7685199","sports","events:1515496",true,false,false,false],["7494880","7494883","crypto","events:1488034",false,false,false,false],["7494897","7494902","crypto","events:1488035",false,false,false,false],["7494922","7494923","crypto","events:1488036",false,false,false,false],["7494969","7494970","crypto","events:1488037",false,false,false,false],["7799536","7799539","crypto","events:1555721",false,false,false,false],["701487","701490","crypto","events:89502",false,false,false,false],["7747400","7747408","crypto","events:1545445",false,false,false,false],["7888937","7888952","sports","events:1504455",true,true,false,false],["7888851","7888871","sports","events:1504458",true,false,false,false],["7887892","7887893","sports","events:1504444",true,false,false,false],["7888768","7888777","sports","events:1504468",true,true,false,false],["7893945","7894531","sports","events:1504433",true,true,false,false],["7886234","7886241","sports","events:1504453",true,false,false,false],["7887860","7887864","sports","events:1504460",true,true,false,false],["7889795","7889801","sports","events:1504459",true,false,false,false],["7889844","7889848","sports","events:1504461",true,false,false,false],["7683946","7683948","sports","events:1515490",true,false,false,false],["7889603","7889619","sports","events:1504475",true,false,false,false],["7893762","7893764","sports","events:1504471",true,false,false,false],["7894281","7894530","sports","events:1504443",true,false,false,false],["7889960","7889965","sports","events:1504449",true,false,false,false],["7683633","7683651","sports","events:1515491",true,false,false,false],["7684896","7684912","sports","events:1515486",true,false,false,false],["7685757","7685761","sports","events:1515498",true,false,false,false],["7682989","7682993","sports","events:1515494",true,false,false,false],["7886967","7886969","sports","events:1504469",false,true,false,false],["7889019","7889033","sports","events:1504439",true,false,false,false],["7889653","7889657","sports","events:1504474",true,false,false,false],["7889732","7889736","sports","events:1504465",false,false,false,false],["7889934","7889957","sports","events:1504448",true,false,false,false],["7888723","7888735","sports","events:1504466",true,false,false,false],["7685181","7685199","sports","events:1515496",true,false,false,false],["7888940","7888952","sports","events:1504455",true,false,false,false],["7888854","7888871","sports","events:1504458",true,false,false,false],["7887892","7887895","sports","events:1504444",true,false,false,false],["7888772","7888777","sports","events:1504468",true,false,false,false],["7893926","7893945","sports","events:1504433",true,true,false,false],["7886236","7886241","sports","events:1504453",true,true,false,false],["7889795","7889805","sports","events:1504459",true,false,false,false],["7889607","7889619","sports","events:1504475",true,false,false,false],["7893763","7893764","sports","events:1504471",true,true,false,false],["7683633","7683653","sports","events:1515491",true,false,false,false],["7684896","7684914","sports","events:1515486",true,false,false,false],["7685757","7685758","sports","events:1515498",true,false,false,false],["7889033","7893323","sports","events:1504439",true,false,false,false],["7888719","7888727","sports","events:1504466",true,false,false,false],["7685181","7685197","sports","events:1515496",true,false,false,false],["7887893","7887894","sports","events:1504444",true,false,false,false],["7888768","7888781","sports","events:1504468",true,false,false,false],["7893951","7894531","sports","events:1504433",true,false,false,false],["7886234","7886243","sports","events:1504453",true,false,false,false],["7889799","7889801","sports","events:1504459",true,false,false,false],["7889603","7889628","sports","events:1504475",true,false,false,false],["7893762","7893765","sports","events:1504471",true,false,false,false],["7683634","7683653","sports","events:1515491",true,false,false,false],["7684894","7684912","sports","events:1515486",true,false,false,false],["7685758","7685759","sports","events:1515498",true,false,false,false],["7889019","7889038","sports","events:1504439",true,false,false,false],["7888719","7888735","sports","events:1504466",true,false,false,false],["7685182","7685199","sports","events:1515496",true,false,false,false],["7887894","7887895","sports","events:1504444",true,false,false,false],["7888772","7888791","sports","events:1504468",true,false,false,false],["7893926","7893951","sports","events:1504433",true,false,false,false],["7886236","7886243","sports","events:1504453",true,false,false,false],["7889799","7889805","sports","events:1504459",true,false,false,false],["7889607","7889628","sports","events:1504475",true,false,false,false],["7893764","7893765","sports","events:1504471",true,false,false,false],["7683651","7683653","sports","events:1515491",true,false,false,false],["7684894","7684914","sports","events:1515486",true,false,false,false],["7685757","7685759","sports","events:1515498",true,false,false,false],["7889038","7893323","sports","events:1504439",true,false,false,false],["7685182","7685197","sports","events:1515496",true,false,false,false],["7888723","7888727","sports","events:1504466",false,false,false,false],["7888768","7888791","sports","events:1504468",true,false,false,false],["7888777","7888791","sports","events:1504468",true,false,false,false],["7888772","7888781","sports","events:1504468",true,false,false,false],["7888781","7888791","sports","events:1504468",true,false,false,false]],"started":"2026-12-18T06:23:14.478425+00:00","eligible":328,"retrieved":772,"indexed":{"indexed_predicate_groups":59,"possible_directions":1753,"unrequested_at_start":1629,"refresh_ids":71}},"stream":{}},
+{"id":"live-1a3908a84a79","at":"2026-12-18T06:24:43.729636+00:00","first":150,"repeat":0,"new":921,"valid":34,"positive":0,"first_groups":8,"blocked":{"asynchronous_books":37,"stale_book":76,"no_feasible_size:below_minimum_cash":2,"empty_ask_book":1},"trades":0,"survey":{"day":"2026-12-18","rows":[["7838335","7838336","sports","events:1543127",true,true,false,false],["7685495","7685497","sports","events:1515499",true,false,false,false],["7838046","7838047","sports","events:1538029",true,true,false,false],["7887028","7887030","sports","events:1504447",true,false,false,false],["7682155","7682156","sports","events:1509924",true,true,false,false],["7883855","7883863","sports","events:1504442",true,false,false,false],["7838903","7838904","sports","events:1543130",true,true,false,false],["7838610","7838611","sports","events:1543129",true,false,false,false],["7686706","7686708","sports","events:1521194",true,false,false,false],["7683314","7683315","sports","events:1515493",true,false,false,false],["7887687","7887695","sports","events:1504446",true,true,false,false],["7890054","7890056","sports","events:1504438",true,true,false,false],["7684580","7684582","sports","events:1515488",true,true,false,false],["7889749","7889753","sports","events:1504463",true,true,false,false],["7890030","7890032","sports","events:1504445",true,false,false,false],["7890104","7890106","sports","events:1504436",true,true,false,false],["7894184","7894186","sports","events:1504452",true,false,false,false],["7682432","7682435","sports","events:1509925",true,false,false,false],["7682710","7682713","sports","events:1515495",true,true,false,false],["7684247","7684249","sports","events:1515489",true,true,false,false],["7686288","7686320","sports","events:1515500",true,true,false,false],["7893937","7893944","sports","events:1504435",true,true,false,false],["7893947","7893959","sports","events:1504434",true,false,false,false],["7894282","7894284","sports","events:1504443",true,true,false,false],["7889653","7889656","sports","events:1504474",true,false,false,false],["7887862","7887866","sports","events:1504460",true,false,false,false],["7889845","7889847","sports","events:1504461",true,false,false,false],["7683949","7683966","sports","events:1515490",true,false,false,false],["7889959","7889963","sports","events:1504449",true,false,false,false],["7682992","7682995","sports","events:1515494",true,false,false,false],["7889957","7889976","sports","events:1504448",true,false,false,false],["7888927","7888930","sports","events:1504455",true,false,false,false],["7888855","7888858","sports","events:1504458",true,false,false,false],["7685758","7685762","sports","events:1515498",true,false,false,false],["7684894","7684897","sports","events:1515486",true,false,false,false],["7889034","7889040","sports","events:1504439",true,false,false,false],["7887892","7887896","sports","events:1504444",true,false,false,false],["7893923","7894531","sports","events:1504433",true,false,false,false],["7886241","7886245","sports","events:1504453",true,false,false,false],["7889797","7889801","sports","events:1504459",true,false,false,false],["7889621","7889626","sports","events:1504475",true,false,false,false],["7893763","7893767","sports","events:1504471",true,false,false,false],["7685197","7685200","sports","events:1515496",true,true,false,false],["7683649","7683651","sports","events:1515491",true,false,false,false],["7888772","7888778","sports","events:1504468",true,false,false,false],["7886969","7886971","sports","events:1504469",true,false,false,false],["7888729","7888733","sports","events:1504466",true,false,false,false],["7838336","7838337","sports","events:1543127",true,true,false,false],["7685477","7685479","sports","events:1515499",true,true,false,false],["7838055","7838058","sports","events:1538029",true,false,false,false],["7887021","7887025","sports","events:1504447",true,false,false,false],["7838904","7838905","sports","events:1543130",true,true,false,false],["7838610","7838622","sports","events:1543129",true,false,false,false],["7686704","7686706","sports","events:1521194",true,false,false,false],["7683330","7683332","sports","events:1515493",true,true,false,false],["7887683","7887695","sports","events:1504446",true,true,false,false],["7890056","7890058","sports","events:1504438",true,true,false,false],["7684579","7684582","sports","events:1515488",true,true,false,false],["7889749","7889757","sports","events:1504463",true,true,false,false],["7890025","7890027","sports","events:1504445",true,false,false,false],["7890110","7890112","sports","events:1504436",true,true,false,false],["7894175","7894177","sports","events:1504452",true,false,false,false],["7682434","7682435","sports","events:1509925",true,false,false,false],["7682711","7682713","sports","events:1515495",true,true,false,false],["7684279","7684282","sports","events:1515489",true,false,false,false],["7686284","7686320","sports","events:1515500",true,false,false,false],["7893937","7893949","sports","events:1504435",true,false,false,false],["7893925","7893956","sports","events:1504434",true,false,false,false],["7894282","7894286","sports","events:1504443",true,false,false,false],["7889661","7889663","sports","events:1504474",true,false,false,false],["7887862","7887868","sports","events:1504460",true,false,false,false],["7889846","7889850","sports","events:1504461",true,false,false,false],["7683948","7683966","sports","events:1515490",true,false,false,false],["7889959","7889967","sports","events:1504449",true,false,false,false],["7682993","7682995","sports","events:1515494",true,false,false,false],["7889949","7889976","sports","events:1504448",true,false,false,false],["7888937","7888943","sports","events:1504455",true,false,false,false],["7888855","7888860","sports","events:1504458",true,false,false,false],["7685759","7685762","sports","events:1515498",true,false,false,false],["7684897","7684912","sports","events:1515486",true,true,false,false],["7889019","7889027","sports","events:1504439",true,false,false,false],["7887890","7887892","sports","events:1504444",true,false,false,false],["7893929","7894531","sports","events:1504433",true,false,false,false],["7886240","7886244","sports","events:1504453",true,false,false,false],["7889801","7889809","sports","events:1504459",true,true,false,false],["7889617","7889621","sports","events:1504475",true,false,false,false],["7893766","7893768","sports","events:1504471",true,false,false,false],["7685182","7685200","sports","events:1515496",true,false,false,false],["7683649","7683652","sports","events:1515491",true,false,false,false],["7888778","7888791","sports","events:1504468",true,false,false,false],["7886967","7886971","sports","events:1504469",true,false,false,false],["7888725","7888729","sports","events:1504466",true,false,false,false],["7838334","7838336","sports","events:1543127",true,false,false,false],["7685477","7685495","sports","events:1515499",true,false,false,false],["7838057","7838058","sports","events:1538029",true,false,false,false],["7887025","7887027","sports","events:1504447",true,false,false,false],["7838902","7838904","sports","events:1543130",true,false,false,false],["7838611","7838622","sports","events:1543129",true,false,false,false],["7686707","7686708","sports","events:1521194",true,false,false,false],["7683330","7683334","sports","events:1515493",true,false,false,false],["7887684","7887695","sports","events:1504446",true,false,false,false],["7890054","7890058","sports","events:1504438",true,false,false,false],["7684577","7684582","sports","events:1515488",true,false,false,false],["7889741","7889745","sports","events:1504463",true,true,false,false],["7890028","7890030","sports","events:1504445",true,false,false,false],["7890110","7890114","sports","events:1504436",true,true,false,false],["7894177","7894179","sports","events:1504452",true,false,false,false],["7682713","7682726","sports","events:1515495",true,false,false,false],["7684279","7684285","sports","events:1515489",true,false,false,false],["7685479","7685495","sports","events:1515499",true,false,false,false],["7838046","7838055","sports","events:1538029",true,false,false,false],["7838334","7838335","sports","events:1543127",true,false,false,false],["7838610","7838623","sports","events:1543129",true,false,false,false],["7838902","7838903","sports","events:1543130",true,false,false,false],["7887021","7887028","sports","events:1504447",true,false,false,false],["7686704","7686707","sports","events:1521194",true,false,false,false],["7893915","7893937","sports","events:1504435",true,false,false,false],["7889741","7889743","sports","events:1504463",true,true,false,false],["7890025","7890026","sports","events:1504445",true,false,false,false],["7890104","7890111","sports","events:1504436",true,false,false,false],["7893925","7893947","sports","events:1504434",true,false,false,false],["7894175","7894184","sports","events:1504452",true,false,false,false],["7888927","7888931","sports","events:1504455",true,false,false,false],["7888851","7888855","sports","events:1504458",true,false,false,false],["7682989","7682990","sports","events:1515494",true,false,false,false],["7683946","7683966","sports","events:1515490",true,false,false,false],["7684577","7684579","sports","events:1515488",true,false,false,false],["7886967","7886975","sports","events:1504469",true,false,false,false],["7887860","7887866","sports","events:1504460",true,false,false,false],["7889603","7889613","sports","events:1504475",true,true,false,false],["7889653","7889659","sports","events:1504474",true,false,false,false],["7889844","7889845","sports","events:1504461",true,true,false,false],["7889948","7889959","sports","events:1504449",true,false,false,false],["7889934","7889976","sports","events:1504448",true,false,false,false],["7889019","7889028","sports","events:1504439",true,false,false,false],["7894281","7894284","sports","events:1504443",true,false,false,false],["7893923","7893929","sports","events:1504433",true,false,false,false],["7683633","7683648","sports","events:1515491",true,false,false,false],["7684897","7684914","sports","events:1515486",true,false,false,false],["7685757","7685762","sports","events:1515498",true,false,false,false],["7886234","7886239","sports","events:1504453",true,false,false,false],["7887889","7887891","sports","events:1504444",true,false,false,false],["7889795","7889797","sports","events:1504459",true,true,false,false],["7893762","7893767","sports","events:1504471",true,false,false,false],["7685181","7685200","sports","events:1515496",true,false,false,false],["7888719","7888725","sports","events:1504466",true,false,false,false],["7888768","7888778","sports","events:1504468",true,false,false,false],["7893915","7893944","sports","events:1504435",true,true,false,false],["7893925","7893959","sports","events:1504434",true,false,false,false],["7888927","7888934","sports","events:1504455",true,false,false,false]],"started":"2026-12-18T06:23:53.510172+00:00","eligible":649,"retrieved":2296,"indexed":{"indexed_predicate_groups":59,"possible_directions":1758,"unrequested_at_start":1532,"refresh_ids":239}},"stream":{"started_at":"2026-12-18T06:24:43.900214+00:00","finished_at":"2026-12-18T06:25:44.937714+00:00","state":"completed","covered_seconds":55.754,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-258de3f7504e","at":"2026-12-18T06:26:50.890442+00:00","first":129,"repeat":12,"new":806,"valid":9,"positive":0,"first_groups":0,"blocked":{"stale_book":115,"asynchronous_books":15,"no_feasible_size:below_minimum_cash":1,"empty_ask_book":1},"trades":0,"survey":{"day":"2026-12-18","rows":[["7775565","7775577","crypto","events:1550357",false,true,false,false],["2241741","680952","rates","events:80773",false,false,false,false],["701539","701541","crypto","events:89519",false,false,false,false],["7513145","7513146","entertainment","events:1491229",false,true,false,false],["7747376","7747388","crypto","events:1545443",false,false,false,false],["7494879","7494884","crypto","events:1488034",false,false,false,false],["7494896","7494902","crypto","events:1488035",false,false,false,false],["701487","701491","crypto","events:89502",false,false,false,false],["7494931","7494933","crypto","events:1488036",false,false,false,false],["7494961","7494963","crypto","events:1488037",false,false,false,false],["7747403","7747404","crypto","events:1545445",false,false,false,false],["7775551","7775559","crypto","events:1550355",false,false,false,false],["7889028","7889032","sports","events:1504439",true,false,false,false],["7683648","7683649","sports","events:1515491",true,false,false,false],["7888729","7888757","sports","events:1504466",true,false,false,false],["7893929","7893936","sports","events:1504433",true,false,false,false],["7886967","7886972","sports","events:1504469",true,false,false,false],["7894284","7894286","sports","events:1504443",true,false,false,false],["7887891","7887893","sports","events:1504444",true,false,false,false],["7889655","7889661","sports","events:1504474",true,false,false,false],["7889846","7889853","sports","events:1504461",true,false,false,false],["7889952","7889956","sports","events:1504449",true,false,false,false],["7682990","7682995","sports","events:1515494",true,false,false,false],["7886239","7886241","sports","events:1504453",true,false,false,false],["7889795","7889803","sports","events:1504459",true,false,false,false],["7684249","7684282","sports","events:1515489",true,false,false,false],["7889613","7889617","sports","events:1504475",true,false,false,false],["7887864","7887866","sports","events:1504460",true,false,false,false],["7888777","7888778","sports","events:1504468",true,false,false,false],["7893764","7893766","sports","events:1504471",true,false,false,false],["7683315","7683332","sports","events:1515493",true,false,false,false],["7887688","7887695","sports","events:1504446",true,false,false,false],["7682710","7682726","sports","events:1515495",true,false,false,false],["7888858","7888860","sports","events:1504458",true,false,false,false],["7890055","7890059","sports","events:1504438",true,false,false,false],["7889934","7889978","sports","events:1504448",true,false,false,false],["7838336","7838338","sports","events:1543127",true,false,false,false],["7685477","7685497","sports","events:1515499",true,true,false,false],["7838055","7838056","sports","events:1538029",true,false,false,false],["7887021","7887027","sports","events:1504447",true,false,false,false],["7838904","7838906","sports","events:1543130",true,false,false,false],["7838610","7838612","sports","events:1543129",true,false,false,false],["7686704","7686708","sports","events:1521194",true,true,false,false],["7894174","7894175","sports","events:1504452",true,false,false,false],["7893915","7893924","sports","events:1504435",true,false,false,false],["7890111","7890113","sports","events:1504436",true,false,false,false],["7893938","7893947","sports","events:1504434",true,false,false,false],["7888934","7888937","sports","events:1504455",true,false,false,false],["7889741","7889749","sports","events:1504463",true,false,false,false],["7890026","7890030","sports","events:1504445",true,false,false,false],["7889028","7889034","sports","events:1504439",true,false,false,false],["7683648","7683651","sports","events:1515491",true,false,false,false],["7888729","7888737","sports","events:1504466",true,false,false,false],["7893932","7894531","sports","events:1504433",true,false,false,false],["7886968","7886972","sports","events:1504469",true,false,false,false],["7894286","7894288","sports","events:1504443",true,false,false,false],["7887889","7887893","sports","events:1504444",true,false,false,false],["7889655","7889659","sports","events:1504474",true,false,false,false],["7889848","7889850","sports","events:1504461",true,false,false,false],["7889948","7889952","sports","events:1504449",true,false,false,false],["7682990","7682993","sports","events:1515494",true,false,false,false],["7886234","7886240","sports","events:1504453",true,false,false,false],["7889799","7889803","sports","events:1504459",true,false,false,false],["7684247","7684282","sports","events:1515489",true,false,false,false],["7889613","7889621","sports","events:1504475",true,false,false,false],["7887860","7887868","sports","events:1504460",true,false,false,false],["7888778","7888781","sports","events:1504468",true,false,false,false],["7893764","7893768","sports","events:1504471",true,false,false,false],["7683314","7683332","sports","events:1515493",true,true,false,false],["7682711","7682726","sports","events:1515495",true,false,false,false],["7888851","7888859","sports","events:1504458",true,false,false,false],["7890055","7890061","sports","events:1504438",true,false,false,false],["7889949","7889978","sports","events:1504448",true,false,false,false],["7838338","7838339","sports","events:1543127",true,false,false,false],["7685479","7685497","sports","events:1515499",true,true,false,false],["7838049","7838050","sports","events:1538029",true,false,false,false],["7887025","7887029","sports","events:1504447",true,false,false,false],["7838898","7838899","sports","events:1543130",true,false,false,false],["7838611","7838612","sports","events:1543129",true,false,false,false],["7686689","7686706","sports","events:1521194",true,false,false,false],["7894174","7894176","sports","events:1504452",true,false,false,false],["7893921","7893924","sports","events:1504435",true,false,false,false],["7890107","7890111","sports","events:1504436",true,false,false,false],["7893925","7893985","sports","events:1504434",true,false,false,false],["7888931","7888934","sports","events:1504455",true,false,false,false],["7889743","7889747","sports","events:1504463",true,false,false,false],["7890026","7890028","sports","events:1504445",true,false,false,false],["7889023","7889027","sports","events:1504439",true,false,false,false],["7683648","7683652","sports","events:1515491",true,false,false,false],["7888735","7888743","sports","events:1504466",true,false,false,false],["7893923","7893926","sports","events:1504433",true,false,false,false],["7886969","7886975","sports","events:1504469",true,false,false,false],["7894281","7894283","sports","events:1504443",true,false,false,false],["7887891","7887895","sports","events:1504444",true,false,false,false],["7889660","7889664","sports","events:1504474",true,false,false,false],["7889844","7889850","sports","events:1504461",true,false,false,false],["7889948","7889956","sports","events:1504449",true,false,false,false],["7682989","7682995","sports","events:1515494",true,false,false,false],["7886238","7886240","sports","events:1504453",true,false,false,false],["7889795","7889807","sports","events:1504459",true,false,false,false],["7684249","7684279","sports","events:1515489",true,true,false,false],["7889615","7889619","sports","events:1504475",true,false,false,false],["7887866","7887868","sports","events:1504460",true,false,false,false],["7893762","7893766","sports","events:1504471",true,false,false,false],["7889020","7889024","sports","events:1504439",true,false,false,false],["7683648","7683653","sports","events:1515491",true,false,false,false],["7888723","7888725","sports","events:1504466",true,false,false,false],["7686689","7686704","sports","events:1521194",true,false,false,false],["7684247","7684285","sports","events:1515489",true,true,false,false],["7682989","7683008","sports","events:1515494",true,false,false,false],["7886968","7886971","sports","events:1504469",true,false,false,false],["7887860","7887863","sports","events:1504460",true,false,false,false],["7889603","7889617","sports","events:1504475",true,false,false,false],["7889653","7889661","sports","events:1504474",true,false,false,false],["7889844","7889847","sports","events:1504461",true,false,false,false],["7889948","7889954","sports","events:1504449",true,false,false,false],["7889957","7889978","sports","events:1504448",true,false,false,false],["7890054","7890057","sports","events:1504438",true,false,false,false],["7894282","7894283","sports","events:1504443",true,false,false,false],["7893923","7893936","sports","events:1504433",true,false,false,false],["7886234","7886245","sports","events:1504453",true,false,false,false],["7887889","7887895","sports","events:1504444",true,false,false,false],["7889795","7889809","sports","events:1504459",true,false,false,false],["7893764","7893767","sports","events:1504471",true,false,false,false],["7838046","7838048","sports","events:1538029",true,false,false,false],["7838335","7838337","sports","events:1543127",true,false,false,false],["7838610","7838613","sports","events:1543129",true,false,false,false],["7838898","7838901","sports","events:1543130",true,false,false,false],["7887021","7887032","sports","events:1504447",true,false,false,false],["7683314","7683334","sports","events:1515493",true,true,false,false],["7893915","7893949","sports","events:1504435",true,false,false,false],["7889743","7889745","sports","events:1504463",true,false,false,false],["7890025","7890030","sports","events:1504445",true,false,false,false],["7890104","7890107","sports","events:1504436",true,false,false,false],["7893947","7893956","sports","events:1504434",true,false,false,false],["7894174","7894178","sports","events:1504452",true,false,false,false],["7888927","7888937","sports","events:1504455",true,false,false,false],["7888854","7888859","sports","events:1504458",true,false,false,false],["7889020","7889028","sports","events:1504439",true,false,false,false],["7683649","7683653","sports","events:1515491",true,false,false,false],["7888723","7888729","sports","events:1504466",true,false,false,false]],"started":"2026-12-18T06:25:50.009063+00:00","eligible":797,"retrieved":2982,"indexed":{"indexed_predicate_groups":59,"possible_directions":1765,"unrequested_at_start":1389,"refresh_ids":239}},"stream":{"started_at":"2026-12-18T06:26:51.103766+00:00","finished_at":"2026-12-18T06:27:51.612288+00:00","state":"completed","covered_seconds":54.897,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-2c9d1b423fed","at":"2026-12-18T06:28:53.487983+00:00","first":112,"repeat":12,"new":656,"valid":5,"positive":0,"first_groups":0,"blocked":{"stale_book":114,"no_feasible_size:below_minimum_cash,over_budget":1,"asynchronous_books":3,"empty_ask_book":1},"trades":0,"survey":{"day":"2026-12-18","rows":[["7819141","7819142","crypto","events:1561074",false,false,false,false],["7799507","7799511","crypto","events:1555719",false,false,false,false],["7799536","7799540","crypto","events:1555721",false,false,false,false],["7889736","7889744","sports","events:1504465",true,false,false,false],["7887687","7887691","sports","events:1504446",true,false,false,false],["7894176","7894178","sports","events:1504452",true,false,false,false],["7893915","7893934","sports","events:1504435",true,false,false,false],["7890107","7890109","sports","events:1504436",true,false,false,false],["7888927","7888933","sports","events:1504455",true,false,false,false],["7889745","7889753","sports","events:1504463",true,false,false,false],["7890025","7890033","sports","events:1504445",true,false,false,false],["7838046","7838049","sports","events:1538029",true,false,false,false],["7686689","7686707","sports","events:1521194",true,false,false,false],["7888855","7888862","sports","events:1504458",true,false,false,false],["7887027","7887029","sports","events:1504447",true,false,false,false],["7890054","7890055","sports","events:1504438",true,true,false,false],["7838341","7838342","sports","events:1543127",true,false,false,false],["7838901","7838902","sports","events:1543130",true,false,false,false],["7838612","7838613","sports","events:1543129",true,false,false,false],["7893947","7893985","sports","events:1504434",true,false,false,false],["7683315","7683330","sports","events:1515493",true,false,false,false],["7893926","7893932","sports","events:1504433",true,false,false,false],["7889660","7889662","sports","events:1504474",true,false,false,false],["7894283","7894285","sports","events:1504443",true,false,false,false],["7889954","7889959","sports","events:1504449",true,false,false,false],["7887894","7887896","sports","events:1504444",true,false,false,false],["7886240","7886242","sports","events:1504453",true,false,false,false],["7889797","7889805","sports","events:1504459",true,false,false,false],["7886971","7886975","sports","events:1504469",true,false,false,false],["7682992","7683008","sports","events:1515494",true,false,false,false],["7889619","7889624","sports","events:1504475",true,false,false,false],["7889848","7889853","sports","events:1504461",true,false,false,false],["7893762","7893768","sports","events:1504471",true,false,false,false],["7887864","7887868","sports","events:1504460",true,false,false,false],["7684249","7684285","sports","events:1515489",true,true,false,false],["7889027","7889033","sports","events:1504439",true,false,false,false],["7683634","7683648","sports","events:1515491",true,false,false,false],["7888719","7888743","sports","events:1504466",true,false,false,false],["7494876","7494881","crypto","events:1488034",false,false,false,false],["701487","701492","crypto","events:89502",false,false,false,false],["7494920","7494923","crypto","events:1488036",false,false,false,false],["7494902","7494903","crypto","events:1488035",false,false,false,false],["7494954","7494963","crypto","events:1488037",false,false,false,false],["7747403","7747408","crypto","events:1545445",false,false,false,false],["7775564","7775579","crypto","events:1550357",false,true,false,false],["2241741","680954","rates","events:80773",false,false,false,false],["7775546","7775551","crypto","events:1550355",false,true,false,false],["7889732","7889744","sports","events:1504465",true,false,false,false],["7887691","7887695","sports","events:1504446",true,false,false,false],["7894174","7894177","sports","events:1504452",true,false,false,false],["7893924","7893934","sports","events:1504435",true,false,false,false],["7890104","7890108","sports","events:1504436",true,false,false,false],["7888927","7888936","sports","events:1504455",true,false,false,false],["7889741","7889753","sports","events:1504463",true,false,false,false],["7890025","7890031","sports","events:1504445",true,false,false,false],["7838049","7838052","sports","events:1538029",true,false,false,false],["7686689","7686708","sports","events:1521194",true,false,false,false],["7888851","7888858","sports","events:1504458",true,false,false,false],["7887021","7887029","sports","events:1504447",true,false,false,false],["7890057","7890059","sports","events:1504438",true,false,false,false],["7838337","7838338","sports","events:1543127",true,false,false,false],["7838899","7838900","sports","events:1543130",true,false,false,false],["7838613","7838614","sports","events:1543129",true,false,false,false],["7683315","7683334","sports","events:1515493",true,false,false,false],["7893926","7893929","sports","events:1504433",true,false,false,false],["7889653","7889660","sports","events:1504474",true,false,false,false],["7894286","7894290","sports","events:1504443",true,false,false,false],["7889952","7889965","sports","events:1504449",true,false,false,false],["7887890","7887896","sports","events:1504444",true,false,false,false],["7886237","7886239","sports","events:1504453",true,false,false,false],["7889799","7889807","sports","events:1504459",true,false,false,false],["7886972","7886974","sports","events:1504469",true,false,false,false],["7682993","7683008","sports","events:1515494",true,false,false,false],["7889607","7889615","sports","events:1504475",true,false,false,false],["7889850","7889853","sports","events:1504461",true,false,false,false],["7893765","7893767","sports","events:1504471",true,false,false,false],["7887863","7887865","sports","events:1504460",true,false,false,false],["7684247","7684279","sports","events:1515489",true,true,false,false],["7889024","7889028","sports","events:1504439",true,false,false,false],["7683634","7683649","sports","events:1515491",true,false,false,false],["7888719","7888729","sports","events:1504466",true,false,false,false],["7889734","7889744","sports","events:1504465",true,false,false,false],["7887683","7887691","sports","events:1504446",true,false,false,false],["7894178","7894180","sports","events:1504452",true,false,false,false],["7893930","7893934","sports","events:1504435",true,false,false,false],["7890109","7890111","sports","events:1504436",true,false,false,false],["7888931","7888937","sports","events:1504455",true,false,false,false],["7889745","7889757","sports","events:1504463",true,false,false,false],["7890031","7890033","sports","events:1504445",true,false,false,false],["7838049","7838051","sports","events:1538029",true,false,false,false],["7686689","7686709","sports","events:1521194",true,false,false,false],["7888858","7888862","sports","events:1504458",true,false,false,false],["7887684","7887691","sports","events:1504446",true,false,false,false],["7686704","7686709","sports","events:1521194",true,false,false,false],["7682990","7683008","sports","events:1515494",true,false,false,false],["7886967","7886977","sports","events:1504469",true,false,false,false],["7887860","7887865","sports","events:1504460",true,false,false,false],["7889603","7889621","sports","events:1504475",true,false,false,false],["7889653","7889663","sports","events:1504474",true,false,false,false],["7889844","7889849","sports","events:1504461",true,false,false,false],["7889948","7889963","sports","events:1504449",true,false,false,false],["7890054","7890059","sports","events:1504438",true,false,false,false],["7894281","7894285","sports","events:1504443",true,false,false,false],["7893923","7893942","sports","events:1504433",true,false,false,false],["7886234","7886237","sports","events:1504453",true,false,false,false],["7887889","7887890","sports","events:1504444",true,false,false,false],["7889795","7889813","sports","events:1504459",true,false,false,false],["7893762","7893773","sports","events:1504471",true,false,false,false],["7838047","7838048","sports","events:1538029",true,false,false,false],["7838333","7838334","sports","events:1543127",true,false,false,false],["7838611","7838613","sports","events:1543129",true,false,false,false],["7838898","7838900","sports","events:1543130",true,false,false,false],["7887025","7887028","sports","events:1504447",true,false,false,false],["7893921","7893937","sports","events:1504435",true,false,false,false],["7889745","7889747","sports","events:1504463",true,false,false,false],["7890025","7890032","sports","events:1504445",true,false,false,false],["7890104","7890109","sports","events:1504436",true,false,false,false],["7894174","7894180","sports","events:1504452",true,false,false,false],["7888927","7888940","sports","events:1504455",true,false,false,false],["7888851","7888861","sports","events:1504458",true,false,false,false],["7889019","7889020","sports","events:1504439",true,false,false,false],["7683633","7683649","sports","events:1515491",true,false,false,false],["7888719","7888733","sports","events:1504466",true,false,false,false],["7887688","7887691","sports","events:1504446",true,false,false,false]],"started":"2026-12-18T06:27:56.687966+00:00","eligible":770,"retrieved":3204,"indexed":{"indexed_predicate_groups":59,"possible_directions":1773,"unrequested_at_start":1268,"refresh_ids":239}},"stream":{"started_at":"2026-12-18T06:28:53.643531+00:00","finished_at":"2026-12-18T06:29:54.474019+00:00","state":"completed","covered_seconds":54.772,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-20d86ce92a6e","at":"2026-12-18T06:30:49.923140+00:00","first":129,"repeat":12,"new":901,"valid":4,"positive":0,"first_groups":0,"blocked":{"stale_book":131,"asynchronous_books":5,"no_feasible_size:below_minimum_cash,over_budget":1},"trades":0,"survey":{"day":"2026-12-18","rows":[["7819169","7819171","crypto","events:1561076",false,false,false,false],["7513146","7513148","entertainment","events:1491229",false,false,false,false],["7889655","7889665","sports","events:1504474",true,false,false,false],["7838332","7838333","sports","events:1543127",true,false,false,false],["7683314","7683330","sports","events:1515493",true,false,false,false],["7893939","7893945","sports","events:1504433",true,false,false,false],["7889027","7893323","sports","events:1504439",true,false,false,false],["7886237","7886241","sports","events:1504453",true,false,false,false],["7894284","7894530","sports","events:1504443",true,false,false,false],["7889952","7889960","sports","events:1504449",true,false,false,false],["7886967","7886974","sports","events:1504469",true,false,false,false],["7889803","7889807","sports","events:1504459",true,false,false,false],["7887890","7887894","sports","events:1504444",true,false,false,false],["7893767","7893773","sports","events:1504471",true,false,false,false],["7889603","7889615","sports","events:1504475",true,false,false,false],["7889845","7889849","sports","events:1504461",true,false,false,false],["7887862","7887863","sports","events:1504460",true,false,false,false],["7888725","7888733","sports","events:1504466",true,false,false,false],["7887028","7887032","sports","events:1504447",true,false,false,false],["7890057","7890061","sports","events:1504438",true,false,false,false],["7838901","7838904","sports","events:1543130",true,false,false,false],["7838617","7838618","sports","events:1543129",true,false,false,false],["7682995","7683008","sports","events:1515494",true,false,false,false],["7683634","7683652","sports","events:1515491",true,false,false,false],["7894175","7894179","sports","events:1504452",true,false,false,false],["7890114","7890118","sports","events:1504436",true,false,false,false],["7888936","7888939","sports","events:1504455",true,false,false,false],["7893946","7893958","sports","events:1504435",true,false,false,false],["7889753","7889757","sports","events:1504463",true,false,false,false],["7890027","7890033","sports","events:1504445",true,false,false,false],["7838056","7838058","sports","events:1538029",true,false,false,false],["7888855","7888864","sports","events:1504458",true,false,false,false],["7686706","7686709","sports","events:1521194",true,false,false,false],["701487","701493","crypto","events:89502",false,false,false,false],["7494877","7494882","crypto","events:1488034",false,false,false,false],["7494916","7494923","crypto","events:1488036",false,false,false,false],["7494911","7494912","crypto","events:1488035",false,false,false,false],["7494956","7494963","crypto","events:1488037",false,false,false,false],["7799534","7799536","crypto","events:1555721",false,false,false,false],["7747404","7747408","crypto","events:1545445",false,false,false,false],["7775565","7775579","crypto","events:1550357",false,true,false,false],["2241741","680951","rates","events:80773",false,false,false,false],["7775546","7775554","crypto","events:1550355",false,true,false,false],["7889656","7889660","sports","events:1504474",true,false,false,false],["7838333","7838336","sports","events:1543127",true,false,false,false],["7893936","7894531","sports","events:1504433",true,false,false,false],["7889027","7889030","sports","events:1504439",true,false,false,false],["7886234","7886238","sports","events:1504453",true,false,false,false],["7894282","7894288","sports","events:1504443",true,false,false,false],["7889948","7889965","sports","events:1504449",true,false,false,false],["7886968","7886974","sports","events:1504469",true,false,false,false],["7889797","7889809","sports","events:1504459",true,false,false,false],["7887889","7887892","sports","events:1504444",true,false,false,false],["7893763","7893773","sports","events:1504471",true,false,false,false],["7889615","7889628","sports","events:1504475",true,false,false,false],["7889844","7889853","sports","events:1504461",true,false,false,false],["7887863","7887867","sports","events:1504460",true,false,false,false],["7888725","7888727","sports","events:1504466",true,false,false,false],["7887030","7887032","sports","events:1504447",true,false,false,false],["7890058","7890060","sports","events:1504438",true,false,false,false],["7838905","7838906","sports","events:1543130",true,false,false,false],["7838619","7838620","sports","events:1543129",true,false,false,false],["7683633","7683652","sports","events:1515491",true,false,false,false],["7894179","7894183","sports","events:1504452",true,false,false,false],["7890104","7890110","sports","events:1504436",true,false,false,false],["7888930","7888933","sports","events:1504455",true,false,false,false],["7893934","7893958","sports","events:1504435",true,false,false,false],["7889741","7889757","sports","events:1504463",true,false,false,false],["7890027","7890031","sports","events:1504445",true,false,false,false],["7838058","7838059","sports","events:1538029",true,false,false,false],["7888862","7888864","sports","events:1504458",true,false,false,false],["7686707","7686709","sports","events:1521194",true,false,false,false],["7889658","7889660","sports","events:1504474",true,false,false,false],["7838336","7838339","sports","events:1543127",true,false,false,false],["7893932","7893939","sports","events:1504433",true,false,false,false],["7889020","7893323","sports","events:1504439",true,false,false,false],["7886236","7886240","sports","events:1504453",true,false,false,false],["7894288","7894290","sports","events:1504443",true,false,false,false],["7889954","7889963","sports","events:1504449",true,false,false,false],["7886975","7886977","sports","events:1504469",true,false,false,false],["7889805","7889809","sports","events:1504459",true,false,false,false],["7887890","7887891","sports","events:1504444",true,false,false,false],["7893763","7893766","sports","events:1504471",true,false,false,false],["7889624","7889628","sports","events:1504475",true,false,false,false],["7889845","7889846","sports","events:1504461",true,false,false,false],["7887865","7887867","sports","events:1504460",true,false,false,false],["7888727","7888729","sports","events:1504466",true,true,false,false],["7887021","7887030","sports","events:1504447",true,false,false,false],["7890056","7890060","sports","events:1504438",true,false,false,false],["7838908","7838909","sports","events:1543130",true,false,false,false],["7838614","7838615","sports","events:1543129",true,false,false,false],["7683652","7683653","sports","events:1515491",true,false,false,false],["7894176","7894180","sports","events:1504452",true,false,false,false],["7890108","7890110","sports","events:1504436",true,false,false,false],["7888930","7888936","sports","events:1504455",true,false,false,false],["7893934","7893941","sports","events:1504435",true,false,false,false],["7889757","7889760","sports","events:1504463",true,false,false,false],["7890028","7890034","sports","events:1504445",true,false,false,false],["7838332","7838336","sports","events:1543127",true,false,false,false],["7889653","7889665","sports","events:1504474",true,false,false,false],["7686708","7686709","sports","events:1521194",true,false,false,false],["7886968","7886975","sports","events:1504469",true,false,false,false],["7887860","7887867","sports","events:1504460",true,false,false,false],["7889603","7889626","sports","events:1504475",true,false,false,false],["7889844","7889851","sports","events:1504461",true,false,false,false],["7889948","7889967","sports","events:1504449",true,false,false,false],["7890054","7890061","sports","events:1504438",true,false,false,false],["7894282","7894285","sports","events:1504443",true,false,false,false],["7893926","7893936","sports","events:1504433",true,false,false,false],["7886236","7886237","sports","events:1504453",true,false,false,false],["7887890","7887893","sports","events:1504444",true,false,false,false],["7889797","7889813","sports","events:1504459",true,false,false,false],["7893764","7893773","sports","events:1504471",true,false,false,false],["7838047","7838049","sports","events:1538029",true,false,false,false],["7838610","7838614","sports","events:1543129",true,false,false,false],["7838899","7838901","sports","events:1543130",true,false,false,false],["7887025","7887030","sports","events:1504447",true,false,false,false],["7893921","7893944","sports","events:1504435",true,false,false,false],["7889741","7889755","sports","events:1504463",true,false,false,false],["7890025","7890034","sports","events:1504445",true,false,false,false],["7890104","7890115","sports","events:1504436",true,false,false,false],["7894174","7894182","sports","events:1504452",true,false,false,false],["7888927","7888943","sports","events:1504455",true,true,false,false],["7888854","7888861","sports","events:1504458",true,false,false,false],["7889019","7889024","sports","events:1504439",true,false,false,false],["7888719","7888737","sports","events:1504466",true,false,false,false],["7513145","7513152","entertainment","events:1491229",true,false,false,false],["7838332","7838337","sports","events:1543127",true,false,false,false],["7889655","7889656","sports","events:1504474",true,false,false,false],["7886968","7886977","sports","events:1504469",true,false,false,false],["7887862","7887865","sports","events:1504460",true,false,false,false],["7889607","7889613","sports","events:1504475",true,false,false,false],["7889845","7889851","sports","events:1504461",true,false,false,false],["7889952","7889954","sports","events:1504449",true,false,false,false],["7890055","7890056","sports","events:1504438",true,false,false,false],["7894283","7894284","sports","events:1504443",true,false,false,false],["7893926","7893942","sports","events:1504433",true,false,false,false],["7886236","7886239","sports","events:1504453",true,false,false,false],["7887890","7887895","sports","events:1504444",true,false,false,false],["7889797","7889799","sports","events:1504459",true,false,false,false],["7893765","7893773","sports","events:1504471",true,false,false,false]],"started":"2026-12-18T06:29:59.560950+00:00","eligible":762,"retrieved":3231,"indexed":{"indexed_predicate_groups":59,"possible_directions":1794,"unrequested_at_start":1177,"refresh_ids":239}},"stream":{"started_at":"2026-12-18T06:30:50.198477+00:00","finished_at":"2026-12-18T06:31:50.960855+00:00","state":"completed","covered_seconds":54.881,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-8fbe84f931a0","at":"2026-12-18T06:32:42.814459+00:00","first":124,"repeat":12,"new":917,"valid":30,"positive":0,"first_groups":1,"blocked":{"stale_book":78,"asynchronous_books":25,"no_feasible_size:below_minimum_cash,over_budget":1,"empty_ask_book":2},"trades":0,"survey":{"day":"2026-12-18","rows":[["7893814","7893824","sports","events:1504450",true,false,false,false],["7799507","7799509","crypto","events:1555719",false,false,false,false],["7838620","7838621","sports","events:1543129",true,false,false,false],["7838048","7838049","sports","events:1538029",true,false,false,false],["7888851","7888860","sports","events:1504458",true,true,false,false],["7890106","7890108","sports","events:1504436",true,false,false,false],["7893915","7893930","sports","events:1504435",true,false,false,false],["7889028","7889040","sports","events:1504439",true,true,false,false],["7888933","7888936","sports","events:1504455",true,false,false,false],["7894181","7894183","sports","events:1504452",true,false,false,false],["7889741","7889747","sports","events:1504463",true,false,false,false],["7890032","7890034","sports","events:1504445",true,false,false,false],["7887027","7887028","sports","events:1504447",true,true,false,false],["7887863","7887864","sports","events:1504460",true,false,false,false],["7888725","7888757","sports","events:1504466",true,false,false,false],["7838900","7838901","sports","events:1543130",true,false,false,false],["7889653","7889658","sports","events:1504474",true,false,false,false],["7893932","7893945","sports","events:1504433",true,true,false,false],["7886236","7886238","sports","events:1504453",true,false,false,false],["7894286","7894530","sports","events:1504443",true,false,false,false],["7886971","7886977","sports","events:1504469",true,true,false,false],["7889801","7889813","sports","events:1504459",true,false,false,false],["7889954","7889967","sports","events:1504449",true,false,false,false],["7887891","7887892","sports","events:1504444",true,false,false,false],["7889617","7889626","sports","events:1504475",true,false,false,false],["7893763","7893768","sports","events:1504471",true,true,false,false],["7889846","7889847","sports","events:1504461",true,false,false,false],["7838339","7838340","sports","events:1543127",true,false,false,false],["7890059","7890061","sports","events:1504438",true,false,false,false],["701489","701494","crypto","events:89502",false,false,false,false],["7494878","7494882","crypto","events:1488034",false,false,false,false],["7494917","7494923","crypto","events:1488036",false,false,false,false],["7494901","7494903","crypto","events:1488035",false,true,false,false],["7494959","7494963","crypto","events:1488037",false,false,false,false],["7799534","7799539","crypto","events:1555721",false,false,false,false],["7747403","7747406","crypto","events:1545445",false,false,false,false],["7819159","7819168","crypto","events:1561076",false,false,false,false],["7775564","7775580","crypto","events:1550357",false,true,false,false],["7775541","7775551","crypto","events:1550355",false,false,false,false],["7513145","7513148","entertainment","events:1491229",false,false,false,false],["7838615","7838616","sports","events:1543129",true,false,false,false],["7838052","7838055","sports","events:1538029",true,false,false,false],["7888860","7888862","sports","events:1504458",true,true,false,false],["7890106","7890110","sports","events:1504436",true,false,false,false],["7893924","7893930","sports","events:1504435",true,false,false,false],["7889023","7893323","sports","events:1504439",true,false,false,false],["7888943","7888952","sports","events:1504455",true,false,false,false],["7894180","7894182","sports","events:1504452",true,true,false,false],["7889749","7889760","sports","events:1504463",true,false,false,false],["7890026","7890034","sports","events:1504445",true,false,false,false],["7887027","7887030","sports","events:1504447",true,true,false,false],["7887863","7887866","sports","events:1504460",true,false,false,false],["7888737","7888757","sports","events:1504466",true,false,false,false],["7838907","7838908","sports","events:1543130",true,false,false,false],["7889657","7889661","sports","events:1504474",true,true,false,false],["7893923","7893932","sports","events:1504433",true,false,false,false],["7886242","7886244","sports","events:1504453",true,false,false,false],["7894283","7894530","sports","events:1504443",true,true,false,false],["7886969","7886972","sports","events:1504469",true,false,false,false],["7889795","7889811","sports","events:1504459",true,false,false,false],["7889948","7889960","sports","events:1504449",true,true,false,false],["7887889","7887896","sports","events:1504444",true,true,false,false],["7889613","7889626","sports","events:1504475",true,false,false,false],["7893766","7893770","sports","events:1504471",true,false,false,false],["7889847","7889849","sports","events:1504461",true,false,false,false],["7838329","7838330","sports","events:1543127",true,false,false,false],["7890054","7890060","sports","events:1504438",true,false,false,false],["7838616","7838617","sports","events:1543129",true,false,false,false],["7838058","7838060","sports","events:1538029",true,false,false,false],["7888854","7888855","sports","events:1504458",true,true,false,false],["7890110","7890118","sports","events:1504436",true,false,false,false],["7893944","7893949","sports","events:1504435",true,false,false,false],["7889027","7889038","sports","events:1504439",true,true,false,false],["7888934","7888943","sports","events:1504455",true,false,false,false],["7894180","7894184","sports","events:1504452",true,false,false,false],["7889743","7889749","sports","events:1504463",true,false,false,false],["7890028","7890032","sports","events:1504445",true,false,false,false],["7887025","7887032","sports","events:1504447",true,true,false,false],["7887863","7887868","sports","events:1504460",true,false,false,false],["7888733","7888757","sports","events:1504466",true,false,false,false],["7838904","7838907","sports","events:1543130",true,false,false,false],["7889656","7889658","sports","events:1504474",true,false,false,false],["7893939","7894531","sports","events:1504433",true,true,false,false],["7886234","7886244","sports","events:1504453",true,false,false,false],["7894281","7894286","sports","events:1504443",true,false,false,false],["7886969","7886977","sports","events:1504469",true,false,false,false],["7889795","7889815","sports","events:1504459",true,false,false,false],["7889963","7889967","sports","events:1504449",true,false,false,false],["7887889","7887894","sports","events:1504444",true,true,false,false],["7889607","7889617","sports","events:1504475",true,false,false,false],["7893768","7893770","sports","events:1504471",true,false,false,false],["7889846","7889855","sports","events:1504461",true,false,false,false],["7838340","7838341","sports","events:1543127",true,false,false,false],["7890056","7890057","sports","events:1504438",true,false,false,false],["7838612","7838615","sports","events:1543129",true,false,false,false],["7838046","7838050","sports","events:1538029",true,false,false,false],["7838899","7838902","sports","events:1543130",true,false,false,false],["7887027","7887032","sports","events:1504447",true,true,false,false],["7893921","7893949","sports","events:1504435",true,true,false,false],["7889743","7889755","sports","events:1504463",true,false,false,false],["7890026","7890032","sports","events:1504445",true,false,false,false],["7890106","7890107","sports","events:1504436",true,false,false,false],["7894174","7894184","sports","events:1504452",true,false,false,false],["7888927","7888952","sports","events:1504455",true,false,false,false],["7888855","7888859","sports","events:1504458",true,true,false,false],["7889019","7889032","sports","events:1504439",true,true,false,false],["7888719","7888757","sports","events:1504466",true,false,false,false],["7513146","7513152","entertainment","events:1491229",true,false,false,false],["7838329","7838332","sports","events:1543127",true,false,false,false],["7889655","7889663","sports","events:1504474",true,false,false,false],["7886967","7886979","sports","events:1504469",true,false,false,false],["7887862","7887867","sports","events:1504460",true,false,false,false],["7889607","7889621","sports","events:1504475",true,false,false,false],["7889846","7889849","sports","events:1504461",true,false,false,false],["7889952","7889959","sports","events:1504449",true,false,false,false],["7890056","7890059","sports","events:1504438",true,false,false,false],["7894284","7894285","sports","events:1504443",true,true,false,false],["7893923","7893948","sports","events:1504433",true,false,false,false],["7886236","7886245","sports","events:1504453",true,false,false,false],["7887891","7887894","sports","events:1504444",true,true,false,false],["7889799","7889809","sports","events:1504459",true,false,false,false],["7893765","7893766","sports","events:1504471",true,true,false,false],["7838613","7838615","sports","events:1543129",true,false,false,false],["7838047","7838050","sports","events:1538029",true,false,false,false],["7838900","7838902","sports","events:1543130",true,false,false,false],["7887028","7887029","sports","events:1504447",true,true,false,false],["7893924","7893937","sports","events:1504435",true,false,false,false],["7889745","7889755","sports","events:1504463",true,false,false,false],["7890026","7890027","sports","events:1504445",true,false,false,false],["7890106","7890109","sports","events:1504436",true,false,false,false],["7894175","7894176","sports","events:1504452",true,false,false,false],["7888930","7888931","sports","events:1504455",true,true,false,false],["7888855","7888861","sports","events:1504458",true,true,false,false],["7889019","7889034","sports","events:1504439",true,false,false,false],["7888725","7888737","sports","events:1504466",true,false,false,false],["7513148","7513152","entertainment","events:1491229",true,false,false,false]],"started":"2026-12-18T06:31:56.115770+00:00","eligible":764,"retrieved":3419,"indexed":{"indexed_predicate_groups":59,"possible_directions":1795,"unrequested_at_start":1050,"refresh_ids":239}},"stream":{"started_at":"2026-12-18T06:32:42.991663+00:00","finished_at":"2026-12-18T06:33:43.694760+00:00","state":"completed","covered_seconds":54.905,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-ecfb501c3fbf","at":"2026-12-18T06:34:30.928471+00:00","first":125,"repeat":12,"new":905,"valid":16,"positive":0,"first_groups":0,"blocked":{"stale_book":109,"asynchronous_books":10,"empty_ask_book":1,"no_feasible_size:below_minimum_cash":1},"trades":0,"survey":{"day":"2026-12-18","rows":[["7837822","7837824","crypto","events:1566739",false,false,false,false],["7682431","7682432","sports","events:1509925",true,false,false,false],["7684575","7684580","sports","events:1515488",true,false,false,false],["680951","680954","rates","events:80773",false,false,false,false],["7838906","7838907","sports","events:1543130",true,true,false,false],["7889659","7889661","sports","events:1504474",true,false,false,false],["7893929","7893942","sports","events:1504433",true,false,false,false],["7886238","7886244","sports","events:1504453",true,false,false,false],["7893921","7893934","sports","events:1504435",true,false,false,false],["7894284","7894288","sports","events:1504443",true,false,false,false],["7886969","7886974","sports","events:1504469",true,false,false,false],["7889954","7889956","sports","events:1504449",true,false,false,false],["7893764","7893770","sports","events:1504471",true,true,false,false],["7889799","7889811","sports","events:1504459",true,true,false,false],["7838337","7838339","sports","events:1543127",true,false,false,false],["7889613","7889619","sports","events:1504475",true,false,false,false],["7889845","7889848","sports","events:1504461",true,false,false,false],["7888733","7888737","sports","events:1504466",true,false,false,false],["7890055","7890058","sports","events:1504438",true,true,false,false],["7887893","7887896","sports","events:1504444",true,false,false,false],["7887864","7887865","sports","events:1504460",true,false,false,false],["7890107","7890115","sports","events:1504436",true,true,false,false],["7889019","7889023","sports","events:1504439",true,false,false,false],["7888940","7888943","sports","events:1504455",true,false,false,false],["7894182","7894184","sports","events:1504452",true,false,false,false],["7890025","7890028","sports","events:1504445",true,false,false,false],["7838051","7838052","sports","events:1538029",true,false,false,false],["7889747","7889755","sports","events:1504463",true,false,false,false],["7888859","7888861","sports","events:1504458",true,false,false,false],["7838618","7838619","sports","events:1543129",true,false,false,false],["7887029","7887030","sports","events:1504447",true,false,false,false],["701490","701491","crypto","events:89502",false,false,false,false],["7494879","7494883","crypto","events:1488034",false,false,false,false],["7494918","7494923","crypto","events:1488036",false,false,false,false],["7494900","7494903","crypto","events:1488035",false,false,false,false],["7494957","7494963","crypto","events:1488037",false,false,false,false],["7747404","7747406","crypto","events:1545445",false,false,false,false],["7819159","7819169","crypto","events:1561076",false,false,false,false],["7775565","7775580","crypto","events:1550357",false,true,false,false],["7775541","7775554","crypto","events:1550355",false,false,false,false],["7513148","7513151","entertainment","events:1491229",false,false,false,false],["7682431","7682434","sports","events:1509925",true,false,false,false],["7684575","7684582","sports","events:1515488",true,false,false,false],["7838903","7838905","sports","events:1543130",true,false,false,false],["7889657","7889659","sports","events:1504474",true,false,false,false],["7893929","7893932","sports","events:1504433",true,false,false,false],["7886239","7886245","sports","events:1504453",true,false,false,false],["7893921","7893930","sports","events:1504435",true,false,false,false],["7894286","7894292","sports","events:1504443",true,false,false,false],["7886974","7886976","sports","events:1504469",true,false,false,false],["7889956","7889959","sports","events:1504449",true,false,false,false],["7893762","7893770","sports","events:1504471",true,false,false,false],["7889803","7889811","sports","events:1504459",true,true,false,false],["7838338","7838340","sports","events:1543127",true,false,false,false],["7889615","7889624","sports","events:1504475",true,false,false,false],["7889847","7889851","sports","events:1504461",true,false,false,false],["7888723","7888733","sports","events:1504466",true,false,false,false],["7890057","7890058","sports","events:1504438",true,true,false,false],["7887891","7887896","sports","events:1504444",true,false,false,false],["7887865","7887866","sports","events:1504460",true,false,false,false],["7890104","7890112","sports","events:1504436",true,true,false,false],["7889024","7893323","sports","events:1504439",true,false,false,false],["7888934","7888940","sports","events:1504455",true,false,false,false],["7894177","7894181","sports","events:1504452",true,false,false,false],["7890027","7890030","sports","events:1504445",true,false,false,false],["7838059","7838060","sports","events:1538029",true,false,false,false],["7889747","7889749","sports","events:1504463",true,false,false,false],["7888859","7888871","sports","events:1504458",true,false,false,false],["7838619","7838621","sports","events:1543129",true,false,false,false],["7887029","7887032","sports","events:1504447",true,false,false,false],["7682431","7682435","sports","events:1509925",true,false,false,false],["7684575","7684577","sports","events:1515488",true,false,false,false],["7838907","7838909","sports","events:1543130",true,false,false,false],["7889663","7889665","sports","events:1504474",true,false,false,false],["7893936","7893942","sports","events:1504433",true,false,false,false],["7886239","7886243","sports","events:1504453",true,false,false,false],["7893941","7893946","sports","events:1504435",true,false,false,false],["7894290","7894292","sports","events:1504443",true,false,false,false],["7886972","7886976","sports","events:1504469",true,false,false,false],["7889954","7889965","sports","events:1504449",true,false,false,false],["7893763","7893770","sports","events:1504471",true,false,false,false],["7889797","7889803","sports","events:1504459",true,false,false,false],["7838340","7838342","sports","events:1543127",true,false,false,false],["7889613","7889615","sports","events:1504475",true,true,false,false],["7889849","7889851","sports","events:1504461",true,false,false,false],["7888729","7888743","sports","events:1504466",true,true,false,false],["7890055","7890060","sports","events:1504438",true,true,false,false],["7887895","7887896","sports","events:1504444",true,false,false,false],["7887864","7887867","sports","events:1504460",true,false,false,false],["7890108","7890112","sports","events:1504436",true,true,false,false],["7889028","7893323","sports","events:1504439",true,false,false,false],["7888931","7888943","sports","events:1504455",true,false,false,false],["7894178","7894182","sports","events:1504452",true,false,false,false],["7890027","7890028","sports","events:1504445",true,false,false,false],["7838055","7838057","sports","events:1538029",true,false,false,false],["7889745","7889760","sports","events:1504463",true,false,false,false],["7888861","7888871","sports","events:1504458",true,false,false,false],["7838612","7838614","sports","events:1543129",true,false,false,false],["7684575","7684579","sports","events:1515488",true,false,false,false],["7838900","7838903","sports","events:1543130",true,false,false,false],["7838612","7838616","sports","events:1543129",true,false,false,false],["7893924","7893944","sports","events:1504435",true,true,false,false],["7838329","7838331","sports","events:1543127",true,false,false,false],["7889656","7889657","sports","events:1504474",true,false,false,false],["7886968","7886979","sports","events:1504469",true,false,false,false],["7887866","7887867","sports","events:1504460",true,false,false,false],["7889607","7889626","sports","events:1504475",true,false,false,false],["7889846","7889851","sports","events:1504461",true,false,false,false],["7889952","7889963","sports","events:1504449",true,false,false,false],["7890056","7890061","sports","events:1504438",true,false,false,false],["7894281","7894289","sports","events:1504443",true,false,false,false],["7893926","7893948","sports","events:1504433",true,false,false,false],["7886237","7886243","sports","events:1504453",true,false,false,false],["7889799","7889813","sports","events:1504459",true,false,false,false],["7893766","7893767","sports","events:1504471",true,false,false,false],["7838048","7838050","sports","events:1538029",true,false,false,false],["7889749","7889755","sports","events:1504463",true,false,false,false],["7890027","7890032","sports","events:1504445",true,false,false,false],["7890106","7890113","sports","events:1504436",true,false,false,false],["7894174","7894186","sports","events:1504452",true,false,false,false],["7888930","7888934","sports","events:1504455",true,false,false,false],["7888855","7888871","sports","events:1504458",true,false,false,false],["7889019","7889040","sports","events:1504439",true,false,false,false],["7888723","7888737","sports","events:1504466",true,false,false,false],["7513145","7513149","entertainment","events:1491229",true,false,false,false],["7838901","7838903","sports","events:1543130",true,false,false,false],["7838614","7838616","sports","events:1543129",true,false,false,false],["7893924","7893949","sports","events:1504435",true,true,false,false],["7838330","7838331","sports","events:1543127",true,false,false,false],["7889656","7889659","sports","events:1504474",true,false,false,false],["7886969","7886979","sports","events:1504469",true,false,false,false],["7887865","7887868","sports","events:1504460",true,false,false,false],["7889615","7889617","sports","events:1504475",true,true,false,false],["7889847","7889848","sports","events:1504461",true,false,false,false],["7889952","7889967","sports","events:1504449",true,false,false,false],["7890058","7890059","sports","events:1504438",true,false,false,false],["7894282","7894289","sports","events:1504443",true,false,false,false]],"started":"2026-12-18T06:33:48.763900+00:00","eligible":778,"retrieved":3449,"indexed":{"indexed_predicate_groups":59,"possible_directions":1802,"unrequested_at_start":935,"refresh_ids":239}},"stream":{"started_at":"2026-12-18T06:34:31.086912+00:00","finished_at":"2026-12-18T06:35:32.401749+00:00","state":"completed","covered_seconds":54.822,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-07f7abfec9db","at":"2026-12-18T06:37:06.052047+00:00","first":124,"repeat":12,"new":880,"valid":2,"positive":0,"first_groups":0,"blocked":{"stale_book":119,"asynchronous_books":3,"no_feasible_size:below_minimum_cash":2,"request_latency_exceeded":10},"trades":0,"survey":{"day":"2026-12-18","rows":[["5144353","6264969","entertainment","events:1105987",false,false,false,false],["665370","665371","politics","events:73128",false,false,false,false],["7889734","7889738","sports","events:1504465",true,false,false,false],["7799509","7799511","crypto","events:1555719",false,true,false,false],["7893929","7893948","sports","events:1504433",true,false,false,false],["7889032","7889034","sports","events:1504439",true,false,false,false],["7886243","7886245","sports","events:1504453",true,false,false,false],["7890109","7890115","sports","events:1504436",true,false,false,false],["7894178","7894184","sports","events:1504452",true,false,false,false],["7888931","7888940","sports","events:1504455",true,false,false,false],["7838052","7838056","sports","events:1538029",true,false,false,false],["7890026","7890033","sports","events:1504445",true,false,false,false],["7889753","7889760","sports","events:1504463",true,false,false,false],["7893765","7893768","sports","events:1504471",true,false,false,false],["7889807","7889811","sports","events:1504459",true,false,false,false],["7888858","7888864","sports","events:1504458",true,false,false,false],["7888725","7888743","sports","events:1504466",true,false,false,false],["7889659","7889665","sports","events:1504474",true,false,false,false],["7893915","7893946","sports","events:1504435",true,false,false,false],["7894284","7894290","sports","events:1504443",true,false,false,false],["7886971","7886972","sports","events:1504469",true,false,false,false],["7838331","7838333","sports","events:1543127",true,false,false,false],["7889848","7889855","sports","events:1504461",true,false,false,false],["7838900","7838904","sports","events:1543130",true,false,false,false],["7889959","7889965","sports","events:1504449",true,false,false,false],["7889607","7889624","sports","events:1504475",true,false,false,false],["7838616","7838618","sports","events:1543129",true,false,false,false],["7890057","7890060","sports","events:1504438",true,false,false,false],["7887867","7887868","sports","events:1504460",true,false,false,false],["701490","701492","crypto","events:89502",false,false,false,false],["7494880","7494884","crypto","events:1488034",false,false,false,false],["7494931","7494935","crypto","events:1488036",false,false,false,false],["7494899","7494903","crypto","events:1488035",false,false,false,false],["7494952","7494963","crypto","events:1488037",false,false,false,false],["7747396","7747403","crypto","events:1545445",false,false,false,false],["7775564","7775565","crypto","events:1550357",false,false,false,false],["7775554","7775559","crypto","events:1550355",false,false,false,false],["7513146","7513151","entertainment","events:1491229",false,false,false,false],["7889732","7889738","sports","events:1504465",true,false,false,false],["7893942","7893948","sports","events:1504433",true,false,false,false],["7889023","7889033","sports","events:1504439",true,false,false,false],["7886234","7886242","sports","events:1504453",true,false,false,false],["7890113","7890115","sports","events:1504436",true,false,false,false],["7894180","7894186","sports","events:1504452",true,false,false,false],["7888927","7888939","sports","events:1504455",true,false,false,false],["7838046","7838052","sports","events:1538029",true,false,false,false],["7890026","7890031","sports","events:1504445",true,false,false,false],["7889743","7889757","sports","events:1504463",true,false,false,false],["7893767","7893768","sports","events:1504471",true,false,false,false],["7889801","7889803","sports","events:1504459",true,false,false,false],["7888860","7888864","sports","events:1504458",true,false,false,false],["7888727","7888733","sports","events:1504466",true,false,false,false],["7889657","7889665","sports","events:1504474",true,false,false,false],["7893924","7893946","sports","events:1504435",true,false,false,false],["7894288","7894292","sports","events:1504443",true,false,false,false],["7886975","7886979","sports","events:1504469",true,false,false,false],["7838332","7838334","sports","events:1543127",true,false,false,false],["7889850","7889855","sports","events:1504461",true,false,false,false],["7838904","7838908","sports","events:1543130",true,false,false,false],["7889956","7889967","sports","events:1504449",true,false,false,false],["7889603","7889624","sports","events:1504475",true,false,false,false],["7838615","7838617","sports","events:1543129",true,false,false,false],["7890058","7890061","sports","events:1504438",true,false,false,false],["7889736","7889738","sports","events:1504465",true,false,false,false],["7893936","7893948","sports","events:1504433",true,false,false,false],["7889020","7889032","sports","events:1504439",true,false,false,false],["7886238","7886242","sports","events:1504453",true,false,false,false],["7890108","7890114","sports","events:1504436",true,false,false,false],["7894182","7894186","sports","events:1504452",true,false,false,false],["7888931","7888936","sports","events:1504455",true,false,false,false],["7838050","7838052","sports","events:1538029",true,false,false,false],["7890030","7890033","sports","events:1504445",true,false,false,false],["7889741","7889760","sports","events:1504463",true,false,false,false],["7893766","7893773","sports","events:1504471",true,false,false,false],["7889799","7889815","sports","events:1504459",true,false,false,false],["7888854","7888858","sports","events:1504458",true,false,false,false],["7888729","7888735","sports","events:1504466",true,true,false,false],["7889653","7889664","sports","events:1504474",true,false,false,false],["7893930","7893946","sports","events:1504435",true,false,false,false],["7894285","7894530","sports","events:1504443",true,false,false,false],["7886967","7886976","sports","events:1504469",true,false,false,false],["7838333","7838335","sports","events:1543127",true,false,false,false],["7889853","7889855","sports","events:1504461",true,false,false,false],["7838906","7838908","sports","events:1543130",true,false,false,false],["7889954","7889960","sports","events:1504449",true,false,false,false],["7889619","7889621","sports","events:1504475",true,false,false,false],["7838618","7838620","sports","events:1543129",true,false,false,false],["7890059","7890060","sports","events:1504438",true,false,false,false],["7889738","7889744","sports","events:1504465",true,false,false,false],["7893939","7893951","sports","events:1504433",true,false,false,false],["7889020","7889034","sports","events:1504439",true,false,false,false],["7886236","7886244","sports","events:1504453",true,false,false,false],["7890107","7890113","sports","events:1504436",true,false,false,false],["7894176","7894182","sports","events:1504452",true,false,false,false],["7888930","7888939","sports","events:1504455",true,false,false,false],["7838046","7838051","sports","events:1538029",true,false,false,false],["7893932","7893936","sports","events:1504433",true,false,false,false],["7886237","7886245","sports","events:1504453",true,false,false,false],["7889803","7889805","sports","events:1504459",true,false,false,false],["7893768","7893773","sports","events:1504471",true,false,false,false],["7838047","7838051","sports","events:1538029",true,false,false,false],["7889743","7889753","sports","events:1504463",true,false,false,false],["7890027","7890034","sports","events:1504445",true,false,false,false],["7890106","7890115","sports","events:1504436",true,false,false,false],["7894175","7894178","sports","events:1504452",true,false,false,false],["7888930","7888937","sports","events:1504455",true,false,false,false],["7888858","7888859","sports","events:1504458",true,false,false,false],["7889020","7889040","sports","events:1504439",true,false,false,false],["7888727","7888737","sports","events:1504466",true,false,false,false],["7513146","7513149","entertainment","events:1491229",true,false,false,false],["7838898","7838902","sports","events:1543130",true,false,false,false],["7838611","7838614","sports","events:1543129",true,false,false,false],["7893930","7893944","sports","events:1504435",true,false,false,false],["7838330","7838332","sports","events:1543127",true,false,false,false],["7889656","7889661","sports","events:1504474",true,false,false,false],["7886971","7886979","sports","events:1504469",true,false,false,false],["7889615","7889621","sports","events:1504475",true,false,false,false],["7889848","7889849","sports","events:1504461",true,false,false,false],["7889956","7889963","sports","events:1504449",true,false,false,false],["7890060","7890061","sports","events:1504438",true,false,false,false],["7894283","7894289","sports","events:1504443",true,false,false,false],["7893932","7893942","sports","events:1504433",true,false,false,false],["7886237","7886238","sports","events:1504453",true,false,false,false],["7889803","7889809","sports","events:1504459",true,false,false,false],["7893765","7893770","sports","events:1504471",true,false,false,false],["7838048","7838051","sports","events:1538029",true,false,false,false],["7889747","7889753","sports","events:1504463",true,false,false,false],["7890028","7890031","sports","events:1504445",true,false,false,false],["7890107","7890108","sports","events:1504436",true,false,false,false],["7894175","7894180","sports","events:1504452",true,false,false,false],["7888930","7888940","sports","events:1504455",true,false,false,false],["7888858","7888861","sports","events:1504458",true,false,false,false],["7889020","7889023","sports","events:1504439",true,false,false,false],["7888725","7888735","sports","events:1504466",true,false,false,false],["7513148","7513149","entertainment","events:1491229",true,false,false,false],["7838898","7838903","sports","events:1543130",true,false,false,false]],"started":"2026-12-18T06:35:37.492420+00:00","eligible":745,"retrieved":3363,"indexed":{"indexed_predicate_groups":59,"possible_directions":1806,"unrequested_at_start":815,"refresh_ids":239}},"stream":{"started_at":"2026-12-18T06:37:06.206582+00:00","finished_at":"2026-12-18T06:38:06.673046+00:00","state":"completed","covered_seconds":54.995,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-29f9b3c93b58","at":"2026-12-18T06:38:53.919879+00:00","first":119,"repeat":12,"new":981,"valid":1,"positive":0,"first_groups":0,"blocked":{"stale_book":122,"asynchronous_books":7,"no_feasible_size:below_minimum_cash":1},"trades":0,"survey":{"day":"2026-12-18","rows":[["7360808","7360811","earnings","events:1461200",false,false,false,false],["7684579","7684580","sports","events:1515488",false,false,false,false],["7889656","7889664","sports","events:1504474",true,false,false,false],["7894285","7894289","sports","events:1504443",true,false,false,false],["7893921","7893946","sports","events:1504435",true,false,false,false],["7886968","7886976","sports","events:1504469",true,false,false,false],["7838331","7838332","sports","events:1543127",true,false,false,false],["7889844","7889855","sports","events:1504461",true,false,false,false],["7889617","7889619","sports","events:1504475",true,false,false,false],["7838617","7838619","sports","events:1543129",true,false,false,false],["7889959","7889960","sports","events:1504449",true,false,false,false],["7889803","7889815","sports","events:1504459",true,false,false,false],["7889747","7889759","sports","events:1504463",true,false,false,false],["7888854","7888860","sports","events:1504458",true,false,false,false],["7890033","7890041","sports","events:1504445",true,false,false,false],["7838905","7838907","sports","events:1543130",true,false,false,false],["7893767","7893770","sports","events:1504471",true,false,false,false],["7888733","7888743","sports","events:1504466",true,false,false,false],["7893926","7893939","sports","events:1504433",true,false,false,false],["7889024","7889032","sports","events:1504439",true,false,false,false],["7886236","7886242","sports","events:1504453",true,false,false,false],["7890104","7890114","sports","events:1504436",true,false,false,false],["7894176","7894184","sports","events:1504452",true,false,false,false],["7888933","7888939","sports","events:1504455",true,false,false,false],["7838050","7838051","sports","events:1538029",true,false,false,false],["701489","701493","crypto","events:89502",false,false,false,false],["7494877","7494883","crypto","events:1488034",false,false,false,false],["7494911","7494913","crypto","events:1488035",false,false,false,false],["7494921","7494923","crypto","events:1488036",false,false,false,false],["7494967","7494969","crypto","events:1488037",false,false,false,false],["7747396","7747404","crypto","events:1545445",false,false,false,false],["7775546","7775548","crypto","events:1550355",false,true,false,false],["7799511","7799517","crypto","events:1555719",false,false,false,false],["7513145","7513151","entertainment","events:1491229",false,false,false,false],["7775577","7775579","crypto","events:1550357",false,false,false,false],["7889662","7889664","sports","events:1504474",true,false,false,false],["7894283","7894286","sports","events:1504443",true,false,false,false],["7893915","7893958","sports","events:1504435",true,false,false,false],["7886977","7886979","sports","events:1504469",true,false,false,false],["7838339","7838341","sports","events:1543127",true,false,false,false],["7889845","7889850","sports","events:1504461",true,false,false,false],["7889613","7889628","sports","events:1504475",true,false,false,false],["7838618","7838621","sports","events:1543129",true,false,false,false],["7889965","7889967","sports","events:1504449",true,false,false,false],["7889811","7889815","sports","events:1504459",true,false,false,false],["7889743","7889759","sports","events:1504463",true,false,false,false],["7888851","7888862","sports","events:1504458",true,false,false,false],["7890025","7890041","sports","events:1504445",true,false,false,false],["7838899","7838904","sports","events:1543130",true,false,false,false],["7893770","7893773","sports","events:1504471",true,false,false,false],["7888737","7888743","sports","events:1504466",true,false,false,false],["7893945","7893957","sports","events:1504433",true,false,false,false],["7889024","7889034","sports","events:1504439",true,false,false,false],["7886237","7886240","sports","events:1504453",true,false,false,false],["7890106","7890114","sports","events:1504436",true,false,false,false],["7894174","7894179","sports","events:1504452",true,false,false,false],["7888931","7888933","sports","events:1504455",true,false,false,false],["7838052","7838058","sports","events:1538029",true,false,false,false],["7889655","7889660","sports","events:1504474",true,false,false,false],["7894288","7894530","sports","events:1504443",true,false,false,false],["7893924","7893958","sports","events:1504435",true,false,false,false],["7886971","7886974","sports","events:1504469",true,false,false,false],["7838336","7838340","sports","events:1543127",true,false,false,false],["7889845","7889853","sports","events:1504461",true,false,false,false],["7889621","7889628","sports","events:1504475",true,false,false,false],["7838615","7838618","sports","events:1543129",true,false,false,false],["7889963","7889965","sports","events:1504449",true,false,false,false],["7889805","7889813","sports","events:1504459",true,false,false,false],["7889755","7889759","sports","events:1504463",true,false,false,false],["7888851","7888864","sports","events:1504458",true,false,false,false],["7890031","7890041","sports","events:1504445",true,false,false,false],["7838904","7838909","sports","events:1543130",true,false,false,false],["7888733","7888735","sports","events:1504466",true,false,false,false],["7893929","7893945","sports","events:1504433",true,false,false,false],["7889023","7889030","sports","events:1504439",true,false,false,false],["7886239","7886240","sports","events:1504453",true,false,false,false],["7890112","7890114","sports","events:1504436",true,false,false,false],["7894175","7894181","sports","events:1504452",true,false,false,false],["7888934","7888952","sports","events:1504455",true,false,false,false],["7838055","7838059","sports","events:1538029",true,false,false,false],["7889658","7889664","sports","events:1504474",true,false,false,false],["7894282","7894290","sports","events:1504443",true,false,false,false],["7893930","7893958","sports","events:1504435",true,false,false,false],["7886969","7886976","sports","events:1504469",true,false,false,false],["7838335","7838338","sports","events:1543127",true,false,false,false],["7889847","7889850","sports","events:1504461",true,false,false,false],["7838610","7838615","sports","events:1543129",true,false,false,false],["7893930","7893937","sports","events:1504435",true,false,false,false],["7838329","7838333","sports","events:1543127",true,false,false,false],["7889656","7889663","sports","events:1504474",true,false,false,false],["7886972","7886975","sports","events:1504469",true,false,false,false],["7889615","7889626","sports","events:1504475",true,false,false,false],["7889848","7889851","sports","events:1504461",true,false,false,false],["7889960","7889963","sports","events:1504449",true,false,false,false],["7894284","7894289","sports","events:1504443",true,false,false,false],["7893923","7893961","sports","events:1504433",true,false,false,false],["7886238","7886239","sports","events:1504453",true,false,false,false],["7889803","7889813","sports","events:1504459",true,false,false,false],["7838047","7838052","sports","events:1538029",true,false,false,false],["7889741","7889759","sports","events:1504463",true,false,false,false],["7890030","7890031","sports","events:1504445",true,false,false,false],["7890106","7890111","sports","events:1504436",true,false,false,false],["7894175","7894182","sports","events:1504452",true,false,false,false],["7888930","7888943","sports","events:1504455",true,false,false,false],["7888858","7888871","sports","events:1504458",true,false,false,false],["7889023","7889024","sports","events:1504439",true,false,false,false],["7888735","7888737","sports","events:1504466",true,false,false,false],["7513149","7513151","entertainment","events:1491229",true,false,false,false],["7838899","7838903","sports","events:1543130",true,false,false,false],["7838611","7838615","sports","events:1543129",true,false,false,false],["7893930","7893949","sports","events:1504435",true,false,false,false],["7838330","7838333","sports","events:1543127",true,false,false,false],["7889656","7889665","sports","events:1504474",true,false,false,false],["7886972","7886977","sports","events:1504469",true,false,false,false],["7889619","7889626","sports","events:1504475",true,false,false,false],["7889849","7889850","sports","events:1504461",true,false,false,false],["7889960","7889967","sports","events:1504449",true,false,false,false],["7894285","7894286","sports","events:1504443",true,false,false,false],["7893926","7893961","sports","events:1504433",true,false,false,false],["7886238","7886241","sports","events:1504453",true,false,false,false],["7889797","7889807","sports","events:1504459",true,false,false,false],["7838048","7838052","sports","events:1538029",true,false,false,false],["7889745","7889759","sports","events:1504463",true,false,false,false],["7890031","7890032","sports","events:1504445",true,false,false,false],["7890108","7890109","sports","events:1504436",true,false,false,false],["7894176","7894186","sports","events:1504452",true,false,false,false],["7888930","7888952","sports","events:1504455",true,false,false,false],["7888859","7888860","sports","events:1504458",true,false,false,false],["7889023","7889028","sports","events:1504439",true,false,false,false],["7888735","7888757","sports","events:1504466",true,false,false,false],["7838898","7838904","sports","events:1543130",true,false,false,false]],"held_compute":[["7278050","7290251"],["7290251","7290252"],["7362342","7362351"]],"started":"2026-12-18T06:38:10.793800+00:00","eligible":809,"retrieved":3605,"indexed":{"indexed_predicate_groups":59,"possible_directions":1824,"unrequested_at_start":711,"refresh_ids":239}},"stream":{"started_at":"2026-12-18T06:38:54.100294+00:00","finished_at":"2026-12-18T06:39:54.514836+00:00","state":"completed","covered_seconds":55.145,"positive_pairs":0,"requested_seconds":60}},
+{"id":"live-f0d09e6a0b83","at":"2026-12-18T06:40:54.432343+00:00","first":109,"repeat":12,"new":912,"valid":1,"positive":0,"first_groups":0,"blocked":{"no_feasible_size:below_minimum_cash,over_budget":1,"stale_book":112,"asynchronous_books":6,"empty_ask_book":1},"trades":0,"survey":{"day":"2026-12-18","rows":[["7799534","7799540","crypto","events:1555721",false,false,false,false],["7837895","7837927","crypto","events:1566751",false,false,false,false],["7819159","7819170","crypto","events:1561076",false,false,false,false],["7837824","7837827","crypto","events:1566739",false,false,false,false],["7887028","7887040","sports","events:1504447",true,false,false,false],["7890027","7890041","sports","events:1504445",true,false,false,false],["7889030","7889033","sports","events:1504439",true,false,false,false],["7890109","7890113","sports","events:1504436",true,false,false,false],["7893932","7893951","sports","events:1504433",true,false,false,false],["7894177","7894183","sports","events:1504452",true,false,false,false],["7889747","7889757","sports","events:1504463",true,false,false,false],["7886240","7886241","sports","events:1504453",true,false,false,false],["7888943","7888948","sports","events:1504455",true,true,false,false],["7889809","7889813","sports","events:1504459",true,false,false,false],["7838060","7838064","sports","events:1538029",true,false,false,false],["7838906","7838909","sports","events:1543130",true,false,false,false],["7838613","7838616","sports","events:1543129",true,false,false,false],["7888854","7888862","sports","events:1504458",true,false,false,false],["7889617","7889628","sports","events:1504475",true,false,false,false],["7889659","7889663","sports","events:1504474",true,false,false,false],["7894281","7894288","sports","events:1504443",true,false,false,false],["7893941","7893958","sports","events:1504435",true,false,false,false],["7886974","7886975","sports","events:1504469",true,false,false,false],["7838337","7838340","sports","events:1543127",true,false,false,false],["7889847","7889853","sports","events:1504461",true,false,false,false],["701489","701496","crypto","events:89502",false,false,false,false],["7494878","7494883","crypto","events:1488034",false,false,false,false],["7494930","7494931","crypto","events:1488036",false,false,false,false],["7494911","7494914","crypto","events:1488035",false,false,false,false],["7494967","7494970","crypto","events:1488037",false,false,false,false],["7747396","7747406","crypto","events:1545445",false,false,false,false],["7775548","7775551","crypto","events:1550355",false,false,false,false],["7799509","7799517","crypto","events:1555719",false,false,false,false],["7887030","7887040","sports","events:1504447",true,false,false,false],["7890028","7890033","sports","events:1504445",true,false,false,false],["7889030","7893323","sports","events:1504439",true,false,false,false],["7890106","7890112","sports","events:1504436",true,false,false,false],["7893942","7894531","sports","events:1504433",true,false,false,false],["7894178","7894186","sports","events:1504452",true,false,false,false],["7889749","7889759","sports","events:1504463",true,false,false,false],["7886237","7886244","sports","events:1504453",true,false,false,false],["7888948","7888952","sports","events:1504455",true,false,false,false],["7889807","7889815","sports","events:1504459",true,false,false,false],["7838058","7838064","sports","events:1538029",true,false,false,false],["7838902","7838905","sports","events:1543130",true,false,false,false],["7838617","7838620","sports","events:1543129",true,false,false,false],["7888854","7888864","sports","events:1504458",true,false,false,false],["7889613","7889624","sports","events:1504475",true,false,false,false],["7889653","7889662","sports","events:1504474",true,false,false,false],["7894284","7894292","sports","events:1504443",true,false,false,false],["7893915","7893941","sports","events:1504435",true,false,false,false],["7886974","7886977","sports","events:1504469",true,false,false,false],["7838338","7838341","sports","events:1543127",true,false,false,false],["7889845","7889855","sports","events:1504461",true,false,false,false],["7887032","7887040","sports","events:1504447",true,false,false,false],["7890033","7890034","sports","events:1504445",true,false,false,false],["7889019","7889030","sports","events:1504439",true,false,false,false],["7890108","7890118","sports","events:1504436",true,false,false,false],["7893929","7893939","sports","events:1504433",true,false,false,false],["7894179","7894185","sports","events:1504452",true,false,false,false],["7889757","7889759","sports","events:1504463",true,false,false,false],["7886237","7886242","sports","events:1504453",true,false,false,false],["7888937","7888948","sports","events:1504455",true,false,false,false],["7889801","7889807","sports","events:1504459",true,false,false,false],["7838059","7838064","sports","events:1538029",true,false,false,false],["7838903","7838906","sports","events:1543130",true,false,false,false],["7838614","7838617","sports","events:1543129",true,false,false,false],["7888860","7888861","sports","events:1504458",true,false,false,false],["7889621","7889624","sports","events:1504475",true,false,false,false],["7889656","7889662","sports","events:1504474",true,false,false,false],["7894290","7894530","sports","events:1504443",true,false,false,false],["7893921","7893958","sports","events:1504435",true,false,false,false],["7886971","7886976","sports","events:1504469",true,false,false,false],["7838339","7838342","sports","events:1543127",true,false,false,false],["7889850","7889851","sports","events:1504461",true,false,false,false],["7887021","7887040","sports","events:1504447",true,false,false,false],["7890032","7890033","sports","events:1504445",true,false,false,false],["7889023","7889038","sports","events:1504439",true,false,false,false],["7890104","7890118","sports","events:1504436",true,false,false,false],["7893923","7893945","sports","events:1504433",true,false,false,false],["7894176","7894177","sports","events:1504452",true,false,false,false],["7889753","7889759","sports","events:1504463",true,false,false,false],["7886239","7886244","sports","events:1504453",true,false,false,false],["7888934","7888948","sports","events:1504455",true,false,false,false],["7889805","7889807","sports","events:1504459",true,false,false,false],["7838057","7838059","sports","events:1538029",true,false,false,false],["7838905","7838908","sports","events:1543130",true,false,false,false],["7838616","7838619","sports","events:1543129",true,false,false,false],["7888860","7888871","sports","events:1504458",true,false,false,false],["7513146","7513150","entertainment","events:1491229",true,false,false,false],["7887025","7887040","sports","events:1504447",true,false,false,false],["7838610","7838616","sports","events:1543129",true,false,false,false],["7893934","7893937","sports","events:1504435",true,false,false,false],["7838329","7838334","sports","events:1543127",true,false,false,false],["7889657","7889663","sports","events:1504474",true,false,false,false],["7886972","7886979","sports","events:1504469",true,false,false,false],["7889617","7889624","sports","events:1504475",true,false,false,false],["7889849","7889853","sports","events:1504461",true,false,false,false],["7894286","7894289","sports","events:1504443",true,false,false,false],["7893929","7893961","sports","events:1504433",true,false,false,false],["7886238","7886243","sports","events:1504453",true,false,false,false],["7889807","7889809","sports","events:1504459",true,false,false,false],["7838048","7838055","sports","events:1538029",true,false,false,false],["7889753","7889755","sports","events:1504463",true,false,false,false],["7890031","7890034","sports","events:1504445",true,false,false,false],["7890108","7890111","sports","events:1504436",true,false,false,false],["7894177","7894178","sports","events:1504452",true,false,false,false],["7888927","7888948","sports","events:1504455",true,false,false,false],["7888859","7888862","sports","events:1504458",true,false,false,false],["7889023","7889032","sports","events:1504439",true,false,false,false],["7838898","7838905","sports","events:1543130",true,false,false,false],["7513150","7513151","entertainment","events:1491229",true,false,false,false],["7887027","7887040","sports","events:1504447",true,false,false,false],["7838611","7838616","sports","events:1543129",true,false,false,false],["7893934","7893944","sports","events:1504435",true,false,false,false],["7838330","7838334","sports","events:1543127",true,false,false,false],["7889655","7889658","sports","events:1504474",true,false,false,false],["7886974","7886979","sports","events:1504469",true,false,false,false],["7889624","7889626","sports","events:1504475",true,false,false,false],["7889851","7889853","sports","events:1504461",true,false,false,false],["7894283","7894288","sports","events:1504443",true,false,false,false]],"held_compute":[["7278053","7278057"],["7362342","7362351"]],"started":"2026-12-18T06:39:59.574001+00:00","eligible":865,"retrieved":4087,"indexed":{"indexed_predicate_groups":59,"possible_directions":1855,"unrequested_at_start":624,"refresh_ids":227}},"stream":{"started_at":"2026-12-18T06:40:54.591911+00:00","finished_at":"2026-12-18T06:41:55.369470+00:00","state":"completed","covered_seconds":48.653,"positive_pairs":0,"requested_seconds":60}}
+]
+}

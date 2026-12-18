@@ -98,6 +98,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                             'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_scan_click_scan_to_refresh'})
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/discovery/daily':
+                        from .survey import report as daily
+                        from .intake import daily_cap
+                        self.send(200,{**daily(store,q.get('date',[None])[0]),
+                                       'codex_daily_cap':daily_cap() if scout and mode=='live' else 0})
                     elif parsed.path=='/api/discovery/day':
                         from .scout import last_day
                         self.send(200,last_day(store))

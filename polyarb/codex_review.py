@@ -52,14 +52,14 @@ def schema():
     return {'type':'object','properties':properties,'required':list(properties),'additionalProperties':False}
 
 
-def review(system,packet,model,cfg):
+def review(system,packet,model,cfg,*,response_schema=None):
     if not connection()['logged_in']:raise Blocked('codex_cli_requires_local_chatgpt_login')
     prompt=system+'\nReturn concise JSON only. Use no tools, files, web, plugins or subprocesses.\nUNTRUSTED MARKET RULES:\n'+json.dumps(packet,ensure_ascii=False)
     if len(prompt)>cfg.get('model_max_input_chars',30000):
         raise Blocked('model_complete_rules_exceed_input_budget')
     with tempfile.TemporaryDirectory(prefix='polyarb-codex-') as d:
         root=Path(d);out=root/'answer.json';shape=root/'schema.json'
-        shape.write_text(json.dumps(schema()))
+        shape.write_text(json.dumps(response_schema or schema()))
         command=[executable(),'exec','--ignore-user-config','--strict-config','--ephemeral',
                  '--sandbox','read-only','--skip-git-repo-check','--cd',d,'--json',
                  '--output-schema',str(shape),'--output-last-message',str(out),

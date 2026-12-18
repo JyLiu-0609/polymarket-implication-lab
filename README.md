@@ -21,11 +21,26 @@ python -m polyarb serve --watch
 
 Open [localhost:8765](http://127.0.0.1:8765). **发现** shows the latest snapshot. Select any pair for costs and rules, **持仓** for paper fills, or **研究** for the audit queue. Use **演示** for synthetic data. The server continues after the tab closes. Sleep, shutdown or quitting the server interrupts collection. Pause from the page to persist that choice across restarts.
 
-Every round fetches up to 500 catalog rows plus targeted refreshes, prioritizes previously unpriced combinations, and requests up to 60 cross-market snapshots. The same two IDs count once across both directions and all rule versions. A new rule version still needs a fresh proof. Returning pairs get at most 12 unused slots after a 10-minute cooldown. A 60-second depth subscription then observes eligible pairs. Only fresh scan snapshots can trigger paper plans. Background scans make zero model calls.
+## What has the scanner found?
 
-**First three live rounds on December 18, 2026** · 244.655 seconds elapsed, 1,232 new market IDs, **178 first pair requests and 2 revisits**. They spanned 14 event groups, including 7 previously unseen groups. Only 18 snapshots were priceable. All 18 failed to cover costs and reserves. No paper trades. Confirmed stream coverage was 163.915 seconds. [Reproducible request ledger](data/orbit_trial.json) · [Method, storage and limits](docs/DISCOVERY_zh.md) · [Mobile view](docs/screenshots/orbit-mobile.png).
+In [12 live rounds on December 18](data/sector_trial.json) the worker saw **9,663 new market IDs**, reached 52 new event groups and requested **1,344 previously unquoted pairs**. Of those, 110 were priceable, **zero** cleared the net profit threshold and no paper orders were sent. Elapsed time was 2,029.908 seconds including a long gap. The separate follow-up stream verified 566.777 seconds of coverage. No daily rate can be inferred.
 
-**What happened after the backlog ran down?** Across the [first ten rounds](data/orbit_ten_rounds.json), including the three above, first-time pair requests fell from 60 to zero. The last round still added 458 market IDs. In 776.801 elapsed seconds we recorded 4,332 new IDs, 299 first pair requests, 79 revisits and only 13 new event groups. None of the 42 priceable snapshots had positive net value. Expanding the range of provable rules remains the main discovery challenge.
+The [earlier worker](data/orbit_ten_rounds.json) reached zero new pairs by round 10. The new worker requested 124, 119 and 109 first-time pairs in rounds 10–12. **None of these three rounds added an event group**. Sports totals account for 1,271 of the 1,344 new combinations. Different lines on one game share risk. Of 1,476 requests including revisits, 1,130 failed freshness and 180 failed synchronization.
+
+[Daily view](docs/screenshots/daily-report.png) · [Mobile view](docs/screenshots/orbit-mobile.png) · [中文实测报告](docs/SECTORS_zh.md) · [Method and limits](docs/DISCOVERY_zh.md)
+
+The default worker reads up to 1,000 rows along a saved liquidity cursor, samples 100 latest listings and refreshes selected contracts across pages. It checks up to 300 directions and requests up to 150 pairs. A pair counts once across directions and rule versions. Each version needs a new proof. Revisits get at most 12 unused slots after a 10-minute cooldown. A 60-second subscription observes eligible books. Only scan snapshots can trigger paper plans.
+
+The worker uses no model by default. [Opt in to local Codex](docs/CODEX_SETUP_zh.md) for up to four slots per Taipei day, including discovery and full-rule review. Advice cannot authorize pricing or execution. The [four saved model opinions](data/sector_cases.json) received three independent confirmations. One agreement still requires historical evidence.
+
+```bash
+# Read today's local background ledger and prospective review candidates.
+python -m polyarb discovery daily
+python -m polyarb discovery shortlist
+# Replay the committed sports example and independently recount the trial.
+python -m polyarb discovery replay --capture data/totals_capture.json
+python -m unittest discover -s tests -p test_sectors.py
+```
 
 ## Offline demo and CLI
 

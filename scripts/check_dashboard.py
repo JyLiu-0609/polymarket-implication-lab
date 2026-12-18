@@ -45,9 +45,22 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             time.sleep(.1)
         else:
             raise RuntimeError('isolated Chrome startup timed out: '+chrome_log.read_text(errors='replace')[-2000:])
-        tabs=json.load(urllib.request.urlopen(f'http://127.0.0.1:{dev_port}/json/list'))
-        target=next(t for t in tabs if t['type']=='page')
-        ws=websocket.create_connection(target['webSocketDebuggerUrl'],timeout=10,suppress_origin=True)
+        # The port file can appear before Chrome serves the first page.
+        local=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        while time.monotonic()<deadline:
+            try:
+                with local.open(f'http://127.0.0.1:{dev_port}/json/list',timeout=2) as response:
+                    tabs=json.load(response)
+                target=next((t for t in tabs if t['type']=='page' and t.get('webSocketDebuggerUrl')),None)
+                if target:
+                    break
+            except (OSError,ValueError):
+                pass
+            time.sleep(.1)
+        else:
+            raise RuntimeError('Chrome did not expose a page before the startup deadline')
+        ws=websocket.create_connection(target['webSocketDebuggerUrl'],timeout=10,suppress_origin=True,
+                                       http_no_proxy=['127.0.0.1','localhost'])
         def command(method,params=None):
             global seq
             seq+=1;identifier=seq;ws.send(json.dumps({'id':identifier,'method':method,'params':params or {}}))
@@ -65,7 +78,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             for _ in range(100):
                 if evaluate(code):return
                 time.sleep(.1)
-            raise AssertionError('UI wait failed: '+code)
+            raise AssertionError('UI wait failed: '+code+' '+str(errors)[:600])
         def screenshot(name,full=True):
             if args.screenshots:
                 out=Path(args.screenshots);out.mkdir(parents=True,exist_ok=True)
@@ -84,6 +97,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('#activity').click()")
                 until("!!document.querySelector('#day h3')")
                 assert '本次启动后首次取价' in evaluate("document.querySelector('#sheetBody').textContent")
+                evaluate("document.querySelector('#closeSheet').click()")
+            if evaluate("!!document.querySelector('#dailyReport')"):
+                evaluate("document.querySelector('#dailyReport').click()")
+                until("!!document.querySelector('#reportDate')")
+                assert 'Codex' in evaluate("document.querySelector('#sheetBody').textContent")
+                screenshot('daily-report',False)
                 evaluate("document.querySelector('#closeSheet').click()")
             screenshot('discovery-overview',False)
             evaluate("document.querySelector('[data-pick=priced]').click()")

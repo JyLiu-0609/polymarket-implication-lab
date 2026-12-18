@@ -45,6 +45,8 @@ class RollingStore(Store):
                                for c in result['candidates'] if 'first_quote' in c],
                        valid=result['valid_quotes'], positive=result['positive_snapshot_quotes'],
                        trades=len(result['trades_this_run']), stream=stream, retained=retain)
+        from .survey import record
+        summary['survey']=record(self,result)
         self.put('scout_round', run, summary)
         with self.connect() as db:
             if not retain:
@@ -67,9 +69,10 @@ class Scout:
     def __init__(self, live, cfg, default=False):
         self.store = RollingStore(live.directory)
         self.cfg = dict(cfg, background=True, model_call_limit=0, book_transport='rest',
-                        max_markets=min(500, cfg['max_markets']), control_quote_limit=0,
+                        max_markets=cfg['max_markets'], control_quote_limit=0,
                         discovery_stream_seconds=cfg.get('discovery_stream_seconds', 60))
         self.lock = threading.RLock()
+        self.advisor = None
         self.wake = threading.Event()
         self.closed = False
         self.stats = Counter()
@@ -103,6 +106,19 @@ class Scout:
         self.closed = True
         self.wake.set()
 
+    def request_advice(self):
+        from .intake import run_one, daily_cap
+        if not daily_cap() or self.closed or (self.advisor and self.advisor.is_alive()):
+            return
+        def job():
+            try:
+                run_one(self.store,self.cfg)
+                self.update(advisor_error=None)
+            except Exception as exc:
+                self.update(advisor_error=type(exc).__name__+':'+str(exc)[:90])
+        self.advisor=threading.Thread(target=job,name='daily-rule-review',daemon=True)
+        self.advisor.start()
+
     def cycle(self):
         from .__main__ import scan_lock
         from .http import Http
@@ -110,6 +126,8 @@ class Scout:
         from .follow import follow
         with scan_lock(self.store):
             result = scan(self.store, Http(self.cfg, self.store), self.cfg, paper=True, force=True)
+            if self.enabled:
+                self.request_advice()
             if self.enabled and self.cfg['discovery_stream_seconds']:
                 self.update(stage='stream')
                 report = follow(self.store, result, self.cfg)

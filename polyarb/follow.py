@@ -138,6 +138,8 @@ def follow(store, result, cfg):
             time.sleep(max(0, min(now+interval-time.time(), deadline-time.monotonic(), end-time.time())))
     finally:
         collector.stop()
+    if report['state']=='completed' and time.time()-end>max(10,interval*2):
+        report['state']='observation_gap'
     if report['state'] == 'completed' and not report['covered_seconds']:
         report['state'] = 'no_verified_interval'
     report.update(finished_at=utc(), covered_seconds=round(report['covered_seconds'], 3),

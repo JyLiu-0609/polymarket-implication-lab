@@ -12,7 +12,11 @@ RULE_FIELDS = ('id','question','description','resolutionSource','endDate','start
                'version','additionalContext','clarifications','umaResolutionStatuses','questionID','requestId')
 
 def rule_hash(m):
-    return digest({k:m.get(k) for k in RULE_FIELDS})
+    fields={k:m.get(k) for k in RULE_FIELDS}
+    if m.get('sportsMarketType')=='totals':
+        fields.update({k:m.get(k) for k in ('sportsMarketType','gameStartTime','line','groupItemTitle')})
+        fields['event_identity']=[(e.get('id'),e.get('title')) for e in m.get('events') or []]
+    return digest(fields)
 
 def array(x):
     if isinstance(x, str):
@@ -41,6 +45,11 @@ def token(m, side):
         if len(labels) != 2 or len(values) != 2:
             raise Blocked('not_binary_market')
         ids = {str(k).lower():str(v) for k,v in zip(labels,values)}
+    if set(ids)=={'over','under'}:
+        # Only verified full-game totals. Position IDs follow outcome order.
+        from .expanded import sports
+        if sports(m) and len(set(ids.values()))==2:
+            ids={'yes':ids['over'],'no':ids['under']}
     if set(ids) != {'yes','no'} or len(set(ids.values())) != 2 or any(v in ('None','') for v in ids.values()):
         raise Blocked('not_yes_no_market')
     return ids[side.lower()]
