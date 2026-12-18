@@ -113,6 +113,39 @@ def prove(a:EventSpec,b:EventSpec,known_at,history=None):
     return {'status':'needs_review','reason':'unknown_event_predicate'}
 
 
+# Independently audited release terms in data/release_deadline_case.json.
+# Each digest includes the exact question, full terms, resolution parameters,
+# source, IDs and dates. Any new version needs its own review.
+RELEASE_CUTOFFS = {
+    '24223408d8a539243acd8beeda11472db600b868905b1fd17326d449511e825a': (2027, 3, 31),
+    '90c644d2cc60d5c3f7a972c4a8340f0ad5a6e0bbf96e5cba9f7c2a749a1f54c2': (2027, 6, 30),
+}
+
+
+def release_deadline(a, b, base):
+    dates = [RELEASE_CUTOFFS.get(base['rule_hash_'+leg]) for leg in 'ab']
+    if not all(dates):
+        return None
+    et = ZoneInfo('America/New_York')
+    ends = [datetime(*date, 23, 59, tzinfo=et) for date in dates]
+    if any(epoch(m['endDate']) != end.timestamp() for m, end in zip((a, b), ends)):
+        return None
+    proof = {**base, 'reviewer': 'reviewed-release-deadlines-v1', 'measurement': {
+        'family': 'GTA_VI_Windows_release', 'timezone': et.key,
+        'metric': 'Official full commercial Windows release available for purchase or download',
+        'exclusions': 'Beta, early access, technical tests and unofficial or leaked builds',
+        'operator': '<=', 'end_a': ends[0].isoformat(), 'end_b': ends[1].isoformat()}}
+    if ends[0] > ends[1]:
+        return {**proof, 'status': 'rejected', 'reason': 'later_deadline_does_not_imply_earlier',
+                'counterexample_attempt': 'First qualifying release on May 1, 2027 ET. '
+                'June YES, March NO. NO(A)+YES(B) pays 0.'}
+    if any(epoch(a[k]) < epoch(b[k]) for k in ('startDate', 'createdAt')):
+        return None
+    return {**proof, 'status': 'proven', 'reason': 'same_official_release_by_earlier_deadline',
+            'counterexample_attempt': 'A release at the March cutoff qualifies for June too. '
+            'Both resolve immediately, so subsequent removal cannot undo qualification.'}
+
+
 def deterministic_review(a,b,known_at,history=None):
     base={'a':str(a['id']),'b':str(b['id']),'rule_hash_a':rule_hash(a),'rule_hash_b':rule_hash(b),
           'direction':'A=>B','reviewer':'deterministic-checker-v1','assumptions':[
@@ -124,6 +157,9 @@ def deterministic_review(a,b,known_at,history=None):
     if any(m.get('clarifications') or m.get('additionalContext') for m in (a,b)):
         return {**base,'status':'needs_review','reason':'provided_rule_context_requires_independent_review',
                 'counterexample_attempt':'A clarification or additional rule context may change one predicate or settlement exception.'}
+    release=release_deadline(a,b,base)
+    if release:
+        return release
     common=common_threshold(a,b)
     if common:
         return {**base,**common,'reviewer':'common-threshold-v1'}

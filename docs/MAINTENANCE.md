@@ -109,3 +109,13 @@ One bounded December 13 observe-only scan live-aa1e813dad7c ran 189.701 seconds,
 One pre-scan Codex opinion on CPI 5% implying 4.5% remained advisory. Checked 318 directed frozen cases across 41 markets using independent full-rule templates, reproducing all 159 proofs and 159 counterexamples after final binary-outcome and timestamp guards. Refresh proven, unexpired cross-market legs within unused seed request capacity, with current hashes and normal eligibility checks. The fixed forward cohort is unchanged.
 
 One public-data paper scan live-5368fd056f91 ran 48.951 seconds, with no model calls inside the scan. It reached 8,968 cumulative market IDs and 171 proven versioned directions. Of 30 cross-market quote attempts, 25 failed freshness, three synchronization and two size. Four same-condition controls passed with no positive size. No trades. REST and WebSocket initial exchange timestamps matched in 46 of 50 token/batch comparisons. Prioritize sustained update coverage and resynchronization without relaxing the 30-second and two-second limits. See data/discovery_checkin_20261216.json and docs/DISCOVERY_zh.md.
+
+## 2026-12-18 — first retained cross-market cost replay and stream trial
+
+One pre-scan local Codex review of the March/June Windows release used 12,102 input and 392 output tokens. Independently pinned both full versions, checked ET deadlines, earlier start of the June market, exclusions and a reverse zero-payment example. The proposed direction passed but its book was stale. No model call in the scan.
+
+Scan live-d916f7c13c7a took 40.405 seconds. It added 882 unique IDs to reach 9,850. Of 30 cross-market pairs, 25 were stale, four asynchronous and one ETH pair had a computable negative floor. The minimum feasible 94.34 pairs exceeded the sequential cap. No positive quote, trade, or funded action. The saved-clock best-ask replay matches the original full-depth cost and size at the configured budget.
+
+A separate 90-second observation window for the same 30 pairs credited zero continuous seconds. An unnumbered initial snapshot followed by a numbered change triggered 19 spurious reconnects. Replaying all 19 segments after the fix accepted their first numbered changes. No further live scan was performed. The opt-in discovery collector handles per-outcome epoch/seq fields under the official market feed protocol. Existing fixed-cohort behavior and evidence remain untouched.
+
+Next bounded scan should repeat the short opt-in follow-up and check real covered seconds, duplicate/gap behavior, synchronized pairs, feasible sizes and net floors. Keep the cash, freshness and exposure gates. No direct execution from stream diagnostics.

@@ -45,14 +45,36 @@ class Tape:
 
 class DepthState:
     """Single reader, locked publication; any sequence uncertainty resets all books."""
-    def __init__(self, tokens):
+    def __init__(self, tokens, *, check_sequences=False):
         self.tokens=set(tokens);self.cache={};self.receipts={};self.refs={}
+        self.check_sequences=check_sequences
+        self.sequences={}
         self.last_exchange={};self.lock=threading.RLock();self.connection=None;self.constraints_invalid=False
 
     def reset(self, connection=None):
         with self.lock:
             self.cache.clear();self.receipts.clear();self.refs.clear();self.last_exchange.clear()
+            self.sequences.clear()
             self.connection=connection
+
+    def _sequence(self,tid,entry,snapshot):
+        # During rollout some feeds have no sequence fields. Never silently
+        # drop back to timestamp-only checks after a numbered update.
+        epoch_id,seq=entry.get('epoch'),entry.get('seq')
+        prev=self.sequences.get(tid)
+        if epoch_id is None and seq is None and (snapshot or prev is None):
+            self.sequences.pop(tid,None)
+            return True
+        if not isinstance(epoch_id,str) or not epoch_id or type(seq) is not int or seq<0:
+            raise Blocked('invalid_or_missing_depth_sequence')
+        if prev and epoch_id==prev[0] and (seq<prev[1] or (not snapshot and seq==prev[1])):
+            return False
+        # An unnumbered initial book is valid. Its first numbered change
+        # establishes the baseline. No earlier sequence gap is detectable.
+        if not snapshot and prev and prev!=(epoch_id,seq-1):
+            raise Blocked('depth_sequence_gap_or_restart')
+        self.sequences[tid]=(epoch_id,seq)
+        return True
 
     def ingest(self, events, received, ref):
         with self.lock:
@@ -70,13 +92,25 @@ class DepthState:
                     raise Blocked('stream_constraint_or_resolution_change_resnapshot')
                 if kind not in ('book','price_change'):
                     continue
-                tids=[str(event.get('asset_id'))] if kind=='book' else [str(c['asset_id']) for c in event.get('price_changes',[])]
+                entries=[event] if kind=='book' else event.get('price_changes',[])
                 stamp=epoch(event.get('timestamp'))
-                for tid in tids:
-                    if tid in self.tokens and stamp<self.last_exchange.get(tid,float('-inf')):
+                accepted=[]
+                for entry in entries:
+                    tid=str(entry['asset_id'])
+                    if tid not in self.tokens:
+                        continue
+                    if self.check_sequences and not self._sequence(tid,entry,kind=='book'):
+                        continue
+                    if stamp<self.last_exchange.get(tid,float('-inf')):
                         raise Blocked('out_of_order_depth_event')
-                    if kind=='price_change' and tid in self.tokens and tid not in self.cache:
+                    if kind=='price_change' and tid not in self.cache:
                         raise Blocked('delta_before_full_snapshot')
+                    accepted.append(entry)
+                if self.check_sequences:
+                    if not accepted:
+                        continue
+                    if kind=='price_change':
+                        event={**event,'price_changes':accepted}
                 for tid in apply_event(self.cache,event):
                     if tid in self.tokens:
                         self.receipts[tid]=received;self.refs[tid]=ref
@@ -101,8 +135,8 @@ class DepthState:
 
 
 class Collector:
-    def __init__(self,tokens,directory,cfg):
-        self.state=DepthState(tokens);self.tokens=list(tokens);self.cfg=cfg
+    def __init__(self,tokens,directory,cfg,*,check_sequences=False):
+        self.state=DepthState(tokens,check_sequences=check_sequences);self.tokens=list(tokens);self.cfg=cfg
         self.directory=Path(directory);self.tape=Tape(self.directory/'tape',cfg.get('forward_tape_limit_bytes',512*1024*1024))
         self.halt=threading.Event();self.thread=None
         self.status={'state':'starting','connections':0,'reconnects':0,'frames':0,'last_depth_at':None}

@@ -1,0 +1,172 @@
+{
+  "label": "Frozen ETH cross-market quote. Best asks only, sufficient for every affordable size. No trade. Full books remain local.",
+  "run_id": "live-d916f7c13c7a",
+  "candidate_id": "dfcd105c850ce0ee",
+  "review": {
+    "rule_hash_a": "deff85e4b336efb08c1ee8d855260275527f2403abc619feae434fecb576f5d3",
+    "rule_hash_b": "40cfa1ae2d2e8e8e3a6c2321902036155d6354c60977a9780ddae930c89c398d",
+    "status": "proven",
+    "measurement": {
+      "family": "ETHUSDT_Dec2026",
+      "source": "https://www.binance.com/en/trade/ETH_USDT",
+      "timezone": "America/New_York",
+      "operator": ">=",
+      "threshold_a": "3000",
+      "threshold_b": "1900",
+      "metric": "Binance spot final 1m High, USDT",
+      "start": "2026-12-01T00:00:00-05:00",
+      "end_exclusive": "2027-01-01T00:00:00-05:00"
+    },
+    "assumptions": [
+      "Normal binary resolution follows the frozen rules consistently.",
+      "No material external clarification; onchain bulletin-board updates are not ingested."
+    ]
+  },
+  "saved_best": {
+    "net_floor": "-5.16556",
+    "spend": "99.01386",
+    "capital": "99.50556",
+    "quantity": "94.34"
+  },
+  "config": {
+    "max_request_latency_seconds": 5,
+    "max_book_age_seconds": 30,
+    "max_book_skew_seconds": 2,
+    "max_shares": "1000",
+    "quantity_step": "0.01",
+    "budget_per_trade": "100",
+    "buffer_per_pair": "0.005",
+    "fixed_cost": "0.02",
+    "min_net_profit": "0.01",
+    "max_unhedged_shares": "20"
+  },
+  "observed_epoch": 1797558953.281664,
+  "book_a": {
+    "raw": {
+      "min_order_size": "5",
+      "tick_size": "0.001",
+      "neg_risk": false,
+      "market": "0x01e578ca24fa5dc7a71dea8630e58a10bb000000000000000000000000000000",
+      "asset_id": "857754485782595265311318987381595258191903586339561987128652219824086188033",
+      "timestamp": "1797558949790",
+      "hash": "b854da0749c5d754916267ac23a5e0c379c5124b",
+      "bids": [],
+      "asks": [
+        {
+          "price": "0.996",
+          "size": "559.49"
+        }
+      ],
+      "event_type": "book",
+      "last_trade_price": "0.006",
+      "version": "v2"
+    },
+    "sent_at": 1797558952.1534479,
+    "received_at": 1797558952.84759,
+    "origin": "live",
+    "method": "WebSocket initial full snapshot",
+    "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+    "constraints_source_snapshot": "628096944e0f787160e4d239e440f398c39736c5dd61c27b80ca879e40313bc0"
+  },
+  "full_snapshot_digest_a": "19c54af4b6eb316398d9a27c868a7013fdaea09584df68bd74b75b17e4d1c596",
+  "a": {
+    "id": "7494895",
+    "question": "Will Ethereum reach $3,000 in December?",
+    "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for ETH/USDT during the month specified in the title (from 00:00 AM ET on the first day to 11:59 PM ET on the last), has a final High price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the ETH/USDT High prices available at https://www.binance.com/en/trade/ETH_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance ETH/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+    "resolutionSource": "https://www.binance.com/en/trade/ETH_USDT",
+    "endDate": "2027-01-01T05:00:00Z",
+    "startDate": "2026-12-01T05:07:26Z",
+    "createdAt": "2026-12-01T05:07:13.319172Z",
+    "conditionId": "0x01e578ca24fa5dc7a71dea8630e58a10bb000000000000000000000000000000",
+    "clobTokenIds": "[\"857754485782595265311318987381595258191903586339561987128652219824086188032\", \"857754485782595265311318987381595258191903586339561987128652219824086188033\"]",
+    "positionIds": [
+      "857754485782595265311318987381595258191903586339561987128652219824086188032",
+      "857754485782595265311318987381595258191903586339561987128652219824086188033"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x01e578ca24fa5dc7a71dea8630e58a10bb000000000000000000000000000000",
+    "_fetched_at": "2026-12-18T01:55:44.779624+00:00",
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+    "active": true,
+    "closed": false,
+    "acceptingOrders": true,
+    "tradingEligible": true,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "orderMinSize": 5
+  },
+  "book_b": {
+    "raw": {
+      "min_order_size": "5",
+      "tick_size": "0.001",
+      "neg_risk": false,
+      "market": "0x01493d2320c60e625641b8aa7e457b7478000000000000000000000000000000",
+      "asset_id": "581714637888844942481159297491683706416269608885405078445306253658623574016",
+      "timestamp": "1797558950756",
+      "hash": "b58dfdb507b72a6f54999c8413aab97a62212e2e",
+      "bids": [],
+      "asks": [
+        {
+          "price": "0.053",
+          "size": "106"
+        }
+      ],
+      "event_type": "book",
+      "last_trade_price": "0.932",
+      "version": "v2"
+    },
+    "sent_at": 1797558952.1534479,
+    "received_at": 1797558952.8476071,
+    "origin": "live",
+    "method": "WebSocket initial full snapshot",
+    "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+    "constraints_source_snapshot": "dcd21392dc6a236166f0ba6732b3aa274400a8c58cf39bce3e587a5f8ee373df"
+  },
+  "full_snapshot_digest_b": "1b05a5ac91e89b9ed94bd0896ecf36c056d81a30b149476f288f92aece3a67cb",
+  "b": {
+    "id": "7494902",
+    "question": "Will Ethereum reach $1,900 in December?",
+    "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for ETH/USDT during the month specified in the title (from 00:00 AM ET on the first day to 11:59 PM ET on the last), has a final High price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the ETH/USDT High prices available at https://www.binance.com/en/trade/ETH_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance ETH/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+    "resolutionSource": "https://www.binance.com/en/trade/ETH_USDT",
+    "endDate": "2027-01-01T05:00:00Z",
+    "startDate": "2026-12-01T05:07:26Z",
+    "createdAt": "2026-12-01T05:07:15.42956Z",
+    "conditionId": "0x01493d2320c60e625641b8aa7e457b7478000000000000000000000000000000",
+    "clobTokenIds": "[\"581714637888844942481159297491683706416269608885405078445306253658623574016\", \"581714637888844942481159297491683706416269608885405078445306253658623574017\"]",
+    "positionIds": [
+      "581714637888844942481159297491683706416269608885405078445306253658623574016",
+      "581714637888844942481159297491683706416269608885405078445306253658623574017"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x01493d2320c60e625641b8aa7e457b7478000000000000000000000000000000",
+    "_fetched_at": "2026-12-18T01:55:44.779624+00:00",
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+    "active": true,
+    "closed": false,
+    "acceptingOrders": true,
+    "tradingEligible": true,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "orderMinSize": 5
+  }
+}

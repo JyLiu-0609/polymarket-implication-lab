@@ -1,0 +1,307 @@
+{
+  "label": "One historical public scan, followed by a failed coverage trial. No funded action.",
+  "scan": {
+    "id": "live-d916f7c13c7a",
+    "started_at": "2026-12-18T01:55:25.262803+00:00",
+    "finished_at": "2026-12-18T01:56:05.667765+00:00",
+    "duration_seconds": 40.405,
+    "catalog_count": 1065,
+    "eligible_count": 232,
+    "excluded": {
+      "not_accepting_orders": 5,
+      "negative_risk_or_unknown_unsupported": 408,
+      "not_yes_no_market": 420
+    },
+    "catalog_errors": [],
+    "quote_attempts": 60,
+    "valid_quotes": 9,
+    "positive_snapshot_quotes": 0,
+    "trades_this_run": [],
+    "live_orders_enabled": false
+  },
+  "catalog": {
+    "mode": "rotating_sweep",
+    "new_market_ids": 882,
+    "changed_rule_ids": 0,
+    "watch_ids_requested": 54,
+    "watch_ids_refreshed": 54,
+    "unique_market_ids_seen": 9850,
+    "retained_markets": 1065,
+    "page_rows_this_scan": 1000,
+    "pages_this_scan": 10,
+    "cycle": 0,
+    "cycles_completed": 0,
+    "reached_end_this_scan": false,
+    "started_from_saved_cursor": true,
+    "next_cursor_saved": true,
+    "pool_limit": 10000,
+    "cursor_reset_reason": null,
+    "note": "Rolling catalog, not a simultaneous whole-market snapshot; groups are not independent alpha samples."
+  },
+  "coverage": {
+    "semantic_pairs_retrieved": 788,
+    "semantic_pairs_reviewed": 300,
+    "baselines": 100,
+    "selection_limit": 300,
+    "new_semantic_pairs_selected": 246,
+    "confirmed_watchlist_rechecks": 30,
+    "retrieval_groups_selected": 115,
+    "queue_admission_deferred": 0,
+    "filter_note": "Family-balanced retrieval only; groups and similarity are not logical proofs."
+  },
+  "queue": [
+    {
+      "status": "needs_evidence",
+      "count": 4
+    },
+    {
+      "status": "needs_human_review",
+      "count": 6
+    },
+    {
+      "status": "needs_review",
+      "count": 2998
+    },
+    {
+      "status": "proven",
+      "count": 175
+    },
+    {
+      "status": "rejected",
+      "count": 170
+    },
+    {
+      "status": "unreviewed",
+      "count": 19610
+    }
+  ],
+  "retrieval_groups": 1730,
+  "advisory_calls_before_scan": 1,
+  "model_calls_inside_scan": 0,
+  "cross_market": {
+    "stale_book": 25,
+    "asynchronous_books": 4,
+    "no_positive_size": 1
+  },
+  "same_condition": {
+    "stale_book": 20,
+    "no_feasible_size:below_minimum_cash,over_budget": 1,
+    "no_positive_size": 8,
+    "no_feasible_size:below_minimum_cash": 1
+  },
+  "attempts": [
+    {
+      "a": "6264969",
+      "b": "5144353",
+      "id": "161ceb6c23b62954",
+      "status": "stale_book"
+    },
+    {
+      "a": "701539",
+      "b": "701541",
+      "id": "75f7894469ac1a64",
+      "status": "stale_book"
+    },
+    {
+      "a": "1057883",
+      "b": "701491",
+      "id": "81ebcfea252233b5",
+      "status": "stale_book"
+    },
+    {
+      "a": "680954",
+      "b": "680952",
+      "id": "d95479fd96be8207",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494875",
+      "b": "7494881",
+      "id": "03b4fedbbffd365c",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494895",
+      "b": "7494901",
+      "id": "d53f3cba9e7bddf8",
+      "status": "asynchronous_books"
+    },
+    {
+      "a": "7494915",
+      "b": "7494921",
+      "id": "5998482a9aaf42a3",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494948",
+      "b": "7494959",
+      "id": "25e321f32547f0a2",
+      "status": "stale_book"
+    },
+    {
+      "a": "1057883",
+      "b": "701492",
+      "id": "bda29c0943d581b5",
+      "status": "stale_book"
+    },
+    {
+      "a": "680951",
+      "b": "2241741",
+      "id": "1fa5c456cf4810e5",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494875",
+      "b": "7494882",
+      "id": "8229e2d707af9074",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494895",
+      "b": "7494902",
+      "id": "dfcd105c850ce0ee",
+      "status": "no_positive_size"
+    },
+    {
+      "a": "7494915",
+      "b": "7494922",
+      "id": "a4e3e02a5c6953eb",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494948",
+      "b": "7494961",
+      "id": "55b533f2c9d3b897",
+      "status": "stale_book"
+    },
+    {
+      "a": "1057883",
+      "b": "701493",
+      "id": "32dbb8a5c94d6b97",
+      "status": "stale_book"
+    },
+    {
+      "a": "680952",
+      "b": "2241741",
+      "id": "857909436681d275",
+      "status": "asynchronous_books"
+    },
+    {
+      "a": "7494875",
+      "b": "7494883",
+      "id": "76f793076b064750",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494895",
+      "b": "7494903",
+      "id": "648fb8bda43a422b",
+      "status": "asynchronous_books"
+    },
+    {
+      "a": "7494915",
+      "b": "7494923",
+      "id": "34eb6fe62dbb0978",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494948",
+      "b": "7494963",
+      "id": "60d73fa913d696d7",
+      "status": "stale_book"
+    },
+    {
+      "a": "1057883",
+      "b": "701494",
+      "id": "fd6450a3f1ddc5c5",
+      "status": "stale_book"
+    },
+    {
+      "a": "680952",
+      "b": "680951",
+      "id": "3db48f853ff1d450",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494875",
+      "b": "7494884",
+      "id": "8632c13cb9384f0f",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494896",
+      "b": "7494897",
+      "id": "dbe3accbc89dce13",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494916",
+      "b": "7494917",
+      "id": "b47d19deaa7765f7",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494950",
+      "b": "7494952",
+      "id": "0ce168e766c1e2f9",
+      "status": "stale_book"
+    },
+    {
+      "a": "1057883",
+      "b": "701496",
+      "id": "b41914097c64d3d1",
+      "status": "stale_book"
+    },
+    {
+      "a": "680954",
+      "b": "2241741",
+      "id": "7976562089c465f1",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494876",
+      "b": "7494877",
+      "id": "bd4a5f7ca6607630",
+      "status": "stale_book"
+    },
+    {
+      "a": "7494896",
+      "b": "7494898",
+      "id": "946951a87740d95f",
+      "status": "asynchronous_books"
+    }
+  ],
+  "stream_observation_as_run": {
+    "run": "live-d916f7c13c7a",
+    "requested_seconds": 90,
+    "observation_only": true,
+    "admitted": 30,
+    "tokens": 42,
+    "skipped": {},
+    "ticks": 45,
+    "covered_seconds": 0.0,
+    "started_at": "2026-12-18T01:56:05.759163+00:00",
+    "state": "completed",
+    "interval_seconds": 2,
+    "finished_at": "2026-12-18T01:57:36.147507+00:00",
+    "frames": 19,
+    "reconnects": 19,
+    "last_error": "Blocked:depth_sequence_gap_or_restart",
+    "observations": {
+      "waiting_for_depth": 1290,
+      "stale_book": 55,
+      "asynchronous_books": 5
+    },
+    "synchronized_pairs": 0,
+    "valid_pairs": 0,
+    "positive_pairs": 0
+  },
+  "limitation": "The observation window ended but verified coverage was zero. Initial unnumbered snapshots were followed by numbered changes. The original sequence check incorrectly reset the connection. No second live sample.",
+  "post_fix_offline_validation": {
+    "subscription_segments": 19,
+    "initial_books": 798,
+    "price_change_events": 19,
+    "segments_accepting_first_numbered_change": 19,
+    "additional_live_seconds": 0
+  }
+}
