@@ -1,4 +1,4 @@
-"""Bounded, observation-only comparison after a discovery scan."""
+"""Bounded follow-up. Only the continuous paper worker may recover a scan quote."""
 import time
 from collections import Counter
 
@@ -40,12 +40,27 @@ def admit(candidate, markets, store, now, cfg):
     return (candidate['id'], a, b, min(times)), legs
 
 
-def observe(pair, records, now, cfg):
+def bind(records, sources):
+    """A token can occur in several REST batches. Keep the pair's own evidence."""
+    if sources is None:
+        return records
+    bound={}
+    for tid,source in sources.items():
+        r=records[tid]
+        for k in ('asset_id','market','min_order_size','tick_size','neg_risk'):
+            if source['raw'].get(k)!=r['raw'].get(k):
+                raise Blocked('stream_constraints_differ_from_pair')
+        bound[tid]={**r,'constraints_source_snapshot':source['snapshot_id']}
+    return bound
+
+
+def observe(pair, records, now, cfg, curves=None, sources=None):
     cid, a, b, oldest = pair
     row = {'id': cid, 'synchronized': False}
     try:
         if now-oldest > cfg['catalog_ttl_seconds']:
             raise Blocked('stale_metadata')
+        records=bind(records,sources)
         ra, rb = records[token(a, 'no')], records[token(b, 'yes')]
         if not ra.get('connection_session') or ra['connection_session'] != rb['connection_session']:
             raise Blocked('connection_mismatch')
@@ -56,6 +71,8 @@ def observe(pair, records, now, cfg):
         row['synchronized'] = True
         curve = size_curve(a, b, ba, bb, now, cfg)
         row.update(status=curve['decision'], best=curve['best'])
+        if curves is not None:
+            curves[cid]=curve
     except KeyError:
         row['status'] = 'waiting_for_depth'
     except Blocked as exc:
@@ -63,10 +80,62 @@ def observe(pair, records, now, cfg):
     return row
 
 
-def follow(store, result, cfg):
+def recover(store, result, markets, records, curves, tick, now, sources=None):
+    """Keep one confirmed recovery per pair, and any later first positive quote."""
+    upgraded=[]
+    for c in result['candidates']:
+        curve=curves.get(c['id'])
+        if not curve or c['status']=='positive_conditional_quote':
+            continue
+        if c.get('curve') and curve['decision']!='positive_conditional_quote':
+            continue
+        reason=c.get('quote_error','')
+        if not c.get('curve') and reason not in ('stale_book','asynchronous_books','empty_ask_book') and not reason.startswith('no_feasible_size:'):
+            continue
+        a,b=markets[c['a']],markets[c['b']]
+        snapshots=bind(records,sources[c['id']] if sources is not None else None)
+        ra,rb=snapshots[token(a,'no')],snapshots[token(b,'yes')]
+        if (not ra.get('connection_session') or ra['connection_session']!=rb.get('connection_session')
+                or [r['constraints_source_snapshot'] for r in (ra,rb)]!=c['constraint_ids']):
+            continue
+        try:
+            books=[Book.parse(r,m,side) for r,m,side in ((ra,a,'no'),(rb,b,'yes'))]
+            fresh(books,now,result['config'])
+            if any(r['origin']!='live' or not r.get('tape_ref') for r in (ra,rb)):
+                continue
+        except Blocked:
+            continue
+        ids=[store.evidence('book',r) for r in (ra,rb)]
+        c.setdefault('initial_quote', {k:c[k] for k in ('status','quote_error','book_ids','quote_sample_received_at','curve') if k in c})
+        c.pop('quote_error',None)
+        c.update(status=curve['decision'],curve=curve,book_ids=ids,
+                 quote_sample_received_at=max(ra['received_at'],rb['received_at']),
+                 stream_tick=tick,stream_checked_at=utc(now))
+        store.event(result['id'],'stream_repriced',dict(candidate=c['id'],tick=tick,books=ids,
+                    previous=c['initial_quote']['status'],decision=c['status'],at=utc(now)))
+        if c['status']=='positive_conditional_quote':
+            upgraded.append(c)
+    return upgraded
+
+
+def summarize(result, report):
+    candidates=result['candidates']
+    resumed=[c for c in candidates if c.get('initial_quote',{}).get('quote_error')]
+    report.update(recovered_pairs=len(resumed),
+                  recovered_by_reason=dict(Counter(c['initial_quote']['quote_error'] for c in resumed)))
+    result['rest_valid_quotes']=result['valid_quotes']
+    result['rest_positive_quotes']=result['positive_snapshot_quotes']
+    result['valid_quotes']=sum(bool(c.get('curve')) for c in candidates)
+    result['positive_snapshot_quotes']=sum(c['status']=='positive_conditional_quote' for c in candidates)
+    result['quote_reasons']=dict(Counter(c.get('quote_error',c['status']) for c in candidates))
+    result['latest_valid_pair_at']=max((utc(c['quote_sample_received_at']) for c in candidates if c.get('curve')),default=None)
+
+
+def follow(store, result, cfg, *, paper=False):
     run = result['id']
     markets = store.get('run_markets', run)
     pairs, constraints, skipped = [], {}, Counter()
+    sources={}
     for c in result['candidates']:
         if (c['a'] == c['b'] or c['review']['status'] != 'proven'
                 or c['status'] == 'deferred_by_book_budget'):
@@ -74,11 +143,13 @@ def follow(store, result, cfg):
         try:
             pair, legs = admit(c, markets, store, time.time(), cfg)
             pairs.append(pair)
+            sources[c['id']]=legs
             constraints.update(legs)
         except Blocked as exc:
             skipped[str(exc)] += 1
+    active=bool(paper and cfg.get('background') and result.get('mode')=='LIVE_PUBLIC_DATA_PAPER_ONLY')
     report = {'run': run, 'requested_seconds': cfg['discovery_stream_seconds'],
-              'observation_only': True, 'admitted': len(pairs), 'tokens': len(constraints),
+              'observation_only': not active, 'admitted': len(pairs), 'tokens': len(constraints),
               'skipped': dict(skipped), 'ticks': 0, 'covered_seconds': 0.0}
     if not pairs or not available():
         return {**report, 'state': 'no_eligible_pairs' if not pairs else 'websocket_unavailable'}
@@ -121,12 +192,27 @@ def follow(store, result, cfg):
                     r['connection_session'] != stream.get('connection_session') for r in records.values()):
                 records = {}
             tick = {'at': now, 'session': run, 'stream': stream}
-            rows = [observe(p, records, now, cfg) for p in pairs]
+            curves={}
+            rows = [observe(p, records, now, cfg, curves, sources[p[0]]) for p in pairs]
             covered, _ = coverage_interval(previous, tick, interval)
             report['covered_seconds'] += covered
             report['ticks'] += 1
             previous = tick
             store.put('discovery_tick', f"{run}/{report['ticks']}", {**tick, 'rows': rows})
+            if active and curves:
+                # Never combine different ticks, or a REST leg and a stream leg.
+                ready=recover(store,result,markets,records,curves,report['ticks'],now,sources)
+                if ready and not result['trades_this_run'] and not report.get('paper_attempted'):
+                    from .http import Http
+                    from .markets import MarketClient
+                    from .pipeline import paper_choices
+                    from .util import dec
+                    ready.sort(key=lambda c:dec(c['curve']['best']['net_floor']),reverse=True)
+                    report['paper_attempted']=True
+                    client=MarketClient(Http(cfg,store),store,cfg)
+                    trades,errors=paper_choices(store,client,cfg,run,markets,ready)
+                    result['trades_this_run'].extend(t['id'] for t in trades)
+                    result['execution_errors'].extend(errors)
             for row in rows:
                 counts[row['status']] += 1
                 if row['synchronized']:
@@ -142,6 +228,8 @@ def follow(store, result, cfg):
         report['state']='observation_gap'
     if report['state'] == 'completed' and not report['covered_seconds']:
         report['state'] = 'no_verified_interval'
+    if active:
+        summarize(result,report)
     report.update(finished_at=utc(), covered_seconds=round(report['covered_seconds'], 3),
                   frames=collector.status['frames'], reconnects=collector.status['reconnects'],
                   last_error=collector.status.get('last_error'), observations=dict(counts),

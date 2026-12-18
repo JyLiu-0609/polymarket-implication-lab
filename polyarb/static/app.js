@@ -185,23 +185,30 @@ function checks() {
   return (state.run?.candidates||[]).filter(c=>c.a!==c.b && c.review.status==='proven' && c.status!=='deferred_by_book_budget' && !c.quote_error?.startsWith('metadata_revalidation:'))
     .sort((a,b)=>Boolean(b.curve)-Boolean(a.curve)||n(b.curve?.best?.net_floor)-n(a.curve?.best?.net_floor)||n(b.first_quote)-n(a.first_quote));
 }
-const names={sports:'体育总分',politics:'民调',geopolitics:'国际关系',earnings:'企业财报',equities:'股票指数',rates:'利率与通胀',crypto:'加密资产',entertainment:'影视与游戏',other:'其他'};
+const names={stocks:'股票与 ETF',consumer:'生活物价',government:'政府运作',science:'科学与数学',energy:'能源价格',sports:'体育总分',politics:'民调',geopolitics:'国际关系',earnings:'企业财报',equities:'股票指数',rates:'利率与通胀',crypto:'加密资产',entertainment:'影视与游戏',other:'其他'};
 function showDay(d){
-  const sectors=Object.entries(d.by_topic).sort((a,b)=>n(b[1].first)-n(a[1].first));
-  const top=Math.max(1,...sectors.map(([,v])=>n(v.first)));
+  const sectors=Object.entries(d.new_group_topics||{}).sort((a,b)=>b[1]-a[1]);
+  const top=Math.max(1,...sectors.map(([,count])=>count));
+  const examples=(d.new_events||[]).filter(e=>e.title).reverse();
+  const rescued=d.recovered_by_reason||{};
   sheet(`<div class="reporthead"><h2>每日发现</h2><input type="date" id="reportDate" aria-label="选择台北日期" max="${esc(state.daily.date)}" value="${esc(d.date)}"></div>
-    <p>台北时间 · ${number(d.rounds)} 轮已完成。只统计开启日报后的后台快照，按合约对去重。</p>
-    ${d.rounds?`<div class="reportnums">${[['首次取价',d.first],['其中可定价',d.first_priced],['其中有正收益',d.first_positive]].map(([title,value])=>`<div><small>${title}</small><strong>${number(value)}</strong></div>`).join('')}</div>
-    <p>新见 ${number(d.new_markets)} 份合约，首次取价覆盖 ${number(d.new_groups)} 个新事件组。明确属于非加密主题的新组合有 ${number(d.noncrypto_first)} 对。</p>
-    <h3>每个主题贡献了多少新组合</h3>
-    <div class="sectors">${sectors.map(([name,v])=>`<div><span>${esc(names[name]||name)}</span><progress value="${n(v.first)}" max="${top}"></progress><b>${number(n(v.first))}</b></div>`).join('')}</div>
+    <p>台北时间 · 已完成 ${number(d.rounds)} 轮，按首次取价记录去重。</p>
+    ${d.rounds?`<div class="reportnums">${[['新增事件组',d.new_groups],['其中可定价',d.priced_groups??'—'],['其中正收益',(d.new_events||[]).filter(e=>e.positive).length]].map(([title,value])=>`<div><small>${title}</small><strong>${value==='—'?value:number(value)}</strong></div>`).join('')}</div>
+    <p>同一场比赛的多条总分线只算一个事件组。不同事件也可能受同一因素影响。</p>
+    ${d.recovery_rounds?`<div class="recovery"><b>同步报价多找回 ${number(d.recovered_requests)} 次可定价记录</b><p>启用后 ${number(d.recovery_rounds)} 轮共 ${number(d.recovery_attempts)} 次取价，能算成本的从 ${number(d.initial_priced)} 次增加到 ${number(d.initial_priced+d.recovered_requests)} 次。其中 ${number(rescued.stale_book||0)} 次原报价过旧，${number(rescued.asynchronous_books||0)} 次两边不同步。</p></div>`:''}
+    ${sectors.length?`<h3>新事件来自哪里</h3>
+    <div class="sectors">${sectors.map(([name,count])=>`<div><span>${esc(names[name]||name)}</span><progress value="${count}" max="${top}"></progress><b>${number(count)}</b></div>`).join('')}</div>`:''}
+    ${examples.length?`<details id="newEvents"><summary>查看有标题记录的 ${examples.length} 个新事件</summary>${examples.map(e=>`<p><b>${esc(names[e.topic]||e.topic)} · ${e.positive?'有正收益':e.priced?'可定价':'暂无有效报价'}</b><br>${esc(e.title)}<br><small>${esc(e.group)}</small></p>`).join('')}</details>`:''}
+    <h3>从合约到组合</h3>
+    <p>新见 ${number(d.new_markets)} 份合约，首次取价 ${number(d.first)} 对，其中 ${number(d.first_priced)} 对能计算成本，${number(d.first_positive)} 对达到收益要求。</p>
+    ${Object.keys(d.event_errors||{}).length?`<p>部分主题读取失败，已保留进度。受影响的目录包括 ${esc(Object.keys(d.event_errors).join('、'))}。</p>`:''}
     ${d.held_compute?`<p>另有 ${number(d.held_compute)} 对 GPU 租金合约待核实。指数失效时，两个合约可能采用不同的替代来源，暂不计入取价。</p>`:''}
     <h3>把旧组合的复查也算进来</h3>
     <p>共取价 ${number(d.attempts)} 次，涉及 ${number(d.unique)} 对不同组合，其中 ${number(d.priced)} 对能定价，${number(d.positive)} 对出现过正收益报价。按保守假设，两边模拟成交后仍通过收益要求的有 ${number(d.paired)} 对。</p>
     ${d.blocked_requests && d.attempts?`<p>按取价次数统计，报价过旧 ${number(d.blocked_requests.stale_book||0)} 次，两边时间不同步 ${number(d.blocked_requests.asynchronous_books||0)} 次。这些记录无法判断收益。</p>`:''}
-    <p>另有 ${number(Math.round(d.covered_seconds))} 秒有效盘口跟踪。跟踪只观察，未计入以上快照统计。模拟结果不代表已实现利润。</p>`:'<p>这一天尚无已完成的扫描记录。</p>'}
+    <p>另有 ${number(Math.round(d.covered_seconds))} 秒有效盘口跟踪。同一对反复更新不增加新组合数。模拟结果不代表已实现利润。</p>`:'<p>这一天尚无已完成的扫描记录。</p>'}
     <h3>Codex 规则审核</h3>
-    <p>已用 ${number(d.codex_slots??d.codex_calls)} 个名额，支持 ${number(d.codex_verdicts.supported||0)} 对，失败 ${number(d.codex_errors)} 次。模型建议还需程序独立验证。${d.codex_daily_cap?'后台每日最多 '+number(d.codex_daily_cap)+' 次。':'后台自动审核未启用。'}</p>
+    <p>已用 ${number(d.codex_slots??d.codex_calls)} 个名额，提名 ${number(d.codex_nominated)} 对，完整审核有结论 ${number(d.codex_reviews)} 对，支持 ${number(d.codex_verdicts.supported||0)} 对，失败 ${number(d.codex_errors)} 次。模型建议还需程序独立验证。${d.codex_daily_cap?'后台每日最多 '+number(d.codex_daily_cap)+' 次。':'后台自动审核未启用。'}</p>
     ${d.last_index?.possible_directions!=null?`<details><summary>为什么没有把所有组合都拿去报价？</summary><p>最近一轮开始时，扩展规则库按门槛能列出 ${number(d.last_index.possible_directions)} 个方向，还有 ${number(d.last_index.unrequested_at_start)} 对未取价。它们需要刷新规则和盘口，过期、不同步或深度不足都会被拦下。不同门槛可能属于同一场比赛。</p></details>`:''}`);
   const date=$('#reportDate');
   date.onchange=async()=>{
@@ -229,6 +236,7 @@ function home() {
     '检查了 '+results.length+' 对组合，'+(valid.length?valid.length+' 对能计算成本':'暂时都无法可靠估价')+
     (valid.length && blocked?'，另 '+blocked+' 对数据或下单条件不足':'')+'。';
   if(r?.coverage?.quoted_groups && !demo) summary='检查了 '+r.coverage.quoted_groups+' 个事件组的 '+results.length+' 对组合，其中 '+valid.length+' 对能计算成本。';
+  if(!demo && r?.coverage?.first_groups) summary+='其中新增 '+r.coverage.first_groups+' 个事件组。';
   if(!demo && first>0 && r?.coverage?.first_groups===0) summary+='新增搭配均来自已看过的事件组。';
   if(!demo && r && first===0 && results.length) summary='本轮没有新组合。复查了 '+results.length+' 对旧组合，其中 '+valid.length+' 对能计算成本。';
   if(!demo && !positive.length && !valid.length && results.length) summary=(first===0?'本轮只复查旧组合。':'')+results.length+' 对组合未通过报价或订单检查，暂时无法判断收益。';
@@ -258,7 +266,7 @@ function home() {
     <div class="filters" id="pick"></div></div><div id="picks"></div>`;
   if(worker.advisor_error&&!demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">Codex 审核暂停。'+esc(worker.advisor_error)+'</p>');
   if(worker.stream?.state && !['completed','no_eligible_pairs','paused','stopped'].includes(worker.stream.state) && !demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">上一轮盘口跟踪受阻，以下仅展示快照。'+esc(worker.stream.state)+'</p>');
-  if(worker.stream?.positive_pairs && !demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">上次跟踪有 '+number(worker.stream.positive_pairs)+' 对出现过正价差，仅作观察，尚未核对成交。</p>');
+  if(worker.stream?.positive_pairs && !demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="notice">上次跟踪有 '+number(worker.stream.positive_pairs)+' 对出现过正收益报价，成交情况请查看持仓。</p>');
   if(issue&&!demo) $('#workspace').insertAdjacentHTML('afterbegin','<p class="error">连接或扫描受阻，保留上次结果。'+esc(issue)+'</p>');
   renderList();
 }
@@ -268,9 +276,14 @@ function describe(c){
   const price=x=>x.match(/\$[0-9,.]+/)?.[0];
   const family=c.review.measurement?.family||'';
   const spec=c.review.measurement||{},x=spec.threshold_a,y=spec.threshold_b;
+  if(family==='stocks')return ['other','↗',spec.metric.replace(/ 1m .*/,''), (spec.operator==='>='?'12 月最高价':'12 月最低价')+' · 未触及 $'+x+'  +  触及 $'+y];
+  if(family==='government')return ['other','▤','美国政府 · 12 月停摆','少于 '+x+' 天  +  至少 '+y+' 天'];
+  if(family==='energy')return ['other','◒','美国普通汽油 · '+(a.includes('week')?'12 月 14 日当周':'12 月'),(spec.operator==='>='?'最高价':'最低价')+' · 未触及 $'+x+'  +  触及 $'+y];
+  if(family==='consumer')return ['other','$','美国碎牛肉 · 每磅零售价','未达到 $'+x+'  +  达到 $'+y];
+  if(family==='science')return ['other','π','千禧年数学难题 · CMI 官方声明',a.match(/20\d\d/)[0]+' 年底前未公布  +  '+b.match(/20\d\d/)[0]+' 年底前公布'];
   if(family==='sports')return ['sport','∑',a.replace(/: O\/U .*$/,''),'全场总分 · 小于 '+x+'  +  大于 '+y];
   if(family==='rates')return ['cpi','%',a.match(/(\d+)-year/)?.[1]+' 年期美债收益率',spec.operator==='<'?'未跌破 '+x+'%  +  跌破 '+y+'%':'未达到 '+x+'%  +  达到 '+y+'%'];
-  if(family==='earnings')return ['other','↗','Anthropic · 第四季度营收','不超过 $'+x+'B  +  超过 $'+y+'B'];
+  if(family==='earnings')return ['other','↗','Anthropic · '+(a.match(/Q[1-4]|2027/)?.[0]||'')+' 营收','不超过 $'+x+'B  +  超过 $'+y+'B'];
   if(family==='politics')return ['other','%','特朗普 · 民调支持率','未降至 '+x+'%  +  降至 '+y+'%'];
   if(family==='equities')return ['other','∿','标普 500 · '+(spec.operator==='<='?'最低点':'最高点'),'未触及 '+x+'  +  触及 '+y];
   if(family==='geopolitics')return ['other','◎','俄乌 · 达成停火协议',a.split('by ')[1].slice(0,-1)+' 前未达成  +  '+b.split('by ')[1].slice(0,-1)+' 前达成'];
@@ -293,8 +306,8 @@ function describe(c){
   return ['other','↗',a,b];
 }
 function renderList(){
-  const all=checks(), rows=all.filter(c=>listFilter==='all'||(listFilter==='new'?c.first_quote===true:listFilter==='repeat'?c.first_quote===false:!!c.curve));
-  $('#pick').innerHTML=[['all','全部'],['new','首次'],['repeat','跟踪'],['priced','有报价']].map(([key,title])=>
+  const all=checks(), rows=all.filter(c=>listFilter==='all'||(listFilter==='events'?c.first_group===true:listFilter==='new'?c.first_quote===true:listFilter==='repeat'?c.first_quote===false:!!c.curve));
+  $('#pick').innerHTML=[['all','全部'],['events','新事件'],['new','首次'],['repeat','跟踪'],['priced','有报价']].map(([key,title])=>
     '<button data-pick="'+key+'" class="'+(key===listFilter?'active':'')+'">'+title+'</button>').join('');
   document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{listFilter=b.dataset.pick;listLimit=6;renderList()});
   const html=rows.slice(0,listLimit).map((c,i)=>{
@@ -302,7 +315,7 @@ function renderList(){
       reason=q?n(q.net_floor)>0?'正收益快照':'成本过高':why==='stale_book'?'报价过旧':why==='asynchronous_books'?'报价不同步':reasonText(why)[0];
     return `<button class="pick" data-case="${i}"><span class="coin ${type}">${symbol}</span>
       <span class="pair"><b>${esc(title)}</b><small>${esc(legs)}</small></span>
-      <span class="source">${c.first_quote==null?'':c.first_quote?'首次取价':'再次跟踪'}</span>
+      <span class="source">${c.first_quote==null?'':c.stream_tick?'同步补价':c.first_group?'新事件':c.first_quote?'首次取价':'再次跟踪'}</span>
       <span class="outcome ${q?n(q.net_floor)>0?'positive':'negative':''}">${q?money(q.net_floor):''}<small>${esc(reason)}</small></span>${right}</button>`;
   }).join('');
   $('#picks').innerHTML=(html?'<div class="picks">'+html+'</div>':emptyPanel(all.length?'这个分类暂无组合':'等待跨市场报价',all.length?'试试其他分类。':'有结果后会在这里列出每一对的成本与原因。'))+
@@ -324,7 +337,7 @@ async function openCase(c){
     detail=evidence;
     const q=c.curve?.best, why=reasonText(c.quote_error);
     const text=q?`买入 ${esc(q.quantity)} 组，含费成本 ${money(q.spend)}，最低支付 ${money(q.conditional_payout_floor)}。预留 ${money(q.buffer)} 后，净下界为 ${money(q.net_floor)}。${n(q.quantity)>n(state.run.config.max_unhedged_shares)?'该规模超过单腿敞口上限。':''}`:esc(why[1]);
-    sheet('<small>'+(mode==='demo'?'合成演示':'报价快照 · '+esc(stamp(state.run.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p><div id="detail"></div>');
+    sheet('<small>'+(mode==='demo'?'合成演示':(c.stream_tick?'同步补价 · ':'报价快照 · ')+esc(stamp(c.stream_checked_at||state.run.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p><div id="detail"></div>');
     renderDetail();
   }catch(e){toast('请刷新后查看这条记录。')}
 }
@@ -341,7 +354,7 @@ async function activity(){
   <div><dt>最近一轮跟踪时长（连接有效）</dt><dd>${s?.covered_seconds==null?'—':s.covered_seconds+' 秒'}</dd></div>
   <div><dt>上次跟踪中能计算成本</dt><dd>${number(s?.valid_pairs)} 对</dd></div></dl>
   <p>同一事件里的不同门槛会形成多对组合。事件组按公开事件 ID 统计，组与组之间也可能有关联。</p>
-  <p>同一对合约互换方向或更新规则都不会重复计入首次取价。跟踪阶段只观察，每轮扫描快照通过成本与风险检查后才会模拟下单。Codex 审核独立计数，模型结论不会触发交易。</p>`);
+  <p>同一对合约互换方向或更新规则都不会重复计入首次取价。订阅期间，两边报价必须来自同一次连接。通过时效、成本和风险检查后才会模拟下单。Codex 审核独立计数，模型结论不会触发交易。</p>`);
   const target=$('#day');
   try{
     const d=await api('/api/discovery/day?mode=live');

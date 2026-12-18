@@ -214,3 +214,9 @@ summary,.textbutton,.reason-item button{color:var(--blue);font-size:14px}
   .reportnums strong{font-size:22px}
   .sectionhead>div:first-child{flex-wrap:wrap;gap:6px}
 }
+.recovery{padding:16px 18px;background:#f1f8f6;border-radius:16px;color:#166c5a}
+.recovery p{margin:6px 0 0;color:#456a61;font-size:14px}
+#newEvents p{padding-top:12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#pick{flex-wrap:wrap}
+.recovery{margin:20px 0 24px}
+#newEvents{margin:16px 0 24px}

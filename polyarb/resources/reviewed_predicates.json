@@ -108,5 +108,159 @@
     "metric": "Treasury par yield, 2 Yr (%)",
     "window": "Creation through Dec 31, 2026. Missing data deadline Jan 14, 2027 23:59 ET.",
     "relative": true
+  },
+  {
+    "signature": "f5d076a4d2a4d1099f14604ff935fe0e097b7f12139c355cb43794dde323f22a",
+    "example": "7735406",
+    "question": "Will the December 2026 government shutdown last (\\d+) days or more\\?",
+    "topic": "government",
+    "operator": ">=",
+    "metric": "First qualifying US shutdown, inclusive calendar days",
+    "window": "Starts Dec 12\u201320 2026 ET at 10am, through enactment. Include weekends and partial shutdowns.",
+    "probe": {
+      "event": "1541832",
+      "ids": [
+        "7735406",
+        "7735405"
+      ],
+      "expires": "2027-02-01T04:59:00Z"
+    }
+  },
+  {
+    "signature": "08191420854aa5abc501352a8811fed98c9174c7a97ef8c8586783363fb4151c",
+    "example": "3090816",
+    "question": "Will CMI declare a Millennium Prize Problem solved by (December 31, 20\\d\\d)\\?",
+    "topic": "science",
+    "operator": "<=",
+    "metric": "Official CMI declaration or award",
+    "window": "By the titled 23:59 ET deadline. A public proof alone does not qualify.",
+    "deadline": true,
+    "probe": {
+      "event": "745118",
+      "ids": [
+        "3090816",
+        "3090817"
+      ],
+      "expires": "2027-01-01T04:59:00Z"
+    }
+  },
+  {
+    "signature": "c63a94add4ad6348e90ddd6f4ad058e988c9f746e4a50f21aa49d6c9f8c1f9b9",
+    "example": "1845687",
+    "question": "Will ground beef hit \\$(\\d+(?:\\.\\d+)?) per pound in 2026\\?",
+    "topic": "consumer",
+    "operator": ">=",
+    "metric": "FRED APU0000703112 USD/lb",
+    "window": "Any 2026 month at published precision, January CPI release fallback.",
+    "probe": {
+      "event": "339867",
+      "ids": [
+        "1845688",
+        "1845687"
+      ],
+      "expires": "2027-01-01T04:59:00Z"
+    }
+  },
+  {
+    "signature": "3ce0dabe81fc4e6f37224bdab1c2df4e2adfc761d90ede7c3a837f83742734d9",
+    "example": "7476589",
+    "question": "Will US gas hit \\$(\\d+\\.\\d\\d) \\(High\\) in December\\?",
+    "topic": "energy",
+    "operator": ">=",
+    "metric": "AAA regular national average USD/gal",
+    "window": "Same 10am ET rule and missing-date fallback in December 2026.",
+    "probe": {
+      "event": "1484346",
+      "ids": [
+        "7476589",
+        "7476590"
+      ],
+      "expires": "2026-12-31T15:00:00Z"
+    }
+  },
+  {
+    "signature": "1065a153a3f4434487e7b6d0cbd526f9eb24828bde96f035d7a0c39d368fd500",
+    "example": "7476598",
+    "question": "Will US gas hit \\$(\\d+\\.\\d\\d) \\(Low\\) in December\\?",
+    "topic": "energy",
+    "operator": "<=",
+    "metric": "AAA regular national average USD/gal",
+    "window": "Same 10am ET rule and missing-date fallback in December 2026.",
+    "probe": {
+      "event": "1484346",
+      "ids": [
+        "7476600",
+        "7476598"
+      ],
+      "expires": "2026-12-31T15:00:00Z"
+    }
+  },
+  {
+    "signature": "d688fc89cfc48542196d4fa4115cf2c561ff55ad832cd1ca1521698d8b2070e7",
+    "example": "7798020",
+    "question": "Will US gas hit \\$(\\d+\\.\\d\\d) \\(High\\) the week of December 14\\?",
+    "topic": "energy",
+    "operator": ">=",
+    "metric": "AAA regular national average USD/gal",
+    "window": "Same 10am ET rule and missing-date fallback the week of December 14 2026.",
+    "probe": {
+      "event": "1555212",
+      "ids": [
+        "7798020",
+        "7798021"
+      ],
+      "expires": "2026-12-20T15:00:00Z"
+    }
+  },
+  {
+    "signature": "0fa06d7a688be893ffe23cf496f804a8e46d899e034e77838ac395702faa69fa",
+    "example": "7583909",
+    "question": "Will Anthropic \\(ANT\\) Q1 revenue be above \\$(\\d+(?:\\.\\d+)?)B\\?",
+    "topic": "earnings",
+    "operator": ">",
+    "metric": "Anthropic Q1 revenue USD billions",
+    "window": "Official Q1 FY2027 earnings, most precise version, range midpoint. Exclude revisions and run rates.",
+    "probe": {
+      "event": "1507881",
+      "ids": [
+        "7583910",
+        "7583909"
+      ],
+      "expires": "2027-05-14T23:00:00Z"
+    }
+  },
+  {
+    "signature": "194be9834429643e4663d169dc01c68bf0129c8853ad37944988f017b15e4a2e",
+    "example": "7492518",
+    "question": "Will Anthropic \\(ANT\\) 2027 revenue be above \\$(\\d+(?:\\.\\d+)?)B\\?",
+    "topic": "earnings",
+    "operator": ">",
+    "metric": "Anthropic 2027 revenue USD billions",
+    "window": "Official 2027 FY2027 earnings, most precise version, range midpoint. Exclude revisions and run rates.",
+    "probe": {
+      "event": "1487417",
+      "ids": [
+        "7492519",
+        "7492518"
+      ],
+      "expires": "2028-02-25T23:00:00Z"
+    }
+  },
+  {
+    "signature": "d3365b570c3847695e09b570adb5c76a3d8216fb888d22ca1ddd286e83e5951d",
+    "example": "677139",
+    "question": "Will the 10-year Treasury yield dip below (\\d+\\.\\d+)% before 2027\\?",
+    "topic": "rates",
+    "operator": "<",
+    "metric": "Treasury par yield, 10 Yr (%)",
+    "window": "Nov 11 2025 to Dec 31 2026. Same 14-day missing-data rule.",
+    "probe": {
+      "event": "79123",
+      "ids": [
+        "677140",
+        "677139"
+      ],
+      "expires": "2026-12-31T00:00:00Z"
+    }
   }
 ]

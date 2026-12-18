@@ -116,13 +116,47 @@ def signature(m, deadline=False):
                    m.get('fallbackResolutionType'), None if deadline else m.get('endDate')])
 
 
+EQUITY = re.compile(r'Will ([A-Za-z0-9 .,&/-]+) \(([A-Z]{1,6})\) hit \((HIGH|LOW)\) \$([0-9]+(?:\.[0-9]+)?) in December\?')
+EQUITY_BODY = '3cbe7ff3ad84b0845594874c00c6ee9fd58f2ba7b81a769756dac9f45e7302b1'
+
+
+def equity(m,match):
+    """The normalized contract must reconstruct the reviewed Pyth text exactly."""
+    name,ticker,side,line=match.groups()
+    security=f'{name} ({ticker})'
+    source='https://pythdata.app/explore/Equity.US.'+ticker+'%2FUSD'
+    if (m.get('resolutionSource')!=source or m.get('version')!='v1'
+            or m.get('fallbackResolutionType')!='equal_split'
+            or m.get('endDate')!='2027-01-01T04:59:59.999Z'):
+        return None
+    body=m.get('description') or ''
+    if '{' in body or '}' in body:
+        return None
+    normalized=body.replace(security,'{security}').replace('Equity.US.'+ticker+'%','Equity.US.{ticker}%')
+    if digest(normalized)!=EQUITY_BODY:
+        return None
+    # Two listings created before the first December session share that session.
+    start=max(epoch(m['createdAt']),epoch(m['startDate']),epoch('2026-12-01T14:30:00Z'))
+    if start>=epoch(m['endDate']):
+        return None
+    return Predicate('stocks',digest([signature(m),security,side]),security+' 1m '+side,
+                     '>=' if side=='HIGH' else '<=',dec(line),
+                     'December 2026 regular hours. Fixed-rate Pyth, same splits and primary exchange fallback.',start)
+
+
 def predicate(m):
     if m.get('sportsMarketType') == 'totals':
         return sports(m)
-    if not safe(m) or m.get('version') != 'v1':
+    if not safe(m) or m.get('version') not in ('v1','v2'):
         return None
     question = m.get('question') or ''
-    deadline = question.startswith('Russia x Ukraine ceasefire agreement by ')
+    stock=EQUITY.fullmatch(question)
+    if stock:
+        try:
+            return equity(m,stock)
+        except (KeyError,ValueError,TypeError):
+            return None
+    deadline = question.startswith(('Russia x Ukraine ceasefire agreement by ','Will CMI declare a Millennium Prize Problem solved by '))
     sig = signature(m,deadline)
     spec = registry().get(sig)
     if not spec:
@@ -170,10 +204,13 @@ def nested(a, b):
     if left.rank < right.rank:
         return {**base,'status':'rejected','reason':'weaker_predicate_does_not_imply_stronger',
                 'counterexample_attempt':'A value between the two cutoffs satisfies only A. NO(A)+YES(B) pays 0.'}
-    if left.start and any(epoch(a[k]) < epoch(b[k]) for k in ('createdAt','startDate')):
+    if left.start and (left.start<right.start if left.topic=='stocks' else
+                       any(epoch(a[k]) < epoch(b[k]) for k in ('createdAt','startDate'))):
         return {**base,'status':'needs_evidence','reason':'extra_A_interval_requires_history',
                 'counterexample_attempt':'The only witness may precede the start of B. The pair can pay 0.'}
-    if left.topic=='geopolitics':
+    if left.topic=='science':
+        witness='Both deadlines include a qualifying CMI declaration by the earlier date. A posted proof alone fails both.'
+    elif left.topic=='geopolitics':
         witness='Any qualifying general agreement by A also qualifies by B. Later effectiveness is allowed by both.'
     elif left.topic=='sports':
         witness=('The same final score above A exceeds B. A shared split pays 1. If only the lower '

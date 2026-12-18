@@ -103,8 +103,17 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 until("!!document.querySelector('#reportDate')")
                 assert 'Codex' in evaluate("document.querySelector('#sheetBody').textContent")
                 screenshot('daily-report',False)
+                if evaluate("state.daily?.recovery_rounds"):
+                    assert '同步报价' in evaluate("document.querySelector('#sheetBody').textContent")
+                if evaluate("!!document.querySelector('#newEvents')"):
+                    evaluate("document.querySelector('#newEvents summary').click()")
+                    assert evaluate("document.querySelector('#newEvents').open")
+                    assert evaluate("document.querySelectorAll('#newEvents p').length")>0
                 evaluate("document.querySelector('#closeSheet').click()")
             screenshot('discovery-overview',False)
+            evaluate("document.querySelector('[data-pick=events]').click()")
+            assert evaluate("listFilter==='events'")
+            assert evaluate("document.querySelectorAll('[data-case]').length<=checks().filter(c=>c.first_group).length")
             evaluate("document.querySelector('[data-pick=priced]').click()")
             if evaluate("!!document.querySelector('[data-case]')"):
                 evaluate("document.querySelector('[data-case]').click()")

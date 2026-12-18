@@ -69,6 +69,7 @@ class Scout:
     def __init__(self, live, cfg, default=False):
         self.store = RollingStore(live.directory)
         self.cfg = dict(cfg, background=True, model_call_limit=0, book_transport='rest',
+                        event_search=cfg.get('event_search', True),
                         max_markets=cfg['max_markets'], control_quote_limit=0,
                         discovery_stream_seconds=cfg.get('discovery_stream_seconds', 60))
         self.lock = threading.RLock()
@@ -130,8 +131,11 @@ class Scout:
                 self.request_advice()
             if self.enabled and self.cfg['discovery_stream_seconds']:
                 self.update(stage='stream')
-                report = follow(self.store, result, self.cfg)
+                report = follow(self.store, result, self.cfg, paper=True)
                 result['stream_observation'] = report
+                from .util import atomic_json
+                self.store.put('run',result['id'],result)
+                atomic_json(self.store.directory/'latest.json',result)
                 self.store.put('discovery_stream', result['id'], report)
             summary = self.store.finish(result)
         with self.lock:

@@ -1,0 +1,271 @@
+{
+  "label": "Real same-session stream recovery. Redacted session label, public ask levels only, no order. Replayed at original decision time.",
+  "observed_epoch": 1797577488.587188,
+  "saved_best": {
+    "net_floor": "-5.43094",
+    "spend": "61.94684",
+    "capital": "62.25094",
+    "quantity": "56.82"
+  },
+  "review": {
+    "rule_hash_a": "e2050f9b098b5c5ad47ffe190b3659d4f8d233d8d85acc3b9163c27d2d17e8a9",
+    "rule_hash_b": "64db67f9b77aff8bd12da967042b4bd48c2cdde518211a6dfcfe4ff7e2c37664"
+  },
+  "config": {
+    "max_markets": 1000,
+    "page_size": 100,
+    "catalog_ttl_seconds": 300,
+    "min_liquidity": "100",
+    "min_volume_24h": "0",
+    "topics": [],
+    "versions": [
+      "v1",
+      "v2"
+    ],
+    "candidate_limit": 300,
+    "max_book_pairs": 150,
+    "model_call_limit": 0,
+    "model_max_output_tokens": 1800,
+    "max_book_age_seconds": 30,
+    "max_book_skew_seconds": 2,
+    "max_request_latency_seconds": 5,
+    "request_timeout_seconds": 15,
+    "retries": 2,
+    "workers": 4,
+    "quantity_step": "0.01",
+    "max_shares": "1000",
+    "budget_per_trade": "100",
+    "paper_capital": "1000",
+    "max_unhedged_shares": "20",
+    "buffer_per_pair": "0.005",
+    "fixed_cost": "0.02",
+    "min_net_profit": "0.01",
+    "execution_delay_seconds": 0.5,
+    "conservative_depth_fraction": "0.5",
+    "scan_interval_seconds": 60,
+    "seed_market_ids": [
+      "701491",
+      "701496",
+      "1345531",
+      "568117",
+      "667068",
+      "2243897",
+      "2264328",
+      "1005344",
+      "1005343",
+      "4319441",
+      "2413330"
+    ],
+    "catalog_mode": "sweep",
+    "discovery_pool_limit": 10000,
+    "discovery_pool_ttl_seconds": 86400,
+    "discovery_queue_limit": 50000,
+    "discovery_storage_limit_bytes": 1073741824,
+    "baseline_review_limit": 100,
+    "model_max_input_chars": 30000,
+    "codex_timeout_seconds": 120,
+    "revisit_limit": 12,
+    "revisit_seconds": 600,
+    "control_quote_limit": 0,
+    "background": true,
+    "book_transport": "rest",
+    "event_search": true,
+    "discovery_stream_seconds": 60
+  },
+  "old_reason": "stale_book",
+  "initial_snapshot": "2026-12-18T07:04:15.748901+00:00",
+  "a": {
+    "id": "7510787",
+    "question": "Will Robinhood Markets, Inc. (HOOD) hit (HIGH) $105 in December?",
+    "description": "This market will resolve to \"Yes\" if, at any point after market creation and during December 2026, any 1-minute candle for Robinhood Markets, Inc. (HOOD) has a final \"High\" or \"Low\" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to \"No\".\n\nOnly prices achieved during the regular trading hours of the primary exchange on which the listed security trades (typically 9:30 AM – 4:00 PM ET) will be considered. Prices occurring during pre-market or after-hours trading will not qualify.\n\nPrices will be used at the full precision published by Pyth, without rounding. Only the prices Pyth publishes once per second (its fixed_rate@1000ms feed), which are the prices shown in the 1-minute candles on the Pyth chart, will be considered. Prices published on any Pyth feed with a cadence under 1000ms, including its real-time, 50-millisecond and 200-millisecond feeds, will not be considered. If the Pyth chart displays a price rounded to fewer decimal places than Pyth publishes, the full published value will be used.\n\nPyth's prices for Robinhood Markets, Inc. (HOOD), including the prices in its 1-minute candles, are Pyth's aggregate price: the median of the prices submitted by Pyth's data publishers at each moment. They are indicative prices only. They may or may not match the price of any actual trade, and no trade needs to occur at any level shown in a Pyth candle for that price to count. Only Pyth's aggregate price counts; Pyth's best bid, best ask, EMA price and confidence values do not. Pyth's prices for Robinhood Markets, Inc. (HOOD) may differ from prices shown by the primary listing exchange or other trading venues, brokers, news sites or other data providers, including the primary exchange's official opening, closing, high and low prices. Except where these rules provide a fallback for a Pyth outage, none of those prices count, even if they differ from Pyth's.\n\nIn the event of a stock split, reverse stock split, or similar corporate action affecting the listed company during the listed time frame, this market will resolve based on split-adjusted prices as displayed on Pyth.\n\nThe target price will be adjusted proportionally to reflect any stock splits. Resolution will be based on the historical price data as shown on Pyth after any adjustments have been applied.\n\nThe resolution source for this market is Pyth — specifically, the Robinhood Markets, Inc. (HOOD) \"High\" and \"Low\" prices available at https://pythdata.app/explore/Equity.US.HOOD%2FUSD, with the chart settings configured for 1-minute candles.\n\nHistorical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the \"t=\" parameter. Any timestamp within the listed market time frame may be used to view the relevant candle data (e.g., https://pythdata.app/explore/Equity.US.HOOD%2FUSD?t=1773432000)\n\nIf the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high/low price published by the primary exchange on which the listed security trades will be used to determine whether the listed price was reached during the applicable trading session.",
+    "resolutionSource": "https://pythdata.app/explore/Equity.US.HOOD%2FUSD",
+    "endDate": "2027-01-01T04:59:59.999Z",
+    "startDate": "2026-12-01T17:42:03Z",
+    "createdAt": "2026-12-01T17:41:53.797955Z",
+    "conditionId": "0x8f04581b99d526260bfe5460cc71adbc8a4dc428cde9c7afdeccfd8dab5b50b5",
+    "clobTokenIds": "[\"63594737664550257066779712648189239889647628768824271243487347268531904838898\", \"6929088106452137379363045043176198494614386582800320449496636557522704919683\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0xea0eaaf5bb24400a55cf4344ee6f2dba9e7d368014284f2b71e2ddbd61eff208",
+    "active": true,
+    "closed": false,
+    "acceptingOrders": true,
+    "tradingEligible": true,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.25
+    },
+    "orderMinSize": 5,
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+    "_fetched_at": "2026-12-18T07:03:55.398672+00:00"
+  },
+  "before_a": {
+    "sent_at": 1797577444.344091,
+    "received_at": 1797577445.417055,
+    "origin": "live",
+    "method": "POST /books",
+    "source": "https://clob.polymarket.com",
+    "raw": {
+      "market": "0x8f04581b99d526260bfe5460cc71adbc8a4dc428cde9c7afdeccfd8dab5b50b5",
+      "asset_id": "6929088106452137379363045043176198494614386582800320449496636557522704919683",
+      "timestamp": "1797577414479",
+      "min_order_size": "5",
+      "tick_size": "0.001",
+      "neg_risk": false,
+      "last_trade_price": ""
+    }
+  },
+  "book_a": {
+    "sent_at": 1797577486.764192,
+    "received_at": 1797577486.764192,
+    "origin": "live",
+    "request_latency_measured": false,
+    "method": "persistent WebSocket depth push; RTT unknown",
+    "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+    "raw": {
+      "min_order_size": "5",
+      "tick_size": "0.001",
+      "neg_risk": false,
+      "market": "0x8f04581b99d526260bfe5460cc71adbc8a4dc428cde9c7afdeccfd8dab5b50b5",
+      "asset_id": "6929088106452137379363045043176198494614386582800320449496636557522704919683",
+      "timestamp": "1797577486316",
+      "event_type": "book",
+      "last_trade_price": "",
+      "asks": [
+        {
+          "price": "0.998",
+          "size": "50"
+        },
+        {
+          "price": "0.999",
+          "size": "215"
+        }
+      ]
+    },
+    "connection_session": "sample"
+  },
+  "b": {
+    "id": "7336002",
+    "question": "Will Robinhood Markets, Inc. (HOOD) hit (HIGH) $90 in December?",
+    "description": "This market will resolve to \"Yes\" if, at any point after market creation and during December 2026, any 1-minute candle for Robinhood Markets, Inc. (HOOD) has a final \"High\" or \"Low\" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to \"No\".\n\nOnly prices achieved during the regular trading hours of the primary exchange on which the listed security trades (typically 9:30 AM – 4:00 PM ET) will be considered. Prices occurring during pre-market or after-hours trading will not qualify.\n\nPrices will be used at the full precision published by Pyth, without rounding. Only the prices Pyth publishes once per second (its fixed_rate@1000ms feed), which are the prices shown in the 1-minute candles on the Pyth chart, will be considered. Prices published on any Pyth feed with a cadence under 1000ms, including its real-time, 50-millisecond and 200-millisecond feeds, will not be considered. If the Pyth chart displays a price rounded to fewer decimal places than Pyth publishes, the full published value will be used.\n\nPyth's prices for Robinhood Markets, Inc. (HOOD), including the prices in its 1-minute candles, are Pyth's aggregate price: the median of the prices submitted by Pyth's data publishers at each moment. They are indicative prices only. They may or may not match the price of any actual trade, and no trade needs to occur at any level shown in a Pyth candle for that price to count. Only Pyth's aggregate price counts; Pyth's best bid, best ask, EMA price and confidence values do not. Pyth's prices for Robinhood Markets, Inc. (HOOD) may differ from prices shown by the primary listing exchange or other trading venues, brokers, news sites or other data providers, including the primary exchange's official opening, closing, high and low prices. Except where these rules provide a fallback for a Pyth outage, none of those prices count, even if they differ from Pyth's.\n\nIn the event of a stock split, reverse stock split, or similar corporate action affecting the listed company during the listed time frame, this market will resolve based on split-adjusted prices as displayed on Pyth.\n\nThe target price will be adjusted proportionally to reflect any stock splits. Resolution will be based on the historical price data as shown on Pyth after any adjustments have been applied.\n\nThe resolution source for this market is Pyth — specifically, the Robinhood Markets, Inc. (HOOD) \"High\" and \"Low\" prices available at https://pythdata.app/explore/Equity.US.HOOD%2FUSD, with the chart settings configured for 1-minute candles.\n\nHistorical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the \"t=\" parameter. Any timestamp within the listed market time frame may be used to view the relevant candle data (e.g., https://pythdata.app/explore/Equity.US.HOOD%2FUSD?t=1773432000)\n\nIf the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high/low price published by the primary exchange on which the listed security trades will be used to determine whether the listed price was reached during the applicable trading session.",
+    "resolutionSource": "https://pythdata.app/explore/Equity.US.HOOD%2FUSD",
+    "endDate": "2027-01-01T04:59:59.999Z",
+    "startDate": "2026-11-25T05:01:37Z",
+    "createdAt": "2026-11-25T05:01:25.500818Z",
+    "conditionId": "0x7c25fb67888fdcee6a88ab03190583aea19096fc07fb13434f809d7ea67da742",
+    "clobTokenIds": "[\"47324544361427540163091957438098313830088180700366161681838286672724709355869\", \"50179336452761779053684372574359698195555660706880145070192672343941274399109\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0xabfc7d9c490cfa3610f7f5203befe7aaff0626ad86ad4ad0094d35184c467e90",
+    "active": true,
+    "closed": false,
+    "acceptingOrders": true,
+    "tradingEligible": true,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.25
+    },
+    "orderMinSize": 5,
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+    "_fetched_at": "2026-12-18T07:03:55.398672+00:00"
+  },
+  "before_b": {
+    "sent_at": 1797577444.344091,
+    "received_at": 1797577445.417055,
+    "origin": "live",
+    "method": "POST /books",
+    "source": "https://clob.polymarket.com",
+    "raw": {
+      "market": "0x7c25fb67888fdcee6a88ab03190583aea19096fc07fb13434f809d7ea67da742",
+      "asset_id": "47324544361427540163091957438098313830088180700366161681838286672724709355869",
+      "timestamp": "1797577430753",
+      "min_order_size": "5",
+      "tick_size": "0.001",
+      "neg_risk": false,
+      "last_trade_price": "0.013"
+    }
+  },
+  "book_b": {
+    "sent_at": 1797577486.76588,
+    "received_at": 1797577486.76588,
+    "origin": "live",
+    "request_latency_measured": false,
+    "method": "persistent WebSocket depth push; RTT unknown",
+    "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+    "raw": {
+      "min_order_size": "5",
+      "tick_size": "0.001",
+      "neg_risk": false,
+      "market": "0x7c25fb67888fdcee6a88ab03190583aea19096fc07fb13434f809d7ea67da742",
+      "asset_id": "47324544361427540163091957438098313830088180700366161681838286672724709355869",
+      "timestamp": "1797577486319",
+      "event_type": "book",
+      "last_trade_price": "0.013",
+      "asks": [
+        {
+          "price": "0.088",
+          "size": "211.28"
+        },
+        {
+          "price": "0.095",
+          "size": "10"
+        },
+        {
+          "price": "0.178",
+          "size": "10"
+        },
+        {
+          "price": "0.19",
+          "size": "10"
+        },
+        {
+          "price": "0.199",
+          "size": "5"
+        },
+        {
+          "price": "0.389",
+          "size": "400"
+        },
+        {
+          "price": "0.39",
+          "size": "32.79"
+        },
+        {
+          "price": "0.484",
+          "size": "62.02"
+        },
+        {
+          "price": "0.494",
+          "size": "90.91"
+        },
+        {
+          "price": "0.544",
+          "size": "13.16"
+        },
+        {
+          "price": "0.59",
+          "size": "287.19"
+        },
+        {
+          "price": "0.636",
+          "size": "16.48"
+        }
+      ]
+    },
+    "connection_session": "sample"
+  }
+}

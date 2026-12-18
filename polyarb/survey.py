@@ -10,7 +10,8 @@ from .rotation import identity
 from .util import dec, epoch
 
 TAIPEI=ZoneInfo('Asia/Taipei')
-TYPES={'sports','rates','politics','geopolitics','earnings','equities'}
+TYPES={'sports','rates','politics','geopolitics','earnings','equities',
+       'stocks','energy','consumer','science','government'}
 
 
 def day(t):
@@ -43,17 +44,24 @@ def record(store,r):
     trades=[t for t in store.trades() if t['id'] in r['trades_this_run']]
     filled={t['plan']['candidate_id'] for t in trades if paired(t,r['config'])}
     rows=[]
+    recovered=[]
+    new_events=[]
     held=set()
     for c in r['candidates']:
         if c.get('review',{}).get('reason')=='discretionary_replacement_source':
             held.add(identity(c))
         if 'first_quote' not in c:
             continue
+        if c.get('first_group'):
+            new_events.append([c['family'],topic(c),c['question_a'][:180]])
+        if c.get('initial_quote',{}).get('quote_error'):
+            recovered.append([*identity(c),c['initial_quote']['quote_error']])
         rows.append([*identity(c),topic(c),c['family'],c['first_quote'],bool(c.get('curve')),
                      c['status']=='positive_conditional_quote',c['id'] in filled])
-    return dict(day=day(r['finished_at']),rows=rows,held_compute=sorted(held),
+    return dict(day=day(r['finished_at']),recovered=recovered,new_events=new_events,rows=rows,held_compute=sorted(held),
                 started=r.get('started_at',r['finished_at']),
                 eligible=r.get('eligible_count'),retrieved=r['coverage'].get('semantic_pairs_retrieved'),
+                event_search=r['discovery']['catalog'].get('event_search',{}),
                 indexed=r['discovery']['catalog'].get('frontier',{}))
 
 
@@ -70,20 +78,60 @@ def report(store, date=None):
     held=set()
     fresh_priced=set();fresh_positive=set();fresh_pairs=set()
     attempts=0
+    new_events={}
+    recoveries=Counter()
+    recovered=set()
+    tags=Counter()
+    tag_errors=Counter()
+    route_rounds=0
+    retry_rounds=0
+    initial=0
+    scanned=0
     blocks=Counter()
     with store.connect() as db:
         db.execute('BEGIN')
         rounds=[json.loads(row[0]) for row in db.execute("""SELECT body FROM objects
             WHERE kind='scout_round' AND json_extract(body,'$.survey.day')=? ORDER BY updated""",(date,))]
         calls=[json.loads(row[0]) for row in db.execute("SELECT body FROM objects WHERE kind='codex_attempt'")]
+        archived_titles={key:json.loads(body) for key,body in db.execute(
+            "SELECT key,body FROM objects WHERE kind='event_titles'")}
+        # Older sector ledgers predate title snapshots. Reuse the original
+        # group-to-run association, never a current rule or mutable title.
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='quoted_groups'").fetchone():
+            first_run=dict(db.execute('SELECT family,first_run FROM quoted_groups'))
+        else:
+            first_run={}
     for r in rounds:
         blocks.update(r.get('blocked',{}))
+        survey=r['survey']
+        route=survey.get('event_search',{})
+        if route:
+            route_rounds+=1
+        for tag,v in route.get('tags',{}).items():
+            if 'error' in v:
+                tag_errors[tag]+=1
+            else:
+                tags[tag]+=v['events']
+        if 'recovered' in survey:
+            retry_rounds+=1
+            initial+=r['valid']-len(survey['recovered'])
+            scanned+=len(survey['rows'])
+        for a,b,reason in survey.get('recovered',[]):
+            recovered.add((a,b))
+            recoveries[reason]+=1
+        for group,sector,title in survey.get('new_events',archived_titles.get(r.get('id'),[])):
+            new_events[group]=dict(group=group,topic=sector,title=title,priced=False,positive=False)
         held.update(tuple(key) for key in r['survey'].get('held_compute',[]))
         for a,b,sector,family,fresh,priced,edge,filled in r['survey']['rows']:
             key=(a,b)
             attempts+=1
             if family!='unclassified':
                 events.add(family)
+            if first_run.get(family) and first_run[family]==r.get('id') and family not in new_events:
+                new_events[family]=dict(group=family,topic=sector,title='',priced=False,positive=False)
+            if family in new_events:
+                new_events[family]['priced'] |= priced
+                new_events[family]['positive'] |= edge
             counts=topics[sector]
             if key not in unique:
                 counts['unique']+=1
@@ -100,7 +148,15 @@ def report(store, date=None):
             if key in fresh_pairs and edge:
                 fresh_positive.add(key)
     calls=[c for c in calls if day(c['at'])==date]
-    return dict(date=date,timezone='Asia/Taipei',rounds=len(rounds),attempts=attempts,
+    more={}
+    if retry_rounds or route_rounds or new_events:
+        more=dict(events_sampled=dict(tags),event_errors=dict(tag_errors),event_rounds=route_rounds,
+                  priced_groups=sum(e['priced'] for e in new_events.values()),
+                  new_group_topics=dict(Counter(e['topic'] for e in new_events.values())),
+                  new_events=list(new_events.values()),recovery_rounds=retry_rounds,
+                  recovery_attempts=scanned,initial_priced=initial,recovered_unique=len(recovered),
+                  recovered_by_reason=dict(recoveries),recovered_requests=sum(recoveries.values()))
+    return dict(**more,date=date,timezone='Asia/Taipei',rounds=len(rounds),attempts=attempts,
                 blocked_requests=dict(blocks),
                 start=rounds[0]['survey']['started'] if rounds else None,
                 end=rounds[-1]['at'] if rounds else None,
@@ -111,7 +167,9 @@ def report(store, date=None):
                 first_priced=len(fresh_priced),first_positive=len(fresh_positive),
                 noncrypto_first=sum(c['first'] for k,c in topics.items() if k not in ('crypto','other')),
                 by_topic=dict(topics),codex_slots=len(calls),
+                codex_nominated=sum(len(c.get('picks',[])) for c in calls),
+                codex_reviews=sum(bool(c.get('verdict')) for c in calls),
                 codex_calls=sum(not c.get('cache_hit') and c.get('state')!='started' for c in calls),codex_verdicts=dict(Counter(c.get('verdict') or c.get('state') for c in calls)),
                 codex_errors=sum(bool(c.get('error')) for c in calls),
                 last_index=rounds[-1]['survey']['indexed'] if rounds else {},
-                scope='Completed survey-enabled background rounds by snapshot date. No uptime extrapolation. Stream-only signals excluded.')
+                scope='Completed rounds by initial snapshot date. Includes explicitly recorded, fully checked stream recoveries.' if retry_rounds else 'Completed survey-enabled background rounds by snapshot date. No uptime extrapolation. Stream-only signals excluded.')

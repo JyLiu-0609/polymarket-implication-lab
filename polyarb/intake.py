@@ -14,14 +14,16 @@ from .survey import day
 from .util import Blocked, digest, dumps, epoch, utc
 
 TOPICS = [
+    ('science',r'conjecture|theorem|NASA|moon landing|millennium prize'),
+    ('equities',r'\b(?:NVDA|TSLA|AAPL|EWY|SPY|QQQ|MSFT)\b|stock price|market cap'),
     ('geopolitics',r'ceasefire|agreement|invad|peace deal|military|territory|war in|strait of'),
     ('politics',r'election|president|minister|government|approval rating|resign|trump'),
     ('economy',r'\bFed\b|\brates?\b|yield|inflation|reserve|treasury|unemployment|GDP'),
     ('technology',r'AI\b|model|compute|GPU|release|rental price|valuation|earnings|revenue|IPO'),
     ('commodities',r'gold|silver|copper|oil|gas|commodity'),
     ('culture',r'movie|film|award|gross|tomatometer|box office|album'),
-    ('sports',r'game|win|playoff|finish|tournament|champion|league|FIFA'),
-    ('digital_assets',r'crypto|bitcoin|ethereum|solana|token|FDV|exchange|coin|USDT|onchain|blockchain|\b(XRP|BTC|ETH|BNB)\b'),
+    ('sports',r'game|\bwin\b|playoff|finish|tournament|champion|league|FIFA'),
+    ('digital_assets',r'crypto|bitcoin|ethereum|hyperliquid|kraken|coinbase|sui\b|dogecoin|avalanche|solana|token|FDV|exchange|coin|USDT|onchain|blockchain|\b(XRP|BTC|ETH|BNB)\b'),
 ]
 DATE = re.compile(r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}(?:, \d{4})?\b',re.I)
 NUMBER = re.compile(r'\d+(?:,\d{3})*(?:\.\d+)?')
@@ -58,14 +60,14 @@ def daily_cap():
     if os.getenv('LLM_PROVIDER')!='codex_cli':
         return 0
     value=os.getenv('POLYARB_CODEX_DAILY','0')
-    return min(int(value),4) if value in ('1','2','3','4') else 0
+    return int(value) if re.fullmatch(r'[1-9]|1[0-9]|2[0-4]',value) else 0
 
 
 def attempts(store):
     return [v for v in store.all('codex_attempt',500) if day(v['at'])==day(time.time())]
 
 
-def shortlist(store,limit=10,now=None):
+def shortlist(store,limit=10,now=None,only_keys=None):
     now=now or time.time()
     init(store)
     prior=store.all('codex_attempt',500)
@@ -73,6 +75,10 @@ def shortlist(store,limit=10,now=None):
     subjects=Counter(v.get('topic') for v in prior if day(v['at'])==day(now))
     seen={tuple(sorted((v.get('a',''),v.get('b','')))) for v in prior if day(v['at'])==day(now)}
     with store.connect() as db:
+        quoted=set()
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='quoted_groups'").fetchone():
+            quoted={part for row in db.execute('SELECT family FROM quoted_groups')
+                    for part in row[0].removeprefix('events:').split(',')}
         # Cache rules once rather than joining two long descriptions on every row.
         markets={}
         for h,body in db.execute("""SELECT r.hash,r.body FROM discovery_rules r
@@ -90,6 +96,10 @@ def shortlist(store,limit=10,now=None):
                 WHERE q.a!=q.b AND q.status IN ('unreviewed','needs_review') AND o.key IS NULL""").fetchall()
     candidates=[]
     for key,family,i,j,ha,hb in rows:
+        if only_keys is not None and key not in only_keys:
+            continue
+        if not family.startswith('events:') or quoted.intersection(family[7:].split(',')):
+            continue
         if ha not in markets or hb not in markets or family in today or tuple(sorted((i,j))) in seen:
             continue
         a,b=markets[ha],markets[hb]
@@ -101,6 +111,8 @@ def shortlist(store,limit=10,now=None):
         if not kind or deterministic_review(a,b,now)['status']!='needs_review':
             continue
         topic=classify(a['question'])
+        if topic in ('sports','digital_assets') or classify(b['question']) in ('sports','digital_assets'):
+            continue
         try:
             cost=1-float(a['bestBid'])+float(b['bestAsk'])
             liquidity=min(float(m['liquidityNum']) for m in (a,b))
@@ -122,7 +134,8 @@ def shortlist(store,limit=10,now=None):
         choice['siblings']=counts[choice['family']]
         selected.append(choice)
         subjects[choice['topic']]+=1
-        candidates=[c for c in candidates if c['family']!=choice['family']]
+        ids=set(choice['family'][7:].split(','))
+        candidates=[c for c in candidates if not ids.intersection(c['family'][7:].split(','))]
     return selected
 
 
@@ -148,24 +161,33 @@ def run_one(store,cfg):
         return
     if not os.getenv('LLM_MODEL') or not store.get('control','watch'):
         return
-    # One structured discovery pass per day. Future passes consume its
-    # nominations one at a time, always from the current rule-versioned queue.
-    choices=shortlist(store,24,now=time.time())
-    if not choices:
+    # Work through the newest slate first. An empty or obsolete slate never
+    # silently authorizes a substitute. Reserve the next search for later.
+    now=time.time()
+    slate=next((v for v in used if v.get('kind')=='nomination'),None)
+    if slate and slate.get('state')!='nominated':
         return
-    ranked=next((v for v in used if v.get('state')=='nominated'),None)
-    if not used and cap>=2 and len(choices)>=2:
-        nominate(store,cfg,choices,cap)
-        return
-    if ranked:
-        order={v['key']:idx for idx,v in enumerate(ranked['picks'])}
-        # Never silently replace a declined or obsolete nomination.
-        choices=[c for c in choices if c['key'] in order]
+    pending={c['key']:i for i,c in enumerate(slate['picks'])} if slate else {}
+    for item in used:
+        pending.pop(item.get('key'),None)
+    choices=[c for c in shortlist(store,24,now=now,only_keys=pending) if c["key"] in pending] if pending else []
+    if choices:
+        choices.sort(key=lambda c:pending[c['key']])
+    else:
+        if sum(c.get('kind')=='nomination' for c in used)>=6:
+            return
+        if slate and now-epoch(slate['at'])<7200:
+            return
+        choices=shortlist(store,24,now=now)
         if not choices:
             return
-        choices.sort(key=lambda c:order.get(c['key'],len(order)))
+        if cap-len(used)>=2 and len(choices)>=2:
+            nominate(store,cfg,choices,cap)
+            return
     choice=choices[0]
     key=choice['key']
+    if slate and key in pending:
+        choice={**choice,'check':slate['picks'][pending[key]]['check']}
     saved=inspect(store,key)
     a,b=(saved['frozen_markets'][leg] for leg in 'ab')
     if digest([str(a['id']),str(b['id']),rule_hash(a),rule_hash(b)])!=key:
@@ -195,7 +217,7 @@ def nominate(store,cfg,choices,cap):
     if (not connection()['logged_in'] or not store.get('control','watch')
             or store.get('control','emergency_stop')):
         return
-    key='nominate-'+day(now)
+    key='nominate-'+day(now)+'-'+str(int(now//7200))
     if not reserve(store,{'key':key,'kind':'nomination'},cap,now):
         return
     packet=[dict(index=i, A=c['question_a'][:240], B=c['question_b'][:240],
