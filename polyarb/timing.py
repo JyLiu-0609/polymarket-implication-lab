@@ -1,0 +1,210 @@
+"""Read-only timing and reserve sensitivity. Results never feed the paper engine."""
+from __future__ import annotations
+
+from collections import Counter
+import time
+
+from .breadth import refresh_population
+from .http import Http
+from .logic import deterministic_review
+from .markets import MarketClient, rule_hash, token, tradable
+from .pricing import Book, size_curve
+from .store import Store
+from .util import Blocked, dec, digest, epoch, utc
+
+
+def gaps(store,candidate):
+    """Explain the two timestamps from the original REST request, if retained."""
+    refs=candidate.get('constraint_ids') or []
+    if len(refs)!=2:
+        return None
+    a,b=[store.get('book',ref) for ref in refs]
+    if not a or not b or [digest(a),digest(b)]!=refs:
+        return None
+    try:
+        return dict(exchange=round(abs(epoch(a['raw']['timestamp'])-epoch(b['raw']['timestamp'])),6),
+                    arrival=round(abs(a['received_at']-b['received_at']),6),
+                    request=round(max(r['received_at']-r['sent_at'] for r in (a,b)),6))
+    except (KeyError,TypeError,ValueError):
+        return None
+
+
+def evaluate(a,b,ra,rb,cfg,at=None):
+    """Keep original exchange, arrival and request times under every hypothesis."""
+    ba,bb=Book.parse(ra,a,'no'),Book.parse(rb,b,'yes')
+    now=at if at is not None else max(ba.received,bb.received)
+    same=(ra.get('method')==rb.get('method')=='POST /books' and
+          ba.sent==bb.sent and ba.received==bb.received)
+    row=dict(a=str(a['id']),b=str(b['id']),at=utc(now),same_response=same,
+             exchange_gap=round(abs(ba.exchange-bb.exchange),6),
+             arrival_gap=round(abs(ba.received-bb.received),6),
+             max_request=round(max(ba.received-ba.sent,bb.received-bb.sent),6),
+             oldest=round(now-min(ba.exchange,bb.exchange),6),
+             asks=digest([ba.asks,bb.asks]),refs=[digest(ra),digest(rb)])
+    for label,limit in [('strict',cfg['max_book_skew_seconds']),('s5',5),('s10',10)]:
+        # Do not widen the RECEIPT gap, freshness, latency or trading tests.
+        skew=cfg['max_book_skew_seconds'] if abs(ba.received-bb.received)>cfg['max_book_skew_seconds'] else limit
+        try:
+            curve=size_curve(a,b,ba,bb,now,{**cfg,'max_book_skew_seconds':skew})
+            row[label]=curve['decision']
+            if label=='strict':
+                q=curve['best']
+                row.update(quantity=q['quantity'],spend=q['spend'],reserve=q['buffer'],net=q['net_floor'])
+                # Fix the evaluated sizes so varying the reserve alone is interpretable.
+                for name,factor in [('without',0),('half','0.5')]:
+                    row[name]=max(r['quantity']-r['spend']-dec(factor)*r['buffer']
+                                  for r in curve['rows'])>=dec(cfg['min_net_profit'])
+        except Blocked as e:
+            row[label]=str(e)
+    return row
+
+
+def priced(row,k='strict'):
+    return row[k] in ('no_positive_size','positive_conditional_quote')
+
+
+def totals(rows):
+    result=dict(pairs=len(rows),strict_reasons=dict(Counter(r['strict'] for r in rows)),
+                same_response=sum(r['same_response'] for r in rows),
+                async_same_response=sum(r['strict']=='asynchronous_books' and r['same_response'] for r in rows),
+                without_reserve=sum(bool(r.get('without')) for r in rows),
+                half_reserve=sum(bool(r.get('half')) for r in rows))
+    for k in ('strict','s5','s10'):
+        result[k]=dict(priced=sum(priced(r,k) for r in rows),
+                       positive=sum(r[k]=='positive_conditional_quote' for r in rows))
+    return result
+
+
+def saved(store,limit=8):
+    if not 1<=limit<=50:
+        raise Blocked('timing_rounds_1_to_50')
+    data=[];skipped=Counter()
+    for entry in store.all('scout_round',limit):
+        run=store.get('run',entry['id'])
+        markets=store.get('run_markets',entry['id'])
+        if not run or not markets:
+            skipped['expired_run']+=1
+            continue
+        for c in run['candidates']:
+            if c['a']==c['b'] or 'first_quote' not in c or c['review']['status']!='proven':
+                continue
+            try:
+                refs=c.get('constraint_ids') or []
+                if len(refs)!=2:
+                    raise Blocked('no_original_rest_pair')
+                a,b=[markets[c[k]] for k in 'ab']
+                ra,rb=[store.get('book',ref) for ref in refs]
+                if (not ra or not rb or [digest(ra),digest(rb)]!=refs
+                        or any(r['origin']!='live' for r in (ra,rb))):
+                    raise Blocked('missing_or_invalid_book_record')
+                if any(rule_hash(m)!=c['review']['rule_hash_'+k] for k,m in zip('ab',(a,b))):
+                    raise Blocked('different_rule_version')
+                row=evaluate(a,b,ra,rb,run['config'])
+                original=c.get('initial_quote',c)
+                row.update(run=entry['id'],recorded=original.get('quote_error') or original['status'],
+                           recovered='initial_quote' in c and bool(c.get('curve')))
+                data.append(row)
+            except (KeyError,ValueError) as exc:
+                skipped[str(exc)]+=1
+    return dict(rows=data,skipped=dict(skipped),totals=totals(data),
+                rounds=len({r['run'] for r in data}),
+                started=min((r['at'] for r in data),default=None),
+                ended=max((r['at'] for r in data),default=None),
+                at_receipt_differs=sum(r['strict']!=r['recorded'] for r in data),
+                recovered=dict(Counter(r['recorded'] for r in data if r['recovered'])))
+
+
+def resample(store,cfg,sample):
+    """Two batch reads, separated by a delay. Unchanged depth can also reflect a cached response."""
+    if store.get('control','emergency_stop') or store.get('control','watch'):
+        raise Blocked('timing_requires_idle_worker_and_no_emergency_stop')
+    started=time.time()
+    chosen={};seen=Counter()
+    for r in sample['rows']:
+        k=(r['a'],r['b'])
+        label=r['strict']
+        if k in chosen or seen[label]>=40 or (not priced(r) and label not in ('asynchronous_books','stale_book')):
+            continue
+        chosen[k]=r
+        seen[label]+=1
+    if not chosen:
+        raise Blocked('no_timing_sample')
+    fresh,stats=refresh_population([dict(id=i) for i in sorted({x for pair in chosen for x in pair})],cfg)
+    markets={str(m['id']):m for m in fresh}
+    ready=[];skips=Counter()
+    now=time.time()
+    for i,j in chosen:
+        try:
+            a,b=markets[i],markets[j]
+            tradable(a,now);tradable(b,now)
+            if deterministic_review(a,b,now)['status']!='proven':
+                raise Blocked('no_current_proof')
+            ready.append((i,j))
+        except (KeyError,ValueError) as e:
+            skips['missing_market' if isinstance(e,KeyError) else str(e)]+=1
+    evidence=Store(store.directory/'timing')
+    client=MarketClient(Http(cfg),evidence,dict(cfg,book_transport='rest'))
+    rules=evidence.evidence('timing_rules',markets)
+    first=[];second=[];matches=[];errors=Counter()
+    for start in range(0,len(ready),10):
+        group=ready[start:start+10]
+        ids={k:[token(markets[k[0]],'no'),token(markets[k[1]],'yes')] for k in group}
+        snapshots=[]
+        for _ in range(2):
+            if store.get('control','emergency_stop') or store.get('control','watch'):
+                raise Blocked('timing_probe_stopped')
+            books,issues=client.books([t for pair in ids.values() for t in pair])
+            errors.update(issues.values())
+            snapshots.append((books,time.time()))
+            if len(snapshots)==1:
+                time.sleep(1)
+        for k in group:
+            try:
+                rows=[]
+                for books,at in snapshots:
+                    a,b=(markets[i] for i in k)
+                    ra,rb=(books[t] for t in ids[k])
+                    row=evaluate(a,b,ra,rb,cfg,at)
+                    row['refs']=[ra['snapshot_id'],rb['snapshot_id']]
+                    rows.append(row)
+                first.append(rows[0]);second.append(rows[1])
+                matches.append(dict(a=k[0],b=k[1],previous=chosen[k]['strict'],first=rows[0],second=rows[1]))
+            except (KeyError,ValueError) as e:
+                skips['missing_book' if isinstance(e,KeyError) else str(e)]+=1
+    result=dict(started=utc(started),ended=utc(),scope='diagnostic_only',selected=len(chosen),
+                refresh=stats,rules=rules,skipped=dict(skips),errors=dict(errors),
+                first=totals(first),second=totals(second),matches=matches)
+    return analyze(evidence,result)
+
+
+def analyze(evidence,result):
+    matches=result['matches']
+    for match in matches:
+        times=[]
+        for capture in (match['first'],match['second']):
+            a,b=[evidence.get('book',ref) for ref in capture['refs']]
+            if not a or not b or [digest(a),digest(b)]!=capture['refs']:
+                raise Blocked('timing_evidence_mismatch')
+            times.append([epoch(r['raw']['timestamp']) for r in (a,b)])
+        match['unchanged_timestamps']=times[0]==times[1]
+        match['both_advanced']=all(x<y for x,y in zip(*times))
+    for reason in ('asynchronous_books','stale_book'):
+        blocked=[r for r in matches if r['first']['strict']==reason]
+        result[reason]=dict(first_blocked=len(blocked),
+                            same_depth=sum(r['first']['asks']==r['second']['asks'] for r in blocked),
+                            same_depth_and_timestamps=sum(r['first']['asks']==r['second']['asks']
+                                                          and r['unchanged_timestamps'] for r in blocked),
+                            both_advanced=sum(r['both_advanced'] for r in blocked),
+                            strict_recovery=sum(priced(r['second']) for r in blocked))
+    return result
+
+
+def diagnostic(store,cfg,limit,probe=False):
+    data=saved(store,limit)
+    summary={k:v for k,v in data.items() if k!='rows'}
+    if probe:
+        capture=resample(store,cfg,data)
+        summary['probe']={k:v for k,v in capture.items() if k!='matches'}
+        summary['evidence']=store.evidence('timing_probe',dict(history=data,capture=capture,config=cfg))
+        store.put('timing','latest',summary)
+    return summary

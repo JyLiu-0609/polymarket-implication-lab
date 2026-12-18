@@ -67,6 +67,9 @@ def load_config(path=None):
     for key in ('revisit_limit','revisit_seconds','control_quote_limit'):
         if type(base.get(key)) is not int or base[key]<0:
             raise Blocked('invalid_config:'+key)
+    count=base.get('comparison_events',1200)
+    if type(count) is not int or (count!=0 and not 2<=count<=3000):
+        raise Blocked('invalid_config:comparison_events')
     seconds=base.get('discovery_stream_seconds',0)
     if type(seconds) is not int or not 0<=seconds<=180:
         raise Blocked('invalid_config:discovery_stream_seconds')

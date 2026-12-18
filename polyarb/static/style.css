@@ -239,3 +239,4 @@ summary,.textbutton,.reason-item button{color:var(--blue);font-size:14px}
 }
 .hypothesis summary small{display:inline;color:#1264bd}
 .hypothesis summary b{font-weight:540}
+.hypothesis .translation{display:block;font-size:14px;margin:6px 0 0;color:#48546a;font-weight:400}

@@ -71,8 +71,11 @@ def archive(store,markets,cfg):
     now=time.time()
     # Avoid a long ladder crowding out singleton events in the archive.
     groups=defaultdict(list)
+    check=eligible
+    if cfg.get('comparison_events'):
+        from .breadth import eligible as check
     for m in markets:
-        if eligible(m,cfg,now):
+        if check(m,cfg,now):
             groups[events(m)[0]].append(m)
     rows=[]
     for eid,group in groups.items():

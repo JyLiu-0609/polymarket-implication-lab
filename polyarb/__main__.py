@@ -74,6 +74,16 @@ def main():
     q=sub.add_parser('discovery',help='inspect rotating catalog and rule-versioned cross-market queue')
     d=q.add_subparsers(dest='discovery_action',required=True)
     d.add_parser('status')
+    q=d.add_parser('timing',help='replay saved REST times and test skew and reserve sensitivity')
+    q.add_argument('--rounds',type=int,default=8)
+    q.add_argument('--resample',action='store_true',help='also make paired public book reads while paused')
+    q=d.add_parser('compare',help='read a disjoint-title trial or run an explicit foreground study')
+    choice=q.add_mutually_exclusive_group()
+    choice.add_argument('--prepare',action='store_true',help='refresh a new cohort and freeze the control')
+    choice.add_argument('--id',help='read or resume a foreground trial by ID')
+    q.add_argument('--limit',type=int,default=1200)
+    q.add_argument('--tag-pages',type=int,default=0,help='extra public directory pages per tag, only with --prepare')
+    q.add_argument('--max-calls',type=int,default=0,help='explicitly run up to this many remaining Codex slots')
     q=d.add_parser('bridges',help='read cross-domain research, frozen evidence or a local preview')
     group=q.add_mutually_exclusive_group()
     group.add_argument('--key')
@@ -100,7 +110,21 @@ def main():
             print(dumps(Reviewer(Http(cfg,store),store,cfg).status(),indent=2))
         elif args.command=='discovery':
             from .discovery import report,queue,inspect,replay,recheck
-            if args.discovery_action=='bridges':
+            if args.discovery_action=='timing':
+                from .timing import diagnostic
+                if args.resample:
+                    with scan_lock(store):
+                        result=diagnostic(store,cfg,args.rounds,True)
+                else:
+                    result=diagnostic(store,cfg,args.rounds)
+            elif args.discovery_action=='compare':
+                from . import breadth
+                if args.prepare or args.max_calls:
+                    with scan_lock(store):
+                        result=breadth.foreground(store,cfg,args)
+                else:
+                    result=breadth.report(store,args.id)
+            elif args.discovery_action=='bridges':
                 from . import bridges
                 from .survey import report as daily
                 if args.key:

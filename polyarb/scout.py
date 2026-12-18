@@ -70,6 +70,7 @@ class Scout:
         self.store = RollingStore(live.directory)
         self.cfg = dict(cfg, background=True, model_call_limit=0, book_transport='rest',
                         cross_discovery=cfg.get('cross_discovery', True),
+                        comparison_events=cfg.get('comparison_events',1200),
                         event_search=cfg.get('event_search', True),
                         max_markets=cfg['max_markets'], control_quote_limit=0,
                         discovery_stream_seconds=cfg.get('discovery_stream_seconds', 60))

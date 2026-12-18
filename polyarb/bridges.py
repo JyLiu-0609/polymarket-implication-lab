@@ -233,7 +233,8 @@ def nominate(store,cfg,previous,cap,now):
         raise
 
 
-def audit(store,cfg,pick,cap):
+def audit(store,cfg,pick,cap,*,manual=False):
+    from .breadth import running
     from .intake import reserve
     items=refresh(cfg,[dict(id=pick[k]) for k in 'ab'])
     now=time.time()
@@ -245,7 +246,7 @@ def audit(store,cfg,pick,cap):
     if not reviewer.enabled or reviewer.provider!='codex_cli':
         raise Blocked('local_codex_unavailable')
     base=dict(pick,at=utc(now),snapshot=freeze(store,items),model=reviewer.model)
-    if not active(store) or not reserve(store,base,cap,now):
+    if not running(store,manual) or not reserve(store,base,cap,now):
         return
     try:
         # Deliberately blind to the scout's thesis and its proposed counterexample.
@@ -283,7 +284,7 @@ def report(calls,skips,observations):
     """A search belongs to its Taipei day. A later review counts on its own day."""
     searches=[v for v in calls if v.get('kind')=='bridge_search' and v['state']=='nominated']
     picks=[p for v in searches for p in v['picks']]
-    reviews={v['key']:v for v in calls if v.get('kind')=='bridge_review'}
+    reviews={v['key']:v for v in calls if v.get('kind')=='bridge_review' and not v.get('trial')}
     entries=[]
     indices={v['key']:{mid:i for i,mid in enumerate(v['ids'])} for v in searches}
     for key,p in {v['key']:v for v in picks+list(reviews.values())}.items():
