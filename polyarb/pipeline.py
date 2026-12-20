@@ -7,6 +7,7 @@ from .util import Blocked,ROOT,dec,digest,utc,epoch,atomic_json
 from .markets import MarketClient,token,tradable,rule_hash
 from .audit import Reviewer,discover
 from .logic import deterministic_review
+from .scopes import revalidate
 from .pricing import Book,Fee,size_curve,quote
 from .paper import make_plan,execute,mark,settle_demo
 from .history import verify
@@ -96,6 +97,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                                 markets[c[k]]=client.refresh(c[k])
                             if rule_hash(markets[c[k]])!=c['review']['rule_hash_'+k]:
                                 raise Blocked('rules_changed_before_quote')
+                        revalidate(c['review'],markets[c['a']],markets[c['b']])
                         ready.append(c)
                     except Blocked as e:
                         c.update(status='quote_blocked',quote_error='metadata_revalidation:'+str(e))

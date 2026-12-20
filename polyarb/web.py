@@ -108,6 +108,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                         self.send(200,{**daily(store,q.get('date',[None])[0]),
                                        **extra,
                                        'codex_daily_cap':daily_cap() if scout and mode=='live' else 0})
+                    elif parsed.path=='/api/discovery/links':
+                        from .rule_links import report as links
+                        self.send(200,links(store,q.get('id',[None])[0],include_rules=True))
                     elif parsed.path=='/api/discovery/bridge':
                         from .bridges import inspect
                         self.send(200,inspect(store,q.get('key',[''])[0]))

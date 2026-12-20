@@ -252,7 +252,7 @@ def select(ranked, baselines, markets, cfg, store):
     # Recheck whole templates before general prose. Do not spend this reserve
     # repeatedly rechecking the same pair when others still await first pricing.
     watch=choose([c for c in cross if known[c['queue_key']]['status']=='proven'
-                  or c['retrieval'] in ('verified_cross_sector','validated_bridge')],reserve,quoted=True)
+                  or c['retrieval'] in ('verified_cross_sector','validated_bridge','reviewed_scope')],reserve,quoted=True)
     watch_keys={c['queue_key'] for c in watch}
     semantic=[{**c,'watchlist_recheck':known[c['queue_key']]['status']=='proven'} for c in watch]
     confirmed=sum(c['watchlist_recheck'] for c in semantic)

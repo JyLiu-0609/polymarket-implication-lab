@@ -63,6 +63,42 @@ def priced(row,k='strict'):
     return row[k] in ('no_positive_size','positive_conditional_quote')
 
 
+def compare_recovery(store,c,markets,cfg):
+    """Compare the original REST asks with a later, independently priceable capture."""
+    from .follow import admit, observe
+    now=epoch(c['stream_checked_at'])
+    pair,sources=admit(c,markets,store,now,cfg)
+    refs=c['book_ids']
+    if len(refs)!=2:
+        raise Blocked('missing_stream_pair')
+    books=[store.get('book',ref) for ref in refs]
+    if any(not r or digest(r)!=ref or r.get('origin')!='live' or not r.get('tape_ref')
+           for r,ref in zip(books,refs)):
+        raise Blocked('missing_or_invalid_stream_record')
+    if [r['constraints_source_snapshot'] for r in books]!=c['constraint_ids']:
+        raise Blocked('different_constraint_sources')
+    records={r['raw']['asset_id']:r for r in books}
+    check=observe(pair,records,now,cfg,sources=sources)
+    if not check.get('best'):
+        raise Blocked(check['status'])
+    before=[];after=[]
+    for m,side in zip(pair[1:3],('no','yes')):
+        tid=token(m,side)
+        before.append(Book.parse(sources[tid],m,side))
+        after.append(Book.parse(records[tid],m,side))
+    received=max(b.received for b in before)
+    if min(b.received for b in after)<received or now<received or not all(b.asks for b in before):
+        raise Blocked('no_comparable_earlier_asks')
+    def top(books):
+        return [list(b.asks[0]) for b in books]
+    return dict(a=c['a'],b=c['b'],delay=round(now-received,3),
+                gap_after=round(abs(after[0].exchange-after[1].exchange),3),
+                before=top(before),after=top(after),
+                same_prices=all(x.asks[0][0]==y.asks[0][0] for x,y in zip(before,after)),
+                same_top=top(before)==top(after),
+                same_depth=all(x.asks==y.asks for x,y in zip(before,after)))
+
+
 def totals(rows):
     result=dict(pairs=len(rows),strict_reasons=dict(Counter(r['strict'] for r in rows)),
                 same_response=sum(r['same_response'] for r in rows),
@@ -79,6 +115,7 @@ def saved(store,limit=8):
     if not 1<=limit<=50:
         raise Blocked('timing_rounds_1_to_50')
     data=[];skipped=Counter()
+    matched=[];unmatched=Counter()
     for entry in store.all('scout_round',limit):
         run=store.get('run',entry['id'])
         markets=store.get('run_markets',entry['id'])
@@ -104,9 +141,22 @@ def saved(store,limit=8):
                 row.update(run=entry['id'],recorded=original.get('quote_error') or original['status'],
                            recovered='initial_quote' in c and bool(c.get('curve')))
                 data.append(row)
+                if row['recovered'] and row['recorded'] in ('stale_book','asynchronous_books'):
+                    try:
+                        match=compare_recovery(store,c,markets,run['config'])
+                        matched.append(dict(match,reason=row['recorded'],gap_before=row['exchange_gap']))
+                    except (Blocked,KeyError,ValueError,TypeError) as exc:
+                        unmatched[str(exc)]+=1
             except (KeyError,ValueError) as exc:
                 skipped[str(exc)]+=1
+    changes={}
+    for reason in ('stale_book','asynchronous_books'):
+        sample=[r for r in matched if r['reason']==reason]
+        changes[reason]=dict(compared=len(sample),**{
+            k:sum(r[k] for r in sample) for k in ('same_prices','same_top','same_depth')})
     return dict(rows=data,skipped=dict(skipped),totals=totals(data),
+                recovered_asks=dict(groups=changes,skipped=dict(unmatched),
+                    examples=[r for r in matched if r['reason']=='asynchronous_books'][:3]),
                 rounds=len({r['run'] for r in data}),
                 started=min((r['at'] for r in data),default=None),
                 ended=max((r['at'] for r in data),default=None),

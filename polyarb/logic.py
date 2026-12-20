@@ -157,6 +157,10 @@ def deterministic_review(a,b,known_at,history=None):
     if any(m.get('clarifications') or m.get('additionalContext') for m in (a,b)):
         return {**base,'status':'needs_review','reason':'provided_rule_context_requires_independent_review',
                 'counterexample_attempt':'A clarification or additional rule context may change one predicate or settlement exception.'}
+    from .scopes import review as scope_review
+    scope=scope_review(a,b)
+    if scope:
+        return {**base,**scope}
     from .expanded import nested
     extra=nested(a,b)
     if extra:

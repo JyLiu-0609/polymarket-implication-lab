@@ -1,0 +1,430 @@
+{
+  "id": "b2706b548bfc6ebae17c",
+  "source": "Polymarket Gamma, December 18 frozen comparison. Post-study review only. No quotes or model calls.",
+  "events": 1200,
+  "links": [
+    {
+      "a": "7367422",
+      "b": "1294697",
+      "question_a": "Another Politburo member purged by December 31, 2026?",
+      "question_b": "Will Xi Jinping purge Ding Xuexiang in 2026?",
+      "different_batches": true,
+      "in_baseline": false,
+      "i": 750,
+      "j": 796,
+      "shared_phrases": 82,
+      "left_in_right": [
+        "politburo"
+      ],
+      "right_in_left": [
+        "purge"
+      ]
+    },
+    {
+      "a": "6917419",
+      "b": "7096653",
+      "question_a": "Will Alice Huang be federally charged by March 31, 2027?",
+      "question_b": "DOJ criminally charges Megaspeed by March 31, 2027?",
+      "different_batches": false,
+      "in_baseline": false,
+      "i": 782,
+      "j": 1026,
+      "shared_phrases": 41,
+      "left_in_right": [
+        "alice"
+      ],
+      "right_in_left": [
+        "megaspeed"
+      ]
+    },
+    {
+      "a": "7516786",
+      "b": "7515918",
+      "question_a": "Will Vox hold a Ministry of Deregulation in the next Spanish government?",
+      "question_b": "Will PSOE abstain or vote for Feijóo in his investiture vote?",
+      "different_batches": true,
+      "in_baseline": false,
+      "i": 870,
+      "j": 1055,
+      "shared_phrases": 26,
+      "left_in_right": [
+        "spanish"
+      ],
+      "right_in_left": [
+        "investiture"
+      ]
+    },
+    {
+      "a": "7516737",
+      "b": "7515918",
+      "question_a": "Will PP be in the next Spanish government?",
+      "question_b": "Will PSOE abstain or vote for Feijóo in his investiture vote?",
+      "different_batches": true,
+      "in_baseline": false,
+      "i": 914,
+      "j": 1055,
+      "shared_phrases": 21,
+      "left_in_right": [
+        "spanish"
+      ],
+      "right_in_left": [
+        "investiture",
+        "psoe"
+      ]
+    }
+  ],
+  "markets": [
+    {
+      "id": "1643703",
+      "question": "Will Trump be impeached before his term ends?",
+      "description": "This market will resolve to “Yes“ if the US House of Representatives, by simple majority vote, approves or passes one or more articles of impeachment of President Donald Trump between market creation and January 20, 2029, at 12:00 PM ET. Otherwise, this market will resolve to \"No\".\n\nNeither trial nor conviction by the US Senate, nor removal from office, is necessary to resolve this market to “Yes“.\n\nThe primary resolution source for this market will be information from the federal government of the United States; however, a consensus of credible reporting will be used.",
+      "resolutionSource": "",
+      "endDate": "2029-01-20T17:00:00Z",
+      "startDate": "2026-03-19T18:06:33.91Z",
+      "createdAt": "2026-03-18T21:48:13.234331Z",
+      "conditionId": "0x553a941e8a11cac22eb746b6bbea0530695ee3e1b0693d80433d7b943c91cab7",
+      "clobTokenIds": "[\"99020283867209289889119738709824148614345922887757122199903300146152690995270\", \"93407877955114874013681720453737167910717495090774867631160491764908235156561\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x27792aca2bdafbf0a7dac571e667d013ef836dadd7eceba9a53a162885401e2a",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 78744.479,
+      "volume24hr": 4307.646453,
+      "_fetched_at": "2026-12-18T08:28:32.131541+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=1643703",
+      "events": [
+        {
+          "id": "284199"
+        }
+      ]
+    },
+    {
+      "id": "7134350",
+      "question": "Will Israel have an Alternate Prime Minister by February 28, 2027?",
+      "description": "Parliamentary elections to elect the 26th Knesset took place on October 27, 2026.\n\nThis market will resolve to \"Yes\" if an Israeli government that includes an Alternate Prime Minister, or that is formed under a coalition agreement providing for a rotation of the office of Prime Minister, is in office at any point by February 28, 2027, 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nAn Alternate Prime Minister refers to the office of Alternate Prime Minister as established under Israel's Basic Law: The Government. A rotation of the office of Prime Minister refers to an agreement under which the office of Prime Minister is scheduled to pass from one individual to another during the government's term.\n\nThe government is considered formed when the newly elected Knesset approves the government in a vote of confidence.\n\nThis market will resolve based on a consensus of credible reporting. In case of ambiguity, this market will resolve based on official information from the Government of Israel and the Knesset.",
+      "resolutionSource": "",
+      "endDate": "2027-03-01T04:59:00Z",
+      "startDate": "2026-11-18T02:49:21Z",
+      "createdAt": "2026-11-18T02:49:10.901793Z",
+      "conditionId": "0x9a868a790eb18e325fd4a8e414b0921bb2f428b0314d7bf8c4b3a19a56ed6308",
+      "clobTokenIds": "[\"66942753533890603644329624313621864627784703807088522519597153482789579485879\", \"62810551071435158943135593351139560454594424890214661458927495845377726207874\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x6a2a11717ff34638a135c04037faa6b69839a613471103ef99c346581e444acb",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 13521.59867,
+      "volume24hr": 380.720181,
+      "_fetched_at": "2026-12-18T08:28:32.039574+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=7134350",
+      "events": [
+        {
+          "id": "1413728"
+        }
+      ]
+    },
+    {
+      "id": "7467889",
+      "question": "Will Benjamin Netanyahu be Alternate Prime Minister of Israel by February 28, 2027?",
+      "description": "Parliamentary elections to elect the 26th Knesset took place on October 27, 2026.\n\nThis market will resolve to \"Yes\" if Benjamin Netanyahu holds the office of Alternate Prime Minister of Israel at any point between market creation and February 28, 2027, 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nAn Alternate Prime Minister refers to the office of Alternate Prime Minister as established under Israel's Basic Law: The Government. Netanyahu will be considered to hold this office once a government in which he is designated Alternate Prime Minister is approved by the Knesset in a vote of confidence and sworn in.\n\nBeing named as Alternate Prime Minister in a coalition agreement, without the resulting government being approved by the Knesset, will not qualify. Serving as Prime Minister, including as the first Prime Minister under a rotation agreement, will not qualify.\n\nThis market will resolve based on a consensus of credible reporting. In case of ambiguity, this market will resolve based on official information from the Government of Israel and the Knesset.",
+      "resolutionSource": "",
+      "endDate": "2027-03-01T04:59:00Z",
+      "startDate": "2026-11-30T02:17:47Z",
+      "createdAt": "2026-11-30T02:17:36.767778Z",
+      "conditionId": "0x8f558bc5bf9a480b20e1e39f37b48832a42fd2d47dad039ce6a78de1ba609e44",
+      "clobTokenIds": "[\"16970481648933084196534441348550320230097105286929425514385263847671867253250\", \"72237478517267382676082455955185248365880395733979000967261952630862136786556\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x1ff3b9ecb38b86525d0cf2a898bf5a204fe4582bf49c9850954f3ddaf0ecb185",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 11376.20902,
+      "_fetched_at": "2026-12-18T08:28:32.039591+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=7467889",
+      "events": [
+        {
+          "id": "1481853"
+        }
+      ]
+    },
+    {
+      "id": "7709431",
+      "question": "Trump impeached over Nvidia by June 30, 2027?",
+      "description": "This market will resolve to \"Yes\" if the US House of Representatives by simple majority votes to approve or pass one or more qualifying articles of impeachment of President Donald Trump, between market creation and the specified date, 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nA qualifying article of impeachment must itself specifically reference Jensen Huang or Nvidia Corporation (Nvidia), or must otherwise unambiguously reference the sale, export, diversion, or smuggling of Nvidia semiconductors to the People's Republic of China. References that appear only in other articles or in the preamble of the impeachment resolution will not qualify.\n\nNeither trial nor conviction by the US Senate, nor removal from office, is necessary to resolve this market to \"Yes\".\n\nThe resolution sources for this market will be official information from the federal government of the United States and a consensus of credible reporting.",
+      "resolutionSource": "",
+      "endDate": "2027-07-01T03:59:00Z",
+      "startDate": "2026-12-09T19:54:15Z",
+      "createdAt": "2026-12-09T19:53:55.07606Z",
+      "conditionId": "0x01fe01a60634a8a21c2dc8b59f88845911000000000000000000000000000000",
+      "clobTokenIds": "[\"901103380788005838086853756946357904979802803771172718972028878159244951552\", \"901103380788005838086853756946357904979802803771172718972028878159244951553\"]",
+      "positionIds": [
+        "901103380788005838086853756946357904979802803771172718972028878159244951552",
+        "901103380788005838086853756946357904979802803771172718972028878159244951553"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x01fe01a60634a8a21c2dc8b59f88845911000000000000000000000000000000",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 5200.7118,
+      "_fetched_at": "2026-12-18T08:28:33.925866+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=7709431",
+      "events": [
+        {
+          "id": "1535801"
+        }
+      ]
+    },
+    {
+      "id": "7367422",
+      "question": "Another Politburo member purged by December 31, 2026?",
+      "description": "This market will resolve to “Yes” if a member of the Politburo of the Chinese Communist Party (CCP) is purged between market creation and the listed date, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nFor the purposes of this market, a Politburo member will be considered purged if any of the following conditions are met:\n\n1) The individual is removed or resigns from their primary political post or from their position on the Chinese Politburo or its standing committee, with a consensus of credible reporting describing the resignation/removal as a “purge”, “ousting”, or similar language, or to have presumably or definitively occurred as a result of corruption, bribery, other criminal wrongdoing, or a lack of political favor.\n\n2) The individual is expelled from the Chinese Communist Party (CCP).\n\n3) The individual is officially announced to be under investigation, detained, or otherwise subject to disciplinary or criminal proceedings by any Chinese Communist Party, Chinese state, or Chinese military body, including but not limited to the Central Commission for Discipline Inspection (CCDI), the National Supervisory Commission (NSC), the Central Military Commission (CMC) Commission for Discipline Inspection, the Supreme People’s Procuratorate, or the Ministry of Public Security.\n\nOnly individuals who are members of the Chinese Politburo at the time of the qualifying purge will count. Any individual officially announced to be under investigation, detained, or removed before this market's creation, including Chen Jining (announced November 24, 2026), will not count toward the resolution of this market, nor will any subsequent removal, resignation, or expulsion of that individual.\n\nThe qualifying announcement and, where required, the qualifying consensus of credible reporting must both occur by the listed date, 11:59 PM ET. Once they have, this market will immediately resolve to \"Yes\", regardless of when the announced resignation/removal/expulsion/investigation goes into effect.\n\nA Politburo member leaving office at the end of a regularly scheduled term, or being removed/resigning from office without a consensus of credible reporting describing the resignation/removal as a “purge”, “ousting”, or similar language, or to have presumably or definitively occurred as a result of corruption, bribery, other criminal wrongdoing, or a lack of political favor, will not qualify.\n\nThe resolution sources for this market will be information from the Chinese Government and a consensus of credible reporting.",
+      "resolutionSource": "",
+      "endDate": "2027-01-01T04:59:00Z",
+      "startDate": "2026-11-26T11:06:53Z",
+      "createdAt": "2026-11-26T11:06:36.768874Z",
+      "conditionId": "0x2eb3d342e612b0e5f4e826f98acc2abf801c8d8550ee9fad4db997acd35434a7",
+      "clobTokenIds": "[\"51145236219786550348045657139993273879085375811043107397152241047798450884891\", \"80092390116275055156843088180490419823510442167705213658170536206871995596420\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x768a87627c172442c9429e050d0c0b2397edf6db7f145cb83ea06ff9680fa599",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 25328.47962,
+      "volume24hr": 63.725625,
+      "_fetched_at": "2026-12-18T08:28:34.225632+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=7367422",
+      "events": [
+        {
+          "id": "1463193"
+        }
+      ]
+    },
+    {
+      "id": "6917419",
+      "question": "Will Alice Huang be federally charged by March 31, 2027?",
+      "description": "This market will resolve to “Yes” if the United States federal government formally charges or announces a criminal indictment of Alice Huang (also known as Huang Le), a former executive of Megaspeed International, between market creation and the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nA federal criminal complaint, information, or indictment naming Huang as a defendant will qualify. Charges filed under seal will qualify only once they are unsealed or publicly announced by the US federal government within this market's timeframe, regardless of when they were originally filed.\n\nCharges against Megaspeed International or any other entity or individual, civil actions, sanctions, and export-control penalties will not qualify.\n\nThe primary resolution source for this market will be official information from US governmental sources, however a wide consensus of credible reporting will also be used.",
+      "resolutionSource": "",
+      "endDate": "2027-04-01T03:59:00Z",
+      "startDate": "2026-11-09T23:32:50Z",
+      "createdAt": "2026-11-09T23:32:34.271008Z",
+      "conditionId": "0xd9bb376cf318f5628fa34f565145388ff998bef1310df78ea086c409cedbae81",
+      "clobTokenIds": "[\"89805215198310910749130123798601280364000505337657520020645545230499435782125\", \"37111252030505195900155233152347626098019946384999969699939424924025202148859\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x7acc3e646ea5f97e52921ce2ccf9dc93beeac987fde654acb99fb5179aa01e57",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 20243.5493,
+      "volume24hr": 17362.828757,
+      "_fetched_at": "2026-12-18T08:28:34.225601+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=6917419",
+      "events": [
+        {
+          "id": "1352534"
+        }
+      ]
+    },
+    {
+      "id": "1294697",
+      "question": "Will Xi Jinping purge Ding Xuexiang in 2026?",
+      "description": "This market will resolve to “Yes” if either of the following conditions are met by December 31, 2026, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\n1) The listed individual is removed or resigns from their primary political post or from their position, if any, on the Chinese Politburo or its standing committee, with a consensus of credible reporting describing the resignation/removal as a “purge”, “ousting”, or similar language, or to have presumably or definitively occurred as a result of corruption, bribery, other criminal wrongdoing, or a lack of political favor.\n\n2) The listed individual is expelled from the Chinese Communist Party (CCP). \n\nQualifying announcements and reporting of a purge before this market's end date will immediately resolve this market to \"Yes\", regardless of when the announced resignation/removal/expulsion goes into effect.\n\nA listed individual leaving office at the end of a regularly scheduled term, or being removed/resigning from office without a consensus of credible reporting describing the resignation/removal as a “purge”, “ousting”, or similar language, or to have presumably or definitively occurred as a result of corruption, bribery, other criminal wrongdoing, or a lack of political favor, will not qualify.\n\nThe resolution sources for this market will be information from the Chinese Government and a consensus of credible reporting.",
+      "endDate": "2027-01-01T04:59:00Z",
+      "startDate": "2026-01-29T20:41:32.924789Z",
+      "createdAt": "2026-01-29T19:18:53.607941Z",
+      "conditionId": "0xd4e49b3f60c6702b7a1ebaa2aa0ba8ef953296f46f4d3cafb01e04b9c9999a8c",
+      "clobTokenIds": "[\"101150418432971177581229360160218601991484544552049810993061823856385271432952\", \"54277206463021397123589523403641803190174592197363892122093118750408984176088\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0xdd65fe29038a25943216196d50241519a6114c0a6c0b5e32ab7de18111c568b2",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 18488.93466,
+      "volume24hr": 177.06,
+      "_fetched_at": "2026-12-18T08:28:35.424700+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=1294697",
+      "events": [
+        {
+          "id": "192820"
+        }
+      ]
+    },
+    {
+      "id": "7516786",
+      "question": "Will Vox hold a Ministry of Deregulation in the next Spanish government?",
+      "description": "Following the Spanish general election held on November 29, 2026, a new Spanish government is set to be formed.\n\nThis market will resolve to \"Yes\" if Vox holds the listed ministry in the first Spanish government formed after the 2026 general election. Otherwise, this market will resolve to \"No\".\n\nThis market may resolve once the composition of the first Spanish government following the 2026 general election is officially confirmed and that government has formally taken office.\n\nThe government is considered formed when its ministers are formally appointed by the King of Spain following the investiture of the President of the Government by the Congress of Deputies. A ministry is considered held by Vox if the minister appointed to head it is a member of Vox or is confirmed by a consensus of credible reporting to have been nominated to the post by Vox. A ministry is considered to be the listed ministry if its official name includes the listed portfolio or it is confirmed by a consensus of credible reporting to hold the listed portfolio's primary responsibilities (e.g., following a merger or renaming). Deputy Prime Minister posts, ministers without portfolio, secretaries of state and other non-ministerial posts will not qualify.\n\nIf no government is formed, or the results are not known definitively by March 31, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThis market will resolve based on a consensus of credible reporting. In case of ambiguity, this market will resolve based on official information from the Government of Spain, including the Boletín Oficial del Estado (BOE).",
+      "resolutionSource": "",
+      "endDate": "2027-04-01T03:59:00Z",
+      "startDate": "2026-12-01T21:42:40Z",
+      "createdAt": "2026-12-01T21:40:33.825007Z",
+      "conditionId": "0x01662b35a437c7d356e5bbc528e4f1211b000000000000000000000000000000",
+      "clobTokenIds": "[\"632829470454909571794126184128279907614228859107091122071054104933670322176\", \"632829470454909571794126184128279907614228859107091122071054104933670322177\"]",
+      "positionIds": [
+        "632829470454909571794126184128279907614228859107091122071054104933670322176",
+        "632829470454909571794126184128279907614228859107091122071054104933670322177"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x01662b35a437c7d356e5bbc528e4f1211b000000000000000000000000000000",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 12148.2822,
+      "volume24hr": 57.57,
+      "_fetched_at": "2026-12-18T08:28:35.424969+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=7516786",
+      "events": [
+        {
+          "id": "1491968"
+        }
+      ]
+    },
+    {
+      "id": "7516737",
+      "question": "Will PP be in the next Spanish government?",
+      "description": "Legislative elections to elect the 350 members of the Congress of Deputies of Spain took place on November 29, 2026.\n\nThis market will resolve to \"Yes\" if the listed political party or electoral list is included in the first Spanish government formed after the 2026 Spanish general election. Otherwise, this market will resolve to \"No\".\n\nThis market may resolve once the composition of the first Spanish government following the 2026 Spanish general election is officially confirmed and that government has formally taken office.\n\nThe government is considered formed when the newly elected Congress of Deputies grants its confidence to the Prime Minister in an investiture vote. A party is considered part of the government if it provides at least one Minister, including the Prime Minister. Parties that merely support the government (e.g., through confidence-and-supply arrangements, parliamentary support agreements, or similar) without holding a Minister post will not qualify.\n\nMinisters, including the Prime Minister, will be attributed according to the electoral list on which their party ran in the 2026 Spanish general election, as reported in the official results, regardless of whether they were themselves candidates. Lists will be attributed as follows:\n\nPSOE: lists of the Spanish Socialist Workers’ Party, including the Partit dels Socialistes de Catalunya (PSC) lists in Catalonia.\n\nPP: lists of the People’s Party, including the joint UPN–PP list in Navarre.\n\nBroad Front (FA): all Broad Front lists, including Catalunya en Comú in Catalonia, Compromís–Valencian Front in the Valencian Community, and Canarian People’s Unity (UPC) in the Canary Islands.\n\nERC: Republican Left of Catalonia lists, including the joint ERC–Podem lists in Catalonia.\n\nPodemos: only lists presented by Podemos on its own.\n\nCCa: Canarian Coalition lists, including the joint CCa–1º CAN lists in the Canary Islands.\n\nAny other list will be attributed to the party or coalition that presents it, as named in the official proclamation of candidacies.\n\nElectoral cooperation, endorsements, coalition agreements, or subsequent changes in party affiliation or parliamentary-group membership will not be considered.\n\nIf no government is formed, or the results are not known definitively by March 31, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThis market will resolve based on a consensus of credible reporting. In case of ambiguity, this market will resolve based on official information from the Government of Spain and the Congress of Deputies.",
+      "resolutionSource": "https://www.lamoncloa.gob.es",
+      "endDate": "2027-04-01T03:59:00Z",
+      "startDate": "2026-12-01T21:38:47Z",
+      "createdAt": "2026-12-01T21:36:51.897161Z",
+      "conditionId": "0x01dcde2756281d1ba18cc6fbfc574caa42000000000000000000000000000000",
+      "clobTokenIds": "[\"842552451034777368632764898895137263092975576059130512313215889657277972480\", \"842552451034777368632764898895137263092975576059130512313215889657277972481\"]",
+      "positionIds": [
+        "842552451034777368632764898895137263092975576059130512313215889657277972480",
+        "842552451034777368632764898895137263092975576059130512313215889657277972481"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x01dcde2756281d1ba18cc6fbfc574caa42000000000000000000000000000000",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 9106.64502,
+      "_fetched_at": "2026-12-18T08:28:35.994321+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=7516737",
+      "events": [
+        {
+          "id": "1491958"
+        }
+      ]
+    },
+    {
+      "id": "7096653",
+      "question": "DOJ criminally charges Megaspeed by March 31, 2027?",
+      "description": "This market will resolve to “Yes” if the United States Department of Justice formally charges, files a criminal complaint against, or otherwise announces a criminal indictment of Megaspeed International Pte. Ltd. (“Megaspeed”) or any of its subsidiaries or successors between market creation and the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nA federal criminal complaint, information, or indictment naming Megaspeed or any of its subsidiaries or successors as a defendant will qualify. Charges filed under seal will qualify only once they are unsealed or publicly announced by the US federal government within this market's timeframe, regardless of when they were originally filed.\n\nCharges under any federal criminal statute will qualify (for example, export-control or sanctions violations, smuggling, or fraud). Civil enforcement actions will not qualify.\n\nA qualifying charge need not result in a conviction. This market will resolve to “Yes” even if the charge is later dismissed, reduced, or resolved through a deferred prosecution agreement, so long as it was publicly filed, unsealed, or announced by the specified date. Charges solely against individuals, including Alice Huang or other current or former Megaspeed executives, charges against any other entity, investigations, subpoenas, sanctions designations, Entity List additions, and administrative export-control penalties will not qualify.\n\nThe primary resolution source for this market will be official information from US governmental sources, however a wide consensus of credible reporting will also be used.",
+      "resolutionSource": "",
+      "endDate": "2027-04-01T03:59:00Z",
+      "startDate": "2026-11-16T16:43:54Z",
+      "createdAt": "2026-11-16T16:43:40.875931Z",
+      "conditionId": "0x0885306067c34f2cbf792de0e0c79e7adf9da20d1d2519d20e452b927b09bc60",
+      "clobTokenIds": "[\"98706769112274393901169128499909200382530647341959741921327967156806572170742\", \"102459078993041684315580476799373291685894021703234895902632982316601659073101\"]",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "version": "v1",
+      "umaResolutionStatuses": "[]",
+      "questionID": "0x5a1c631c1b72083d50e91c932e87df7ea2f92a23c171a6cec765f749fbb8af09",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 4761.5707,
+      "volume24hr": 212.307517,
+      "_fetched_at": "2026-12-18T08:28:36.226265+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=7096653",
+      "events": [
+        {
+          "id": "1403038"
+        }
+      ]
+    },
+    {
+      "id": "7515918",
+      "question": "Will PSOE abstain or vote for Feijóo in his investiture vote?",
+      "description": "Following the Spanish general election of November 29, 2026, the Congress of Deputies is set to hold an investiture vote on a candidate for President of the Government.\n\nThis market will resolve to \"Yes\" if a majority of PSOE Deputies vote \"Yes\" or abstain in any ballot of an investiture vote on Alberto Núñez Feijóo as candidate for President of the Government held following the 2026 general election. Otherwise, this market will resolve to \"No\".\n\nThis market may resolve once the result of such a ballot is officially confirmed.\n\nPSOE Deputies are defined as the members of the Socialist Parliamentary Group (Grupo Parlamentario Socialista) in the Congress of Deputies at the time of the ballot. A majority means more than half of these Deputies; Deputies who vote \"No\", are absent, or otherwise neither vote \"Yes\" nor abstain will not count toward the majority.\n\nIf no such investiture vote is held, or the results are not known definitively by March 31, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nOnly an investiture vote held by the Congress of Deputies elected on November 29, 2026, will be considered. If this Congress of Deputies is dissolved and a new election is called before such a vote is held, this market will resolve to \"No\". Investiture votes held after any subsequent general election will not be considered.\n\nThis market will resolve based on a consensus of credible reporting. In case of ambiguity, this market will resolve based on official information from the Congress of Deputies.",
+      "resolutionSource": "",
+      "endDate": "2027-04-01T03:59:00Z",
+      "startDate": "2026-12-01T21:12:39Z",
+      "createdAt": "2026-12-01T21:12:22.304052Z",
+      "conditionId": "0x0191d040db75b4fe511f2ccddbd8e6723e000000000000000000000000000000",
+      "clobTokenIds": "[\"709942984764664980008212350039826176872781732816331704423454350977458503680\", \"709942984764664980008212350039826176872781732816331704423454350977458503681\"]",
+      "positionIds": [
+        "709942984764664980008212350039826176872781732816331704423454350977458503680",
+        "709942984764664980008212350039826176872781732816331704423454350977458503681"
+      ],
+      "outcomes": "[\"Yes\", \"No\"]",
+      "negRisk": false,
+      "fallbackResolutionType": "equal_split",
+      "resolutionMechanism": "oracle",
+      "version": "v2",
+      "umaResolutionStatuses": "[]",
+      "requestId": "0x0191d040db75b4fe511f2ccddbd8e6723e000000000000000000000000000000",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "tradingEligible": true,
+      "liquidityNum": 3855.0949,
+      "_fetched_at": "2026-12-18T08:28:36.226303+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=7515918",
+      "events": [
+        {
+          "id": "1491863"
+        }
+      ]
+    }
+  ]
+}

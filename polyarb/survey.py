@@ -11,7 +11,7 @@ from .util import dec, epoch, utc
 
 TAIPEI=ZoneInfo('Asia/Taipei')
 TYPES={'sports','rates','politics','geopolitics','earnings','equities',
-       'stocks','energy','consumer','science','government'}
+       'stocks','energy','consumer','science','government','institutions','legislation'}
 
 
 def day(t):
@@ -97,6 +97,12 @@ def report(store, date=None):
         rounds=[json.loads(row[0]) for row in db.execute("""SELECT body FROM objects
             WHERE kind='scout_round' AND json_extract(body,'$.survey.day')=? ORDER BY updated""",(date,))]
         midnight=datetime.strptime(date,'%Y-%m-%d').replace(tzinfo=TAIPEI).timestamp()
+        # Early background rounds recorded counters but no per-pair survey rows.
+        # Keep them visible without guessing which first requests were priceable.
+        earlier=[json.loads(row[0]) for row in db.execute("""SELECT body FROM objects
+            WHERE kind='scout_round' AND json_extract(body,'$.survey') IS NULL
+            AND json_extract(body,'$.at')>=? AND json_extract(body,'$.at')<?
+            ORDER BY json_extract(body,'$.at')""",(utc(midnight),utc(midnight+86400)))]
         calls=[json.loads(row[0]) for row in db.execute('''SELECT body FROM objects
             WHERE kind='codex_attempt' AND json_extract(body,'$.at')>=?
             AND json_extract(body,'$.at')<? ORDER BY updated''',(utc(midnight),utc(midnight+86400)))]
@@ -175,6 +181,14 @@ def report(store, date=None):
                   new_events=list(new_events.values()),recovery_rounds=retry_rounds,
                   recovery_attempts=scanned,initial_priced=initial,recovered_unique=len(recovered),
                   recovered_by_reason=dict(recoveries),recovered_requests=sum(recoveries.values()))
+    if earlier:
+        ids={r['id'] for r in earlier if 'id' in r}
+        more['legacy']=dict(rounds=len(earlier),first_snapshot=earlier[0]['at'],last_snapshot=earlier[-1]['at'],
+            new_markets=sum(r['new'] for r in earlier),first=sum(r['first'] for r in earlier),
+            repeats=sum(r['repeat'] for r in earlier),valid_requests=sum(r['valid'] for r in earlier),
+            new_groups=sum(rid in ids for rid in first_run.values()) if first_run else None,
+            positive_requests=sum(r['positive'] for r in earlier),trades=sum(r['trades'] for r in earlier),
+            covered_seconds=round(sum(r.get('stream',{}).get('covered_seconds',0) for r in earlier),3))
     if observations or any(c.get('kind','').startswith('bridge_') and not c.get('trial') for c in calls):
         from .bridges import report as bridge_report
         more['cross_domain']=bridge_report(calls,skips,observations)
