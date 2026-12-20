@@ -88,6 +88,29 @@ class FollowTests(unittest.TestCase):
         records['demo-150-no']['connection_session'] = 'other'
         self.assertEqual(check(0)['status'], 'connection_mismatch')
 
+    def test_depth_replay_distinguishes_same_price_from_same_quantity(self):
+        from polyarb.timing import compare_recovery
+        records=self.state.capture(self.legs)
+        leg=records['demo-100-yes']
+        def compare():
+            ids=[self.store.evidence('book',records[k]) for k in ('demo-150-no','demo-100-yes')]
+            c=dict(self.c,book_ids=ids,stream_checked_at=utc(self.now))
+            return compare_recovery(self.store,c,self.markets,self.cfg)
+        self.assertTrue(compare()['same_depth'])
+        best=min(leg['raw']['asks'],key=lambda v:float(v['price']))
+        best['size']=str(float(best['size'])+1)
+        result=compare()
+        self.assertTrue(result['same_prices'])
+        self.assertFalse(result['same_top'])
+        self.assertFalse(result['same_depth'])
+        leg['connection_session']='other'
+        with self.assertRaisesRegex(Blocked,'connection_mismatch'):
+            compare()
+        leg['constraints_source_snapshot']='wrong'
+        with self.assertRaisesRegex(Blocked,'different_constraint_sources'):
+            compare()
+        self.assertFalse(self.store.trades())
+
     def test_numbered_gap_missing_sequence_and_epoch_restart_reset_depth(self):
         state = DepthState(['t'], check_sequences=True)
         full = dict(event_type='book', asset_id='t', timestamp='10', epoch='A', seq=41)

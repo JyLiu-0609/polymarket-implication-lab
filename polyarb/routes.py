@@ -97,6 +97,9 @@ def discover_events(http,store,cfg):
     # A newly reviewed template should not have to wait for a complete
     # catalog sweep. These IDs only schedule a fresh canonical lookup.
     now=time.time()
+    from .scopes import refresh_ids
+    scopes=refresh_ids(store,now) if cfg.get('cross_discovery') else []
+    ids.extend(scopes)
     templates=[]
     for spec in registry().values():
         probe=spec.get('probe')
@@ -163,4 +166,4 @@ def discover_events(http,store,cfg):
             if len(ids)>98:
                 break
     return ids,dict(tags={k:stats for k,(_,stats) in results.items()},requested=len(ids),
-                    template_events=templates)
+                    template_events=templates,scope_refresh_ids=scopes)

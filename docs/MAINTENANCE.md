@@ -145,3 +145,9 @@ Report distinct events, disjoint title nominations, follow-up search terms and r
 Read [the comparison and timing report](DISJOINT_zh.md). Check `discovery daily` and the previous Taipei day for disjoint.trials. Use `discovery compare --id TRIAL_ID` without --max-calls to read a trial. Separate first-seen experiment events, co-presented pairs, nominations absent from the frozen control, blind verdicts, exact-version proofs, pricing and paired fills. A wider cohort can span several cycles. Respect a paused service. Avoid manual model calls during scheduled maintenance.
 
 Use `discovery timing --rounds 8` on retained evidence. Report receipt-time reclassification, stale or missing data and the original pass rate alongside sensitivity. Compare repeated depth to exchange clock advancement. Never promote a relaxed observation or heartbeat to paper evidence. Keep new browsing cohorts and older quote samples separate.
+
+## 2026-12-19–20 · Rule comparisons and coverage correction
+
+Read [the post-study audit](EVENT_SCOPES_zh.md). Use `discovery links --id TRIAL_ID` for read-only cross-batch retrieval. Report new disjoint leads separately from the original nominations and from the two reviewed shared-title pairs. Both reached the planner in offline replay only. On the next user-enabled run, check for refreshed rules and actual first requests before reporting pricing. Keep a paused worker paused.
+
+Daily reports now expose early counters in `legacy`. On December 18, 27 rounds predated the 58 detailed rounds. Add counts only for compatible measures. Do not infer missing first-priceable counts. In timing reports compare `recovered_asks` with the original request, including sizes and price levels. Only successful stream recoveries have comparable later depth. Across the retained eight rounds, 14 such matches passed the replay checks, 8 retained both top prices and none retained both full ask ladders.

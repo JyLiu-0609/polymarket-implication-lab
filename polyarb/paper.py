@@ -7,9 +7,11 @@ from .util import Blocked, dec, digest, dumps, utc
 from .markets import rule_hash
 from .pricing import Book, Fee, fresh, sweep
 from .logic import payoff
+from .scopes import revalidate
 
 
 def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
+    revalidate(review,a,b)
     if review['status']!='proven' or review['rule_hash_a']!=rule_hash(a) or review['rule_hash_b']!=rule_hash(b):
         raise Blocked('unproven_or_changed_rules')
     if quote.get('minimum_policy','both_share_and_cash')!='both_share_and_cash':
@@ -33,6 +35,7 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
     # Rule and fee metadata must have been freshly re-read by the caller.
     if rule_hash(a)!=plan['rule_hash_a'] or rule_hash(b)!=plan['rule_hash_b']:
         raise Blocked('rules_changed_before_execution')
+    revalidate(plan.get('review',{}),a,b)
     if scenario not in ('conservative','lenient'):
         raise Blocked('unknown_paper_scenario')
     if store.get('control','emergency_stop',False):

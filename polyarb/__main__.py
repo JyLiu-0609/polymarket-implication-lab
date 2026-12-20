@@ -74,6 +74,8 @@ def main():
     q=sub.add_parser('discovery',help='inspect rotating catalog and rule-versioned cross-market queue')
     d=q.add_subparsers(dest='discovery_action',required=True)
     d.add_parser('status')
+    q=d.add_parser('links',help='inspect cross-batch rule references and separately reviewed scopes offline')
+    q.add_argument('--id',help='frozen comparison ID, defaults to latest')
     q=d.add_parser('timing',help='replay saved REST times and test skew and reserve sensitivity')
     q.add_argument('--rounds',type=int,default=8)
     q.add_argument('--resample',action='store_true',help='also make paired public book reads while paused')
@@ -110,7 +112,10 @@ def main():
             print(dumps(Reviewer(Http(cfg,store),store,cfg).status(),indent=2))
         elif args.command=='discovery':
             from .discovery import report,queue,inspect,replay,recheck
-            if args.discovery_action=='timing':
+            if args.discovery_action=='links':
+                from . import rule_links
+                result=rule_links.report(store,args.id)
+            elif args.discovery_action=='timing':
                 from .timing import diagnostic
                 if args.resample:
                     with scan_lock(store):

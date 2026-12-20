@@ -142,6 +142,12 @@ def retrieve(markets,cfg,store=None,*,templates=False):
         # Full-rule templates can straddle event IDs and identical-text cutoffs.
         from .thresholds import observation
         from .expanded import predicate
+        if store is not None:
+            # Keep post-study reviews out of the frozen pre-model control.
+            from .scopes import CASES
+            for case in CASES:
+                if all(mid in byid for mid in case.ids):
+                    add(*case.ids,'reviewed_scope',-2)
         if store is not None and cfg.get('cross_discovery'):
             from .bridges import validated
             for i,j in validated(store,byid,time.time()):

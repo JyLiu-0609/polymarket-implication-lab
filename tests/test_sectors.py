@@ -124,6 +124,22 @@ class SectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             report(self.s,'not-a-day')
 
+    def test_partial_day_legacy_rounds_are_visible_and_never_inflate_survey(self):
+        midnight=epoch('2026-12-18T16:00:00Z')
+        for idx,t in enumerate((midnight-1,midnight)):
+            self.s.put('scout_round',str(idx),dict(id=str(idx),at=utc(t),first=3,repeat=2,new=10,
+                       valid=4,positive=0,trades=0,stream={'covered_seconds':2.5}))
+        self.s.put('scout_round','recent',dict(id='recent',at=utc(midnight+10),first_groups=1,
+                   new=5,stream={},survey=dict(day=day(midnight),indexed={},rows=[
+                       ['a','b','rates','events:2',True,True,False,False]],started=utc(midnight+1))))
+        with self.s.connect() as db:
+            db.execute('CREATE TABLE IF NOT EXISTS quoted_groups(family TEXT PRIMARY KEY,first_run TEXT)')
+            db.executemany('INSERT INTO quoted_groups VALUES(?,?)',[('events:1','1'),('events:2','recent')])
+        d=report(self.s,day(midnight))
+        self.assertEqual([d['rounds'],d['new_groups'],d['first'],d['first_priced']],[1,1,1,1])
+        self.assertEqual([d['legacy'][k] for k in ('rounds','first','new_groups','valid_requests')],[1,3,1,4])
+        self.assertEqual(report(self.s,day(midnight-1))['legacy']['new_groups'],0)
+
     def test_balanced_conservative_fills_only(self):
         trade=dict(status='pending_resolution',scenario='conservative',paired_shares=10,
                    unhedged_shares=0,cash_spent=9)

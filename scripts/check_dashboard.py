@@ -121,6 +121,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert '额外线索' in evaluate("document.querySelector('#sheetBody').textContent")
                     assert '逐对比较' in evaluate("document.querySelector('#comparisonScope').textContent")
                 screenshot('bridge-report',False)
+                if evaluate("!!state.daily?.comparison"):
+                    evaluate("document.querySelector('#inspectLinks').click()")
+                    until("!!document.querySelector('#ruleLinks h3')")
+                    assert '不计入 Codex' in evaluate("document.querySelector('#ruleLinks').textContent")
+                    evaluate("document.querySelector('#ruleLinks').scrollIntoView()")
+                    screenshot('rule-links',False)
                 if evaluate("!!document.querySelector('[data-bridge]')"):
                     evaluate("document.querySelector('[data-bridge]').closest('details').open=true")
                     evaluate("document.querySelector('[data-bridge]').click()")
@@ -128,6 +134,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert 'frozen_markets' in evaluate("document.querySelector('.evidence pre').textContent")
                 evaluate("document.querySelector('#backDay').click()")
                 until("!!document.querySelector('#reportDate')")
+                if evaluate("!!state.daily?.comparison"):
+                    evaluate("document.querySelector('#reportDate').value=new Date(state.daily.comparison.created).toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'})")
+                    evaluate("document.querySelector('#reportDate').dispatchEvent(new Event('change'))")
+                    until("!document.querySelector('#reportDate').disabled")
+                    assert '逐对明细' in evaluate("document.querySelector('#sheetBody').textContent")
+                    screenshot('comparison-day',False)
                 evaluate("document.querySelector('#closeSheet').click()")
             screenshot('discovery-overview',False)
             evaluate("document.querySelector('[data-pick=events]').click()")
@@ -209,6 +221,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 until("!!document.querySelector('#backDay')")
                 assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
                 screenshot('bridge-mobile',False)
+                if evaluate("!!document.querySelector('#inspectLinks')"):
+                    evaluate("document.querySelector('#inspectLinks').click()")
+                    until("!!document.querySelector('#ruleLinks h3')")
+                    evaluate("document.querySelector('#ruleLinks').scrollIntoView()")
+                    assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+                    screenshot('links-mobile',False)
                 evaluate("document.querySelector('#closeSheet').click()")
         time.sleep(.2)
         assert evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), 'Mobile page overflows horizontally'

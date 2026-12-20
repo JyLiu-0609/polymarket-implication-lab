@@ -23,6 +23,14 @@ Open [localhost:8765](http://127.0.0.1:8765). **发现** shows the latest snapsh
 
 ## What has the scanner found?
 
+### What did a second reading of the rules add?
+
+On December 19, an offline review of the December 18 cohort found two specific-to-general implications under consistent binary settlement. Both share title terms. The original filter missed one, involving an Nvidia-specific impeachment article. Both reached the request planner in offline replay. Neither has a price or an estimated profit from this review.
+
+A separate rule-text search found four leads with no common title keywords, three spanning input batches. None established an implication. These retrospective checks leave the original model results unchanged.
+
+[Rule evidence and counterexamples in Chinese](docs/EVENT_SCOPES_zh.md) · [11 frozen markets](data/event_scopes.json) · [Rule comparison](docs/screenshots/rule-links.png)
+
 ### Did Codex find anything the existing filter missed?
 
 On December 18, 2026, Codex read **1,200 distinct events** in four batches. It proposed six pairs with no shared title keywords that the existing retriever missed in both directions on the same catalog. Five failed a counterexample test. One needs more evidence. **None qualified for pricing.** The model saw unpaired titles with occasional rule fragments, then read each nominated pair's full rules in a separate session. The baseline retrieved eight other disjoint-title pairs. Neither arm exhaustively audited the 683,114 possible disjoint pairs.
@@ -59,6 +67,8 @@ The worker uses no model by default. [Opt in to local Codex](docs/CODEX_SETUP_zh
 # Read today's local background ledger and prospective review candidates.
 python -m polyarb discovery daily
 python -m polyarb discovery compare
+python -m polyarb discovery links
+python -m unittest discover -s tests -p test_scopes.py
 python -m polyarb discovery timing --rounds 8
 # Legacy preview
 python -m polyarb discovery bridges --preview

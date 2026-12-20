@@ -185,8 +185,37 @@ function checks() {
   return (state.run?.candidates||[]).filter(c=>c.a!==c.b && c.review.status==='proven' && c.status!=='deferred_by_book_budget' && !c.quote_error?.startsWith('metadata_revalidation:'))
     .sort((a,b)=>Boolean(b.curve)-Boolean(a.curve)||n(b.curve?.best?.net_floor)-n(a.curve?.best?.net_floor)||n(b.first_quote)-n(a.first_quote));
 }
-const names={stocks:'股票与 ETF',consumer:'生活物价',government:'政府运作',science:'科学与数学',energy:'能源价格',sports:'体育总分',politics:'民调',geopolitics:'国际关系',earnings:'企业财报',equities:'股票指数',rates:'利率与通胀',crypto:'加密资产',entertainment:'影视与游戏',other:'其他'};
+const names={institutions:'政府与人事',legislation:'立法与弹劾',stocks:'股票与 ETF',consumer:'生活物价',government:'政府运作',science:'科学与数学',energy:'能源价格',sports:'体育总分',politics:'民调',geopolitics:'国际关系',earnings:'企业财报',equities:'股票指数',rates:'利率与通胀',crypto:'加密资产',entertainment:'影视与游戏',other:'其他'};
 const domainName={unclassified:'其他',business:'企业经营',conflict:'军事行动',credit:'债务信用',culture:'文娱',diplomacy:'外交',economy:'经济政策',elections:'选举',energy:'能源',health:'公共卫生',institutions:'政府与人事',law:'司法',legislation:'立法与弹劾',science:'科学',technology:'科技',trade:'贸易',transport:'交通与航运',weather:'天气'};
+const scopeTitles={
+  '7709431':'众议院通过涉及英伟达的弹劾条款，必然也通过了至少一项弹劾条款。两份规则都不要求参议院定罪。',
+  '7467889':'内塔尼亚胡担任轮替总理，须由获信任投票通过的政府宣誓就职。这也满足政府设有轮替总理的条件。'
+};
+async function showLinks(button,trial){
+  button.disabled=true;
+  try{
+    const x=await api('/api/discovery/links?mode=live&id='+encodeURIComponent(trial));
+    if(!button.isConnected)return;
+    const row=p=>{
+      const proof=p.review?.status==='proven';
+      const label=p.review?(proof?'已核对方向 · 仅规则':'版本变化 · 待复核'):(p.different_batches?'跨批线索':'同批线索');
+      const title=p.review?(proof?scopeTitles[p.a]||p.question_a:p.question_a):p.question_a+' / '+p.question_b;
+      return `<details class="hypothesis"><summary><small>${label} · ${p.in_baseline?'旧筛选已选中':'旧筛选未选中'}</small>
+        <b>${esc(title)}</b></summary>
+        <p>${proof?'只有 A 推出 B。反过来，B 成立时 A 可能不成立。':p.review?'需重新核对规则。':'两份规则里各有对方标题的词。还需排除例外和时间差异。'}</p>
+        ${['a','b'].map(k=>{const m=x.rules[p[k]];return `<details><summary>${k.toUpperCase()} · ${esc(m.question)}</summary><p>${esc(m.description)}</p>
+          <small>${esc(m._fetched_at)} · ${esc(m._source)}</small></details>`}).join('')}
+        </details>`;
+    };
+    button.nextElementSibling.innerHTML=`<h3>完整规则复查</h3>
+      <p>对同一份存档单独检查，不计入 Codex 成绩。这里只查规则，不取价或下单。</p>
+      ${x.reviewed_scopes.length?'<h4>标题有共同词的已审核案例</h4>'+x.reviewed_scopes.map(row).join(''):''}
+      <h4>标题没有共同关键词</h4>
+      <p>互相提及的线索有 ${x.disjoint_leads} 对，其中 ${x.cross_batch} 对分属不同批次。相似条款不能证明套利。</p>
+      ${x.entries.map(row).join('')}`;
+    button.hidden=true;
+  }catch(e){button.disabled=false;toast('暂时无法读取存档。');}
+}
 function showBridges(d,wide=false) {
   const b=wide?d.comparison:d.cross_domain;
   const status={changed:'规则或状态有变',pending:'等待复核',started:'正在审核',failed:'审核失败',proven:'程序已核实',rejected:'发现反例',needs_review:'证据不足',supported:'模型支持，待验证'};
@@ -215,6 +244,8 @@ function showBridges(d,wide=false) {
     <p>选取 ${number(b.events)} 个不同事件，每个事件只留一道题。忽略日期和常用词，保留数值、缩写等信息。旧方法在整份清单找出 ${number(b.baseline_pairs)} 对候选。</p>
     <p>共有 ${number(b.disjoint_pairs)} 对标题无共同关键词，其中 ${number(b.screened_disjoint)} 对出现在同一批输入里。模型可以自由组对，无法确认它逐对比较过。提名后另开一次审核，只读完整规则。</p>
     <p>原始提名 ${b.raw} 对，过滤 ${b.raw-b.nominated} 对。即使标题用词不同，事件也可能受同一因素影响。下方逐条标记旧方法是否选中。</p></details>
+    <button class="link" id="inspectLinks">查看跨批次规则复查 ${right}</button><section id="ruleLinks"></section>
+    <h3>Codex 提名</h3>
     ${rows||'<p>目前还没有符合要求的提名。</p>'}`:`
     <p>${esc(d.date)} · 台北时间　Codex 在 ${number(Object.keys(b.topics).length)} 类合约中寻找必然关系。</p>
     ${metrics}
@@ -229,6 +260,7 @@ function showBridges(d,wide=false) {
   sheet(`<h2>跨领域线索</h2>${comparison}
     <button class="link" id="backDay">返回每日发现</button>`);
   $('#backDay').onclick=()=>showDay(d);
+  if(wide)$('#inspectLinks').onclick=e=>showLinks(e.currentTarget,b.id);
   document.querySelectorAll('[data-bridge]').forEach(btn=>btn.onclick=async()=>{
     const p=b.entries[+btn.dataset.bridge];
     btn.disabled=true;
@@ -264,7 +296,8 @@ function showDay(d){
   const examples=(d.new_events||[]).filter(e=>e.title).reverse();
   const rescued=d.recovered_by_reason||{};
   sheet(`<div class="reporthead"><h2>每日发现</h2><input type="date" id="reportDate" aria-label="选择台北日期" max="${esc(state.daily.date)}" value="${esc(d.date)}"></div>
-    <p>台北时间 · 已完成 ${number(d.rounds)} 轮，按首次取价记录去重。</p>
+    <p>台北时间 · 有逐对明细的扫描共 ${number(d.rounds)} 轮，按首次取价记录去重。</p>
+    ${d.legacy?`<div class="recovery"><b>另有 ${number(d.legacy.rounds)} 轮早期记录</b><p>两种记录共 ${number(d.rounds+d.legacy.rounds)} 轮，首次取价共 ${number(d.first+d.legacy.first)} 对。早期记录含 ${number(d.legacy.first)} 对首次取价和 ${number(d.legacy.repeats)} 次回访，无法完整拆分首次可定价数量。以下扫描指标只统计有明细的轮次。</p></div>`:''}
     ${d.cross_domain?`<button class="link" id="dayBridges">查看跨领域线索 ${right}</button>`:''}
     ${d.rounds?`<div class="reportnums">${[['新增事件组',d.new_groups],['其中可定价',d.priced_groups??'—'],['其中正收益',(d.new_events||[]).filter(e=>e.positive).length]].map(([title,value])=>`<div><small>${title}</small><strong>${value==='—'?value:number(value)}</strong></div>`).join('')}</div>
     <p>同一场比赛的多条总分线只算一个事件组。不同事件也可能受同一因素影响。</p>
@@ -279,7 +312,7 @@ function showDay(d){
     <h3>把旧组合的复查也算进来</h3>
     <p>共取价 ${number(d.attempts)} 次，涉及 ${number(d.unique)} 对不同组合，其中 ${number(d.priced)} 对能定价，${number(d.positive)} 对出现过正收益报价。按保守假设，两边模拟成交后仍通过收益要求的有 ${number(d.paired)} 对。</p>
     ${d.blocked_requests && d.attempts?`<p>按取价次数统计，报价过旧 ${number(d.blocked_requests.stale_book||0)} 次，两边时间不同步 ${number(d.blocked_requests.asynchronous_books||0)} 次。这些记录无法判断收益。</p>`:''}
-    <p>另有 ${number(Math.round(d.covered_seconds))} 秒有效盘口跟踪。同一对反复更新不增加新组合数。模拟结果不代表已实现利润。</p>`:'<p>这一天尚无已完成的扫描记录。</p>'}
+    <p>另有 ${number(Math.round(d.covered_seconds))} 秒有效盘口跟踪。同一对反复更新不增加新组合数。模拟结果不代表已实现利润。</p>`:'<p>这一天尚无带逐对明细的扫描记录。</p>'}
     ${timingNote(d.timing)}
     <h3>Codex 规则审核</h3>
     ${d.disjoint?`<p>无共同关键词实验中，模型今天看了 ${number(d.disjoint.events)} 个事件，其中 ${number(d.disjoint.first_in_experiments)} 个首次进入这项实验。提名 ${d.disjoint.nominated} 对，旧筛选没有选中的有 ${d.disjoint.outside_baseline} 对。</p>`:''}
@@ -358,6 +391,7 @@ function describe(c){
   const family=c.review.measurement?.family||'';
   const spec=c.review.measurement||{},x=spec.threshold_a,y=spec.threshold_b;
   if(family==='stocks')return ['other','↗',spec.metric.replace(/ 1m .*/,''), (spec.operator==='>='?'12 月最高价':'12 月最低价')+' · 未触及 $'+x+'  +  触及 $'+y];
+  if(family==='institutions'||family==='legislation')return ['other','↗',scopeTitles[c.a]||a,'买入 A 否 + B 是 · '+b];
   if(family==='government')return ['other','▤','美国政府 · 12 月停摆','少于 '+x+' 天  +  至少 '+y+' 天'];
   if(family==='energy')return ['other','◒','美国普通汽油 · '+(a.includes('week')?'12 月 14 日当周':'12 月'),(spec.operator==='>='?'最高价':'最低价')+' · 未触及 $'+x+'  +  触及 $'+y];
   if(family==='consumer')return ['other','$','美国碎牛肉 · 每磅零售价','未达到 $'+x+'  +  达到 $'+y];
@@ -730,6 +764,8 @@ function runningStatus(f) {
 }
 function reasonText(reason) {
   const s = String(reason || "");
+  if(s==='specific_event_implies_general')return ['特定事件满足更广的条件','已核对完整规则、观察区间和结算来源。'];
+  if(s==='general_does_not_imply_specific')return ['反过来不成立','一般条件可以单独发生。'];
   if (s.includes("pinned_rules") || s.includes("rules_changed"))
     return ["规则变化，暂停复核", "规则或澄清已变化，旧证明不能继续用于报价。"];
   if (s.includes("stream_heartbeat_stale"))

@@ -101,6 +101,7 @@ dialog::backdrop{background:#101c3745;backdrop-filter:blur(9px)}
 #closeSheet{position:sticky;float:right;z-index:3;top:0;color:#616979;background:#eff1f5;width:31px;padding:0;font-size:22px;border-radius:50%}
 #sheetBody h2{padding:10px 40px 6px 0}
 #sheetBody>p{max-width:60ch;margin-bottom:23px}
+#ruleLinks{scroll-margin-top:54px}
 .page-title{font-size:34px;margin:2px 0 28px}
 #tools{margin:24px 0}
 .controls,.filters,.calculator,.archive-nav{flex-wrap:wrap}
