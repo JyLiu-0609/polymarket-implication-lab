@@ -23,6 +23,12 @@ Open [localhost:8765](http://127.0.0.1:8765). **发现** shows the latest snapsh
 
 ## What has the scanner found?
 
+### Four films missed by a version check
+
+On December 22, an offline replay of 14 archived markets recovered **four previously unquoted film events**. The old score checker recognized only v2. The v1 rules describe the same fixed-time observation and missing-score policy within each film. Twenty threshold pairs reached the request planner across those four events. No books were requested. Profit and executable size remain unknown.
+
+[Film audit and replay instructions in Chinese](docs/ROUTES_zh.md#电影评分合约漏检复查) · [Frozen v1 cases](data/movie_v1_cases.json)
+
 ### What did a second reading of the rules add?
 
 On December 19, an offline review of the December 18 cohort found two specific-to-general implications under consistent binary settlement. Both share title terms. The original filter missed one, involving an Nvidia-specific impeachment article. Both reached the request planner in offline replay. Neither has a price or an estimated profit from this review.
@@ -69,6 +75,7 @@ python -m polyarb discovery daily
 python -m polyarb discovery compare
 python -m polyarb discovery links
 python -m unittest discover -s tests -p test_scopes.py
+python -m unittest discover -s tests -p test_film_scores.py
 python -m polyarb discovery timing --rounds 8
 # Legacy preview
 python -m polyarb discovery bridges --preview

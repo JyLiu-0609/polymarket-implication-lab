@@ -88,6 +88,11 @@ def revalidate(proof, a, b):
     """Generic rule hashes omit non-sports event membership. Recheck on refreshed inputs."""
     if proof.get('reviewer')=='event-scope-v1' and (review(a,b) or {}).get('status')!='proven':
         raise Blocked('scope_rules_changed')
+    event=(proof.get('measurement') or {}).get('film_event')
+    if event:
+        from .thresholds import film_event, observation
+        if any(film_event(m)!=event or not observation(m) for m in (a,b)):
+            raise Blocked('film_event_or_score_changed')
 
 
 def refresh_ids(store, now):
