@@ -13,7 +13,7 @@ from .util import Blocked, digest, epoch, utc
 
 
 def schedule(start, seconds, period, window):
-    if not (0<window<=180 and window<=period<=900 and period<=seconds<=86400 and seconds%period==0):
+    if not (0<window<=180 and max(30,window)<=period<=900 and period<=seconds<=86400 and seconds%period==0):
         raise Blocked('invalid_window_schedule')
     return dict(start=start,end=start+seconds,period=period,window=window,slots=seconds//period,
                 scheduled_seconds=seconds,requested_seconds=seconds//period*window,
@@ -37,6 +37,9 @@ def score(plan, rounds, pulse, now):
     until=min(end,max(start,now))
     elapsed=until-start
     shown,events,completed=[],[],[]
+    freshness=Counter()
+    last_valid=None
+    missing_coverage=[]
     valid=priceable=0.
     failures=Counter()
     seen=set()
@@ -54,6 +57,9 @@ def score(plan, rounds, pulse, now):
         if not row.get('published'):
             continue
         stream=row['stream']
+        freshness.update(stream.get('observations',{}))
+        if row.get('last_valid') and (not last_valid or row['last_valid']>last_valid):
+            last_valid=row['last_valid']
         at=row['published']
         if left<=at<=until:
             completed.append(at)
@@ -66,6 +72,9 @@ def score(plan, rounds, pulse, now):
         verified=stream.get('verified_intervals',[])
         count=min(plan['window'],clipped(verified,left,right))
         price=[x for x in stream.get('priceable_intervals',[]) if x in verified]
+        if count<plan['window']:
+            missing_coverage.append(dict(slot=i,missing_seconds=plan['window']-count,
+                                         state=stream.get('state','unknown')))
         valid+=count
         priceable+=min(count,clipped(price,left,right))
         if stream.get('state')!='completed':
@@ -80,6 +89,10 @@ def score(plan, rounds, pulse, now):
         if i not in seen and start+i*plan['period']<until:
             shown.append(i)
     requested=plan['requested_seconds']
+    due=min(plan['slots'],int(elapsed//plan['period']))
+    # Completed slots are never reopened or replaced by later samples.
+    remaining=plan['slots']-len(seen.union(range(due)))
+    maximum=(valid+remaining*plan['window'])/requested
     runtime=min(pulse.get('runtime',0),elapsed)
     heartbeat_age=now-pulse.get('at',0)
     alive=0<=heartbeat_age<=12 and pulse.get('state')=='running'
@@ -90,6 +103,9 @@ def score(plan, rounds, pulse, now):
                 coverage_of_full_wall=valid/(end-start),coverage_of_elapsed=valid/elapsed if elapsed else 0,
                 complete_rounds=len(completed),missing_slots=shown,gaps_over_15_minutes=events,
                 seconds_since_new_group=until-last_group,diagnostics=dict(failures),counts=dict(totals),
+                observations=dict(freshness),last_valid_pair_at=last_valid,
+                uncredited_by_completed_slot=missing_coverage,
+                max_remaining_coverage=min(1.,maximum),
                 worker_alive=alive,state=pulse.get('state','unknown'),heartbeat_age_seconds=heartbeat_age,
                 ready=alive and bool(completed) and until-max(completed)<=plan['maximum_gap']
                       and bool(pulse.get('last_book_success')),
@@ -118,6 +134,7 @@ def elapsed_credit(wall,mono):
 
 
 def run(directory,cfg,seconds,period,window):
+    schedule(0,seconds,period,window)
     directory=Path(directory)
     if directory.exists() and any(directory.iterdir()):
         raise Blocked('new_empty_measurement_directory_required')
@@ -176,20 +193,26 @@ def run(directory,cfg,seconds,period,window):
                 summary=scout.cycle()
             except (Blocked, OSError,ValueError) as exc:
                 row['failure']=str(exc)[:160]
+                if 'storage_limit' in str(exc):
+                    store.put('control','watch',False)
+                    pulse['stop_reason']='storage_limit'
                 summary=store.get('scout_round',getattr(scout.store,'run',''))
             if summary and summary['id']!=pulse.get('last_run'):
                 rid=summary['id']
                 pulse['last_run']=rid
                 row.update({k:summary[k] for k in ('first','first_groups','repeat','valid','positive','trades','stream')})
-                row.update(run=rid,published=epoch(summary['published_at']),model_calls=0,
-                           rate_limits=sum('429' in str(e['body']) for e in store.timeline(rid)
-                                           if e['stage']=='http' and e['body'].get('status')==429))
+                info=store.get('run',rid)
+                row.update(run=rid,published=epoch(summary['published_at']),
+                           last_valid=info.get('latest_valid_pair_at'),
+                           model_calls=info['ai']['calls_this_scan'],
+                           rate_limits=sum(e['stage']=='http_error' and 'HTTP 429' in e['body'].get('error','')
+                                           for e in store.timeline(rid)))
             with store.connect() as db:
                 append(db,'measurement_slot',str(index),row)
             print(json.dumps(dict(slot=index,run=row.get('run'),stream=row.get('stream',{}).get('state'),
                                   error=row.get('failure'),valid=row.get('valid'))),flush=True)
         else:
-            state='finished'
+            state=pulse.get('stop_reason','finished')
     finally:
         scout.close()
         done.set()
