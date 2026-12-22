@@ -110,12 +110,12 @@ class ReadinessReview(unittest.TestCase):
         self.assertFalse(self.sample(1700, state='finished')['ready'])
 
     def test_ir02_three_states(self):
-        sample = dict(at=1700, priceable_until=1702, pairs=1)
+        sample = dict(at=1700, priceable_until=1702, pairs=1, receipt_at=1699, latest_exchange_at=1699)
         r = self.sample(1700)
         self.assertTrue(r['market_data_ready'])
         self.assertFalse(r['quote_priceable'])
         self.assertTrue(self.sample(1700, latest_tick=sample)['quote_priceable'])
-        for invalid in (dict(pairs=0), dict(priceable_until=1700), dict(at=1702)):
+        for invalid in (dict(pairs=0), dict(priceable_until=1700), dict(at=1702), dict(receipt_at=None)):
             self.assertFalse(self.sample(1700, latest_tick=dict(sample, **invalid))['quote_priceable'])
 
     def test_ir03_perfect_coverage_does_not_erase_clock_failure(self):

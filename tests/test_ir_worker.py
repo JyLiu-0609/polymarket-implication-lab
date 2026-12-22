@@ -1,6 +1,5 @@
 import tempfile
 import unittest
-from unittest.mock import patch
 from polyarb.worker import schedule, score
 from polyarb.util import utc
 
@@ -16,7 +15,6 @@ class ReceiptTests(unittest.TestCase):
                 self.assertFalse(score(plan, rows, pulse, 1701)['ready'])
 
     def test_ir02_stream_expires_at_first_constraint(self):
-        from polyarb.worker import score
         plan = schedule(100, 86400, 300, 60)
         tick = dict(at=1700, pairs=1, priceable_until=1701.5, receipt_at=1699, latest_exchange_at=1698)
         pulse = dict(state='running', at=1701, last_book_success={'at': 100}, latest_tick=tick)
