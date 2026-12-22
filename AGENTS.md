@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-2026-12-23 工程审查交付后，**等待用户确认目标与整体路线**。仅允许核查、解释现状和保留既有观测记录。确认前不启动 M1，不新增策略、不自动修复或发布本次草案，不改变既有采集或暂停设置。后续定时自检也应尊重该暂停开发要求。保留已存在的本地模拟采集。项目负责人有新指示时更新 [STATUS](STATUS.md)。
+2026-12-23 用户已批准 M0 及 1A + 2A + 3A。按 PLAN 中的 M1–M5 顺序自主开发和逐门验收，不能仅因生成代码或页面而放行。先有旧版本失败证据，再修复；保留原测试、正例、反例和未知。每阶段单列审查、证据和剩余阻塞。仅在独立本地分支和临时数据目录内开发、迁移演练、故障注入与回放。原始研究只读，重审结果另行追加。禁止提高模型预算。
 
 开始维护前阅读 [SPEC](SPEC.md)、[PLAN](PLAN.md)、[STATUS](STATUS.md)、[审查报告](docs/ENGINEERING_REVIEW_2026-12-23.md) 和 [README](README.md)。按任务补读 [发现流程](docs/DISCOVERY_zh.md)、[模型配置](docs/CODEX_SETUP_zh.md)、[固定研究终报](docs/FORWARD_FINAL_zh.md)、[证明更正](docs/PROOF_CORRECTION_zh.md)、[来源](docs/SOURCES.md)。先核对当前分支、未提交修改、远端和在途 PR。保留用户改动。
 
@@ -38,4 +38,4 @@ python scripts/check_release.py
 
 网页改动另跑 `node --check polyarb/static/app.js` 和 `python scripts/check_dashboard.py`，后者需要 Chrome 或 Chromium 与 websocket-client。演示和回放使用独立临时目录，命令见 [审查报告](docs/ENGINEERING_REVIEW_2026-12-23.md)。发布检查只扫描 Git 索引，不代替人工审查。CI 不验证在线行情、商业收益或云端常驻。
 
-恢复开发后，既有小修复授权继续按 [运维交接](docs/MAINTENANCE.md) 执行。使用 `codex/` 分支，检查完整差异、敏感信息、准确提交和全部 CI，合并后核实公开主分支。不得删除历史、改权限或为了有提交而改代码。涉及研究口径、运行环境或预算的改变须在范围内并留版本记录。
+本轮用户的新指令优先于旧小修复和自动发布授权。仅在 codex/ 开发分支保留本地提交。定时任务也不得自动推送、合并或部署。全部验收通过后提交发布评审，当前不发布。独立审查要与实现验证分开，注明审查方法与局限。受阻时保留具体复验命令和恢复点。
