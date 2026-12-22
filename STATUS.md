@@ -1,6 +1,6 @@
 # 工程状态 · 2026-12-23
 
-已批准 1A + 2A + 3A。M0 设计归档于 cc2f9be。隔离分支 codex/research-engine-m1 已通过 [M1 安全验收](docs/acceptance/M1.md)，代码 d27a4b9，187 项测试。下一步 M2 首次请求与中断恢复，M2–M5 未验收。禁止推送、合并或部署。下文保留原审查时点的结论，不作为当前开发指令。
+已批准 1A + 2A + 3A。M0 设计归档于 cc2f9be。隔离分支 codex/research-engine-m1 已通过 [M1 安全验收](docs/acceptance/M1.md)，代码 d27a4b9，187 项测试。[M2 本地验收](docs/acceptance/M2.md) 通过，代码 1769a0b，194 项测试。M3 先验证份额网格和结算证据，M3–M5 未验收。禁止推送、合并或部署。下文保留原审查时点的结论，不作为当前开发指令。
 
 ---
 
