@@ -41,6 +41,17 @@ def norm(s):
     return ' '.join(s.split())
 
 def parse_event(m):
+    try:
+        parsed = _parse_event(m)
+        if parsed and parsed.start < parsed.end:
+            return parsed
+    except (ValueError, KeyError, TypeError, OverflowError, AttributeError):
+        # Unusable external inputs stay outside this template.
+        return None
+    return None
+
+
+def _parse_event(m):
     text = m.get('description','')
     if m.get('clarifications') or m.get('additionalContext'):
         return None
@@ -101,6 +112,8 @@ def prove(a:EventSpec,b:EventSpec,known_at,history=None):
         gaps=[g for g in gaps if g[0]<g[1]]
         if not gaps:
             return {'status':'proven','reason':'A_observation_interval_subset_of_B_and_higher_threshold','conditional_on_history':False}
+        if history and history.get('rule_hash_b') not in (None, b.rule_version):
+            history=None
         if all(end<=known_at and historical_no_hit(history,a,start,end,known_at) for start,end in gaps):
             return {'status':'proven','reason':'all_extra_A_intervals_are_past_and_certified_no_high_touch',
                     'conditional_on_history':True,'history_id':history.get('id'),'checked_gaps':gaps}
@@ -147,16 +160,26 @@ def release_deadline(a, b, base):
 
 
 def deterministic_review(a,b,known_at,history=None):
+    from .certificates import bind
+    return bind(_review(a,b,known_at,history), a, b, known_at)
+
+
+def _review(a,b,known_at,history=None):
     base={'a':str(a['id']),'b':str(b['id']),'rule_hash_a':rule_hash(a),'rule_hash_b':rule_hash(b),
           'direction':'A=>B','reviewer':'deterministic-checker-v1','assumptions':[
               'Normal binary resolution follows the frozen rules consistently.',
               'No material external clarification; onchain bulletin-board updates are not ingested.'],
           'evidence_a':a.get('description',''),'evidence_b':b.get('description','')}
+    if a['id']==b['id'] and rule_hash(a)!=rule_hash(b):
+        return {**base, 'status':'needs_review','reason':'conflicting_versions_same_id'}
     if a['id']==b['id']:
         return {**base,'status':'proven','reason':'same_condition_complement','counterexample_attempt':'The same binary condition cannot be both YES and NO.'}
     if any(m.get('clarifications') or m.get('additionalContext') for m in (a,b)):
         return {**base,'status':'needs_review','reason':'provided_rule_context_requires_independent_review',
                 'counterexample_attempt':'A clarification or additional rule context may change one predicate or settlement exception.'}
+    if any(a.get(k) != b.get(k) for k in ('fallbackResolutionType','resolutionMechanism',
+           'missingDataPolicy','voidPolicy','cancellationPolicy')):
+        return {**base, 'status':'needs_review', 'reason':'exception_policies_differ'}
     from .scopes import review as scope_review
     scope=scope_review(a,b)
     if scope:
@@ -179,18 +202,16 @@ def deterministic_review(a,b,known_at,history=None):
         p=prove(sa,sb,known_at,history)
         return {**base,**p,'event_a':asdict(sa),'event_b':asdict(sb),
                 'counterexample_attempt':p.get('counterexample','Any A witness also satisfies B at the same timestamp and source.')}
-    # Equal prose can refer to different teams/assets in each question. Require
-    # an identical, nonempty question as well as grounded resolution text.
-    text=a.get('description','')
-    # "This market will resolve" is benign; remove it before placeholder check.
-    cleaned=re.sub(r'This market will (?:immediately )?resolve', '', text, flags=re.I)
-    placeholders=re.search(r'specified|in the title|listed date|creation|following launch',cleaned,re.I)
-    question=a.get('question') or ''
-    if (text and question and norm(question)==norm(b.get('question') or '')
-        and norm(text)==norm(b.get('description','')) and not placeholders
-        and a.get('resolutionSource')==b.get('resolutionSource') and a.get('endDate')==b.get('endDate')
-        and a.get('fallbackResolutionType')==b.get('fallbackResolutionType')
-        and a.get('resolutionMechanism')==b.get('resolutionMechanism')):
+    # Only grounded duplicate templates. A blacklist of relative phrases cannot
+    # prove absence of implicit references in unrestricted prose.
+    text = a.get('description') or ''
+    question = a.get('question') or ''
+    season = re.fullmatch(r'Will the [A-Za-z .-]+ make the ([0-9]{4}) NBA Playoffs\?', question)
+    if (season and a.get('resolutionSource')=='NBA' and a.get('endDate')
+        and text == ('This market will resolve to "Yes" if the listed team clinches a spot in the '
+                     f'{season[1]} NBA Playoffs per the rules of the NBA. Otherwise, the associated market will resolve to "No".')
+        and all(a.get(k)==b.get(k) for k in ('question','description','resolutionSource','endDate',
+            'startDate','createdAt','events','groupItemTitle','gameStartTime','version','negRisk'))):
         return {**base,'status':'proven','reason':'identical_explicit_full_rules_and_resolution_parameters',
                 'counterexample_attempt':'No differing normal binary state under identical grounded predicates.'}
     return {**base,'status':'needs_review','reason':'outside_supported_exact_rule_templates'}

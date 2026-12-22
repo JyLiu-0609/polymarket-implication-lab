@@ -5,7 +5,7 @@ from collections import Counter
 from .continuous import Collector
 from .forward import directory_bytes
 from .health import coverage_interval
-from .logic import deterministic_review
+from .certificates import recertify, check_binding
 from .markets import rule_hash, token, tradable
 from .pricing import Book, fresh, size_curve
 from .stream import available
@@ -15,9 +15,10 @@ from .util import Blocked, digest, epoch, utc
 def admit(candidate, markets, store, now, cfg):
     """Recheck both versions. Recover minimums from the exact REST records."""
     a, b = (markets[candidate[leg]] for leg in 'ab')
-    if (candidate['review']['status'] != 'proven' or a['id'] == b['id']
-            or deterministic_review(a, b, now)['status'] != 'proven'):
+    if a['id'] == b['id']:
         raise Blocked('no_current_independent_proof')
+    check_binding(candidate['review'], a, b)
+    recertify(store, candidate['review'], a, b, now, cfg)
     refs = candidate.get('constraint_ids') or []
     if len(refs) != 2:
         raise Blocked('missing_constraint_sources')

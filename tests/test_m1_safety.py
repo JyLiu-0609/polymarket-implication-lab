@@ -129,3 +129,53 @@ class Safety(unittest.TestCase):
         best = size_curve(*args, self.t, self.cfg)['best']
         self.assertEqual(best['quantity'], 20)
         self.assertEqual(best['common_depth'], 20)
+
+    def test_history_is_reverified_at_follow_admission(self):
+        from polyarb.certificates import checked_market
+        from polyarb.follow import admit
+        from polyarb.util import atomic_json, digest
+        from polyarb.markets import rule_hash
+        self.client.http = Mock()
+        self.client.http.get.return_value = []
+        with patch('polyarb.certificates.utc', return_value=utc(self.t)):
+            a, b = [checked_market(self.client, m['id']) for m in (self.a, self.b)]
+        a['description'] = a['description'].replace('November 24, 2025, 14:00', 'November 24, 2025, 13:59')
+        start = parse_event(a).start
+        self.assertEqual(parse_event(b).start, start+60)
+        rows = [[start*1000, '1', '100001', '1', '1', '1', start*1000+59999]]
+        path = self.s.directory / 'history' / 'part.json'
+        atomic_json(path, rows)
+        history = dict(complete=True, verified_local_raw=False, metric='1m high', source='Binance Spot',
+                       start=start, end=start+60, known_at=self.t, asset='BTCUSDT', max_high='100001',
+                       rule_hash_a=rule_hash(a), rule_hash_b=rule_hash(b), candle_count=1,
+                       parts=[dict(start=start, file=path.name, sha256=digest(rows))])
+        history['id'] = digest(history)
+        self.s.put('history','btc-extra-window',history)
+        proof = deterministic_review(a,b,self.t,dict(history,verified_local_raw=True))
+        self.assertTrue(proof['conditional_on_history'])
+        refs = []
+        for book in (self.A, self.B):
+            rec = self.s.get('book', book.snapshot_id)
+            refs.append(self.s.evidence('book',dict(rec,origin='live')))
+        candidate = dict(id='case',a=a['id'],b=b['id'],review=proof,constraint_ids=refs)
+        args = candidate, {m['id']:m for m in (a,b)}, self.s, self.t, self.cfg
+        self.assertEqual(len(admit(*args)[1]), 2)
+        self.s.put('history','btc-extra-window',dict(history,known_at=self.t-1))
+        with self.assertRaises(Blocked):
+            admit(*args)
+        self.s.put('history','btc-extra-window',history)
+        path.write_text('corrupt')
+        with self.assertRaises(Blocked):
+            admit(*args)
+
+    def test_first_stop_and_control_checks(self):
+        self.s.put('control','emergency_stop',True)
+        with self.assertRaisesRegex(Blocked, 'emergency_stop'):
+            self.run_trade()
+        self.assertFalse(self.s.trades())
+
+    def test_pause_after_first(self):
+        with patch('polyarb.paper.stop_reason', side_effect=[None, 'watch_paused']):
+            trade = self.run_trade()
+        self.assertEqual(trade['second_leg_error'], 'watch_paused')
+        self.assertEqual(trade['unhedged_shares'], 20)

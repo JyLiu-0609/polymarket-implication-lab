@@ -56,7 +56,8 @@ def token(m, side):
 
 def tradable(m, now):
     token(m, 'yes'); token(m, 'no')
-    if not m.get('description') or not m.get('conditionId'):
+    if (not isinstance(m.get('description'),str) or not m.get('description')
+            or not isinstance(m.get('question'),str) or not m.get('conditionId')):
         raise Blocked('missing_complete_rules_or_condition_id')
     if m.get('active') is not True or m.get('closed') is not False or m.get('acceptingOrders') is not True:
         raise Blocked('not_accepting_orders')
@@ -135,7 +136,9 @@ class MarketClient:
 
     def refresh(self, market_id):
         r = self.http.get(GAMMA+'/markets/keyset',{'id':market_id,'closed':'any','limit':1,'version':self.cfg['versions']})
-        if len(r.get('markets',[])) != 1:
+        if (not isinstance(r,dict) or not isinstance(r.get('markets'),list)
+                or len(r['markets']) != 1 or not isinstance(r['markets'][0],dict)
+                or str(r['markets'][0].get('id')) != str(market_id)):
             raise Blocked('market_refresh_missing')
         m = r['markets'][0]
         return {**m,'_fetched_at':utc(),'_source':GAMMA+'/markets/keyset?id='+str(market_id)}

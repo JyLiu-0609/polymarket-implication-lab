@@ -8,6 +8,7 @@ from .markets import MarketClient,token,tradable,rule_hash
 from .audit import Reviewer,discover
 from .logic import deterministic_review
 from .scopes import revalidate
+from .certificates import checked_market, recertify, stop_reason, verify_execution_market
 from .pricing import Book,Fee,size_curve,quote
 from .paper import make_plan,execute,mark,settle_demo
 from .history import verify
@@ -83,23 +84,30 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
         semantic_count=len(selected)-baseline_count
         store.put('rotation','baseline',rotation+baseline_count)
         store.put('rotation','semantic',semantic_rotation+semantic_count)
+        checked={}
         quoted=0;book_errors={};profitable=[];records={}
         # Chunks keep processing time from aging a giant catalog-sized batch.
         for offset in range(0,len(selected),10):
             batch=selected[offset:offset+10]
-            if broad:
+            if not demo:
                 ready=[]
                 for c in batch:
                     try:
                         for k in ('a','b'):
-                            m=markets[c[k]]
-                            if time.time()-epoch(m.get('_fetched_at',0))>cfg['catalog_ttl_seconds']:
-                                markets[c[k]]=client.refresh(c[k])
-                            if rule_hash(markets[c[k]])!=c['review']['rule_hash_'+k]:
+                            mid=c[k]
+                            if c['a']!=c['b']:
+                                if mid not in checked or time.time()-epoch(checked[mid]['_fetched_at'])>cfg['catalog_ttl_seconds']:
+                                    checked[mid]=checked_market(client,mid,expected=c['review']['rule_hash_'+k])
+                                markets[mid]=checked[mid]
+                            elif time.time()-epoch(markets[mid].get('_fetched_at',0))>cfg['catalog_ttl_seconds']:
+                                markets[mid]=client.refresh(mid)
+                            if rule_hash(markets[mid])!=c['review']['rule_hash_'+k]:
                                 raise Blocked('rules_changed_before_quote')
-                        revalidate(c['review'],markets[c['a']],markets[c['b']])
+                        a,b=markets[c['a']],markets[c['b']]
+                        revalidate(c['review'],a,b)
+                        c['review']=recertify(store,c['review'],a,b,time.time(),cfg)
                         ready.append(c)
-                    except Blocked as e:
+                    except (Blocked,KeyError,TypeError,OSError) as e:
                         c.update(status='quote_blocked',quote_error='metadata_revalidation:'+str(e))
                         store.event(run,'quoted',{'candidate':c['id'],'status':c['status'],'reason':c['quote_error']})
                 batch=ready
@@ -172,6 +180,8 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                         unknown={**t,'mark_value':None,'mark_pnl':None,'mark_at':None,'mark_error':str(e)}
                         db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(unknown),t['id']))
         discovery=None
+        if not demo and not broad:
+            store.put('run_markets',run,markets)
         if broad:
             from .discovery import report as discovery_report
             discovery=discovery_report(store)
@@ -263,7 +273,10 @@ def paper_choices(store,client,cfg,run,markets,choices,demo=False,is_diagnostic=
         a,b=markets[c['a']],markets[c['b']]
         try:
             if not demo:
-                a,b=client.refresh(c['a']),client.refresh(c['b'])
+                if c['a']==c['b']:
+                    a=b=client.refresh(c['a'])
+                else:
+                    a,b=(checked_market(client,c[k]) for k in 'ab')
                 if rule_hash(a)!=c['review']['rule_hash_a'] or rule_hash(b)!=c['review']['rule_hash_b']:
                     raise Blocked('rules_changed_before_plan')
             q=min(dec(c['curve']['best']['quantity']),dec(cfg['max_unhedged_shares']))
@@ -275,21 +288,32 @@ def paper_choices(store,client,cfg,run,markets,choices,demo=False,is_diagnostic=
                 decision.append(Book.parse({**raw,'snapshot_id':ref},m,side))
             ba,bb=decision
             nq=quote(a,b,ba,bb,q,client.clock if demo else time.time(),cfg)
-            plan=make_plan(run,c,c['review'],q,a,b,ba,bb,nq,cfg,is_diagnostic)
+            proof=recertify(store,c['review'],a,b,client.clock if demo else time.time(),cfg,public=not demo)
+            plan=make_plan(run,c,proof,q,a,b,ba,bb,nq,cfg,is_diagnostic)
             plan['metadata_snapshot_a']=store.evidence('market',a)
             plan['metadata_snapshot_b']=store.evidence('market',b)
             store.put('plan',plan['id'],plan);store.event(run,'planned',{'plan_id':plan['id'],'candidate':c['id'],'diagnostic':is_diagnostic})
             # Observe a new first-leg book and then a later second-leg
             # book. Limits stay at the original decision snapshot.
-            first,_=client.books([token(a,'no')]);t1=client.clock if demo else time.time()
             if not demo:
-                time.sleep(cfg['execution_delay_seconds'])
-            second,_=client.books([token(b,'yes')]);t2=client.clock if demo else time.time()
+                verify_execution_market(store,client,a,plan,'a')
+            first,_=client.books([token(a,'no')]);t1=client.clock if demo else time.time()
+            first_stop=stop_reason(store,cfg)
+            second={}
+            try:
+                if not demo:
+                    time.sleep(cfg['execution_delay_seconds'])
+                    verify_execution_market(store,client,b,plan,'b')
+                second,_=client.books([token(b,'yes')])
+                second_stop=stop_reason(store,cfg)
+            except (Blocked, OSError, KeyError, TypeError) as exc:
+                second_stop=str(exc)
+            t2=client.clock if demo else time.time()
             if token(a,'no') not in first:
                 raise Blocked('first_execution_book_missing')
             rb=second.get(token(b,'yes'),{})
             for scenario in ('conservative','lenient'):
-                trade=execute(store,plan,scenario,a,b,first[token(a,'no')],rb,t1,t2,cfg)
+                trade=execute(store,plan,scenario,a,b,first[token(a,'no')],rb,t1,t2,cfg,leg_errors=(first_stop,second_stop))
                 trades.append(trade)
             marks,_=client.books([token(a,'no'),token(b,'yes')]);tm=client.clock if demo else time.time()
             for i,t in enumerate(trades):
