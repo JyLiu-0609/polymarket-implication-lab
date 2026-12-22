@@ -186,6 +186,8 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False,de
                     with store.connect() as db:
                         from .util import dumps
                         unknown={**t,'mark_value':None,'mark_pnl':None,'mark_at':None,'mark_error':str(e)}
+                        unknown.pop('mark_input_id',None)
+                        unknown.pop('mark_method',None)
                         db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(unknown),t['id']))
         discovery=None
         if not demo and not broad:

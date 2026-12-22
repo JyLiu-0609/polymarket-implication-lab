@@ -57,7 +57,8 @@ def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
     return plan
 
 
-def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_second,cfg,*,leg_errors=None):
+def simulate(plan,scenario,a,b,first_record,second_record,now_first,now_second,cfg,stop,posted):
+    """Pure IOC calculation given the recorded pre-leg control responses."""
     account=first_record['origin']+':'+scenario
     trade_id=digest([plan['id'],scenario])
     # Rule and fee metadata must have been freshly re-read by the caller.
@@ -67,7 +68,7 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
     if scenario not in ('conservative','lenient'):
         raise Blocked('unknown_paper_scenario')
     check_binding(plan['review'],a,b)
-    first_error=stop_reason(store,cfg) if leg_errors is None else leg_errors[0]
+    first_error=stop(0)
     if first_error:
         raise Blocked(first_error)
     for m in (a,b):
@@ -89,7 +90,7 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
     second_error=None
     if x['filled']:
         try:
-            stop=stop_reason(store,cfg) if leg_errors is None else leg_errors[1]
+            stop=stop(1)
             if stop:
                 raise Blocked(stop)
             if second_record and second_record.get('origin')!=first_record['origin']:
@@ -112,7 +113,7 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
     floor=min(r['payout'] for r in table if r['admissible'])
     exposure=abs(x['filled']-y['filled'])
     trade={'id':trade_id,'account':account,'plan':plan,'scenario':scenario,'paper_only':True,'origin':first_record['origin'],
-           'at':utc(),'fills_a':x,'fills_b':y,'cash_spent':cash_cost,'paired_shares':min(x['filled'],y['filled']),
+           'at':posted,'fills_a':x,'fills_b':y,'cash_spent':cash_cost,'paired_shares':min(x['filled'],y['filled']),
            'unhedged_shares':exposure,'conditional_pending_payout_floor':floor,'realized_pnl':dec(0),
            'status':'canceled_unfilled' if not x['filled'] and not y['filled'] else 'pending_resolution' if not exposure else 'unhedged_partial',
            'payoff_table':table,'second_leg_error':second_error,'canceled_remainders':{'a':q-x['filled'],'b':q-y['filled']},
@@ -122,6 +123,20 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
                           'partial_policy':'validate order quantity and limit notional before IOC, keep smaller fills',
                           'fee_rounding':'ceil per price level to 0.0001','buffer_is_reserve_not_realized_expense':True},
            'mark_value':None,'mark_pnl':None,'mark_at':None}
+    return trade
+
+
+def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_second,cfg,*,leg_errors=None):
+    stops=[None,None]
+
+    def stop(index):
+        stops[index]=stop_reason(store,cfg) if leg_errors is None else leg_errors[index]
+        return stops[index]
+
+    trade=simulate(plan,scenario,a,b,first_record,second_record,now_first,now_second,cfg,stop,utc())
+    trade_id,account=trade['id'],trade['account']
+    x,y=trade['fills_a'],trade['fills_b']
+    exposure,cash_cost=trade['unhedged_shares'],trade['cash_spent']
     with store.connect() as db:
         db.execute('BEGIN IMMEDIATE')
         existing=db.execute('SELECT body FROM trades WHERE id=?',(trade_id,)).fetchone()
@@ -150,16 +165,19 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
             db.execute('INSERT INTO accounts VALUES(?,?,?)',(account,str(cash),str(cash)))
         db.execute('UPDATE accounts SET cash=? WHERE id=?',(str(cash-cash_cost),account))
         db.execute('INSERT INTO trades VALUES(?,?,?,?,?)',(trade_id,account,dumps(trade),str(cash_cost),time.time()))
+        # This witness must survive even a crash before the presentation event.
+        inputs=dict(trade_id=trade_id,plan_id=plan['id'],scenario=scenario,posted=trade['at'],
+                    first=trade['execution_snapshot_a'],second=trade['execution_snapshot_b'],
+                    times=[now_first,now_second],stops=stops,config_id=digest(cfg))
+        db.execute('INSERT INTO events(run,stage,at,body) VALUES(?,?,?,?)',
+                   (plan['run'],'ioc_inputs',time.time(),dumps(inputs)))
         for key in consumed:
             db.execute('INSERT INTO objects VALUES(?,?,?,?)',('paper_used_depth',key,dumps({'trade_id':trade_id}),time.time()))
     store.event(plan['run'],'paper_execution',{'trade_id':trade_id,'scenario':scenario,'filled_a':x['filled'],'filled_b':y['filled'],'exposure':exposure})
     return trade
 
 
-def mark(store,trade,a,b,records,now,cfg):
-    if trade['status'] in ('settled_demo','settled_public','settlement_hold'):
-
-        return trade
+def valuation(trade,a,b,records,now,cfg):
     ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
     fresh([ba,bb],now,cfg)
     value=dec(0)
@@ -168,9 +186,22 @@ def mark(store,trade,a,b,records,now,cfg):
         if q:
             r=sweep(book,q,Fee.market(m),side='sell',partial=True,step=dec(cfg['quantity_step']))
             value+=r['notional']-r['fees']
-    updated={**trade,'mark_value':value,'mark_pnl':value-dec(trade['cash_spent']),'mark_at':utc(now),
+    return {'mark_value':value,'mark_pnl':value-dec(trade['cash_spent']),'mark_at':utc(now),
              'mark_method':'bid-depth liquidation net estimated fees; uncovered depth valued at zero'}
+
+
+def mark(store,trade,a,b,records,now,cfg):
+    if trade['status'] in ('settled_demo','settled_public','settlement_hold'):
+
+        return trade
+    inputs=dict(markets=[a,b],books=records,now=now,config=cfg)
+    updated={**trade,**valuation(trade,a,b,records,now,cfg),'mark_input_id':digest(inputs)}
+    updated.pop('mark_error',None)
+    updated.pop('duplicate_ignored',None)  # A retry response is not a new posting.
     with store.connect() as db:
+        # One current mark per position. Never rely on an evictable discovery cache.
+        db.execute('INSERT OR REPLACE INTO objects VALUES(?,?,?,?)',
+                   ('mark_inputs',trade['id'],dumps(inputs),time.time()))
         db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(updated),trade['id']))
     return updated
 
@@ -190,5 +221,7 @@ def settle_demo(store,trade,a_yes,b_yes):
         cash=dec(db.execute('SELECT cash FROM accounts WHERE id=?',(trade['account'],)).fetchone()[0])
         db.execute('UPDATE accounts SET cash=? WHERE id=?',(str(cash+payout),trade['account']))
         db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(updated),trade['id']))
-    store.event(trade['plan']['run'],'synthetic_settlement',{'trade_id':trade['id'],'payout':payout,'realized_pnl':updated['realized_pnl']})
+        event=dict(trade_id=trade['id'],A=a_yes,B=b_yes,payout=payout,realized_pnl=updated['realized_pnl'])
+        db.execute('INSERT INTO events(run,stage,at,body) VALUES(?,?,?,?)',
+                   (trade['plan']['run'],'synthetic_settlement',time.time(),dumps(event)))
     return updated
