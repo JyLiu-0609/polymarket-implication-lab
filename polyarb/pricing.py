@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import math
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP
 from .util import Blocked, dec, epoch, digest
 from .markets import token, tradable
 from .logic import payoff
@@ -91,7 +91,7 @@ def fresh(books,now,cfg):
             raise Blocked('asynchronous_books')
 
 
-def sweep(book,q,fee,*,side='buy',fraction=Decimal(1),limit=None,partial=False,step=STEP):
+def sweep(book,q,fee,*,side='buy',fraction=Decimal(1),limit=None,partial=False,step=STEP,submitted=False):
     q=dec(q);step=dec(step)
     if q<=0 or q%step:
         raise Blocked('invalid_share_precision_or_quantity')
@@ -114,7 +114,8 @@ def sweep(book,q,fee,*,side='buy',fraction=Decimal(1),limit=None,partial=False,s
     filled=q-remaining
     if remaining and not partial:
         raise Blocked('insufficient_ask_depth' if side=='buy' else 'insufficient_bid_depth')
-    if side=='buy' and filled>0 and (filled<book.minimum_shares or cost<book.minimum_cash):
+    # Once a valid order has been submitted, do not erase a sub-minimum fill.
+    if side=='buy' and not submitted and filled>0 and (filled<book.minimum_shares or cost<book.minimum_cash):
         if partial:
             return {'filled':ZERO,'unfilled':q,'notional':ZERO,'fees':ZERO,'fills':[],'vwap':None}
         raise Blocked('below_minimum_cash')
@@ -123,6 +124,26 @@ def sweep(book,q,fee,*,side='buy',fraction=Decimal(1),limit=None,partial=False,s
 
 def available_depth(book, step):
     return sum(((size // step) * step for _, size in book.asks), ZERO)
+
+
+def fee_sensitivity(fill,fee):
+    # Public precision is documented. Per-level rounding and half-up ties
+    # here are explicit research assumptions. Actual match partitions are unknown.
+    total=ZERO
+    for level in fill['fills']:
+        p=dec(level['price'])
+        raw=dec(level['shares'])*fee.rate*p*(1-p)
+        if raw>=Decimal('.00001'):
+            total+=raw.quantize(Decimal('.00001'),rounding=ROUND_HALF_UP)
+    return total
+
+
+def conditions(m,book,fee,step,now):
+    return dict(version='level-ceil-4-v1',as_of=now,metadata_at=m.get('_fetched_at'),
+                effective_from=None,exchange_at=book.exchange,received_at=book.received,
+                source=fee.source,rate=fee.rate,market=m['id'],minimum_cash=book.minimum_cash,
+                minimum_shares=book.minimum_shares,tick=book.tick,assumed_share_step=step,
+                venue_acceptance='unknown',snapshot_id=book.snapshot_id)
 
 
 def quote(a,b,ba,bb,q,now,cfg):
@@ -135,7 +156,14 @@ def quote(a,b,ba,bb,q,now,cfg):
     capital=spend+buffer
     if capital>dec(cfg['budget_per_trade']):
         raise Blocked('over_budget')
-    return {'quantity':q,'a':x,'b':y,'fee_a':{'rate':fa.rate,'source':fa.source},'fee_b':{'rate':fb.rate,'source':fb.source},
+    da,db=fee_sensitivity(x,fa),fee_sensitivity(y,fb)
+    gross=q-x['notional']-y['notional']
+    return {'gross_floor':gross,'floor_after_fees':q-spend,
+            'conditions':[conditions(a,ba,fa,step,now),conditions(b,bb,fb,step,now)],
+            'document_sensitivity':dict(fee_a=da,fee_b=db,net_floor=gross-da-db-buffer,
+                rounding='5 decimals per level, half up, raw below 0.00001 ignored',
+                eligible_for_paper=False,source='https://docs.polymarket.com/trading/fees'),
+            'quantity':q,'a':x,'b':y,'fee_a':{'rate':fa.rate,'source':fa.source},'fee_b':{'rate':fb.rate,'source':fb.source},
             'spend':spend,'buffer':buffer,'capital':capital,'conditional_payout_floor':q,'net_floor':q-capital,
             'return_on_capital':(q-capital)/capital,'payoff_table':payoff(q,q),'common_depth':min(available_depth(ba,step),available_depth(bb,step)),
             'snapshot_a':ba.snapshot_id,'snapshot_b':bb.snapshot_id,'age_a':now-ba.exchange,'age_b':now-bb.exchange,
@@ -197,7 +225,37 @@ def size_curve(a,b,ba,bb,now,cfg):
             failures[str(q)]=str(e)
     if not rows:
         raise Blocked('no_feasible_size:'+','.join(sorted(set(failures.values()))))
+    rows=list({r['quantity']:r for r in rows}.values())
     best=max(rows,key=lambda r:r['net_floor'])
+    # All depth boundaries and first/last feasible units are included. Inside
+    # each resulting interval only one fee per leg varies. Removing those two
+    # ceilings gives an affine upper bound. Bisect only where improvement
+    # remains possible, with an extra quantum for Decimal arithmetic.
+    work=list(zip(rows,rows[1:]))
+    evaluated=len(rows)
+    while work:
+        left,right=work.pop()
+        n=int((right['quantity']-left['quantity'])/step)
+        if n<2:
+            continue
+        if max(left['net_floor'],right['net_floor'])+Decimal('.00020001')<=best['net_floor']:
+            continue
+        # At an interior point the unrounded upper bound is at most
+        # max(endpoint)+2 ticks minus one grid step of the chord.
+        delta=abs(left['net_floor']-right['net_floor'])/n
+        if max(left['net_floor'],right['net_floor'])+Decimal('.00020001')-delta<=best['net_floor']:
+            continue
+        mid=quote(a,b,ba,bb,left['quantity']+step*(n//2),now,cfg)
+        evaluated+=1
+        if mid['net_floor']>best['net_floor']:
+            best=mid
+        work.extend(((left,mid),(mid,right)))
+    if best not in rows:
+        rows.append(best)
+        rows.sort(key=lambda row:row['quantity'])
     return {'best':best,'rows':rows,'failed_sizes':failures,
             'decision':'positive_conditional_quote' if best['net_floor']>=dec(cfg['min_net_profit']) else 'no_positive_size',
-            'optimization':'depth breakpoints and budget boundary; fee rounding may create tiny grid-level differences'}
+            'optimization':'exact discrete optimum, two ceiling error bounds per depth interval',
+            'grid':dict(step=step,feasible_min=rows[0]['quantity'],feasible_max=rows[-1]['quantity'],
+                        feasible_count=1+int((rows[-1]['quantity']-rows[0]['quantity'])/step),
+                        evaluated_feasible=evaluated,display='sampled rows plus maximizer')}

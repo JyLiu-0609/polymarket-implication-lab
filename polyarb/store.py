@@ -103,6 +103,6 @@ class Store:
             for r in db.execute('SELECT * FROM accounts').fetchall():
                 row=dict(r)
                 trades=[json.loads(t[0]) for t in db.execute('SELECT body FROM trades WHERE account=?',(row['id'],))]
-                reserved=sum((dec(t['plan']['quote']['buffer']) for t in trades if t['status'] not in ('settled_demo','canceled_unfilled')),dec(0))
+                reserved=sum((dec(t['plan']['quote']['buffer']) for t in trades if t['status'] not in ('settled_demo','settled_public','canceled_unfilled')),dec(0))
                 result.append({**row,'reserved_buffer':str(reserved),'available_cash':str(dec(row['cash'])-reserved)})
             return result

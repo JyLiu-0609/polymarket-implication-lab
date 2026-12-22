@@ -63,7 +63,19 @@ def collect(view, run_id=None):
         if ref and ref not in books:
             books[ref] = fetch(view,'book',ref)
             ids.add(books[ref].get('constraints_source_snapshot'))
-    bundle = dict(schema=FORMAT,run=r,markets=markets,plans=plans,trades=trades,accounts=view.accounts(),
+    revisions, terminals = {}, {}
+    for trade in trades:
+        key=(trade.get('settlement') or {}).get('revision')
+        while key:
+            revision=view.get('settlement_revision',key)
+            if (not revision or digest({k:v for k,v in revision.items() if k!='revision'})!=key
+                    or revision['trade_id']!=trade['id'] or key in revisions):
+                raise Blocked('invalid_settlement_evidence')
+            revisions[key]=revision
+            ref=revision['evidence_id']
+            terminals[ref]=fetch(view,'public_terminal',ref)
+            key=revision['prior']
+    bundle = dict(settlement_revisions=revisions,terminal_evidence=terminals,schema=FORMAT,run=r,markets=markets,plans=plans,trades=trades,accounts=view.accounts(),
                   books=books,timeline=events[run_id],plan_timelines=events,exported_at=utc(),
                   execution_metadata={ref:fetch(view,'market',ref) for ref in sorted(meta-{None})},
                   histories={ref:view.get('history_record',ref) for ref in sorted(histories-{None})},
@@ -148,6 +160,13 @@ def _verify(bundle):
                    for side in ('fills_a','fills_b') for fill in t[side]['fills'])
         if cash!=dec(t['cash_spent']):
             raise Blocked('fill_cash_does_not_reconcile')
+    for row in bundle['accounts']:
+        balance=dec(row['initial'])
+        for t in bundle['trades']:
+            if t['account']==row['id']:
+                balance+=dec((t.get('settlement') or {}).get('payout',0))-dec(t['cash_spent'])
+        if balance!=dec(row['cash']):
+            raise Blocked('account_balance_mismatch')
     return dict(run=r['id'],verified_curves=checked,replayed_blocks=blocked,
                 plans=len(bundle['plans']),cash_checks=len(bundle['trades']),manifest=bundle['manifest'])
 

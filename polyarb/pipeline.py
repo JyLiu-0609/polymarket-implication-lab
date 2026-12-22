@@ -10,7 +10,7 @@ from .logic import deterministic_review
 from .scopes import revalidate
 from .certificates import checked_market, recertify, stop_reason, verify_execution_market
 from .pricing import Book,Fee,size_curve,quote
-from .paper import make_plan,execute,mark,settle_demo
+from .paper import make_plan,execute,mark,settle_demo,feasible_quote
 from .history import verify
 from .evidence import export
 from . import ledger
@@ -164,7 +164,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False,de
         if not demo:
             missing_tokens=[]
             for t in store.trades():
-                if t['status'].startswith('settled'):
+                if t['status'].startswith('settled') or t['status']=='settlement_hold':
                     continue
                 for key,side in [('a','no'),('b','yes')]:
                     m=markets.get(t['plan'][key])
@@ -173,7 +173,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False,de
             if missing_tokens:
                 extra,errors=client.books(missing_tokens);records.update(extra);book_errors.update(errors)
             for t in store.trades():
-                if t['status'].startswith('settled'):
+                if t['status'].startswith('settled') or t['status']=='settlement_hold':
                     continue
                 try:
                     a,b=markets[t['plan']['a']],markets[t['plan']['b']]
@@ -281,10 +281,16 @@ def paper_choices(store,client,cfg,run,markets,choices,demo=False,is_diagnostic=
                 decision.append(Book.parse({**raw,'snapshot_id':ref},m,side))
             ba,bb=decision
             decision_at=client.clock if demo else time.time()
-            nq=quote(a,b,ba,bb,q,decision_at,cfg)
+            if demo:
+                # Stable replay plan even when one scenario is already posted.
+                nq=quote(a,b,ba,bb,q,decision_at,cfg)
+                limits={'policy':'fixed_synthetic_plan'}
+            else:
+                nq,limits=feasible_quote(store,a,b,ba,bb,decision_at,cfg)
+                q=nq['quantity']
             proof=recertify(store,c['review'],a,b,client.clock if demo else time.time(),cfg,public=not demo)
             plan=make_plan(run,c,proof,q,a,b,ba,bb,nq,cfg,is_diagnostic)
-            plan.update(decision_at=decision_at,config=cfg,code_id=ledger.code_version(),
+            plan.update(allocation=limits,decision_at=decision_at,config=cfg,code_id=ledger.code_version(),
                         constraint_ids=c.get('constraint_ids',[]))
             plan['metadata_snapshot_a']=store.evidence('market',a)
             plan['metadata_snapshot_b']=store.evidence('market',b)

@@ -13,7 +13,7 @@ from .certificates import checked_market, recertify, stop_reason, verify_executi
 from .markets import MarketClient, rule_hash, token, tradable
 from .logic import deterministic_review, parse_event
 from .pricing import Book, size_curve
-from .paper import make_plan, execute, mark
+from .paper import make_plan, execute, mark, feasible_quote
 from .store import Store
 from .http import Http
 from .health import audit_coverage,coverage_interval,stream_status
@@ -155,12 +155,11 @@ def paper_cycle(store,client,collector,cohort,markets,rows,cfg,session):
             for r in (ra,rb):
                 r['snapshot_id']=store.evidence('book',r)
             ba,bb=Book.parse(ra,a,'no'),Book.parse(rb,b,'yes')
-            curve=size_curve(a,b,ba,bb,now,{**cfg,'max_shares':cfg['max_unhedged_shares']})
-            quote=curve['best']
+            quote,limits=feasible_quote(store,a,b,ba,bb,now,cfg)
             proof=recertify(store,c['review'],a,b,now,cfg)
             plan=make_plan(session,c,proof,quote['quantity'],a,b,ba,bb,quote,cfg)
             from .ledger import code_version, save_plan
-            plan.update(metadata_snapshot_a=store.evidence('market',a),metadata_snapshot_b=store.evidence('market',b),
+            plan.update(allocation=limits,metadata_snapshot_a=store.evidence('market',a),metadata_snapshot_b=store.evidence('market',b),
                         code_id=code_version(),decision_at=now,config=cfg)
             save_plan(store,plan)
             time.sleep(cfg['execution_delay_seconds'])

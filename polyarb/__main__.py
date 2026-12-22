@@ -76,6 +76,8 @@ def main():
     sub.add_parser('status')
     q=sub.add_parser('verify-export',help='offline proof, price and cash verification')
     q.add_argument('file',type=Path)
+    q=sub.add_parser('paper-settle',help='public read-only outcome check for one simulated trade')
+    q.add_argument('trade_id')
     q=sub.add_parser('backup-db',help='copy SQLite to a new directory, excluding external files')
     q.add_argument('destination', type=Path)
     sub.add_parser('journal',help='read-only attempt and request history')
@@ -137,7 +139,13 @@ def main():
         return
     store=Store(Path(args.data_dir)/'demo' if args.command=='demo' or getattr(args,'demo',False) else args.data_dir)
     try:
-        if args.command=='model':
+        if args.command=='paper-settle':
+            from .markets import MarketClient
+            from .settlement import settle
+            with scan_lock(store):
+                result=settle(store,MarketClient(Http(cfg,store),store,cfg),args.trade_id)
+            print(dumps(result['settlement'],indent=2))
+        elif args.command=='model':
             from .audit import Reviewer
             print(dumps(Reviewer(Http(cfg,store),store,cfg).status(),indent=2))
         elif args.command=='discovery':
