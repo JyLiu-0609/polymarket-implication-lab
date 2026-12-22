@@ -53,6 +53,11 @@ def main():
     p.add_argument('--config',help='JSON overrides for config.json')
     p.add_argument('--data-dir',default='runtime',help='private local SQLite/evidence directory')
     sub=p.add_subparsers(dest='command',required=True)
+    q=sub.add_parser('worker',help='bounded local paper-only measurement on a new empty directory')
+    q.add_argument('action',choices=['run','report','pause'])
+    q.add_argument('--seconds',type=int,default=86400)
+    q.add_argument('--period',type=int,default=300)
+    q.add_argument('--window',type=int,default=60)
     sub.add_parser('demo',help='fixed synthetic end-to-end paper cycle')
     for cmd in ('scan','run'):
         q=sub.add_parser(cmd)
@@ -119,6 +124,20 @@ def main():
     q.add_argument('model_action',choices=['status'])
     q=sub.add_parser('stop');q.add_argument('--resume',action='store_true',help='clear paper emergency stop')
     args=p.parse_args();cfg=load_config(args.config)
+    if args.command=='worker':
+        from .worker import run as measure, report as read_measurement
+        try:
+            if args.action=='run':
+                result=measure(args.data_dir,cfg,args.seconds,args.period,args.window)
+            else:
+                result=read_measurement(args.data_dir)
+                if args.action=='pause':
+                    Store(args.data_dir).put('control','watch',False)
+                    result['pause_requested']=True
+            print(dumps(result,indent=2))
+        except (OSError,ValueError) as exc:
+            p.exit(2,'Blocked: '+str(exc)+'\n')
+        return
     if args.command=='verify-export':
         from .evidence import verify
         try:

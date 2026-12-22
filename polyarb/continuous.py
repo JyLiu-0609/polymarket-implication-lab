@@ -47,6 +47,7 @@ class DepthState:
     """Single reader, locked publication; any sequence uncertainty resets all books."""
     def __init__(self, tokens, *, check_sequences=False):
         self.tokens=set(tokens);self.cache={};self.receipts={};self.refs={}
+        self.unnumbered=0
         self.check_sequences=check_sequences
         self.sequences={}
         self.last_exchange={};self.lock=threading.RLock();self.connection=None;self.constraints_invalid=False
@@ -63,6 +64,7 @@ class DepthState:
         epoch_id,seq=entry.get('epoch'),entry.get('seq')
         prev=self.sequences.get(tid)
         if epoch_id is None and seq is None and (snapshot or prev is None):
+            self.unnumbered+=1
             self.sequences.pop(tid,None)
             return True
         if not isinstance(epoch_id,str) or not epoch_id or type(seq) is not int or seq<0:

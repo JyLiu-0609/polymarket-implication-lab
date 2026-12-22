@@ -159,7 +159,7 @@ class Scout:
         from .follow import follow
         with scan_lock(self.store):
             result = scan(self.store, Http(self.cfg, self.store), self.cfg, paper=True, force=True, defer_publication=True)
-            if self.enabled:
+            if self.enabled and not self.cfg.get('measurement_only'):
                 self.request_advice()
             if self.enabled and self.cfg['discovery_stream_seconds']:
                 from .ledger import transition

@@ -24,7 +24,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False,de
     attempt=ledger.begin(store,run,cfg)
     started=time.time();now=DEMO_NOW if demo else started
     client=DemoClient(store) if demo else MarketClient(http,store,cfg)
-    reviewer=Reviewer(http,store,cfg,allow_live=not demo)
+    reviewer=Reviewer(http,store,cfg,allow_live=not demo and not cfg.get("measurement_only"))
     store.put('status','scan',{'running':True,'run':run,'stage':'catalog','started_at':utc(),'mode':'demo' if demo else 'live'})
     store.event(run,'started',{'mode':'SYNTHETIC' if demo else 'LIVE','configuration':cfg})
     try:
