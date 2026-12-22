@@ -88,14 +88,16 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                     if parsed.path=='/api/state':
                         from .audit import Reviewer
                         from .discovery import report as discovery_report
-                        self.send(200,{'run':r,'mode':mode,'server_now':utc(),'progress':store.get('status','scan'),
-                            'ai_connection':Reviewer(None,store,cfg,allow_live=mode=='live').status(),
-                            'discovery_live':discovery_report(store) if r and r.get('discovery') and mode=='live' else None,
-                            'forward':self.forward_summary(mode),'last_failure':store.get('status','last_failure'),'trades':store.trades(),'accounts':store.accounts(),
-                            'timeline':store.timeline(r['id']) if r else [],'emergency_stop':store.get('control','emergency_stop',False),
-                            'deployment':self.deployment_info(),
-                            'scout':scout.snapshot() if mode=='live' and scout else None,
-                            'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_scan_click_scan_to_refresh'})
+                        with store.snapshot() as view:
+                            r=latest(view)
+                            self.send(200,{'run':r,'mode':mode,'server_now':utc(),'progress':view.get('status','scan'),
+                                'ai_connection':Reviewer(None,store,cfg,allow_live=mode=='live').status(),
+                                'discovery_live':discovery_report(view) if r and r.get('discovery') and mode=='live' else None,
+                                'forward':self.forward_summary(mode),'last_failure':view.get('status','last_failure'),'trades':view.trades(),'accounts':view.accounts(),
+                                'timeline':view.timeline(r['id']) if r else [],'emergency_stop':view.get('control','emergency_stop',False),
+                                'deployment':self.deployment_info(),
+                                'scout':scout.snapshot() if mode=='live' and scout else None,
+                                'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_scan_click_scan_to_refresh'})
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
                     elif parsed.path=='/api/discovery/daily':

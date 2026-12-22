@@ -12,13 +12,16 @@ from .certificates import checked_market, recertify, stop_reason, verify_executi
 from .pricing import Book,Fee,size_curve,quote
 from .paper import make_plan,execute,mark,settle_demo
 from .history import verify
+from .evidence import export
+from . import ledger
 from .demo import DemoClient,DEMO_NOW
 
 
-def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
+def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False,defer_publication=False):
     run=('demo-v1-'+digest(cfg)[:12]) if demo else 'live-'+uuid.uuid4().hex[:12]
     if hasattr(store,'begin'):
         store.begin(run)
+    attempt=ledger.begin(store,run,cfg)
     started=time.time();now=DEMO_NOW if demo else started
     client=DemoClient(store) if demo else MarketClient(http,store,cfg)
     reviewer=Reviewer(http,store,cfg,allow_live=not demo)
@@ -26,6 +29,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
     store.event(run,'started',{'mode':'SYNTHETIC' if demo else 'LIVE','configuration':cfg})
     try:
         catalog=client.catalog(run,force=force)
+        ledger.transition(store,attempt,run,'catalog_received',catalog_id=digest(catalog),count=len(catalog['markets']))
         eligible=[];excluded=Counter()
         for m in catalog['markets']:
             try:
@@ -49,6 +53,8 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
         history=None if demo else store.get('history','btc-extra-window')
         if history:
             history={**history,'verified_local_raw':verify(store,history)}
+            if history.get('verified_local_raw') and history.get('id'):
+                store.put('history_record',history['id'],history)
         reviewed=[]
         for c in candidates:
             a,b=markets[c['a']],markets[c['b']]
@@ -129,6 +135,8 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                         c['constraint_ids']=[r.get('constraints_source_snapshot',r.get('snapshot_id'))
                                              for r in (ra,rb)]
                     ba,bb=Book.parse(ra,a,'no'),Book.parse(rb,b,'yes')
+                    c.update(decision_at=sample_now,decision_metadata=[store.evidence('market',m) for m in (a,b)],
+                             decision_books=[ba.snapshot_id,bb.snapshot_id])
                     curve=size_curve(a,b,ba,bb,sample_now,cfg)
                     # Freeze the receipt time with the quoted book IDs. Later
                     # batches may replace these tokens in the shared cache.
@@ -193,7 +201,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                             control_quotes=baseline_count)
             touched={c[leg] for c in reviewed for leg in 'ab'}
             store.put('run_markets',run,{mid:markets[mid] for mid in touched})
-        result={'id':run,'mode':'SYNTHETIC_DEMO' if demo else 'LIVE_PUBLIC_DATA_PAPER_ONLY','started_at':utc(started),'finished_at':utc(),
+        result={'id':run,'attempt':attempt,'mode':'SYNTHETIC_DEMO' if demo else 'LIVE_PUBLIC_DATA_PAPER_ONLY','started_at':utc(started),'finished_at':utc(),
                 'logical_time':utc(client.clock) if demo else None,'duration_seconds':round(time.time()-started,3),
                 'catalog_count':len(markets),'eligible_count':len(eligible),'excluded':dict(excluded),'coverage':coverage,
                 'scope':catalog['scope'],'catalog_at':catalog['finished_at'],'whole_market_coverage':catalog['whole_market_coverage'],
@@ -205,9 +213,11 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                 'ai':reviewer.status(),'trades_this_run':[t['id'] for t in trades],'execution_errors':execution_errors,
                 'live_orders_enabled':False,'config':cfg,
                 'qualification':'Quotes are conditional on correct frozen rules and normal binary settlement. Paper fills are assumptions, never real trades.'}
-        store.put('run',run,result);store.put('latest','run',{'id':run})
+        result['markets_id']=digest(store.get('run_markets',run))
+        ledger.initial(store,result)
         store.event(run,'finished',{'valid_quotes':quoted,'positive_quotes':len(profitable),'paper_trades':len(trades)})
-        atomic_json(store.directory/'latest.json',result)
+        if not defer_publication:
+            ledger.publish(store,result)
         return result
     except Exception as e:
         store.event(run,'failed',{'error':str(e)[:300]})
@@ -245,23 +255,6 @@ def latest(store):
     return r
 
 
-def export(store,path):
-    r=latest(store)
-    if not r:
-        raise Blocked('no_run_to_export')
-    trades=store.trades()
-    ids={key for c in r['candidates'] for key in c.get('book_ids',[])}
-    ids.update(t[k] for t in trades for k in ('execution_snapshot_a','execution_snapshot_b') if t.get(k))
-    metadata={t['plan'][k] for t in trades for k in ('metadata_snapshot_a','metadata_snapshot_b') if t['plan'].get(k)}
-    bundle={'run':r,'markets':store.get('run_markets',r['id']), 'timeline':store.timeline(r['id']),
-            'trades':store.trades(),'accounts':store.accounts(),
-            'books':{key:store.get('book',key) for key in ids},
-            'execution_metadata':{key:store.get('market',key) for key in metadata},
-            'exported_at':utc(),'data_notice':'Public metadata and limited public depth snapshots; not a historical backtest.'}
-    atomic_json(path,bundle)
-    return path
-
-
 def paper_choices(store,client,cfg,run,markets,choices,demo=False,is_diagnostic=False):
     """At most one sequential paper plan. Pin each leg to its exact decision snapshot."""
     trades=[];execution_errors=[]
@@ -287,12 +280,22 @@ def paper_choices(store,client,cfg,run,markets,choices,demo=False,is_diagnostic=
                     raise Blocked('missing_decision_evidence')
                 decision.append(Book.parse({**raw,'snapshot_id':ref},m,side))
             ba,bb=decision
-            nq=quote(a,b,ba,bb,q,client.clock if demo else time.time(),cfg)
+            decision_at=client.clock if demo else time.time()
+            nq=quote(a,b,ba,bb,q,decision_at,cfg)
             proof=recertify(store,c['review'],a,b,client.clock if demo else time.time(),cfg,public=not demo)
             plan=make_plan(run,c,proof,q,a,b,ba,bb,nq,cfg,is_diagnostic)
+            plan.update(decision_at=decision_at,config=cfg,code_id=ledger.code_version(),
+                        constraint_ids=c.get('constraint_ids',[]))
             plan['metadata_snapshot_a']=store.evidence('market',a)
             plan['metadata_snapshot_b']=store.evidence('market',b)
-            store.put('plan',plan['id'],plan);store.event(run,'planned',{'plan_id':plan['id'],'candidate':c['id'],'diagnostic':is_diagnostic})
+            prior=store.get('plan',plan['id'])
+            if prior:
+                if prior.get('code_id')!=plan['code_id'] or digest(prior['quote'])!=digest(plan['quote']):
+                    raise Blocked('incompatible_prior_plan')
+                plan=prior
+            else:
+                ledger.save_plan(store,plan)
+            store.event(run,'planned',{'plan_id':plan['id'],'candidate':c['id'],'diagnostic':is_diagnostic})
             # Observe a new first-leg book and then a later second-leg
             # book. Limits stay at the original decision snapshot.
             if not demo:

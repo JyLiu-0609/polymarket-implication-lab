@@ -3,7 +3,8 @@ import json
 import sqlite3
 import zlib
 import time
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
+from copy import copy
 from pathlib import Path
 from .util import dumps, digest, dec
 
@@ -25,7 +26,35 @@ class Store:
             CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY, cash TEXT, initial TEXT);
             ''')
 
+    @classmethod
+    def readonly(cls, directory):
+        instance = cls.__new__(cls)
+        instance.directory = Path(directory)
+        instance.path = instance.directory / 'lab.sqlite3'
+        instance.read_only = True
+        return instance
+
+    @contextmanager
+    def snapshot(self):
+        view = copy(self)
+        with self.connect() as conn:
+            conn.execute('PRAGMA query_only=ON')
+            conn.execute('BEGIN')
+            conn.execute('SELECT count(*) FROM sqlite_schema').fetchone()
+            view.read_connection = conn
+            try:
+                yield view
+            finally:
+                conn.rollback()
+                del view.read_connection
+
     def connect(self):
+        if hasattr(self, 'read_connection'):
+            return nullcontext(self.read_connection)
+        if getattr(self,'read_only',False):
+            db = sqlite3.connect(self.path.resolve().as_uri()+'?mode=ro',uri=True,timeout=30)
+            db.row_factory = sqlite3.Row
+            return db
         db = sqlite3.connect(self.path, timeout=30)
         db.row_factory = sqlite3.Row
         return db
@@ -40,7 +69,7 @@ class Store:
             row = db.execute('SELECT body FROM objects WHERE kind=? AND key=?', (kind, key)).fetchone()
             if row:
                 return json.loads(row[0])
-            if kind in ('book','run','run_markets','discovery_tick'):
+            if kind in ('market','book','run','initial_run','run_markets','discovery_tick'):
                 row = db.execute('SELECT body FROM scout_cache WHERE kind=? AND key=? LIMIT 1', (kind,key)).fetchone()
         return json.loads(zlib.decompress(row[0])) if row else default
 

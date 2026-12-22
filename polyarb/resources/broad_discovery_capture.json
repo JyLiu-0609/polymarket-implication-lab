@@ -1,0 +1,935 @@
+{
+  "label": "FROZEN REAL PUBLIC CONTROL QUOTE; no positive profit or trade",
+  "run_id": "live-7f29548f0012",
+  "observed_epoch": 1796984547.687804,
+  "a": {
+    "id": "4215005",
+    "question": "Claude 6 released by December 31, 2027?",
+    "conditionId": "0x3b6bc7bceba9a0a4dfe32d6bf45fe5cbc435f498726013942e407e106efb3af9",
+    "slug": "claude-6-released-by-december-31-2027",
+    "resolutionSource": "",
+    "endDate": "2027-12-31T23:59:00Z",
+    "liquidity": "20905.0983",
+    "startDate": "2026-09-04T14:58:51Z",
+    "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/claude-4pt7-released-by-LSHFPBEUsncm.png",
+    "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/claude-4pt7-released-by-LSHFPBEUsncm.png",
+    "description": "This market will resolve to \"Yes\" if Anthropic's Claude 6 model is made available to the general public between market creation and the specified date (ET). Otherwise, this market will resolve to \"No\".\n\nA qualifying model must have a name or model identifier that includes \"Claude\" and be designated as version 6 or higher, regardless of capitalization or surrounding prefixes, suffixes, dates, or descriptors. Any of Anthropic's general-purpose model families qualifies, including Fable, Opus, Sonnet, Haiku, or a successor general-purpose family, provided the version designation of 6 or higher appears in the name or model identifier. For example, Claude Fable 6, Claude Opus 6, Claude Sonnet 6, or a later version such as Claude Fable 6.1 or Claude 7 would qualify, while models that retain a version designation below 6, such as Claude Fable 5.1 or Claude Opus 5, and models that do not carry an explicit version number of 6 or higher in their name or identifier, regardless of how they are described or positioned, will not qualify. A Mythos-branded release available only through Anthropic's verification or trusted-access programs, and task-specific products or restricted lines such as Claude Code, Claude Gov, or Claude Security, will not qualify on their own.\n\nA qualifying model must be launched and publicly accessible, including via open beta or open rolling waitlist signups. A closed beta or any form of private access will not suffice. The release must either be clearly defined and publicly announced by Anthropic as accessible to the general public, or otherwise be made publicly accessible and explicitly labeled on the company's official website. Labeling errors, placeholder text, or version names displayed on the website that do not correspond to a model that is actually accessible to the general public will not qualify.\n\nThe primary resolution source for this market will be official information from Anthropic, with additional verification from a consensus of credible reporting.",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.91\", \"0.09\"]",
+    "volume": "11552.809453000002",
+    "active": true,
+    "closed": false,
+    "createdAt": "2026-09-04T14:58:36.182065Z",
+    "updatedAt": "2026-12-11T10:21:50.468821Z",
+    "new": false,
+    "featured": false,
+    "archived": false,
+    "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+    "restricted": true,
+    "groupItemTitle": "December 31, 2027",
+    "groupItemThreshold": "3",
+    "questionID": "0xb239a1e2eb670992b232c42105b291251a7af9e864f5a3715904913e654ccb5d",
+    "enableOrderBook": true,
+    "orderPriceMinTickSize": 0.01,
+    "orderMinSize": 5,
+    "volumeNum": 11552.809453000002,
+    "liquidityNum": 20905.0983,
+    "endDateIso": "2027-12-31",
+    "startDateIso": "2026-09-04",
+    "hasReviewedDates": true,
+    "volume24hr": 10.434775,
+    "volume1wk": 22.631725,
+    "volume1mo": 183.726736,
+    "volume1yr": 11552.809453,
+    "clobTokenIds": "[\"105083548246268850123176862792839729936169766795618566249165205675682179432615\", \"3594116246852184634207201332708384046274553610533112410546395948280868477109\"]",
+    "comboStatus": "disabled",
+    "umaBond": "500",
+    "umaReward": "5",
+    "volume24hrClob": 10.434775,
+    "volume1wkClob": 22.631725,
+    "volume1moClob": 183.726736,
+    "volume1yrClob": 11552.809453,
+    "volumeClob": 11552.809453000002,
+    "liquidityClob": 20905.0983,
+    "makerBaseFee": 1000,
+    "takerBaseFee": 1000,
+    "customLiveness": 0,
+    "acceptingOrders": true,
+    "negRisk": false,
+    "events": [
+      {
+        "id": "964598",
+        "ticker": "claude-6-released-byptptpt",
+        "slug": "claude-6-released-byptptpt",
+        "title": "Claude 6 released by...?",
+        "description": "This market will resolve to \"Yes\" if Anthropic's Claude 6 model is made available to the general public between market creation and the specified date (ET). Otherwise, this market will resolve to \"No\".\n\nA qualifying model must have a name or model identifier that includes \"Claude\" and be designated as version 6 or higher, regardless of capitalization or surrounding prefixes, suffixes, dates, or descriptors. Any of Anthropic's general-purpose model families qualifies, including Fable, Opus, Sonnet, Haiku, or a successor general-purpose family, provided the version designation of 6 or higher appears in the name or model identifier. For example, Claude Fable 6, Claude Opus 6, Claude Sonnet 6, or a later version such as Claude Fable 6.1 or Claude 7 would qualify, while models that retain a version designation below 6, such as Claude Fable 5.1 or Claude Opus 5, and models that do not carry an explicit version number of 6 or higher in their name or identifier, regardless of how they are described or positioned, will not qualify. A Mythos-branded release available only through Anthropic's verification or trusted-access programs, and task-specific products or restricted lines such as Claude Code, Claude Gov, or Claude Security, will not qualify on their own.\n\nA qualifying model must be launched and publicly accessible, including via open beta or open rolling waitlist signups. A closed beta or any form of private access will not suffice. The release must either be clearly defined and publicly announced by Anthropic as accessible to the general public, or otherwise be made publicly accessible and explicitly labeled on the company's official website. Labeling errors, placeholder text, or version names displayed on the website that do not correspond to a model that is actually accessible to the general public will not qualify.\n\nThe primary resolution source for this market will be official information from Anthropic, with additional verification from a consensus of credible reporting.",
+        "resolutionSource": "",
+        "startDate": "2026-09-04T14:58:50Z",
+        "creationDate": "2026-09-04T15:00:38.946744Z",
+        "endDate": "2027-12-31T23:59:00Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/claude-4pt7-released-by-LSHFPBEUsncm.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/claude-4pt7-released-by-LSHFPBEUsncm.png",
+        "active": true,
+        "closed": false,
+        "archived": false,
+        "new": false,
+        "featured": false,
+        "restricted": true,
+        "liquidity": 61037.71025,
+        "volume": 127829.92112399997,
+        "openInterest": 51909.754587,
+        "sortBy": "ascending",
+        "createdAt": "2026-09-04T14:58:35.03819Z",
+        "updatedAt": "2026-12-11T10:20:00.970399Z",
+        "competitive": 0.9979790923380155,
+        "volume24hr": 3286.3888279999996,
+        "volume1wk": 20196.377126,
+        "volume1mo": 76858.76208900001,
+        "volume1yr": 119934.27702800001,
+        "enableOrderBook": true,
+        "liquidityClob": 61037.71025,
+        "negRisk": false,
+        "commentCount": 0,
+        "series": [
+          {
+            "id": "13166",
+            "ticker": "claude-6-released-by",
+            "slug": "claude-6-released-by",
+            "title": "Claude 6 released by",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "createdAt": "2026-11-17T19:29:43.431236Z",
+            "updatedAt": "2026-12-11T10:20:14.254002Z",
+            "volume24hr": 3286.3888279999996,
+            "volume": 127829.92112399997,
+            "liquidity": 61037.71025,
+            "commentCount": 0
+          }
+        ],
+        "cyom": false,
+        "showAllOutcomes": true,
+        "showMarketImages": false,
+        "enableNegRisk": false,
+        "automaticallyActive": true,
+        "seriesSlug": "claude-6-released-by",
+        "gmpChartMode": "default",
+        "negRiskAugmented": false,
+        "estimateValue": false,
+        "cumulativeMarkets": false,
+        "pendingDeployment": false,
+        "deploying": false,
+        "eventMetadata": {
+          "context_requires_regen": true
+        },
+        "version": "v1"
+      }
+    ],
+    "ready": false,
+    "funded": false,
+    "acceptingOrdersTimestamp": "2026-09-04T14:58:51Z",
+    "cyom": false,
+    "competitive": 0.856091088091773,
+    "approved": true,
+    "clobRewards": [
+      {
+        "id": "1821756",
+        "conditionId": "0x3b6bc7bceba9a0a4dfe32d6bf45fe5cbc435f498726013942e407e106efb3af9",
+        "assetAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+        "rewardsAmount": 0,
+        "rewardsDailyRate": 1,
+        "startDate": "2026-12-03",
+        "endDate": "2500-12-31"
+      }
+    ],
+    "rewardsMinSize": 100,
+    "rewardsMaxSpread": 3.5,
+    "spread": 0.02,
+    "oneDayPriceChange": -0.005,
+    "oneWeekPriceChange": -0.005,
+    "oneMonthPriceChange": 0.015,
+    "lastTradePrice": 0.92,
+    "bestBid": 0.9,
+    "bestAsk": 0.92,
+    "automaticallyActive": true,
+    "clearBookOnStart": true,
+    "showGmpSeries": false,
+    "showGmpOutcome": false,
+    "manualActivation": false,
+    "negRiskOther": false,
+    "umaResolutionStatuses": "[]",
+    "pendingDeployment": false,
+    "deploying": false,
+    "deployingTimestamp": "2026-09-04T14:58:40.752071Z",
+    "rfqEnabled": false,
+    "holdingRewardsEnabled": false,
+    "feesEnabled": true,
+    "feeType": "tech_fees",
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.25
+    },
+    "fallbackResolutionType": "none",
+    "resolutionMechanism": "oracle",
+    "tradingEligible": true,
+    "version": "v1",
+    "_fetched_at": "2026-12-11T10:21:54.972332+00:00",
+    "_source": "https://gamma-api.polymarket.com/markets/keyset"
+  },
+  "b": {
+    "id": "4215005",
+    "question": "Claude 6 released by December 31, 2027?",
+    "conditionId": "0x3b6bc7bceba9a0a4dfe32d6bf45fe5cbc435f498726013942e407e106efb3af9",
+    "slug": "claude-6-released-by-december-31-2027",
+    "resolutionSource": "",
+    "endDate": "2027-12-31T23:59:00Z",
+    "liquidity": "20905.0983",
+    "startDate": "2026-09-04T14:58:51Z",
+    "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/claude-4pt7-released-by-LSHFPBEUsncm.png",
+    "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/claude-4pt7-released-by-LSHFPBEUsncm.png",
+    "description": "This market will resolve to \"Yes\" if Anthropic's Claude 6 model is made available to the general public between market creation and the specified date (ET). Otherwise, this market will resolve to \"No\".\n\nA qualifying model must have a name or model identifier that includes \"Claude\" and be designated as version 6 or higher, regardless of capitalization or surrounding prefixes, suffixes, dates, or descriptors. Any of Anthropic's general-purpose model families qualifies, including Fable, Opus, Sonnet, Haiku, or a successor general-purpose family, provided the version designation of 6 or higher appears in the name or model identifier. For example, Claude Fable 6, Claude Opus 6, Claude Sonnet 6, or a later version such as Claude Fable 6.1 or Claude 7 would qualify, while models that retain a version designation below 6, such as Claude Fable 5.1 or Claude Opus 5, and models that do not carry an explicit version number of 6 or higher in their name or identifier, regardless of how they are described or positioned, will not qualify. A Mythos-branded release available only through Anthropic's verification or trusted-access programs, and task-specific products or restricted lines such as Claude Code, Claude Gov, or Claude Security, will not qualify on their own.\n\nA qualifying model must be launched and publicly accessible, including via open beta or open rolling waitlist signups. A closed beta or any form of private access will not suffice. The release must either be clearly defined and publicly announced by Anthropic as accessible to the general public, or otherwise be made publicly accessible and explicitly labeled on the company's official website. Labeling errors, placeholder text, or version names displayed on the website that do not correspond to a model that is actually accessible to the general public will not qualify.\n\nThe primary resolution source for this market will be official information from Anthropic, with additional verification from a consensus of credible reporting.",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.91\", \"0.09\"]",
+    "volume": "11552.809453000002",
+    "active": true,
+    "closed": false,
+    "createdAt": "2026-09-04T14:58:36.182065Z",
+    "updatedAt": "2026-12-11T10:21:50.468821Z",
+    "new": false,
+    "featured": false,
+    "archived": false,
+    "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+    "restricted": true,
+    "groupItemTitle": "December 31, 2027",
+    "groupItemThreshold": "3",
+    "questionID": "0xb239a1e2eb670992b232c42105b291251a7af9e864f5a3715904913e654ccb5d",
+    "enableOrderBook": true,
+    "orderPriceMinTickSize": 0.01,
+    "orderMinSize": 5,
+    "volumeNum": 11552.809453000002,
+    "liquidityNum": 20905.0983,
+    "endDateIso": "2027-12-31",
+    "startDateIso": "2026-09-04",
+    "hasReviewedDates": true,
+    "volume24hr": 10.434775,
+    "volume1wk": 22.631725,
+    "volume1mo": 183.726736,
+    "volume1yr": 11552.809453,
+    "clobTokenIds": "[\"105083548246268850123176862792839729936169766795618566249165205675682179432615\", \"3594116246852184634207201332708384046274553610533112410546395948280868477109\"]",
+    "comboStatus": "disabled",
+    "umaBond": "500",
+    "umaReward": "5",
+    "volume24hrClob": 10.434775,
+    "volume1wkClob": 22.631725,
+    "volume1moClob": 183.726736,
+    "volume1yrClob": 11552.809453,
+    "volumeClob": 11552.809453000002,
+    "liquidityClob": 20905.0983,
+    "makerBaseFee": 1000,
+    "takerBaseFee": 1000,
+    "customLiveness": 0,
+    "acceptingOrders": true,
+    "negRisk": false,
+    "events": [
+      {
+        "id": "964598",
+        "ticker": "claude-6-released-byptptpt",
+        "slug": "claude-6-released-byptptpt",
+        "title": "Claude 6 released by...?",
+        "description": "This market will resolve to \"Yes\" if Anthropic's Claude 6 model is made available to the general public between market creation and the specified date (ET). Otherwise, this market will resolve to \"No\".\n\nA qualifying model must have a name or model identifier that includes \"Claude\" and be designated as version 6 or higher, regardless of capitalization or surrounding prefixes, suffixes, dates, or descriptors. Any of Anthropic's general-purpose model families qualifies, including Fable, Opus, Sonnet, Haiku, or a successor general-purpose family, provided the version designation of 6 or higher appears in the name or model identifier. For example, Claude Fable 6, Claude Opus 6, Claude Sonnet 6, or a later version such as Claude Fable 6.1 or Claude 7 would qualify, while models that retain a version designation below 6, such as Claude Fable 5.1 or Claude Opus 5, and models that do not carry an explicit version number of 6 or higher in their name or identifier, regardless of how they are described or positioned, will not qualify. A Mythos-branded release available only through Anthropic's verification or trusted-access programs, and task-specific products or restricted lines such as Claude Code, Claude Gov, or Claude Security, will not qualify on their own.\n\nA qualifying model must be launched and publicly accessible, including via open beta or open rolling waitlist signups. A closed beta or any form of private access will not suffice. The release must either be clearly defined and publicly announced by Anthropic as accessible to the general public, or otherwise be made publicly accessible and explicitly labeled on the company's official website. Labeling errors, placeholder text, or version names displayed on the website that do not correspond to a model that is actually accessible to the general public will not qualify.\n\nThe primary resolution source for this market will be official information from Anthropic, with additional verification from a consensus of credible reporting.",
+        "resolutionSource": "",
+        "startDate": "2026-09-04T14:58:50Z",
+        "creationDate": "2026-09-04T15:00:38.946744Z",
+        "endDate": "2027-12-31T23:59:00Z",
+        "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/claude-4pt7-released-by-LSHFPBEUsncm.png",
+        "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/claude-4pt7-released-by-LSHFPBEUsncm.png",
+        "active": true,
+        "closed": false,
+        "archived": false,
+        "new": false,
+        "featured": false,
+        "restricted": true,
+        "liquidity": 61037.71025,
+        "volume": 127829.92112399997,
+        "openInterest": 51909.754587,
+        "sortBy": "ascending",
+        "createdAt": "2026-09-04T14:58:35.03819Z",
+        "updatedAt": "2026-12-11T10:20:00.970399Z",
+        "competitive": 0.9979790923380155,
+        "volume24hr": 3286.3888279999996,
+        "volume1wk": 20196.377126,
+        "volume1mo": 76858.76208900001,
+        "volume1yr": 119934.27702800001,
+        "enableOrderBook": true,
+        "liquidityClob": 61037.71025,
+        "negRisk": false,
+        "commentCount": 0,
+        "series": [
+          {
+            "id": "13166",
+            "ticker": "claude-6-released-by",
+            "slug": "claude-6-released-by",
+            "title": "Claude 6 released by",
+            "active": true,
+            "closed": false,
+            "archived": false,
+            "createdAt": "2026-11-17T19:29:43.431236Z",
+            "updatedAt": "2026-12-11T10:20:14.254002Z",
+            "volume24hr": 3286.3888279999996,
+            "volume": 127829.92112399997,
+            "liquidity": 61037.71025,
+            "commentCount": 0
+          }
+        ],
+        "cyom": false,
+        "showAllOutcomes": true,
+        "showMarketImages": false,
+        "enableNegRisk": false,
+        "automaticallyActive": true,
+        "seriesSlug": "claude-6-released-by",
+        "gmpChartMode": "default",
+        "negRiskAugmented": false,
+        "estimateValue": false,
+        "cumulativeMarkets": false,
+        "pendingDeployment": false,
+        "deploying": false,
+        "eventMetadata": {
+          "context_requires_regen": true
+        },
+        "version": "v1"
+      }
+    ],
+    "ready": false,
+    "funded": false,
+    "acceptingOrdersTimestamp": "2026-09-04T14:58:51Z",
+    "cyom": false,
+    "competitive": 0.856091088091773,
+    "approved": true,
+    "clobRewards": [
+      {
+        "id": "1821756",
+        "conditionId": "0x3b6bc7bceba9a0a4dfe32d6bf45fe5cbc435f498726013942e407e106efb3af9",
+        "assetAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+        "rewardsAmount": 0,
+        "rewardsDailyRate": 1,
+        "startDate": "2026-12-03",
+        "endDate": "2500-12-31"
+      }
+    ],
+    "rewardsMinSize": 100,
+    "rewardsMaxSpread": 3.5,
+    "spread": 0.02,
+    "oneDayPriceChange": -0.005,
+    "oneWeekPriceChange": -0.005,
+    "oneMonthPriceChange": 0.015,
+    "lastTradePrice": 0.92,
+    "bestBid": 0.9,
+    "bestAsk": 0.92,
+    "automaticallyActive": true,
+    "clearBookOnStart": true,
+    "showGmpSeries": false,
+    "showGmpOutcome": false,
+    "manualActivation": false,
+    "negRiskOther": false,
+    "umaResolutionStatuses": "[]",
+    "pendingDeployment": false,
+    "deploying": false,
+    "deployingTimestamp": "2026-09-04T14:58:40.752071Z",
+    "rfqEnabled": false,
+    "holdingRewardsEnabled": false,
+    "feesEnabled": true,
+    "feeType": "tech_fees",
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.25
+    },
+    "fallbackResolutionType": "none",
+    "resolutionMechanism": "oracle",
+    "tradingEligible": true,
+    "version": "v1",
+    "_fetched_at": "2026-12-11T10:21:54.972332+00:00",
+    "_source": "https://gamma-api.polymarket.com/markets/keyset"
+  },
+  "book_a": {
+    "raw": {
+      "min_order_size": "5",
+      "tick_size": "0.01",
+      "neg_risk": false,
+      "market": "0x3b6bc7bceba9a0a4dfe32d6bf45fe5cbc435f498726013942e407e106efb3af9",
+      "asset_id": "3594116246852184634207201332708384046274553610533112410546395948280868477109",
+      "timestamp": "1796984523966",
+      "hash": "5dfa43e1fdd915a20e0e3e0cda99bb1f923de595",
+      "bids": [
+        {
+          "price": "0.01",
+          "size": "33.4"
+        },
+        {
+          "price": "0.02",
+          "size": "1200"
+        },
+        {
+          "price": "0.03",
+          "size": "18.2"
+        },
+        {
+          "price": "0.05",
+          "size": "112.36"
+        },
+        {
+          "price": "0.06",
+          "size": "1999.99"
+        },
+        {
+          "price": "0.07",
+          "size": "223.46"
+        },
+        {
+          "price": "0.08",
+          "size": "280"
+        }
+      ],
+      "asks": [
+        {
+          "price": "0.99",
+          "size": "21578.19"
+        },
+        {
+          "price": "0.98",
+          "size": "9.82"
+        },
+        {
+          "price": "0.97",
+          "size": "6875.01"
+        },
+        {
+          "price": "0.96",
+          "size": "31223.75"
+        },
+        {
+          "price": "0.95",
+          "size": "26487.49"
+        },
+        {
+          "price": "0.94",
+          "size": "21062.5"
+        },
+        {
+          "price": "0.93",
+          "size": "1875"
+        },
+        {
+          "price": "0.92",
+          "size": "6.57"
+        },
+        {
+          "price": "0.91",
+          "size": "1909.71"
+        },
+        {
+          "price": "0.9",
+          "size": "14328.1"
+        },
+        {
+          "price": "0.89",
+          "size": "9318.18"
+        },
+        {
+          "price": "0.88",
+          "size": "781.25"
+        },
+        {
+          "price": "0.87",
+          "size": "10889.44"
+        },
+        {
+          "price": "0.85",
+          "size": "500"
+        },
+        {
+          "price": "0.84",
+          "size": "12072.25"
+        },
+        {
+          "price": "0.82",
+          "size": "277.77"
+        },
+        {
+          "price": "0.81",
+          "size": "6085.52"
+        },
+        {
+          "price": "0.79",
+          "size": "3172.62"
+        },
+        {
+          "price": "0.78",
+          "size": "3906.27"
+        },
+        {
+          "price": "0.75",
+          "size": "3006.24"
+        },
+        {
+          "price": "0.74",
+          "size": "2168.27"
+        },
+        {
+          "price": "0.73",
+          "size": "800"
+        },
+        {
+          "price": "0.72",
+          "size": "2271.2"
+        },
+        {
+          "price": "0.69",
+          "size": "3518.13"
+        },
+        {
+          "price": "0.66",
+          "size": "1700.37"
+        },
+        {
+          "price": "0.65",
+          "size": "210"
+        },
+        {
+          "price": "0.64",
+          "size": "1423.61"
+        },
+        {
+          "price": "0.63",
+          "size": "1250"
+        },
+        {
+          "price": "0.59",
+          "size": "1500"
+        },
+        {
+          "price": "0.58",
+          "size": "444"
+        },
+        {
+          "price": "0.55",
+          "size": "22.22"
+        },
+        {
+          "price": "0.54",
+          "size": "210"
+        },
+        {
+          "price": "0.43",
+          "size": "210"
+        },
+        {
+          "price": "0.32",
+          "size": "800"
+        },
+        {
+          "price": "0.31",
+          "size": "210"
+        },
+        {
+          "price": "0.27",
+          "size": "136.98"
+        },
+        {
+          "price": "0.26",
+          "size": "140"
+        },
+        {
+          "price": "0.25",
+          "size": "282"
+        },
+        {
+          "price": "0.11",
+          "size": "222.22"
+        },
+        {
+          "price": "0.1",
+          "size": "134.4"
+        }
+      ],
+      "event_type": "book",
+      "last_trade_price": "0.080"
+    },
+    "sent_at": 1796984546.581727,
+    "received_at": 1796984547.273489,
+    "origin": "live",
+    "method": "WebSocket initial full snapshot",
+    "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+    "constraints_source_snapshot": "9c2f042c1c0ede13c454be47213a4c412f235db3131bbc336cd73bc919158273"
+  },
+  "book_b": {
+    "raw": {
+      "min_order_size": "5",
+      "tick_size": "0.01",
+      "neg_risk": false,
+      "market": "0x3b6bc7bceba9a0a4dfe32d6bf45fe5cbc435f498726013942e407e106efb3af9",
+      "asset_id": "105083548246268850123176862792839729936169766795618566249165205675682179432615",
+      "timestamp": "1796984523966",
+      "hash": "f9ecca43be6b48300e43300c3b44c261c65a7966",
+      "bids": [
+        {
+          "price": "0.01",
+          "size": "21578.19"
+        },
+        {
+          "price": "0.02",
+          "size": "9.82"
+        },
+        {
+          "price": "0.03",
+          "size": "6875.01"
+        },
+        {
+          "price": "0.04",
+          "size": "31223.75"
+        },
+        {
+          "price": "0.05",
+          "size": "26487.49"
+        },
+        {
+          "price": "0.06",
+          "size": "21062.5"
+        },
+        {
+          "price": "0.07",
+          "size": "1875"
+        },
+        {
+          "price": "0.08",
+          "size": "6.57"
+        },
+        {
+          "price": "0.09",
+          "size": "1909.71"
+        },
+        {
+          "price": "0.1",
+          "size": "14328.1"
+        },
+        {
+          "price": "0.11",
+          "size": "9318.18"
+        },
+        {
+          "price": "0.12",
+          "size": "781.25"
+        },
+        {
+          "price": "0.13",
+          "size": "10889.44"
+        },
+        {
+          "price": "0.15",
+          "size": "500"
+        },
+        {
+          "price": "0.16",
+          "size": "12072.25"
+        },
+        {
+          "price": "0.18",
+          "size": "277.77"
+        },
+        {
+          "price": "0.19",
+          "size": "6085.52"
+        },
+        {
+          "price": "0.21",
+          "size": "3172.62"
+        },
+        {
+          "price": "0.22",
+          "size": "3906.27"
+        },
+        {
+          "price": "0.25",
+          "size": "3006.24"
+        },
+        {
+          "price": "0.26",
+          "size": "2168.27"
+        },
+        {
+          "price": "0.27",
+          "size": "800"
+        },
+        {
+          "price": "0.28",
+          "size": "2271.2"
+        },
+        {
+          "price": "0.31",
+          "size": "3518.13"
+        },
+        {
+          "price": "0.34",
+          "size": "1700.37"
+        },
+        {
+          "price": "0.35",
+          "size": "210"
+        },
+        {
+          "price": "0.36",
+          "size": "1423.61"
+        },
+        {
+          "price": "0.37",
+          "size": "1250"
+        },
+        {
+          "price": "0.41",
+          "size": "1500"
+        },
+        {
+          "price": "0.42",
+          "size": "444"
+        },
+        {
+          "price": "0.45",
+          "size": "22.22"
+        },
+        {
+          "price": "0.46",
+          "size": "210"
+        },
+        {
+          "price": "0.57",
+          "size": "210"
+        },
+        {
+          "price": "0.68",
+          "size": "800"
+        },
+        {
+          "price": "0.69",
+          "size": "210"
+        },
+        {
+          "price": "0.73",
+          "size": "136.98"
+        },
+        {
+          "price": "0.74",
+          "size": "140"
+        },
+        {
+          "price": "0.75",
+          "size": "282"
+        },
+        {
+          "price": "0.89",
+          "size": "222.22"
+        },
+        {
+          "price": "0.9",
+          "size": "134.4"
+        }
+      ],
+      "asks": [
+        {
+          "price": "0.99",
+          "size": "33.4"
+        },
+        {
+          "price": "0.98",
+          "size": "1200"
+        },
+        {
+          "price": "0.97",
+          "size": "18.2"
+        },
+        {
+          "price": "0.95",
+          "size": "112.36"
+        },
+        {
+          "price": "0.94",
+          "size": "1999.99"
+        },
+        {
+          "price": "0.93",
+          "size": "223.46"
+        },
+        {
+          "price": "0.92",
+          "size": "280"
+        }
+      ],
+      "event_type": "book",
+      "last_trade_price": "0.080"
+    },
+    "sent_at": 1796984546.581727,
+    "received_at": 1796984547.273508,
+    "origin": "live",
+    "method": "WebSocket initial full snapshot",
+    "source": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+    "constraints_source_snapshot": "766434ada63b54e39d37cb5bbb5cf99a03214d49e7a232254ed1942f3fe12e41"
+  },
+  "review": {
+    "a": "4215005",
+    "b": "4215005",
+    "rule_hash_a": "293a827e5cce0049c01e19dacfd38ae20974043931a9ce88177d80f4557aef51",
+    "rule_hash_b": "293a827e5cce0049c01e19dacfd38ae20974043931a9ce88177d80f4557aef51",
+    "direction": "A=>B",
+    "reviewer": "deterministic-checker-v1",
+    "assumptions": [
+      "Normal binary resolution follows the frozen rules consistently.",
+      "No material external clarification; onchain bulletin-board updates are not ingested."
+    ],
+    "evidence_a": "This market will resolve to \"Yes\" if Anthropic's Claude 6 model is made available to the general public between market creation and the specified date (ET). Otherwise, this market will resolve to \"No\".\n\nA qualifying model must have a name or model identifier that includes \"Claude\" and be designated as version 6 or higher, regardless of capitalization or surrounding prefixes, suffixes, dates, or descriptors. Any of Anthropic's general-purpose model families qualifies, including Fable, Opus, Sonnet, Haiku, or a successor general-purpose family, provided the version designation of 6 or higher appears in the name or model identifier. For example, Claude Fable 6, Claude Opus 6, Claude Sonnet 6, or a later version such as Claude Fable 6.1 or Claude 7 would qualify, while models that retain a version designation below 6, such as Claude Fable 5.1 or Claude Opus 5, and models that do not carry an explicit version number of 6 or higher in their name or identifier, regardless of how they are described or positioned, will not qualify. A Mythos-branded release available only through Anthropic's verification or trusted-access programs, and task-specific products or restricted lines such as Claude Code, Claude Gov, or Claude Security, will not qualify on their own.\n\nA qualifying model must be launched and publicly accessible, including via open beta or open rolling waitlist signups. A closed beta or any form of private access will not suffice. The release must either be clearly defined and publicly announced by Anthropic as accessible to the general public, or otherwise be made publicly accessible and explicitly labeled on the company's official website. Labeling errors, placeholder text, or version names displayed on the website that do not correspond to a model that is actually accessible to the general public will not qualify.\n\nThe primary resolution source for this market will be official information from Anthropic, with additional verification from a consensus of credible reporting.",
+    "evidence_b": "This market will resolve to \"Yes\" if Anthropic's Claude 6 model is made available to the general public between market creation and the specified date (ET). Otherwise, this market will resolve to \"No\".\n\nA qualifying model must have a name or model identifier that includes \"Claude\" and be designated as version 6 or higher, regardless of capitalization or surrounding prefixes, suffixes, dates, or descriptors. Any of Anthropic's general-purpose model families qualifies, including Fable, Opus, Sonnet, Haiku, or a successor general-purpose family, provided the version designation of 6 or higher appears in the name or model identifier. For example, Claude Fable 6, Claude Opus 6, Claude Sonnet 6, or a later version such as Claude Fable 6.1 or Claude 7 would qualify, while models that retain a version designation below 6, such as Claude Fable 5.1 or Claude Opus 5, and models that do not carry an explicit version number of 6 or higher in their name or identifier, regardless of how they are described or positioned, will not qualify. A Mythos-branded release available only through Anthropic's verification or trusted-access programs, and task-specific products or restricted lines such as Claude Code, Claude Gov, or Claude Security, will not qualify on their own.\n\nA qualifying model must be launched and publicly accessible, including via open beta or open rolling waitlist signups. A closed beta or any form of private access will not suffice. The release must either be clearly defined and publicly announced by Anthropic as accessible to the general public, or otherwise be made publicly accessible and explicitly labeled on the company's official website. Labeling errors, placeholder text, or version names displayed on the website that do not correspond to a model that is actually accessible to the general public will not qualify.\n\nThe primary resolution source for this market will be official information from Anthropic, with additional verification from a consensus of credible reporting.",
+    "status": "proven",
+    "reason": "same_condition_complement",
+    "counterexample_attempt": "The same binary condition cannot be both YES and NO."
+  },
+  "config": {
+    "max_markets": 1000,
+    "page_size": 100,
+    "catalog_ttl_seconds": 300,
+    "min_liquidity": "100",
+    "min_volume_24h": "0",
+    "topics": [],
+    "versions": [
+      "v1",
+      "v2"
+    ],
+    "candidate_limit": 300,
+    "max_book_pairs": 60,
+    "model_call_limit": 0,
+    "model_max_output_tokens": 1800,
+    "max_book_age_seconds": 30,
+    "max_book_skew_seconds": 2,
+    "max_request_latency_seconds": 5,
+    "request_timeout_seconds": 15,
+    "retries": 2,
+    "workers": 4,
+    "quantity_step": "0.01",
+    "max_shares": "1000",
+    "budget_per_trade": "100",
+    "paper_capital": "1000",
+    "max_unhedged_shares": "20",
+    "buffer_per_pair": "0.005",
+    "fixed_cost": "0.02",
+    "min_net_profit": "0.01",
+    "execution_delay_seconds": 0.5,
+    "conservative_depth_fraction": "0.5",
+    "scan_interval_seconds": 60,
+    "seed_market_ids": [
+      "701491",
+      "701496",
+      "1345531",
+      "568117",
+      "667068",
+      "2243897",
+      "2264328",
+      "1005344",
+      "1005343",
+      "4319441",
+      "2413330"
+    ],
+    "catalog_mode": "sweep",
+    "discovery_pool_limit": 10000,
+    "discovery_pool_ttl_seconds": 86400,
+    "discovery_queue_limit": 50000,
+    "discovery_storage_limit_bytes": 1073741824,
+    "baseline_review_limit": 100
+  },
+  "saved_best": {
+    "quantity": "50",
+    "a": {
+      "filled": "50",
+      "unfilled": "0",
+      "notional": "5.0",
+      "fees": "0.2250",
+      "fills": [
+        {
+          "price": "0.1",
+          "shares": "50",
+          "fee": "0.2250"
+        }
+      ],
+      "vwap": "0.1"
+    },
+    "b": {
+      "filled": "50",
+      "unfilled": "0",
+      "notional": "46.00",
+      "fees": "0.1840",
+      "fills": [
+        {
+          "price": "0.92",
+          "shares": "50",
+          "fee": "0.1840"
+        }
+      ],
+      "vwap": "0.92"
+    },
+    "fee_a": {
+      "rate": "0.05",
+      "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+    },
+    "fee_b": {
+      "rate": "0.05",
+      "source": "Gamma feeSchedule; exponent=1; takerOnly=true"
+    },
+    "spend": "51.4090",
+    "buffer": "0.270",
+    "capital": "51.6790",
+    "conditional_payout_floor": "50",
+    "net_floor": "-1.6790",
+    "return_on_capital": "-0.03248901875036281661796861394",
+    "payoff_table": [
+      {
+        "A": 0,
+        "B": 0,
+        "admissible": true,
+        "payout": "50"
+      },
+      {
+        "A": 0,
+        "B": 1,
+        "admissible": true,
+        "payout": "100"
+      },
+      {
+        "A": 1,
+        "B": 0,
+        "admissible": false,
+        "payout": "0"
+      },
+      {
+        "A": 1,
+        "B": 1,
+        "admissible": true,
+        "payout": "50"
+      }
+    ],
+    "common_depth": "3867.41",
+    "snapshot_a": "35a2efd07ea2be86db782e00dba4ea1735089e3e7f62013451041e58cfc9da0a",
+    "snapshot_b": "8a73ba17e59c2013cec153de7e4b3b0250e2cb1cdc28736269a32b9dd2fd18d3",
+    "age_a": 23.721803903579712,
+    "age_b": 23.721803903579712,
+    "skew_seconds": 0.0,
+    "maturity": 1830297540.0,
+    "settlement_time_known": false,
+    "maturity_note": "metadata deadline only; duration requirements, disputes and redemption can extend capital lockup",
+    "abnormal_resolution_floor": "0",
+    "relation_failure_loss": "-51.6790",
+    "normal_binary_assumption": true,
+    "execution_ready": false,
+    "minimum_policy": "both_share_and_cash",
+    "request_latency_measured_a": true,
+    "request_latency_measured_b": true
+  }
+}

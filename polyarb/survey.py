@@ -124,6 +124,7 @@ def report(store, date=None, *, activity=False):
     prices=Counter()
     with store.connect() as db:
         db.execute('BEGIN')
+        as_of=utc()
         rounds=[json.loads(row[0]) for row in db.execute("""SELECT body FROM objects
             WHERE kind='scout_round' AND json_extract(body,'$.survey.day')=? ORDER BY updated""",(date,))]
         midnight=datetime.strptime(date,'%Y-%m-%d').replace(tzinfo=TAIPEI).timestamp()
@@ -239,6 +240,12 @@ def report(store, date=None, *, activity=False):
             nominated=len(picks),outside_baseline=sum(not p['in_baseline'] for p in picks),
             reviewed_outside_baseline=dict(Counter(v['verdict'] for v in calls if v.get('trial')
                                                    and v.get('verdict') and not v.get('in_baseline'))))
+    from .util import digest
+    revision=digest([rounds,earlier,calls,sorted(skips)])
+    late=[r['id'] for r in rounds if r.get('published_at') and day(r['published_at'])!=date]
+    if any('revision_id' in r for r in rounds):
+        more.update(revision_id=revision,late_rounds=late,as_of=as_of,
+                    day_policy='initial finish, provisional until all started attempts resolved')
     return dict(**more,date=date,timezone='Asia/Taipei',rounds=len(rounds),attempts=attempts,
                 blocked_requests=dict(blocks),
                 start=rounds[0]['survey']['started'] if rounds else None,

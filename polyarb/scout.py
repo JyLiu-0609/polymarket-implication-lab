@@ -20,13 +20,16 @@ class RollingStore(Store):
         super().event(self.run if run=='connection' else run, stage, value)
 
     def put(self, kind, key, value):
-        if kind not in ('book', 'run', 'run_markets', 'discovery_tick'):
+        if kind not in ('market', 'book', 'run', 'initial_run', 'run_markets', 'discovery_tick'):
             return super().put(kind, key, value)
-        data = zlib.compress(dumps(value).encode(), 3)
         with self.connect() as db:
-            db.execute('INSERT OR REPLACE INTO scout_cache VALUES(?,?,?,?,?)',
-                       (kind, key, self.run, data, time.time()))
+            self.cache_in(db,kind,key,value)
         return key
+
+    def cache_in(self,db,kind,key,value):
+        data = zlib.compress(dumps(value).encode(), 3)
+        db.execute('INSERT OR REPLACE INTO scout_cache VALUES(?,?,?,?,?)',
+                   (kind, key, self.run, data, time.time()))
 
     def finish(self, result, keep=8):
         run = result['id']
@@ -47,7 +50,15 @@ class RollingStore(Store):
                        trades=len(result['trades_this_run']), stream=stream, retained=retain)
         from .survey import record
         summary['survey']=record(self,result)
-        self.put('scout_round', run, summary)
+        from .ledger import publish, append
+        # Deterministic first negative per reason per survey day, plus pinned cohorts.
+        strata = sorted({c.get('quote_error') or c['status'] for c in result['candidates']
+                         if 'first_quote' in c and c['status']!='positive_conditional_quote'})
+        keys = [summary['survey']['day']+'/'+reason for reason in strata]
+        fresh = [k for k in keys if not self.get('negative_sample',k)]
+        retain = bool(retain or fresh or result.get('config',{}).get('retain_cohort'))
+        summary.update(retained=retain,negative_samples=fresh)
+        publish(self,result,summary)
         with self.connect() as db:
             if not retain:
                 db.execute('INSERT OR IGNORE INTO scout_disposable VALUES(?,?)', (run, time.time()))
@@ -59,6 +70,8 @@ class RollingStore(Store):
                 path = self.directory/'discovery_stream'/'rolling'/rid
                 if path.is_dir() and not path.is_symlink():
                     shutil.rmtree(path)
+                refs=[list(x) for x in db.execute('SELECT kind,key FROM scout_cache WHERE run=?',(rid,))]
+                append(db,'eviction',rid,dict(run=rid,at=utc(),removed=refs))
                 db.execute('DELETE FROM scout_cache WHERE run=?', (rid,))
                 db.execute('DELETE FROM events WHERE run=?', (rid,))
                 db.execute('DELETE FROM scout_disposable WHERE run=?', (rid,))
@@ -145,16 +158,15 @@ class Scout:
         from .pipeline import scan
         from .follow import follow
         with scan_lock(self.store):
-            result = scan(self.store, Http(self.cfg, self.store), self.cfg, paper=True, force=True)
+            result = scan(self.store, Http(self.cfg, self.store), self.cfg, paper=True, force=True, defer_publication=True)
             if self.enabled:
                 self.request_advice()
             if self.enabled and self.cfg['discovery_stream_seconds']:
+                from .ledger import transition
+                transition(self.store,result['attempt'],result['id'],'following')
                 self.update(stage='stream')
                 report = follow(self.store, result, self.cfg, paper=True)
                 result['stream_observation'] = report
-                from .util import atomic_json
-                self.store.put('run',result['id'],result)
-                atomic_json(self.store.directory/'latest.json',result)
                 self.store.put('discovery_stream', result['id'], report)
             summary = self.store.finish(result)
         with self.lock:

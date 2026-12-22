@@ -159,9 +159,10 @@ def paper_cycle(store,client,collector,cohort,markets,rows,cfg,session):
             quote=curve['best']
             proof=recertify(store,c['review'],a,b,now,cfg)
             plan=make_plan(session,c,proof,quote['quantity'],a,b,ba,bb,quote,cfg)
-            store.put('plan',plan['id'],plan)
-            for m in current.values():
-                store.evidence('market',m)
+            from .ledger import code_version, save_plan
+            plan.update(metadata_snapshot_a=store.evidence('market',a),metadata_snapshot_b=store.evidence('market',b),
+                        code_id=code_version(),decision_at=now,config=cfg)
+            save_plan(store,plan)
             time.sleep(cfg['execution_delay_seconds'])
             verify_execution_market(store,client,a,plan,'a',fixed=True)
             first=collector.capture(collector.constraints)[token(a,'no')];t1=time.time()

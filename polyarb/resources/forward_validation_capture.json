@@ -1,0 +1,2006 @@
+{
+  "tick": 38,
+  "observation": {
+    "pair": "1e35067d92410e815b7d",
+    "a": "701490",
+    "b": "701491",
+    "status": "blocked",
+    "at": "2026-12-06T04:12:49.429913+00:00",
+    "evidence": {
+      "a": {
+        "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+        "seq": 2,
+        "tape_session": "5a3921c369544f0e90ed182e16de1668"
+      },
+      "b": {
+        "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+        "seq": 227,
+        "tape_session": "5a3921c369544f0e90ed182e16de1668"
+      },
+      "constraints_a": "6f54c97c9369dd72c18ed3b6a5dda40fce6bbff17f746df6bc6a8d00362c32a0",
+      "constraints_b": "68cd2cec0ed857b63dd67434ce55156f3c3efab8907deffb6a41ae4e71b72f64",
+      "exchange_a": "2026-12-06T04:01:10.085000+00:00",
+      "exchange_b": "2026-12-06T04:12:20.665000+00:00",
+      "received_a": "2026-12-06T04:09:37.636360+00:00",
+      "received_b": "2026-12-06T04:12:20.874619+00:00"
+    },
+    "sensitivity_error": "stale_book",
+    "reason": "stale_book"
+  },
+  "relationship": {
+    "id": "1e35067d92410e815b7d",
+    "a": "701490",
+    "b": "701491",
+    "review": {
+      "a": "701490",
+      "b": "701491",
+      "rule_hash_a": "ea3b19d884a07cf798c0f45097b6b3040b66b7a823f3aa265fefa245f7d7fe93",
+      "rule_hash_b": "565bbaab5c6f6cc0a7a164e40f66df4ad2ce358eff4c97feab43aaeab972874d",
+      "direction": "A=>B",
+      "reviewer": "exact-template-checker-v1 + forward-cohort-rule-inspection",
+      "assumptions": [
+        "Normal binary resolution follows the frozen rules consistently.",
+        "Gamma clarification endpoint complete at fetched time; delayed or unindexed external changes remain a risk."
+      ],
+      "evidence_a": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "evidence_b": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "status": "proven",
+      "reason": "A_observation_interval_subset_of_B_and_higher_threshold",
+      "conditional_on_history": false,
+      "event_a": {
+        "kind": "touch",
+        "asset": "BTCUSDT",
+        "source": "Binance Spot",
+        "metric": "1m high",
+        "start": 1764010800.0,
+        "end": 1798779600.0,
+        "threshold": "160000",
+        "operator": ">=",
+        "timezone": "America/New_York",
+        "rule_version": "ea3b19d884a07cf798c0f45097b6b3040b66b7a823f3aa265fefa245f7d7fe93"
+      },
+      "event_b": {
+        "kind": "touch",
+        "asset": "BTCUSDT",
+        "source": "Binance Spot",
+        "metric": "1m high",
+        "start": 1764010800.0,
+        "end": 1798779600.0,
+        "threshold": "150000",
+        "operator": ">=",
+        "timezone": "America/New_York",
+        "rule_version": "565bbaab5c6f6cc0a7a164e40f66df4ad2ce358eff4c97feab43aaeab972874d"
+      },
+      "counterexample_attempt": "Any A witness also satisfies B at the same timestamp and source."
+    },
+    "threshold_a": "160000",
+    "threshold_b": "150000",
+    "family": "BTCUSDT / Binance spot / one-minute final high / 2026 touch",
+    "selection_distance": "10000"
+  },
+  "frozen_markets": {
+    "a": {
+      "id": "701490",
+      "question": "Will Bitcoin reach $160,000 by December 31, 2026?",
+      "conditionId": "0x472c9035786b390c08e674fc60bddda488957e1b8aecad3f5480cc531a0754b0",
+      "slug": "will-bitcoin-reach-160000-by-december-31-2026-934-934-164",
+      "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+      "endDate": "2027-01-01T05:00:00Z",
+      "liquidity": "151415.66737",
+      "startDate": "2025-11-24T19:07:14.876Z",
+      "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "outcomePrices": "[\"0.0015\", \"0.9985\"]",
+      "volume": "873546.620531",
+      "active": true,
+      "closed": false,
+      "createdAt": "2025-11-24T18:55:09.064227Z",
+      "updatedAt": "2026-12-06T04:06:17.881265Z",
+      "new": false,
+      "featured": false,
+      "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+      "archived": false,
+      "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+      "restricted": true,
+      "groupItemTitle": "↑ 160,000",
+      "groupItemThreshold": "7",
+      "questionID": "0x31f33699938753a81ed3484796a635b010333f57e64473eaaf094a81ebbe6eeb",
+      "enableOrderBook": true,
+      "orderPriceMinTickSize": 0.001,
+      "orderMinSize": 5,
+      "volumeNum": 873546.620531,
+      "liquidityNum": 151415.66737,
+      "endDateIso": "2027-01-01",
+      "startDateIso": "2025-11-24",
+      "hasReviewedDates": true,
+      "volume24hr": 8604.044771,
+      "volume1wk": 68453.60512699999,
+      "volume1mo": 122604.215674,
+      "volume1yr": 863998.0784349998,
+      "clobTokenIds": "[\"82383148892491951057986758727379275490538136042110607950765593149629854993897\", \"76803677654662369423401526996593319593052274118670807871700313758063944314185\"]",
+      "comboStatus": "disabled",
+      "umaBond": "500",
+      "umaReward": "5",
+      "volume24hrClob": 8604.044771,
+      "volume1wkClob": 68453.60512699999,
+      "volume1moClob": 122604.215674,
+      "volume1yrClob": 863998.0784349998,
+      "volumeClob": 873546.620531,
+      "liquidityClob": 151415.66737,
+      "makerBaseFee": 1000,
+      "takerBaseFee": 1000,
+      "customLiveness": 0,
+      "acceptingOrders": true,
+      "negRisk": false,
+      "negRiskRequestID": "",
+      "events": [
+        {
+          "id": "89502",
+          "ticker": "what-price-will-bitcoin-hit-before-2027",
+          "slug": "what-price-will-bitcoin-hit-before-2027",
+          "title": "What price will Bitcoin hit in 2026?",
+          "description": "What price will Bitcoin hit before 2027?  ",
+          "resolutionSource": "",
+          "startDate": "2025-11-24T19:07:12.848Z",
+          "creationDate": "2025-11-24T19:13:13.705687Z",
+          "endDate": "2027-01-01T05:00:00Z",
+          "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+          "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "new": false,
+          "featured": true,
+          "restricted": true,
+          "liquidity": 3580791.29007,
+          "volume": 113475803.15983799,
+          "openInterest": 11479064.819590997,
+          "sortBy": "ascending",
+          "createdAt": "2025-11-24T18:55:05.597959Z",
+          "updatedAt": "2026-12-06T04:08:29.466945Z",
+          "competitive": 0.9872815917151277,
+          "volume24hr": 2788675.866775,
+          "volume1wk": 9277744.279339,
+          "volume1mo": 16591907.042916,
+          "volume1yr": 67277286.9339,
+          "enableOrderBook": true,
+          "liquidityClob": 3580791.29007,
+          "negRisk": false,
+          "commentCount": 0,
+          "series": [
+            {
+              "id": "10016",
+              "ticker": "bitcoin-hit-price-monthly",
+              "slug": "bitcoin-hit-price-monthly",
+              "title": "Bitcoin Hit Price Monthly",
+              "seriesType": "single",
+              "recurrence": "monthly",
+              "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+              "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+              "active": true,
+              "closed": false,
+              "archived": false,
+              "featured": false,
+              "restricted": true,
+              "createdAt": "2025-01-31T22:03:50.00441Z",
+              "updatedAt": "2026-12-06T04:06:44.542035Z",
+              "volume24hr": 3368251.753072,
+              "volume": 116555754.83942299,
+              "liquidity": 5211807.54731,
+              "commentCount": 6542
+            }
+          ],
+          "cyom": false,
+          "showAllOutcomes": true,
+          "showMarketImages": false,
+          "enableNegRisk": false,
+          "automaticallyActive": true,
+          "seriesSlug": "bitcoin-hit-price-monthly",
+          "gmpChartMode": "default",
+          "negRiskAugmented": false,
+          "featuredOrder": 8,
+          "estimateValue": true,
+          "cantEstimate": true,
+          "cumulativeMarkets": false,
+          "pendingDeployment": false,
+          "deploying": false,
+          "eventMetadata": {
+            "context_requires_regen": true
+          },
+          "version": "v1"
+        }
+      ],
+      "ready": false,
+      "funded": false,
+      "acceptingOrdersTimestamp": "2025-11-24T19:06:53Z",
+      "cyom": false,
+      "competitive": 0.8009597099244316,
+      "approved": true,
+      "rewardsMinSize": 20,
+      "rewardsMaxSpread": 3.5,
+      "spread": 0.001,
+      "oneDayPriceChange": -0.001,
+      "oneWeekPriceChange": -0.0045,
+      "oneMonthPriceChange": -0.013,
+      "oneYearPriceChange": -0.2285,
+      "lastTradePrice": 0.003,
+      "bestBid": 0.001,
+      "bestAsk": 0.002,
+      "automaticallyActive": true,
+      "clearBookOnStart": true,
+      "seriesColor": "",
+      "showGmpSeries": false,
+      "showGmpOutcome": false,
+      "manualActivation": false,
+      "negRiskOther": false,
+      "umaResolutionStatuses": "[]",
+      "pendingDeployment": false,
+      "deploying": false,
+      "deployingTimestamp": "2025-11-24T19:06:22.606974Z",
+      "rfqEnabled": false,
+      "holdingRewardsEnabled": true,
+      "feesEnabled": true,
+      "feeType": "crypto_fees_v2",
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.2
+      },
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "tradingEligible": true,
+      "version": "v1",
+      "_fetched_at": "2026-12-06T04:08:39.990749+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701490",
+      "clarifications": [],
+      "_clarifications_checked_at": "2026-12-06T04:08:41.711936+00:00"
+    },
+    "b": {
+      "id": "701491",
+      "question": "Will Bitcoin reach $150,000 by December 31, 2026?",
+      "conditionId": "0xa7b594ae07d5c1590fa86028fcc2f8705990437237416556c05837a08b2e1cda",
+      "slug": "will-bitcoin-reach-150000-by-december-31-2026-557-246-971",
+      "resolutionSource": "https://www.binance.com/en/trade/BTC_USDT",
+      "endDate": "2027-01-01T05:00:00Z",
+      "liquidity": "141651.53223",
+      "startDate": "2025-11-24T19:07:16.927Z",
+      "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "description": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "outcomePrices": "[\"0.003\", \"0.997\"]",
+      "volume": "1427131.1066920003",
+      "active": true,
+      "closed": false,
+      "createdAt": "2025-11-24T18:55:09.597554Z",
+      "updatedAt": "2026-12-06T04:06:17.881265Z",
+      "new": false,
+      "featured": false,
+      "submitted_by": "0x91430CaD2d3975766499717fA0D66A78D814E5c5",
+      "archived": false,
+      "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+      "restricted": true,
+      "groupItemTitle": "↑ 150,000",
+      "groupItemThreshold": "8",
+      "questionID": "0xc3835df095c276f02b9ce50ee1f8cd9b7a1631726eff532618a27e9b6f1aa6d1",
+      "enableOrderBook": true,
+      "orderPriceMinTickSize": 0.001,
+      "orderMinSize": 5,
+      "volumeNum": 1427131.1066920003,
+      "liquidityNum": 141651.53223,
+      "endDateIso": "2027-01-01",
+      "startDateIso": "2025-11-24",
+      "hasReviewedDates": true,
+      "volume24hr": 237.32,
+      "volume1wk": 25728.302250000004,
+      "volume1mo": 84454.643063,
+      "volume1yr": 1419597.653017,
+      "clobTokenIds": "[\"9408196828451163378822245032645030045707991112669125056198742225498158094445\", \"51483905306465811734319720696244063650497726569976526242005911027664652328096\"]",
+      "comboStatus": "disabled",
+      "umaBond": "500",
+      "umaReward": "5",
+      "volume24hrClob": 237.32,
+      "volume1wkClob": 25728.302250000004,
+      "volume1moClob": 84454.643063,
+      "volume1yrClob": 1419597.653017,
+      "volumeClob": 1427131.1066920003,
+      "liquidityClob": 141651.53223,
+      "makerBaseFee": 1000,
+      "takerBaseFee": 1000,
+      "customLiveness": 0,
+      "acceptingOrders": true,
+      "negRisk": false,
+      "negRiskRequestID": "",
+      "events": [
+        {
+          "id": "89502",
+          "ticker": "what-price-will-bitcoin-hit-before-2027",
+          "slug": "what-price-will-bitcoin-hit-before-2027",
+          "title": "What price will Bitcoin hit in 2026?",
+          "description": "What price will Bitcoin hit before 2027?  ",
+          "resolutionSource": "",
+          "startDate": "2025-11-24T19:07:12.848Z",
+          "creationDate": "2025-11-24T19:13:13.705687Z",
+          "endDate": "2027-01-01T05:00:00Z",
+          "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+          "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+          "active": true,
+          "closed": false,
+          "archived": false,
+          "new": false,
+          "featured": true,
+          "restricted": true,
+          "liquidity": 3580791.29007,
+          "volume": 113475803.15983799,
+          "openInterest": 11479064.819590997,
+          "sortBy": "ascending",
+          "createdAt": "2025-11-24T18:55:05.597959Z",
+          "updatedAt": "2026-12-06T04:08:29.466945Z",
+          "competitive": 0.9872815917151277,
+          "volume24hr": 2788675.866775,
+          "volume1wk": 9277744.279339,
+          "volume1mo": 16591907.042916,
+          "volume1yr": 67277286.9339,
+          "enableOrderBook": true,
+          "liquidityClob": 3580791.29007,
+          "negRisk": false,
+          "commentCount": 0,
+          "series": [
+            {
+              "id": "10016",
+              "ticker": "bitcoin-hit-price-monthly",
+              "slug": "bitcoin-hit-price-monthly",
+              "title": "Bitcoin Hit Price Monthly",
+              "seriesType": "single",
+              "recurrence": "monthly",
+              "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+              "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/bitcoin+colors.jpeg",
+              "active": true,
+              "closed": false,
+              "archived": false,
+              "featured": false,
+              "restricted": true,
+              "createdAt": "2025-01-31T22:03:50.00441Z",
+              "updatedAt": "2026-12-06T04:06:44.542035Z",
+              "volume24hr": 3368251.753072,
+              "volume": 116555754.83942299,
+              "liquidity": 5211807.54731,
+              "commentCount": 6542
+            }
+          ],
+          "cyom": false,
+          "showAllOutcomes": true,
+          "showMarketImages": false,
+          "enableNegRisk": false,
+          "automaticallyActive": true,
+          "seriesSlug": "bitcoin-hit-price-monthly",
+          "gmpChartMode": "default",
+          "negRiskAugmented": false,
+          "featuredOrder": 8,
+          "estimateValue": true,
+          "cantEstimate": true,
+          "cumulativeMarkets": false,
+          "pendingDeployment": false,
+          "deploying": false,
+          "eventMetadata": {
+            "context_requires_regen": true
+          },
+          "version": "v1"
+        }
+      ],
+      "ready": false,
+      "funded": false,
+      "acceptingOrdersTimestamp": "2025-11-24T19:06:55Z",
+      "cyom": false,
+      "competitive": 0.8019188313797254,
+      "approved": true,
+      "rewardsMinSize": 0,
+      "rewardsMaxSpread": 0,
+      "spread": 0.002,
+      "oneWeekPriceChange": -0.003,
+      "oneMonthPriceChange": -0.0125,
+      "oneYearPriceChange": -0.322,
+      "lastTradePrice": 0.002,
+      "bestBid": 0.002,
+      "bestAsk": 0.004,
+      "automaticallyActive": true,
+      "clearBookOnStart": true,
+      "seriesColor": "",
+      "showGmpSeries": false,
+      "showGmpOutcome": false,
+      "manualActivation": false,
+      "negRiskOther": false,
+      "umaResolutionStatuses": "[]",
+      "pendingDeployment": false,
+      "deploying": false,
+      "deployingTimestamp": "2025-11-24T19:06:22.628032Z",
+      "rfqEnabled": false,
+      "holdingRewardsEnabled": true,
+      "feesEnabled": true,
+      "feeType": "crypto_fees_v2",
+      "feeSchedule": {
+        "exponent": 1,
+        "rate": 0.01,
+        "takerOnly": true,
+        "rebateRate": 0.2
+      },
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "tradingEligible": true,
+      "version": "v1",
+      "_fetched_at": "2026-12-06T04:08:39.884174+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset?id=701491",
+      "clarifications": [],
+      "_clarifications_checked_at": "2026-12-06T04:08:42.609013+00:00"
+    }
+  },
+  "market_metadata_at_observation": null,
+  "books": {
+    "a": {
+      "raw": {
+        "min_order_size": "5",
+        "tick_size": "0.001",
+        "neg_risk": false,
+        "market": "0x472c9035786b390c08e674fc60bddda488957e1b8aecad3f5480cc531a0754b0",
+        "asset_id": "76803677654662369423401526996593319593052274118670807871700313758063944314185",
+        "timestamp": "1796529670085",
+        "hash": "ea995385241d8dee9333df8ca1c1df3bb329b7e7",
+        "bids": [
+          {
+            "price": "0.001",
+            "size": "3115280.68"
+          },
+          {
+            "price": "0.002",
+            "size": "2507103.77"
+          },
+          {
+            "price": "0.003",
+            "size": "504719.74"
+          },
+          {
+            "price": "0.004",
+            "size": "91783.4"
+          },
+          {
+            "price": "0.005",
+            "size": "1423.03"
+          },
+          {
+            "price": "0.006",
+            "size": "1183.53"
+          },
+          {
+            "price": "0.007",
+            "size": "1012.9"
+          },
+          {
+            "price": "0.008",
+            "size": "885.2"
+          },
+          {
+            "price": "0.009",
+            "size": "786.04"
+          },
+          {
+            "price": "0.01",
+            "size": "85506.84"
+          },
+          {
+            "price": "0.011",
+            "size": "202295.67"
+          },
+          {
+            "price": "0.012",
+            "size": "416.66"
+          },
+          {
+            "price": "0.013",
+            "size": "28.18"
+          },
+          {
+            "price": "0.02",
+            "size": "350"
+          },
+          {
+            "price": "0.021",
+            "size": "20.63"
+          },
+          {
+            "price": "0.03",
+            "size": "14"
+          },
+          {
+            "price": "0.035",
+            "size": "142857.09"
+          },
+          {
+            "price": "0.036",
+            "size": "12.64"
+          },
+          {
+            "price": "0.061",
+            "size": "9000"
+          },
+          {
+            "price": "0.062",
+            "size": "8.51"
+          },
+          {
+            "price": "0.08",
+            "size": "31250"
+          },
+          {
+            "price": "0.081",
+            "size": "9000"
+          },
+          {
+            "price": "0.084",
+            "size": "20000"
+          },
+          {
+            "price": "0.11",
+            "size": "45.45"
+          },
+          {
+            "price": "0.113",
+            "size": "16389.91"
+          },
+          {
+            "price": "0.114",
+            "size": "5.18"
+          },
+          {
+            "price": "0.131",
+            "size": "69083.91"
+          },
+          {
+            "price": "0.151",
+            "size": "6000"
+          },
+          {
+            "price": "0.155",
+            "size": "13482.9"
+          },
+          {
+            "price": "0.197",
+            "size": "7832.84"
+          },
+          {
+            "price": "0.22",
+            "size": "1863.63"
+          },
+          {
+            "price": "0.221",
+            "size": "5.52"
+          },
+          {
+            "price": "0.258",
+            "size": "9689.91"
+          },
+          {
+            "price": "0.259",
+            "size": "5990"
+          },
+          {
+            "price": "0.26",
+            "size": "19.23"
+          },
+          {
+            "price": "0.304",
+            "size": "4920"
+          },
+          {
+            "price": "0.311",
+            "size": "3603"
+          },
+          {
+            "price": "0.391",
+            "size": "11882.32"
+          },
+          {
+            "price": "0.406",
+            "size": "5070"
+          },
+          {
+            "price": "0.407",
+            "size": "1000"
+          },
+          {
+            "price": "0.409",
+            "size": "251"
+          },
+          {
+            "price": "0.41",
+            "size": "500"
+          },
+          {
+            "price": "0.46",
+            "size": "10.86"
+          },
+          {
+            "price": "0.481",
+            "size": "3000"
+          },
+          {
+            "price": "0.498",
+            "size": "9"
+          },
+          {
+            "price": "0.511",
+            "size": "3000"
+          },
+          {
+            "price": "0.52",
+            "size": "4250"
+          },
+          {
+            "price": "0.53",
+            "size": "10790.09"
+          },
+          {
+            "price": "0.531",
+            "size": "150"
+          },
+          {
+            "price": "0.57",
+            "size": "10032.89"
+          },
+          {
+            "price": "0.571",
+            "size": "1000"
+          },
+          {
+            "price": "0.61",
+            "size": "7500"
+          },
+          {
+            "price": "0.618",
+            "size": "4000"
+          },
+          {
+            "price": "0.619",
+            "size": "6480"
+          },
+          {
+            "price": "0.661",
+            "size": "1000"
+          },
+          {
+            "price": "0.662",
+            "size": "100"
+          },
+          {
+            "price": "0.79",
+            "size": "2109.92"
+          },
+          {
+            "price": "0.791",
+            "size": "5080"
+          },
+          {
+            "price": "0.792",
+            "size": "1000"
+          },
+          {
+            "price": "0.87",
+            "size": "402.56"
+          },
+          {
+            "price": "0.89",
+            "size": "400"
+          },
+          {
+            "price": "0.891",
+            "size": "1000"
+          },
+          {
+            "price": "0.92",
+            "size": "247.39"
+          },
+          {
+            "price": "0.942",
+            "size": "800"
+          },
+          {
+            "price": "0.946",
+            "size": "4000"
+          },
+          {
+            "price": "0.95",
+            "size": "305.99"
+          },
+          {
+            "price": "0.952",
+            "size": "2953.63"
+          },
+          {
+            "price": "0.96",
+            "size": "208.33"
+          },
+          {
+            "price": "0.968",
+            "size": "91.64"
+          },
+          {
+            "price": "0.969",
+            "size": "305.29"
+          },
+          {
+            "price": "0.97",
+            "size": "1300"
+          },
+          {
+            "price": "0.976",
+            "size": "50"
+          },
+          {
+            "price": "0.98",
+            "size": "3301"
+          },
+          {
+            "price": "0.988",
+            "size": "710"
+          },
+          {
+            "price": "0.99",
+            "size": "6033"
+          },
+          {
+            "price": "0.991",
+            "size": "336.08"
+          },
+          {
+            "price": "0.992",
+            "size": "6738.28"
+          },
+          {
+            "price": "0.993",
+            "size": "10867.5"
+          },
+          {
+            "price": "0.994",
+            "size": "12130"
+          },
+          {
+            "price": "0.995",
+            "size": "7898.78"
+          },
+          {
+            "price": "0.996",
+            "size": "2413.99"
+          },
+          {
+            "price": "0.997",
+            "size": "696.63"
+          },
+          {
+            "price": "0.998",
+            "size": "16.71"
+          }
+        ],
+        "asks": [
+          {
+            "price": "0.999",
+            "size": "212032.05"
+          }
+        ],
+        "event_type": "book",
+        "last_trade_price": "0.998"
+      },
+      "tape_ref": {
+        "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+        "seq": 2,
+        "tape_session": "5a3921c369544f0e90ed182e16de1668"
+      },
+      "constraints": {
+        "raw": {
+          "market": "0x472c9035786b390c08e674fc60bddda488957e1b8aecad3f5480cc531a0754b0",
+          "asset_id": "76803677654662369423401526996593319593052274118670807871700313758063944314185",
+          "timestamp": "1796529670085",
+          "hash": "ea995385241d8dee9333df8ca1c1df3bb329b7e7",
+          "bids": [
+            {
+              "price": "0.001",
+              "size": "3115280.68"
+            },
+            {
+              "price": "0.002",
+              "size": "2507103.77"
+            },
+            {
+              "price": "0.003",
+              "size": "504719.74"
+            },
+            {
+              "price": "0.004",
+              "size": "91783.4"
+            },
+            {
+              "price": "0.005",
+              "size": "1423.03"
+            },
+            {
+              "price": "0.006",
+              "size": "1183.53"
+            },
+            {
+              "price": "0.007",
+              "size": "1012.9"
+            },
+            {
+              "price": "0.008",
+              "size": "885.2"
+            },
+            {
+              "price": "0.009",
+              "size": "786.04"
+            },
+            {
+              "price": "0.01",
+              "size": "85506.84"
+            },
+            {
+              "price": "0.011",
+              "size": "202295.67"
+            },
+            {
+              "price": "0.012",
+              "size": "416.66"
+            },
+            {
+              "price": "0.013",
+              "size": "28.18"
+            },
+            {
+              "price": "0.02",
+              "size": "350"
+            },
+            {
+              "price": "0.021",
+              "size": "20.63"
+            },
+            {
+              "price": "0.03",
+              "size": "14"
+            },
+            {
+              "price": "0.035",
+              "size": "142857.09"
+            },
+            {
+              "price": "0.036",
+              "size": "12.64"
+            },
+            {
+              "price": "0.061",
+              "size": "9000"
+            },
+            {
+              "price": "0.062",
+              "size": "8.51"
+            },
+            {
+              "price": "0.08",
+              "size": "31250"
+            },
+            {
+              "price": "0.081",
+              "size": "9000"
+            },
+            {
+              "price": "0.084",
+              "size": "20000"
+            },
+            {
+              "price": "0.11",
+              "size": "45.45"
+            },
+            {
+              "price": "0.113",
+              "size": "16389.91"
+            },
+            {
+              "price": "0.114",
+              "size": "5.18"
+            },
+            {
+              "price": "0.131",
+              "size": "69083.91"
+            },
+            {
+              "price": "0.151",
+              "size": "6000"
+            },
+            {
+              "price": "0.155",
+              "size": "13482.9"
+            },
+            {
+              "price": "0.197",
+              "size": "7832.84"
+            },
+            {
+              "price": "0.22",
+              "size": "1863.63"
+            },
+            {
+              "price": "0.221",
+              "size": "5.52"
+            },
+            {
+              "price": "0.258",
+              "size": "9689.91"
+            },
+            {
+              "price": "0.259",
+              "size": "5990"
+            },
+            {
+              "price": "0.26",
+              "size": "19.23"
+            },
+            {
+              "price": "0.304",
+              "size": "4920"
+            },
+            {
+              "price": "0.311",
+              "size": "3603"
+            },
+            {
+              "price": "0.391",
+              "size": "11882.32"
+            },
+            {
+              "price": "0.406",
+              "size": "5070"
+            },
+            {
+              "price": "0.407",
+              "size": "1000"
+            },
+            {
+              "price": "0.409",
+              "size": "251"
+            },
+            {
+              "price": "0.41",
+              "size": "500"
+            },
+            {
+              "price": "0.46",
+              "size": "10.86"
+            },
+            {
+              "price": "0.481",
+              "size": "3000"
+            },
+            {
+              "price": "0.498",
+              "size": "9"
+            },
+            {
+              "price": "0.511",
+              "size": "3000"
+            },
+            {
+              "price": "0.52",
+              "size": "4250"
+            },
+            {
+              "price": "0.53",
+              "size": "10790.09"
+            },
+            {
+              "price": "0.531",
+              "size": "150"
+            },
+            {
+              "price": "0.57",
+              "size": "10032.89"
+            },
+            {
+              "price": "0.571",
+              "size": "1000"
+            },
+            {
+              "price": "0.61",
+              "size": "7500"
+            },
+            {
+              "price": "0.618",
+              "size": "4000"
+            },
+            {
+              "price": "0.619",
+              "size": "6480"
+            },
+            {
+              "price": "0.661",
+              "size": "1000"
+            },
+            {
+              "price": "0.662",
+              "size": "100"
+            },
+            {
+              "price": "0.79",
+              "size": "2109.92"
+            },
+            {
+              "price": "0.791",
+              "size": "5080"
+            },
+            {
+              "price": "0.792",
+              "size": "1000"
+            },
+            {
+              "price": "0.87",
+              "size": "402.56"
+            },
+            {
+              "price": "0.89",
+              "size": "400"
+            },
+            {
+              "price": "0.891",
+              "size": "1000"
+            },
+            {
+              "price": "0.92",
+              "size": "247.39"
+            },
+            {
+              "price": "0.942",
+              "size": "800"
+            },
+            {
+              "price": "0.946",
+              "size": "4000"
+            },
+            {
+              "price": "0.95",
+              "size": "305.99"
+            },
+            {
+              "price": "0.952",
+              "size": "2953.63"
+            },
+            {
+              "price": "0.96",
+              "size": "208.33"
+            },
+            {
+              "price": "0.968",
+              "size": "91.64"
+            },
+            {
+              "price": "0.969",
+              "size": "305.29"
+            },
+            {
+              "price": "0.97",
+              "size": "1300"
+            },
+            {
+              "price": "0.976",
+              "size": "50"
+            },
+            {
+              "price": "0.98",
+              "size": "3301"
+            },
+            {
+              "price": "0.988",
+              "size": "710"
+            },
+            {
+              "price": "0.99",
+              "size": "6033"
+            },
+            {
+              "price": "0.991",
+              "size": "336.08"
+            },
+            {
+              "price": "0.992",
+              "size": "6738.28"
+            },
+            {
+              "price": "0.993",
+              "size": "10867.5"
+            },
+            {
+              "price": "0.994",
+              "size": "12130"
+            },
+            {
+              "price": "0.995",
+              "size": "7898.78"
+            },
+            {
+              "price": "0.996",
+              "size": "2413.99"
+            },
+            {
+              "price": "0.997",
+              "size": "696.63"
+            },
+            {
+              "price": "0.998",
+              "size": "16.71"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.999",
+              "size": "212032.05"
+            }
+          ],
+          "min_order_size": "5",
+          "tick_size": "0.001",
+          "neg_risk": false,
+          "last_trade_price": "0.998"
+        },
+        "sent_at": 1796530173.9446259,
+        "received_at": 1796530175.2672691,
+        "origin": "live",
+        "method": "POST /books",
+        "source": "https://clob.polymarket.com"
+      }
+    },
+    "b": {
+      "raw": {
+        "min_order_size": "5",
+        "tick_size": "0.001",
+        "neg_risk": false,
+        "market": "0xa7b594ae07d5c1590fa86028fcc2f8705990437237416556c05837a08b2e1cda",
+        "asset_id": "9408196828451163378822245032645030045707991112669125056198742225498158094445",
+        "timestamp": "1796530340665",
+        "hash": "4be1b752adbfe1ab505becc13697921d26d80d0c",
+        "bids": [
+          {
+            "price": "0.001",
+            "size": "100659.13"
+          },
+          {
+            "price": "0.002",
+            "size": "8794.16"
+          }
+        ],
+        "asks": [
+          {
+            "price": "0.999",
+            "size": "10224159.39"
+          },
+          {
+            "price": "0.998",
+            "size": "2512603.33"
+          },
+          {
+            "price": "0.997",
+            "size": "509219.52"
+          },
+          {
+            "price": "0.996",
+            "size": "91783.28"
+          },
+          {
+            "price": "0.995",
+            "size": "1422.95"
+          },
+          {
+            "price": "0.994",
+            "size": "1183.48"
+          },
+          {
+            "price": "0.993",
+            "size": "1012.86"
+          },
+          {
+            "price": "0.992",
+            "size": "885.17"
+          },
+          {
+            "price": "0.991",
+            "size": "786.02"
+          },
+          {
+            "price": "0.99",
+            "size": "85790.53"
+          },
+          {
+            "price": "0.989",
+            "size": "202294.64"
+          },
+          {
+            "price": "0.988",
+            "size": "4266.66"
+          },
+          {
+            "price": "0.987",
+            "size": "28.13"
+          },
+          {
+            "price": "0.98",
+            "size": "250"
+          },
+          {
+            "price": "0.979",
+            "size": "5.01"
+          },
+          {
+            "price": "0.978",
+            "size": "850"
+          },
+          {
+            "price": "0.977",
+            "size": "170434.74"
+          },
+          {
+            "price": "0.976",
+            "size": "9.57"
+          },
+          {
+            "price": "0.97",
+            "size": "14"
+          },
+          {
+            "price": "0.969",
+            "size": "13.54"
+          },
+          {
+            "price": "0.949",
+            "size": "450"
+          },
+          {
+            "price": "0.948",
+            "size": "100"
+          },
+          {
+            "price": "0.947",
+            "size": "12.32"
+          },
+          {
+            "price": "0.925",
+            "size": "20000"
+          },
+          {
+            "price": "0.917",
+            "size": "46120.4"
+          },
+          {
+            "price": "0.899",
+            "size": "250"
+          },
+          {
+            "price": "0.89",
+            "size": "45.45"
+          },
+          {
+            "price": "0.888",
+            "size": "500"
+          },
+          {
+            "price": "0.887",
+            "size": "5.31"
+          },
+          {
+            "price": "0.883",
+            "size": "17249.4"
+          },
+          {
+            "price": "0.869",
+            "size": "19.99"
+          },
+          {
+            "price": "0.849",
+            "size": "27211.87"
+          },
+          {
+            "price": "0.843",
+            "size": "11770"
+          },
+          {
+            "price": "0.82",
+            "size": "2500"
+          },
+          {
+            "price": "0.809",
+            "size": "6000"
+          },
+          {
+            "price": "0.802",
+            "size": "8775.15"
+          },
+          {
+            "price": "0.799",
+            "size": "200"
+          },
+          {
+            "price": "0.78",
+            "size": "1878.63"
+          },
+          {
+            "price": "0.779",
+            "size": "5.54"
+          },
+          {
+            "price": "0.74",
+            "size": "19.23"
+          },
+          {
+            "price": "0.736",
+            "size": "5470"
+          },
+          {
+            "price": "0.73",
+            "size": "15"
+          },
+          {
+            "price": "0.72",
+            "size": "1999.99"
+          },
+          {
+            "price": "0.709",
+            "size": "4510"
+          },
+          {
+            "price": "0.704",
+            "size": "8445.91"
+          },
+          {
+            "price": "0.699",
+            "size": "6000"
+          },
+          {
+            "price": "0.689",
+            "size": "10998.49"
+          },
+          {
+            "price": "0.601",
+            "size": "5070"
+          },
+          {
+            "price": "0.59",
+            "size": "500"
+          },
+          {
+            "price": "0.589",
+            "size": "1000"
+          },
+          {
+            "price": "0.588",
+            "size": "419"
+          },
+          {
+            "price": "0.54",
+            "size": "10.86"
+          },
+          {
+            "price": "0.502",
+            "size": "9"
+          },
+          {
+            "price": "0.5",
+            "size": "40"
+          },
+          {
+            "price": "0.488",
+            "size": "200"
+          },
+          {
+            "price": "0.483",
+            "size": "4260"
+          },
+          {
+            "price": "0.47",
+            "size": "10790.09"
+          },
+          {
+            "price": "0.469",
+            "size": "246"
+          },
+          {
+            "price": "0.43",
+            "size": "10032.89"
+          },
+          {
+            "price": "0.429",
+            "size": "1000"
+          },
+          {
+            "price": "0.39",
+            "size": "7500"
+          },
+          {
+            "price": "0.388",
+            "size": "600"
+          },
+          {
+            "price": "0.33",
+            "size": "5180.06"
+          },
+          {
+            "price": "0.329",
+            "size": "6610"
+          },
+          {
+            "price": "0.328",
+            "size": "1000"
+          },
+          {
+            "price": "0.327",
+            "size": "129"
+          },
+          {
+            "price": "0.25",
+            "size": "100.23"
+          },
+          {
+            "price": "0.22",
+            "size": "1178"
+          },
+          {
+            "price": "0.16",
+            "size": "225.12"
+          },
+          {
+            "price": "0.157",
+            "size": "1000"
+          },
+          {
+            "price": "0.156",
+            "size": "6390"
+          },
+          {
+            "price": "0.11",
+            "size": "816.27"
+          },
+          {
+            "price": "0.1",
+            "size": "414.33"
+          },
+          {
+            "price": "0.099",
+            "size": "1000"
+          },
+          {
+            "price": "0.098",
+            "size": "499.98"
+          },
+          {
+            "price": "0.09",
+            "size": "17.25"
+          },
+          {
+            "price": "0.064",
+            "size": "213.67"
+          },
+          {
+            "price": "0.063",
+            "size": "106"
+          },
+          {
+            "price": "0.061",
+            "size": "125"
+          },
+          {
+            "price": "0.055",
+            "size": "66"
+          },
+          {
+            "price": "0.05",
+            "size": "511"
+          },
+          {
+            "price": "0.049",
+            "size": "3702"
+          },
+          {
+            "price": "0.045",
+            "size": "17.25"
+          },
+          {
+            "price": "0.044",
+            "size": "209.2"
+          },
+          {
+            "price": "0.03",
+            "size": "802.55"
+          },
+          {
+            "price": "0.029",
+            "size": "428.57"
+          },
+          {
+            "price": "0.025",
+            "size": "1000"
+          },
+          {
+            "price": "0.024",
+            "size": "3050"
+          },
+          {
+            "price": "0.018",
+            "size": "17.25"
+          },
+          {
+            "price": "0.015",
+            "size": "3301"
+          },
+          {
+            "price": "0.01",
+            "size": "5100"
+          },
+          {
+            "price": "0.009",
+            "size": "214"
+          },
+          {
+            "price": "0.008",
+            "size": "10204"
+          },
+          {
+            "price": "0.007",
+            "size": "10610"
+          },
+          {
+            "price": "0.006",
+            "size": "60"
+          },
+          {
+            "price": "0.005",
+            "size": "6936"
+          },
+          {
+            "price": "0.004",
+            "size": "1645.52"
+          },
+          {
+            "price": "0.013",
+            "size": "50.65"
+          },
+          {
+            "price": "0.016",
+            "size": "606"
+          }
+        ],
+        "event_type": "book",
+        "last_trade_price": "0.002"
+      },
+      "tape_ref": {
+        "file": "20261206T04-5a3921c369544f0e90ed182e16de1668.jsonl.gz",
+        "seq": 227,
+        "tape_session": "5a3921c369544f0e90ed182e16de1668"
+      },
+      "constraints": {
+        "raw": {
+          "market": "0xa7b594ae07d5c1590fa86028fcc2f8705990437237416556c05837a08b2e1cda",
+          "asset_id": "9408196828451163378822245032645030045707991112669125056198742225498158094445",
+          "timestamp": "1796529810727",
+          "hash": "bc4aefd71c2b9ec8abd126f674b51b8b7db4788c",
+          "bids": [
+            {
+              "price": "0.001",
+              "size": "100659.13"
+            },
+            {
+              "price": "0.002",
+              "size": "8794.16"
+            }
+          ],
+          "asks": [
+            {
+              "price": "0.999",
+              "size": "10224159.39"
+            },
+            {
+              "price": "0.998",
+              "size": "2512603.33"
+            },
+            {
+              "price": "0.997",
+              "size": "509219.52"
+            },
+            {
+              "price": "0.996",
+              "size": "91783.28"
+            },
+            {
+              "price": "0.995",
+              "size": "1422.95"
+            },
+            {
+              "price": "0.994",
+              "size": "1183.48"
+            },
+            {
+              "price": "0.993",
+              "size": "1012.86"
+            },
+            {
+              "price": "0.992",
+              "size": "885.17"
+            },
+            {
+              "price": "0.991",
+              "size": "786.02"
+            },
+            {
+              "price": "0.99",
+              "size": "85790.53"
+            },
+            {
+              "price": "0.989",
+              "size": "202294.64"
+            },
+            {
+              "price": "0.988",
+              "size": "4266.66"
+            },
+            {
+              "price": "0.987",
+              "size": "28.13"
+            },
+            {
+              "price": "0.98",
+              "size": "250"
+            },
+            {
+              "price": "0.979",
+              "size": "5.01"
+            },
+            {
+              "price": "0.978",
+              "size": "850"
+            },
+            {
+              "price": "0.977",
+              "size": "170434.74"
+            },
+            {
+              "price": "0.976",
+              "size": "9.57"
+            },
+            {
+              "price": "0.97",
+              "size": "14"
+            },
+            {
+              "price": "0.969",
+              "size": "13.54"
+            },
+            {
+              "price": "0.949",
+              "size": "450"
+            },
+            {
+              "price": "0.948",
+              "size": "100"
+            },
+            {
+              "price": "0.947",
+              "size": "12.32"
+            },
+            {
+              "price": "0.925",
+              "size": "20000"
+            },
+            {
+              "price": "0.917",
+              "size": "46120.4"
+            },
+            {
+              "price": "0.899",
+              "size": "250"
+            },
+            {
+              "price": "0.89",
+              "size": "45.45"
+            },
+            {
+              "price": "0.888",
+              "size": "500"
+            },
+            {
+              "price": "0.887",
+              "size": "5.31"
+            },
+            {
+              "price": "0.883",
+              "size": "17249.4"
+            },
+            {
+              "price": "0.869",
+              "size": "19.99"
+            },
+            {
+              "price": "0.849",
+              "size": "27211.87"
+            },
+            {
+              "price": "0.843",
+              "size": "11770"
+            },
+            {
+              "price": "0.82",
+              "size": "2500"
+            },
+            {
+              "price": "0.809",
+              "size": "6000"
+            },
+            {
+              "price": "0.802",
+              "size": "8775.15"
+            },
+            {
+              "price": "0.799",
+              "size": "200"
+            },
+            {
+              "price": "0.78",
+              "size": "1878.63"
+            },
+            {
+              "price": "0.779",
+              "size": "5.54"
+            },
+            {
+              "price": "0.74",
+              "size": "19.23"
+            },
+            {
+              "price": "0.736",
+              "size": "5470"
+            },
+            {
+              "price": "0.73",
+              "size": "15"
+            },
+            {
+              "price": "0.72",
+              "size": "1999.99"
+            },
+            {
+              "price": "0.709",
+              "size": "4510"
+            },
+            {
+              "price": "0.704",
+              "size": "8445.91"
+            },
+            {
+              "price": "0.699",
+              "size": "6000"
+            },
+            {
+              "price": "0.689",
+              "size": "10998.49"
+            },
+            {
+              "price": "0.601",
+              "size": "5070"
+            },
+            {
+              "price": "0.59",
+              "size": "500"
+            },
+            {
+              "price": "0.589",
+              "size": "1000"
+            },
+            {
+              "price": "0.588",
+              "size": "419"
+            },
+            {
+              "price": "0.54",
+              "size": "10.86"
+            },
+            {
+              "price": "0.502",
+              "size": "9"
+            },
+            {
+              "price": "0.5",
+              "size": "40"
+            },
+            {
+              "price": "0.488",
+              "size": "200"
+            },
+            {
+              "price": "0.483",
+              "size": "4260"
+            },
+            {
+              "price": "0.47",
+              "size": "10790.09"
+            },
+            {
+              "price": "0.469",
+              "size": "246"
+            },
+            {
+              "price": "0.43",
+              "size": "10032.89"
+            },
+            {
+              "price": "0.429",
+              "size": "1000"
+            },
+            {
+              "price": "0.39",
+              "size": "7500"
+            },
+            {
+              "price": "0.388",
+              "size": "600"
+            },
+            {
+              "price": "0.33",
+              "size": "5180.06"
+            },
+            {
+              "price": "0.329",
+              "size": "6610"
+            },
+            {
+              "price": "0.328",
+              "size": "1000"
+            },
+            {
+              "price": "0.327",
+              "size": "129"
+            },
+            {
+              "price": "0.25",
+              "size": "100.23"
+            },
+            {
+              "price": "0.22",
+              "size": "1178"
+            },
+            {
+              "price": "0.16",
+              "size": "225.12"
+            },
+            {
+              "price": "0.157",
+              "size": "1000"
+            },
+            {
+              "price": "0.156",
+              "size": "6390"
+            },
+            {
+              "price": "0.11",
+              "size": "816.27"
+            },
+            {
+              "price": "0.1",
+              "size": "414.33"
+            },
+            {
+              "price": "0.099",
+              "size": "1000"
+            },
+            {
+              "price": "0.098",
+              "size": "499.98"
+            },
+            {
+              "price": "0.09",
+              "size": "17.25"
+            },
+            {
+              "price": "0.064",
+              "size": "213.67"
+            },
+            {
+              "price": "0.063",
+              "size": "106"
+            },
+            {
+              "price": "0.061",
+              "size": "125"
+            },
+            {
+              "price": "0.055",
+              "size": "66"
+            },
+            {
+              "price": "0.05",
+              "size": "511"
+            },
+            {
+              "price": "0.049",
+              "size": "3702"
+            },
+            {
+              "price": "0.045",
+              "size": "17.25"
+            },
+            {
+              "price": "0.044",
+              "size": "209.2"
+            },
+            {
+              "price": "0.03",
+              "size": "802.55"
+            },
+            {
+              "price": "0.029",
+              "size": "428.57"
+            },
+            {
+              "price": "0.025",
+              "size": "1000"
+            },
+            {
+              "price": "0.024",
+              "size": "3050"
+            },
+            {
+              "price": "0.018",
+              "size": "17.25"
+            },
+            {
+              "price": "0.015",
+              "size": "3301"
+            },
+            {
+              "price": "0.012",
+              "size": "606"
+            },
+            {
+              "price": "0.01",
+              "size": "5100"
+            },
+            {
+              "price": "0.009",
+              "size": "214"
+            },
+            {
+              "price": "0.008",
+              "size": "10204"
+            },
+            {
+              "price": "0.007",
+              "size": "10610"
+            },
+            {
+              "price": "0.006",
+              "size": "60"
+            },
+            {
+              "price": "0.005",
+              "size": "6936"
+            },
+            {
+              "price": "0.004",
+              "size": "1645.52"
+            }
+          ],
+          "min_order_size": "5",
+          "tick_size": "0.001",
+          "neg_risk": false,
+          "last_trade_price": "0.002"
+        },
+        "sent_at": 1796530173.9446259,
+        "received_at": 1796530175.2672691,
+        "origin": "live",
+        "method": "POST /books",
+        "source": "https://clob.polymarket.com"
+      }
+    }
+  },
+  "label": "REAL PUBLIC DEPTH, frozen validation observation; not a current quote"
+}

@@ -274,6 +274,11 @@ def select(ranked, baselines, markets, cfg, store):
 def reviewed(store,c,review):
     if not c.get('queue_key'):return
     with store.connect() as db:
+        from .ledger import append
+        import uuid
+        previous=db.execute('SELECT body FROM discovery_queue WHERE key=?',(c['queue_key'],)).fetchone()
+        append(db,'review_revision',uuid.uuid4().hex,dict(key=c['queue_key'],at=utc(),
+               previous=json.loads(previous[0]) if previous else None,review=review))
         db.execute('UPDATE discovery_queue SET last_review=?,status=?,reason=?,body=? WHERE key=?',
                    (time.time(),review['status'],review['reason'],json.dumps({**c,'review':review,'reviewed_at':utc()}),c['queue_key']))
 
@@ -298,9 +303,12 @@ def recheck(store):
 
 
 def report(store):
-    init(store)
+    pinned=hasattr(store,'read_connection')
+    if not pinned:
+        init(store)
     with store.connect() as db:
-        db.execute('BEGIN')
+        if not pinned:
+            db.execute('BEGIN')
         counts=[dict(r) for r in db.execute('SELECT status,count(*) AS count FROM discovery_queue WHERE a!=b GROUP BY status')]
         groups=db.execute('SELECT count(DISTINCT family) FROM discovery_queue WHERE a!=b').fetchone()[0]
         examples=[dict(r) for r in db.execute('SELECT a,b,family,status,reason FROM discovery_queue WHERE a!=b ORDER BY last_review DESC,key LIMIT 12')]
