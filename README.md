@@ -2,6 +2,8 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
+**[Latest activity and gaps](docs/ACTIVITY.md)** · The local scanner records new event groups, priceable pairs and simulated fills. The daily maintenance job publishes reviewed totals when evidence changes. GitHub checks test the software. They do not collect live quotes.
+
 [中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md) · [Cloud deployment](docs/CLOUD_DEPLOYMENT.md) · [看板阅读指南](docs/DASHBOARD_zh.md)
 
 This is research software, with real public market data and **paper trading only**. It contains no wallet integration, signing keys, or live-order endpoint. No executable positive-profit portfolio has been verified in the recorded samples. Unavailable or stale data is reported as a coverage limitation, never as proof that no opportunities exist.

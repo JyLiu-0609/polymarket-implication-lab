@@ -1,0 +1,194 @@
+{
+  "scope": "Public market paper study. First eight completed rounds on 2026-12-22 in Taipei. Each row is a different unordered pair. No order, position or account data. All initial legs arrived in one response per pair. Costs use only the saved strict decision after any synchronized recovery.",
+  "columns": [
+    "first_request",
+    "rest_2s",
+    "replay_5s",
+    "replay_10s",
+    "stream_recovered",
+    "max_before_fees_usd",
+    "max_after_fees_usd",
+    "max_after_reserve_usd"
+  ],
+  "min_net_profit_usd": "0.01",
+  "rounds": [
+    {
+      "round": 1,
+      "snapshot_utc": "2026-12-22T15:09:19.158443+00:00",
+      "verified_seconds": 0.0,
+      "new_ids": 1021,
+      "new_groups": 6,
+      "requests": [
+        [1, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [1, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [1, "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", 0, null, null, null],
+        [1, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [1, "asynchronous_books", "asynchronous_books", "no_positive_size", 0, null, null, null],
+        [1, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-4.91765", "-4.95365", "-5.05700"],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [1, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [1, "asynchronous_books", "no_positive_size", "no_positive_size", 0, null, null, null],
+        [1, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-2.80", "-2.8422", "-2.9122"],
+        [1, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [1, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-4.0174", "-4.0431", "-4.10100"],
+        [1, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-4.950", "-4.9755", "-5.0455"],
+        [1, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-3.8540", "-3.8835", "-3.94450"],
+        [1, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-4.1088", "-4.1277", "-4.17980"],
+        [1, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-4.97610", "-4.98350", "-5.03260"]
+      ]
+    },
+    {
+      "round": 2,
+      "snapshot_utc": "2026-12-22T15:10:55.783877+00:00",
+      "verified_seconds": 48.33,
+      "new_ids": 870,
+      "new_groups": 0,
+      "requests": [
+        [0, "asynchronous_books", "asynchronous_books", "no_feasible_size:below_minimum_cash,over_budget", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "empty_ask_book", "empty_ask_book", "empty_ask_book", 0, null, null, null],
+        [0, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-3.850", "-3.9063", "-4.1763"],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 1, "-1.0429", "-1.3269", "-1.40885"],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "no_feasible_size:below_minimum_cash", "no_feasible_size:below_minimum_cash", "no_feasible_size:below_minimum_cash", 0, null, null, null]
+      ]
+    },
+    {
+      "round": 3,
+      "snapshot_utc": "2026-12-22T15:12:32.113967+00:00",
+      "verified_seconds": 56.523,
+      "new_ids": 913,
+      "new_groups": 0,
+      "requests": [
+        [0, "empty_ask_book", "empty_ask_book", "empty_ask_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "no_positive_size", "no_positive_size", 1, "-2.98635", "-3.05245", "-3.41970"],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null]
+      ]
+    },
+    {
+      "round": 4,
+      "snapshot_utc": "2026-12-22T15:14:09.534287+00:00",
+      "verified_seconds": 56.405,
+      "new_ids": 944,
+      "new_groups": 0,
+      "requests": [
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "no_positive_size", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 1, "-3.8892", "-3.9363", "-4.04890"],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null]
+      ]
+    },
+    {
+      "round": 5,
+      "snapshot_utc": "2026-12-22T15:15:46.186454+00:00",
+      "verified_seconds": 56.569,
+      "new_ids": 1005,
+      "new_groups": 0,
+      "requests": [
+        [0, "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 1, "-4.0704", "-4.3115", "-4.44790"],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "no_positive_size", 1, "-3.78579", "-3.84439", "-4.22154"],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "no_positive_size", 1, "-4.95950", "-4.97160", "-5.02410"],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null]
+      ]
+    },
+    {
+      "round": 6,
+      "snapshot_utc": "2026-12-22T15:17:22.466163+00:00",
+      "verified_seconds": 56.409,
+      "new_ids": 948,
+      "new_groups": 0,
+      "requests": [
+        [0, "stale_book", "stale_book", "stale_book", 1, "-2.8339", "-2.8339", "-2.93725"],
+        [0, "empty_ask_book", "empty_ask_book", "empty_ask_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "no_positive_size", 1, "-4.96356", "-4.96706", "-5.01366"],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-4.00008", "-4.05658", "-4.43373"],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null]
+      ]
+    },
+    {
+      "round": 7,
+      "snapshot_utc": "2026-12-22T15:18:58.647052+00:00",
+      "verified_seconds": 56.412,
+      "new_ids": 987,
+      "new_groups": 0,
+      "requests": [
+        [0, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-4.99479", "-4.99529", "-5.04044"],
+        [0, "asynchronous_books", "no_positive_size", "no_positive_size", 1, "-4.97262", "-5.01402", "-5.17292"],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 1, "-3.0996", "-3.3599", "-3.46410"],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "no_positive_size", 1, "-4.57444", "-4.61524", "-4.72784"],
+        [0, "no_feasible_size:below_minimum_cash", "no_feasible_size:below_minimum_cash", "no_feasible_size:below_minimum_cash", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "no_positive_size", "no_positive_size", "no_positive_size", 0, "-4.16700", "-4.22180", "-4.58905"],
+        [0, "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", "no_feasible_size:below_minimum_cash,over_budget", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 1, "-4.71875", "-4.76355", "-4.93980"]
+      ]
+    },
+    {
+      "round": 8,
+      "snapshot_utc": "2026-12-22T15:20:49.960485+00:00",
+      "verified_seconds": 56.417,
+      "new_ids": 1006,
+      "new_groups": 0,
+      "requests": [
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "asynchronous_books", "asynchronous_books", "asynchronous_books", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 1, "-4.80816", "-4.83076", "-4.89316"],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [0, "stale_book", "stale_book", "stale_book", 0, null, null, null],
+        [1, "stale_book", "stale_book", "stale_book", 1, "-4.92411", "-4.95201", "-5.02636"]
+      ]
+    }
+  ]
+}

@@ -102,6 +102,10 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('#dailyReport').click()")
                 until("!!document.querySelector('#reportDate')")
                 assert 'Codex' in evaluate("document.querySelector('#sheetBody').textContent")
+                if evaluate("!!state.daily?.price_stages"):
+                    assert '差价消失在哪一步' in evaluate("document.querySelector('#sheetBody').textContent")
+                    if evaluate("!!state.daily.price_stages.priced"):
+                        assert '扣费后有差价' in evaluate("document.querySelector('#sheetBody').textContent")
                 screenshot('daily-report',False)
                 if evaluate("!!state.daily?.timing?.probe"):
                     evaluate("document.querySelector('#timingNote').open=true")

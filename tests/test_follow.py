@@ -164,6 +164,29 @@ class FollowTests(unittest.TestCase):
         self.assertTrue(self.store.get('discovery_tick','sample/2')['rows'][0]['refs'])
         self.assertFalse(self.store.trades())
 
+    def test_repeated_handshake_failure_releases_worker_without_credit(self):
+        self.store.put('run_markets','run',self.markets)
+        self.store.put('control','watch',True)
+        cfg=dict(self.cfg,background=True,discovery_stream_seconds=60)
+        result=dict(id='run',config=cfg,mode='LIVE_PUBLIC_DATA_PAPER_ONLY',candidates=[self.c],
+                    valid_quotes=0,positive_snapshot_quotes=0,trades_this_run=[],execution_errors=[])
+        clock=[self.now]
+        with patch('polyarb.follow.Collector') as factory, patch('polyarb.follow.available',return_value=True), \
+                patch('polyarb.follow.time') as timer:
+            timer.time.side_effect=timer.monotonic.side_effect=lambda:clock[0]
+            timer.sleep.side_effect=lambda delta:clock.__setitem__(0,clock[0]+delta)
+            stream=factory.return_value
+            stream.fatal=None
+            stream.state=self.state
+            stream.status=dict(frames=0,reconnects=2)
+            stream.capture.return_value={}
+            stream.snapshot_status.return_value=dict(connection_healthy=False,state='reconnecting')
+            r=follow(self.store,result,cfg,paper=True)
+            stream.stop.assert_called_once()
+        self.assertEqual(r['state'],'no_frames_retry_next_scan')
+        self.assertEqual(clock[0]-self.now,16)
+        self.assertEqual((r['covered_seconds'],r['recovered_pairs'],r['positive_pairs']),(0,0,0))
+
     def test_stream_bound(self):
         path = Path(self.store.directory)/'config.json'
         for value in (-1, True, 181, 1.2):

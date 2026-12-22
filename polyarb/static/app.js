@@ -291,6 +291,7 @@ function timingNote(t){
     <p>另对 ${t.probe.first.pairs} 对组合连续读取两次。第一次有 ${x.first_blocked} 对不同步，其中 ${x.same_depth} 对再读时卖盘没变，${x.same_depth_and_timestamps} 对连两边时间戳也没变。可能是盘口平静，也可能读到了旧数据。只有 ${x.strict_recovery} 对在第二次按原标准算出了成本。实验不会发单。</p></details>`;
 }
 function showDay(d){
+  const p=d.price_stages;
   const sectors=Object.entries(d.new_group_topics||{}).sort((a,b)=>b[1]-a[1]);
   const top=Math.max(1,...sectors.map(([,count])=>count));
   const examples=(d.new_events||[]).filter(e=>e.title).reverse();
@@ -301,6 +302,11 @@ function showDay(d){
     ${d.cross_domain?`<button class="link" id="dayBridges">查看跨领域线索 ${right}</button>`:''}
     ${d.rounds?`<div class="reportnums">${[['新增事件组',d.new_groups],['其中可定价',d.priced_groups??'—'],['其中正收益',(d.new_events||[]).filter(e=>e.positive).length]].map(([title,value])=>`<div><small>${title}</small><strong>${value==='—'?value:number(value)}</strong></div>`).join('')}</div>
     <p>同一场比赛的多条总分线只算一个事件组。不同事件也可能受同一因素影响。</p>
+    ${p?`<h3>差价消失在哪一步？</h3>
+    <p>有成本明细的 ${number(p.rounds)} 轮里，${number(p.requests||0)} 次取价有 ${number(p.priced||0)} 次满足双边试算条件。按请求统计，含回访。</p>
+    ${p.priced?`<div class="reportnums">${[['扣费前有差价',p.gross],['扣费后有差价',p.after_fees],['预留后达标',p.qualified]].map(([label,count])=>`<div><small>${label}</small><strong>${number(count||0)}</strong></div>`).join('')}</div>`:'<p>可定价样本不足，收益未知。</p>'}
+    ${p.priority_requests?`<p>回访中，优先查价的 ${number(p.priority_requests)} 次有 ${number(p.priority_priced||0)} 次可定价，常规轮查的 ${number(p.rotation_requests||0)} 次有 ${number(p.rotation_priced||0)} 次可定价。</p>`:''}
+    ${p.no_stream_interval?`<p>其中 ${number(p.no_stream_interval)} 轮没有可核实的持续推送时长。单次快照仍单独核验。</p>`:''}` : ''}
     ${d.recovery_rounds?`<div class="recovery"><b>同步报价多找回 ${number(d.recovered_requests)} 次可定价记录</b><p>启用后 ${number(d.recovery_rounds)} 轮共 ${number(d.recovery_attempts)} 次取价，能算成本的从 ${number(d.initial_priced)} 次增加到 ${number(d.initial_priced+d.recovered_requests)} 次。其中 ${number(rescued.stale_book||0)} 次原报价过旧，${number(rescued.asynchronous_books||0)} 次两边不同步。</p></div>`:''}
     ${sectors.length?`<h3>新事件来自哪里</h3>
     <div class="sectors">${sectors.map(([name,count])=>`<div><span>${esc(names[name]||name)}</span><progress value="${count}" max="${top}"></progress><b>${number(count)}</b></div>`).join('')}</div>`:''}
@@ -350,6 +356,7 @@ function home() {
   if(!demo && r && first===0 && results.length) summary='本轮没有新组合。复查了 '+results.length+' 对旧组合，其中 '+valid.length+' 对能计算成本。';
   if(!demo && !positive.length && !valid.length && results.length) summary=(first===0?'本轮只复查旧组合。':'')+results.length+' 对组合未通过报价或订单检查，暂时无法判断收益。';
   if(positive.length) summary='报价来自保存的快照，仍需核对下单限制和实际成交。';
+  if(!demo && active && worker.stream?.state==='no_frames_retry_next_scan') summary+=' 上轮实时推送断线，已转回逐轮取价。';
   if(funded) summary+='本轮有模拟记录，可在持仓查看。';
   if(demo) summary='从一对比特币合约开始，看看价差、费用和只成交一边的风险。';
   const action = demo?'<button class="primary" id="tryExample">查看示例 '+right+'</button>':state.deployment?.read_only?'':
@@ -492,7 +499,7 @@ async function activity(){
 async function watch(enabled){
   $('#watch').disabled=true;
   try{
-    await api('/api/watch',{method:'POST',headers:{'Content-Type':'application/json','X-Lab-Action':'1'},body:JSON.stringify({enabled})});
+    await api('/api/watch',{method:'POST',headers:{'Content-Type':'application/json','X-Lab-Action':'1'},body:JSON.stringify({enabled,source:'dashboard'})});
     toast(enabled?'已启动本机持续扫描':'已请求暂停，本轮处理完后停止');
     await refresh();
   }catch(e){toast(e.message);if($('#watch')) $('#watch').disabled=false}

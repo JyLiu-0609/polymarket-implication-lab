@@ -88,6 +88,36 @@ def plan(candidates, controls, markets, cfg, past, now, prior_groups=()):
     for index,buckets in enumerate(groups):
         # Repeats cannot take any fresh slot. Do not fill an idle scan with repeats.
         available=min(cap-len(out),cfg.get('revisit_limit',12) if index else cap)
+        if index and available>=3:
+            # One third of *spare* revisits target the lowest indicative costs.
+            # Only use recent catalog hints. Preserve at least two thirds for
+            # age-based rotation, including markets with no indicative data.
+            cheapest=[]
+            for fam,bucket in buckets.items():
+                ranked=[]
+                for c in bucket:
+                    missing,cost=hint(c,markets)
+                    if missing:
+                        continue
+                    try:
+                        ages=[now-epoch(markets[c[k]].get('_fetched_at')) for k in 'ab']
+                    except Blocked:
+                        continue
+                    if min(ages)>=0 and max(ages)<=cfg['catalog_ttl_seconds']:
+                        ranked.append((cost,past[identity(c)],identity(c),c))
+                if ranked:
+                    cheapest.append(min(ranked))
+            for cost,_,_,c in sorted(cheapest)[:available//3]:
+                fam=c.get('family','other')
+                buckets[fam].remove(c)
+                if not buckets[fam]:
+                    del buckets[fam]
+                c['revisit_hint_cost']=str(cost)
+                out.append(c)
+                available-=1
+                # Give other families a turn before another threshold here.
+                if fam in buckets:
+                    buckets[fam]=buckets.pop(fam)
         while buckets and available:
             for fam in list(buckets):
                 out.append(buckets[fam].popleft())

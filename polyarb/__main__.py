@@ -74,6 +74,9 @@ def main():
     q=sub.add_parser('discovery',help='inspect rotating catalog and rule-versioned cross-market queue')
     d=q.add_subparsers(dest='discovery_action',required=True)
     d.add_parser('status')
+    q=d.add_parser('journal',help='print a shareable Markdown digest of completed background rounds')
+    q.add_argument('--date',help='last Taipei date, defaults to today')
+    q.add_argument('--days',type=int,default=7)
     q=d.add_parser('links',help='inspect cross-batch rule references and separately reviewed scopes offline')
     q.add_argument('--id',help='frozen comparison ID, defaults to latest')
     q=d.add_parser('timing',help='replay saved REST times and test skew and reserve sensitivity')
@@ -112,6 +115,10 @@ def main():
             print(dumps(Reviewer(Http(cfg,store),store,cfg).status(),indent=2))
         elif args.command=='discovery':
             from .discovery import report,queue,inspect,replay,recheck
+            if args.discovery_action=='journal':
+                from .journal import render
+                print(render(store,args.date,args.days))
+                return
             if args.discovery_action=='links':
                 from . import rule_links
                 result=rule_links.report(store,args.id)
@@ -151,6 +158,7 @@ def main():
                 from .scout import last_day
                 result['last_day']=last_day(store)
                 result['watch_requested']=store.get('control','watch',False)
+                result['watch_transitions']=[dict(at=utc(r['at']),**r['body']) for r in store.timeline('watch')[-8:]]
                 result['recent_background_rounds']=[
                     {k:v for k,v in row.items() if k not in ('checks','stream','survey')}
                     | {'covered_seconds':row['stream'].get('covered_seconds',0),

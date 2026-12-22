@@ -1,6 +1,42 @@
 # Maintenance handoff
 
-Standing scope: evidence-driven improvements to this research project, public data and paper trading only. Preserve user edits and historical evidence. Under the user's December 6 authorization, small, well-scoped fixes may be reviewed and merged into `main` once appropriate tests and CI pass, without asking for confirmation each time. Use a `codex/` branch, review the complete diff and exact head SHA, then sync local `main`. This does not authorize deployment, repository permission changes, history deletion, relaxed financial controls or real-money trading.
+## Daily evidence and interruptions
+
+The [activity digest](ACTIVITY.md) is the public record of completed local background rounds. The desktop self-check and the worker have separate lifetimes. Check the local state endpoint and `discovery status` before auditing results. An enabled flag alone cannot establish uptime. Report the last completed round, the verified seconds and the precise blocker if there are no new samples. Escalate an enabled but stalled worker after 15 minutes without a completed round, three consecutive streaming attempts with zero verified seconds, or a failed publication. Respect pause and emergency stop. The local switch history records the calling interface from this release onward. It cannot identify a person.
+
+Run these commands with the active data directory and review the generated text before replacing the public file.
+
+```sh
+python -m polyarb --data-dir runtime/broad-discovery-20261211 discovery status
+python -m polyarb --data-dir runtime/broad-discovery-20261211 discovery journal --days 7
+```
+
+Compare the previous Taipei day with `discovery daily --date YYYY-MM-DD` and today's partial sample with `discovery daily`. Include the digest in the same tested PR as any fixes, or in a data-only PR when there is new evidence. Report a newly observed gap once. Skip a date-only rollover with no change in evidence. Keep recent details local. Never publish raw titles, paths, credentials, logs, individual positions or account data in the digest. Report a link to the merged PR or the concrete reason no update reached GitHub. Verify the exact main commit. If a worker upgrade is needed, use the quiet interval between rounds, respect the persisted switch and verify a complete round after startup.
+
+### Interpreting the price checks
+
+Each completed request contributes at most once per stage, including a successful synchronized follow-up. Only feasible sizes on the saved curve count. Compare the floor payment with both notionals, then with fee-inclusive spend, then with spend plus reserves and the configured profit target. A missing curve means unknown economics. The stages are recorded before rolling negative evidence expires. Earlier rounds lack this breakdown.
+
+New pairs retain priority. Among spare revisits after cooldown, up to one third use recent indicative costs, one per family, while the rest use the older rotation. Track priced and positive-before-fee counts separately for each in `discovery daily`. The two groups have different selection criteria. Interpret their yield descriptively. All order decisions still use the same rule, depth, time, fee and order checks. In background paper mode, after at least 15 seconds and two failed reconnects with no frames, the worker returns to the normal next REST scan and subscription. It never treats the missing interval as verified.
+
+### December 22 · Same pairs, different timing tests
+
+The [frozen derived sample](../data/activity_sample_20261222.json) covers the first eight completed rounds after resumption, ending at 23:21:50 Taipei. The directory found 7,694 new market IDs. Of 106 pairs, 16 were first requests from this archive and 90 were revisits. There were six new event groups. Verified stream time totaled 387.065 seconds.
+
+| Check on those 106 requests | Priceable | Qualified |
+|---|---:|---:|
+| Initial REST, 2 s | 11 | 0 |
+| Replay of the same initial asks, 5 s | 14 | 0 |
+| Replay of the same initial asks, 10 s | 20 | 0 |
+| Initial REST plus later strict synchronized books, 2 s | 25 | 0 |
+
+The initial requests received both legs together. The sensitivity test changes only the allowed difference in exchange timestamps. A later synchronized observation recovered seven stale and seven asynchronous requests. Eight first requests became priceable in total. Every priced pair had a negative margin even before fees at every feasible size tested. The other 81 pairs have unknown economics. No paper trade resulted.
+
+The file keeps one derived row per request, in round order. Numeric flags mean yes (1) or no (0). Each dollar column gives the maximum across sampled sizes, which can differ by column. Missing values mean no usable strict curve. The file supports recounting and margin checks with `python -m unittest discover -s tests -p test_journal.py`. Full depth reconstruction needs the private rolling snapshots. Use `discovery timing --rounds 8` to repeat the timing comparison on the latest retained runs.
+
+## Standing scope
+
+Maintain the research project using public data and paper trading only. Preserve user edits and historical evidence. Under the user's December 6 authorization, small, well-scoped fixes may be reviewed and merged into `main` once appropriate tests and CI pass, without asking for confirmation each time. Use a `codex/` branch, review the complete diff and exact head SHA, then sync local `main`. This does not authorize deployment, repository permission changes, history deletion, relaxed financial controls or real-money trading.
 
 The Codex local heartbeat is configured for 09:30 Asia/Taipei daily. It requires the Codex desktop environment to run jobs and local/network access to remain available; it is not a hosted 24/7 trading service. The repository's GitHub Actions validate offline behavior on pushes and pull requests; they do not trade or run paid AI scans.
 
