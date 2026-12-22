@@ -85,6 +85,9 @@ def apply_mark(bundle, trade, reported, unverified):
         return
     a, b = inputs['markets']
     for key, m, record in zip('ab', (a, b), inputs['books'], strict=True):
+        if 'snapshot_id' in record:
+            require(digest({k:v for k,v in record.items() if k != 'snapshot_id'}) == record['snapshot_id'],
+                    'changed_mark_book')
         require(rule_hash(m) == trade['plan']['rule_hash_'+key]
                 and str(m['id']) == trade['plan'][key] and record['origin'] == trade['origin'],
                 'wrong_mark_market')
@@ -131,7 +134,18 @@ def reconcile(bundle):
     run = bundle['run']
     timelines = bundle['plan_timelines']
     require(digest(bundle['timeline']) == digest(timelines[run['id']]), 'inconsistent_run_timeline')
-    require(set(run['trades_this_run']) <= trades.keys(), 'missing_run_trade')
+    listed = run['trades_this_run']
+    require(len(listed) == len(set(listed)) and set(listed) <= trades.keys()
+            and all(trades[tid]['plan']['run'] == run['id'] for tid in listed), 'missing_run_trade')
+    # A broad scan may post additional trades after its initial 'finished' event.
+    finished = [e for e in timelines[run['id']] if e['stage'] == 'finished']
+    if finished:
+        count = finished[-1]['body']['paper_trades']
+        if run.get('stream_observation'):
+            later = {e['body']['trade_id'] for e in timelines[run['id']]
+                     if e['seq'] > finished[-1]['seq'] and e['stage'] == 'ioc_inputs'}
+            count += len(later)
+        require(len(listed) == count, 'wrong_run_trade_count')
     journal = []
     for rid, events in timelines.items():
         for event in events:
@@ -194,11 +208,15 @@ def reconcile(bundle):
             require(key in trades[tid] and key in trade and digest(trades[tid][key]) == digest(trade[key]),
                     'trade_does_not_reproduce:'+key)
     for account, row in accounts.items():
+        require(set(row) == {'id','cash','initial','reserved_buffer','available_cash'}, 'unknown_account_fields')
         locked = sum(reserve(t) for t in expected.values() if t['account'] == account)
         require(dec(row['initial']) == initial[account] and dec(row['cash']) == cash[account]
                 and dec(row['reserved_buffer']) == locked
                 and dec(row['available_cash']) == cash[account]-locked, 'account_balance_mismatch')
     return dict(cash_checks=len(expected), replayed_revisions=len(revisions),
                 replayed_marks=len(bundle['mark_inputs']), unverified_fields=unverified,
+                unverified_metadata=['plans[].created_at', 'plans[].allocation', 'trades[].at (clock accuracy)',
+                                     'ioc_inputs.stops (cause)', 'external source authenticity',
+                                     'history outside the retained journal', 'administrative event payloads'],
                 scope='Internal consistency only. Source authenticity, completeness outside the journal, '
                       'clock accuracy, administrative events and allocation metadata are unverified.')
