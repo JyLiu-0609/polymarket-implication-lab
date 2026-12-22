@@ -71,6 +71,34 @@ class ScoutTests(unittest.TestCase):
         cfg['max_book_pairs']=2
         self.assertEqual([c['b'] for c in plan(rows,controls,markets,cfg,past,1000,{'seen'})],list('fe'))
 
+    def test_recent_price_hints_can_only_use_one_third_of_spare_revisits(self):
+        markets={k:dict(bestAsk='0.8',bestBid='0.5',_fetched_at=utc(995)) for k in 'abcdefgh'}
+        for k in 'efgh':
+            markets[k]['bestAsk']='0.4'
+        markets['e'].update(bestAsk='0.01',_fetched_at=utc(500))
+        markets['f'].update(bestAsk='0.10')
+        rows=[dict(a='a',b=k,family=k) for k in 'bcdefgh']
+        past={('a',k):i for i,k in enumerate('bcdef',1)}
+        past[('a','g')]=990
+        cfg=dict(self.cfg,max_book_pairs=4,revisit_limit=9,revisit_seconds=600)
+        chosen=plan(rows,[],markets,cfg,past,1000)
+        self.assertEqual([r['b'] for r in chosen],list('hfbc'))
+        self.assertEqual([r['revisit_hint_cost'] for r in chosen if 'revisit_hint_cost' in r],['0.60'])
+        self.assertFalse(any('status' in r or 'curve' in r for r in chosen))
+
+    def test_restart_does_not_fabricate_a_watch_transition(self):
+        worker=Scout(self.store,self.cfg,True)
+        worker.set_enabled(False,source='dashboard')
+        def updated():
+            with self.store.connect() as db:
+                return db.execute("SELECT updated FROM objects WHERE kind='control' AND key='watch'").fetchone()[0]
+        stamp=updated()
+        restarted=Scout(self.store,self.cfg,True)
+        restarted.set_enabled(False,source='local_api')
+        self.assertEqual(stamp,updated())
+        self.assertEqual([r['body'] for r in self.store.timeline('watch')],
+                         [dict(source='startup',enabled=True),dict(source='dashboard',enabled=False)])
+
     def test_pause_persists_and_emergency_latch_blocks_new_cycle(self):
         worker = Scout(self.store,self.cfg,True)
         self.assertEqual(worker.cfg['model_call_limit'],0)

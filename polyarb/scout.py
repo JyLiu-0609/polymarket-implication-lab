@@ -82,17 +82,34 @@ class Scout:
         self.info = {'stage': 'idle', 'rounds': 0, 'error': None}
         initial = self.store.get('control', 'watch', None)
         self.enabled = False
-        if initial is not None or default:
-            self.set_enabled(initial if initial is not None else default)
+        if initial is not None:
+            self.validate(initial)
+            self.enabled = initial
+        elif default:
+            self.set_enabled(default, source='startup')
         self.thread = threading.Thread(target=self.loop, name='market-discovery', daemon=True)
 
-    def set_enabled(self, value):
+    def validate(self, value):
         if type(value) is not bool:
             raise Blocked('expected_boolean')
         if value and self.cfg['catalog_mode'] != 'sweep':
             raise Blocked('watch_requires_sweep')
-        with self.lock:
-            self.store.put('control', 'watch', value)
+
+    def set_enabled(self, value, *, source='local'):
+        self.validate(value)
+        if source not in ('local','startup','local_api','dashboard'):
+            raise Blocked('invalid_watch_source')
+        with self.lock, self.store.connect() as db:
+            # Persist a transition and its provenance together. A restart or a
+            # repeated request must not move the time of the last switch.
+            db.execute('BEGIN IMMEDIATE')
+            old = db.execute("SELECT body FROM objects WHERE kind='control' AND key='watch'").fetchone()
+            if not old or old[0] != dumps(value):
+                now = time.time()
+                db.execute("INSERT OR REPLACE INTO objects VALUES('control','watch',?,?)",(dumps(value),now))
+                db.execute("INSERT INTO events(run,stage,at,body) VALUES('watch','switch',?,?)",
+                           (now,dumps(dict(enabled=value,source=source))))
+            db.commit()
             self.enabled = value
             self.wake.set()
 

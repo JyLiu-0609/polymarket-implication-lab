@@ -188,6 +188,13 @@ def follow(store, result, cfg, *, paper=False):
             records = collector.capture(constraints)
             now = time.time()
             stream = collector.snapshot_status(now)
+            # Repeated handshake failures with no data should not hold the
+            # scanner for the entire follow window. Next cycle starts with
+            # fresh REST depth and a new subscription. Never credit the gap.
+            if (active and now-start>=15 and not collector.status['frames']
+                    and collector.status['reconnects']>=2 and not stream['connection_healthy']):
+                report['state']='no_frames_retry_next_scan'
+                break
             if not stream['connection_healthy'] or any(
                     r['connection_session'] != stream.get('connection_session') for r in records.values()):
                 records = {}

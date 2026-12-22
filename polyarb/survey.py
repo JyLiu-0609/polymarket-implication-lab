@@ -40,6 +40,34 @@ def paired(t,cfg):
             and q-dec(t['cash_spent'])-reserve>=dec(cfg['min_net_profit']))
 
 
+def price_stages(candidates,cfg):
+    """Final saved curve per request, including confirmed stream upgrades.
+
+    Repeated requests are intentional here. Within one request, any feasible
+    sampled size may pass each gate, even if another maximizes net profit.
+    """
+    counts=Counter()
+    for c in candidates:
+        if 'first_quote' not in c:
+            continue
+        lane='first' if c['first_quote'] else 'priority' if 'revisit_hint_cost' in c else 'rotation'
+        counts['requests']+=1
+        counts[lane+'_requests']+=1
+        rows=(c.get('curve') or {}).get('rows',[])
+        if not rows:
+            continue
+        counts['priced']+=1
+        counts[lane+'_priced']+=1
+        if any(dec(q['quantity'])>dec(q['a']['notional'])+dec(q['b']['notional']) for q in rows):
+            counts['gross']+=1
+            counts[lane+'_gross']+=1
+        if any(dec(q['quantity'])>dec(q['spend']) for q in rows):
+            counts['after_fees']+=1
+        if any(dec(q['net_floor'])>=dec(cfg['min_net_profit']) for q in rows):
+            counts['qualified']+=1
+    return dict(counts)
+
+
 def record(store,r):
     trades=[t for t in store.trades() if t['id'] in r['trades_this_run']]
     filled={t['plan']['candidate_id'] for t in trades if paired(t,r['config'])}
@@ -62,13 +90,14 @@ def record(store,r):
              for c in r['candidates'] if c.get('retrieval')=='validated_bridge'
              and c['review']['status']=='proven']
     return dict(bridges=bridges,day=day(r['finished_at']),recovered=recovered,new_events=new_events,rows=rows,held_compute=sorted(held),
+                price_stages=price_stages(r['candidates'],r.get('config',{})),
                 started=r.get('started_at',r['finished_at']),
                 eligible=r.get('eligible_count'),retrieved=r['coverage'].get('semantic_pairs_retrieved'),
                 event_search=r['discovery']['catalog'].get('event_search',{}),
                 indexed=r['discovery']['catalog'].get('frontier',{}))
 
 
-def report(store, date=None):
+def report(store, date=None, *, activity=False):
     date=date or day(time.time())
     if datetime.strptime(date,'%Y-%m-%d').date().isoformat()!=date:
         raise ValueError('expected YYYY-MM-DD')
@@ -92,6 +121,7 @@ def report(store, date=None):
     initial=0
     scanned=0
     blocks=Counter()
+    prices=Counter()
     with store.connect() as db:
         db.execute('BEGIN')
         rounds=[json.loads(row[0]) for row in db.execute("""SELECT body FROM objects
@@ -128,6 +158,11 @@ def report(store, date=None):
     for r in rounds:
         blocks.update(r.get('blocked',{}))
         survey=r['survey']
+        if 'price_stages' in survey:
+            prices.update(survey['price_stages'])
+            prices['rounds']+=1
+            prices['no_stream_interval']+=int(not r['stream'].get('covered_seconds'))
+            prices['early_retry']+=int(r['stream'].get('state')=='no_frames_retry_next_scan')
         observations.extend(survey.get('bridges',[]))
         route=survey.get('event_search',{})
         if route:
@@ -181,6 +216,11 @@ def report(store, date=None):
                   new_events=list(new_events.values()),recovery_rounds=retry_rounds,
                   recovery_attempts=scanned,initial_priced=initial,recovered_unique=len(recovered),
                   recovered_by_reason=dict(recoveries),recovered_requests=sum(recoveries.values()))
+    if prices:
+        more['price_stages']=dict(prices)
+    if activity:
+        more['valid_requests']=sum(int(row[5]) for r in rounds for row in r['survey']['rows'])
+        more['zero_seconds']=sum(not r.get('stream',{}).get('covered_seconds') for r in rounds+earlier)
     if earlier:
         ids={r['id'] for r in earlier if 'id' in r}
         more['legacy']=dict(rounds=len(earlier),first_snapshot=earlier[0]['at'],last_snapshot=earlier[-1]['at'],

@@ -200,7 +200,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                 if not isinstance(body,dict):
                     raise Blocked('object_required')
                 if self.path=='/api/watch':
-                    scout.set_enabled(body.get('enabled'))
+                    origin='dashboard' if body.get('source')=='dashboard' else 'local_api'
+                    scout.set_enabled(body.get('enabled'),source=origin)
                     self.send(200,scout.snapshot())
                 elif self.path=='/api/scan':
                     status=scout.snapshot()
