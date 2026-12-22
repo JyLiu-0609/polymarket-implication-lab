@@ -7,6 +7,7 @@ import sys
 import tempfile
 from copy import deepcopy
 from decimal import Decimal as D, ROUND_CEILING
+from itertools import product
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -83,6 +84,30 @@ def oracle(b):
         check(D(ledger['available_cash']) == 1000-spend+credit-reserve, 'free cash')
 
 
+def check_readiness():
+    # Only import the function under test and its schedule factory.
+    sys.path.insert(0, str(root))
+    from polyarb.worker import schedule, score
+    plan = schedule(100, 86400, 300, 60)
+    row = dict(slot=5, at=1600, published=1700, stream=dict(state='completed'))
+    ages = (-1, 0, 1, 29, 30, 31, 1601)
+    cases = product((-1, 0, 12, 13), ages, ages, ('running', 'stopped'), (0, 1), (1700, 1701, 1702))
+    counts = [0, 0, 0, 0]
+    for beat, receipt, exchange, state, priced, deadline in cases:
+        pulse = dict(at=1701-beat, state=state,
+                     last_book_success=dict(at=1701-receipt, latest_exchange_at=1701-exchange),
+                     latest_tick=dict(at=1700, pairs=priced, receipt_at=1701-receipt,
+                                      latest_exchange_at=1701-exchange, priceable_until=deadline))
+        answer = score(plan, [row], pulse, 1701)
+        alive = beat in (0, 12) and state == 'running'
+        ready = alive and receipt in (0, 1, 29, 30) and exchange in (0, 1, 29, 30)
+        priced_now = ready and bool(priced) and deadline == 1702
+        actual = tuple(answer[k] for k in ('worker_alive','market_data_ready','ready','quote_priceable'))
+        check(actual == (alive, ready, ready, priced_now), str(pulse))
+        counts = [a+b for a, b in zip(counts, (1, alive, ready, priced_now))]
+    print('PASS readiness matrix (total, alive, intake, priceable)', counts)
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)/'evidence.json'
@@ -110,3 +135,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+    check_readiness()
