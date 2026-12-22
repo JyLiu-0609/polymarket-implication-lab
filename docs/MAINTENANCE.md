@@ -151,3 +151,7 @@ Use `discovery timing --rounds 8` on retained evidence. Report receipt-time recl
 Read [the post-study audit](EVENT_SCOPES_zh.md). Use `discovery links --id TRIAL_ID` for read-only cross-batch retrieval. Report new disjoint leads separately from the original nominations and from the two reviewed shared-title pairs. Both reached the planner in offline replay only. On the next user-enabled run, check for refreshed rules and actual first requests before reporting pricing. Keep a paused worker paused.
 
 Daily reports now expose early counters in `legacy`. On December 18, 27 rounds predated the 58 detailed rounds. Add counts only for compatible measures. Do not infer missing first-priceable counts. In timing reports compare `recovered_asks` with the original request, including sizes and price levels. Only successful stream recoveries have comparable later depth. Across the retained eight rounds, 14 such matches passed the replay checks, 8 retained both top prices and none retained both full ask ladders.
+
+## 2026-12-22 · Film score recall
+
+The [archived v1 replay](ROUTES_zh.md#电影评分合约漏检复查) found 20 directions within four films. The previous version matched zero of these 14 markets. All were already known to the directory. No new book requests, model calls or trades were made. On a user-enabled cycle, `event_search.film_refresh_ids` lists refresh hints only. Use the first-request ledger for actual coverage and separate current pricing from the offline replay. Never count these shared-title thresholds as blind cross-domain discoveries.

@@ -1,10 +1,11 @@
 """Rotate public event directories independently of market liquidity order."""
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
+import json
 import time
 
 from .expanded import predicate,registry
-from .markets import tradable, GAMMA
+from .markets import rule_hash, tradable, GAMMA
 from .util import Blocked, dec, epoch, utc
 
 TAGS=('stocks','commodities','economy','science','ai','inflation','fed','geopolitics',
@@ -81,6 +82,52 @@ def standalone(events,skip,cfg,now):
     return result
 
 
+def archived_film_ids(store,cfg,quoted,now,limit=16):
+    """Revisit unquoted films after pool eviction. Only emit IDs for a new Gamma lookup."""
+    from .thresholds import film_event, observation
+    cursor=store.get('rotation','film_archive',{})
+    if limit<2 or now-cursor.get('at',0)<3600:
+        return []
+    groups=defaultdict(dict)
+    with store.connect() as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='discovery_rules'").fetchone():
+            return []
+        for h,body in db.execute("""SELECT r.hash,r.body FROM discovery_rules r
+                JOIN discovery_seen s ON s.rule_hash=r.hash AND s.id=json_extract(r.body,'$.id')
+                WHERE r.body LIKE '%Tomatometer%'"""):
+            m=json.loads(body)
+            eid=film_event(m)
+            if not eid or eid in quoted or m.get('version') not in cfg['versions'] or rule_hash(m)!=h:
+                continue
+            spec=observation(m)
+            if not spec or not spec[0].startswith('Tomatometer:'):
+                continue
+            try:
+                tradable(m,now)
+                if (dec(m.get('liquidityNum',0))<dec(cfg['min_liquidity'])
+                        or dec(m.get('volume24hr',0))<dec(cfg['min_volume_24h'])):
+                    continue
+            except Blocked:
+                continue
+            text=m['question']+' '+(m['events'][0].get('title') or '')
+            if cfg['topics'] and not any(t.lower() in text.lower() for t in cfg['topics']):
+                continue
+            groups[eid,spec[0],m['version']][spec[1]]=str(m['id'])
+    # Give each film a pair before spending spare slots on additional thresholds.
+    films=deque(deque(levels[k] for k in sorted(levels,reverse=True))
+                for _,levels in sorted(groups.items()) if len(levels)>1)
+    turn=cursor.get('turn',0)
+    films.rotate(-turn)
+    selected=list(films)[:limit//2]
+    ids=[q.popleft() for q in selected for _ in range(2)]
+    while len(ids)<limit and any(selected):
+        for q in selected:
+            if q and len(ids)<limit:
+                ids.append(q.popleft())
+    store.put('rotation','film_archive',dict(at=now,turn=turn+len(selected)))
+    return ids
+
+
 def discover_events(http,store,cfg):
     tags=cfg.get('event_tags',TAGS)
     if cfg.get('comparison_events') and cfg.get('cross_discovery') and 'event_tags' not in cfg:
@@ -121,6 +168,8 @@ def discover_events(http,store,cfg):
                 ids.extend([v['a'],v['b']])
         elif v.get('verdict')=='supported' and event_ids(v.get('family',''))-quoted:
             ids.extend([v['a'],v['b']])
+    films=archived_film_ids(store,cfg,quoted,now) if cfg.get('cross_discovery') else []
+    ids.extend(films)
     def page(tag):
         params=dict(tag_slug=tag,active='true',closed='false',limit=20,order='liquidity',ascending='false')
         cursor=store.get('sector_cursor',tag,{}).get('cursor')
@@ -166,4 +215,4 @@ def discover_events(http,store,cfg):
             if len(ids)>98:
                 break
     return ids,dict(tags={k:stats for k,(_,stats) in results.items()},requested=len(ids),
-                    template_events=templates,scope_refresh_ids=scopes)
+                    template_events=templates,scope_refresh_ids=scopes,film_refresh_ids=films)

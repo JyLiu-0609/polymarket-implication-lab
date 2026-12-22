@@ -47,10 +47,21 @@ SCORE_TEXT = """This market will resolve to "Yes" if the displayed Rotten Tomato
 If, for any reason, the resolution data is unavailable at this market's specified end time, the resolution source will be checked until the relevant data is available. This market will resolve to "No" if no data is available by {cutoff}, 11:59 PM ET."""
 
 
+def film_event(m):
+    events=m.get('events')
+    if isinstance(events,list) and len(events)==1 and isinstance(events[0],dict):
+        eid=str(events[0].get('id') or '')
+        if eid.isascii() and eid.isdecimal():
+            return eid
+    return None
+
+
 def movie(m, match, body):
     film, score = match.groups()
     try:
         check = datetime.fromtimestamp(epoch(m.get('endDate')), ZoneInfo('America/New_York'))
+        if max(epoch(m.get(k)) for k in ('createdAt','startDate')) >= check.timestamp():
+            return None
     except (ValueError, OverflowError, OSError):
         return None
     def label(day):
@@ -98,7 +109,11 @@ def observation(m):
             and m.get('endDate') == '2027-01-01T04:59:00Z' and body == CPI_TEXT.split()):
         return ('BLS_CPI_2026', dec(cpi[1]))
     film = SCORE_QUESTION.fullmatch(question)
-    if film and m.get('version') == 'v2' and m.get('fallbackResolutionType') == 'equal_split':
+    if film and m.get('version') in ('v1','v2') and m.get('fallbackResolutionType') == 'equal_split':
+        if m.get('sportsMarketType'):
+            return None
+        if m['version']=='v1' and (not film_event(m) or m.get('groupItemTitle')!=film[2]+'+'):
+            return None
         return movie(m, film, body)
     daily = CLOSE_QUESTION.fullmatch(question)
     if daily and m.get('version') == 'v2' and m.get('fallbackResolutionType') == 'equal_split':
@@ -132,6 +147,11 @@ def common_threshold(a, b):
     spec = {'family': family, 'source': a['resolutionSource'], 'timezone': 'America/New_York',
             'operator': '>' if cpi else '>=', 'threshold_a': str(high), 'threshold_b': str(low)}
     if family.startswith('Tomatometer:'):
+        event=film_event(a)
+        if a['version']!=b['version'] or event!=film_event(b):
+            return None
+        if event:
+            spec.update(film_event=event)
         spec.update(source='Rotten Tomatoes All Critics Tomatometer (explicit in both rules)',
                     metric='Displayed score, percentage points', check_at=a['endDate'],
                     fallback='First available score until Friday 23:59 ET, then both resolve No.')
