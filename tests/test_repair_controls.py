@@ -31,6 +31,7 @@ class Control(unittest.TestCase):
 class RealGitWithSyntheticReceipt(unittest.TestCase):
     setUp=ext.ImpactRepository.setUp
     git=ext.ImpactRepository.git
+    commit=ext.ImpactRepository.commit
 
     def bind(self):
         self.entry['id']='integrity'

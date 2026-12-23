@@ -28,7 +28,10 @@ class ReviewerProbe(unittest.TestCase):
         self.assertIn('independent', self.check(self.example, '(0.0, 1)\n'))
 
     def test_printed_call_remains_supported(self):
-        self.assertIn('independent', self.check('print(elapsed_credit(6, 5))', '(5, 0)'))
+        self.assertIsNotNone(loop.observation(command('print(elapsed_credit(6, 5))'), '(5, 0)', loop.ROOT))
+        with self.assertRaises(loop.Reject):
+            self.check('print(elapsed_credit(6, 5))', '(5, 0)')
+        self.assertIn('independent', self.check('print(elapsed_credit(12, 11))', '(11, 0)'))
 
     def test_keyword_free_literal_assignment(self):
         self.assertIn('independent', self.check('x = elapsed_credit(3.5, 5.5); print(x)', '(0.0, 1)'))

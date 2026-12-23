@@ -275,8 +275,10 @@ def oracle(name,values,binding):
         ignored=[p for p in items if re.fullmatch(r'docs/(?!acceptance/).+\.md',p)]
         # A benign report together with a real code, criterion, or dependency change.
         token='docs/'+binding['nonce']+'.md' if binding else None
-        sensitive=[p for p in items if p not in ignored and (p.endswith('.py') or
-                   p in ('SPEC.md','PLAN.md','AGENTS.md','pyproject.toml','engineering/queue.json'))]
+        sensitive=[p for p in items if p not in ignored and
+                   (p.startswith(('scripts/','polyarb/','tests/')) and p.endswith('.py')
+                    or p in ('SPEC.md','PLAN.md','AGENTS.md','pyproject.toml','engineering/queue.json'))
+                   and (not binding or (ROOT/p).is_file())]
         return len(ignored)!=len(items), bool(sensitive and ignored and (not token or token in ignored))
     # Stable rank expressed as a pairwise ordering, not a second implementation of sorting.
     ranks=['unknown' if v is None else 'top4' if sum(
@@ -322,12 +324,24 @@ def observation(command,output,root,binding=None):
     if data.returncode or data.stderr or output.strip()!=data.stdout.strip():
         return None
     actual=data.stdout.strip()
+    control=None
+    if binding and name=='impact' and actual==repr(expected):
+        # A constant True would pass every mixed challenge. Replay its harmless subcase too.
+        controls=[['docs/'+binding['nonce']+'.md']]
+        replay=subprocess.run([sys.executable,'-I','-B','-c',REPLAY,json.dumps([name,controls])],
+                              cwd=root,env={'PATH':os.defpath},capture_output=True,text=True,timeout=10)
+        require(not replay.returncode and not replay.stderr,'negative control did not execute')
+        control=dict(inputs=controls,observed=replay.stdout.strip(),expected='False',exit=replay.returncode)
+        if replay.stdout.strip()!='False':
+            return dict(target=name,inputs=controls,observed=replay.stdout.strip(),expected='False',
+                        counterexample=True,edge=True,binding=binding,
+                        primary=dict(inputs=values,observed=actual))
     if supplemental:
         if actual==repr(expected):
             return None
         edge=True  # Independently replayed task failure, not an alternative route to pass.
     return dict(target=name,inputs=values,observed=actual,expected=repr(expected),
-                counterexample=actual!=repr(expected),edge=edge,binding=binding)
+                counterexample=actual!=repr(expected),edge=edge,binding=binding,control=control)
 
 
 def independent_probe(command, output=None):
@@ -356,7 +370,7 @@ def review_checks(events,runs,*,root=None,binding=None):
             checks['mutations']=record
         elif command.startswith('python3 -B -c '):
             match=observation(command,output,root or ROOT,binding)
-            if match and not checks.get('independent',{}).get('counterexample'):
+            if match and (match['edge'] or match['counterexample']) and not checks.get('independent',{}).get('counterexample'):
                 checks['independent']=dict(record,**match)
     require(checks.keys()=={'suite','mutations','independent'},'missing independent execution')
     return checks
@@ -470,6 +484,7 @@ def session(role,sha,work,out):
         before=tree(work)
     status,stdout,stderr=bounded(['codex','login','status'],work,12)
     require(status==0 and 'logged in using chatgpt' in (stdout+stderr).lower(),'ChatGPT login required')
+    require(not (HOME/'STOP').exists(),'stopped')
     budget=reserve(HOME,role,sha,time.time())
     shape=out/(role+'.schema.json')
     answer=out/(role+'.response.json')
@@ -704,6 +719,7 @@ def run(lead=False):
     # Do not grant approval for a changed task under a previous ticket.
     requirement=digest(json.dumps(task,sort_keys=True).encode())
     if not lead:
+        require(not (HOME/'STOP').exists(),'stopped')
         require(not current or current['requirements']==requirement,'changed task, create new ticket')
     if lead and current.get('sha')==sha and time.time()-current.get('at',0)<7*86400:
         print('Lead already reviewed this milestone this week.')

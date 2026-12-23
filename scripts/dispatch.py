@@ -171,6 +171,14 @@ def offline(task,current,sha,out):
     e.save(checkpoint,item)
 
 
+def direction_due(state,now):
+    # The independent c9fe826 direction review predates the CLI state format.
+    last=state.get('lead',{}).get('at')
+    if last is None:
+        last=int(e.git('log','-1','--format=%ct','--','docs/acceptance/lead-c9fe826.json') or '0')
+    return now-last>=7*86400
+
+
 def execute(out,approval,started):
     rounds=0
     while True:
@@ -183,8 +191,13 @@ def execute(out,approval,started):
         key=task['id']
         current=state.get(key,{})
         e.record(out,'selected',task=key,candidate=sha,previous=current.get('phase'),requirements=e.fingerprint(task))
-        if time.monotonic()-started>=2700 or rounds>=3:
+        if time.monotonic()-started>=e.BUDGET or rounds>=3:
             return 'dispatch_limit',key
+        if (current.get('phase') not in ('repair','proposal') and
+                direction_due(state,time.time()) and available(e.HOME,'lead',time.time())):
+            e.run(lead=True)
+            e.record(out,'weekly-direction',candidate=sha)
+            continue
         if key!='integrity':
             # Claim only. Expansion and M5 remain gated even after a real pass.
             e.save(out/'next-claim.json',dict(task=task,candidate=sha,at=time.time(),
@@ -215,6 +228,12 @@ def execute(out,approval,started):
                 e.save(out/'next-claim.json',dict(candidate=sha,task=after,at=time.time(),hold='harness_only'))
             if available(e.HOME,'lead',time.time()):
                 e.run(lead=True)
+                after,_=e.next_job()
+                plan=e.load(e.HOME/'lead-plan.json',{})
+                e.record(out,'milestone-direction',candidate=sha,priority=plan.get('priority'))
+                if after:
+                    e.save(out/'next-claim.json',dict(candidate=sha,task=after,at=time.time(),
+                           hold='harness_only',basis=plan))
             return 'claimed_held' if after else 'maintenance',after['id'] if after else None
 
 
