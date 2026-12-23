@@ -1,0 +1,69 @@
+{
+  "controller": "b217f2742af3fd8a5ea3ff9c63f1f215d17d703f",
+  "injected": {
+    "kind": "isolated fault injection, not a scheduled agent run",
+    "candidate": "b217f2742af3fd8a5ea3ff9c63f1f215d17d703f",
+    "model_calls": 0,
+    "at": 1797998569.049044,
+    "intentional_child_exit": 23,
+    "recovered": {
+      "phase": "interrupted",
+      "key": "crash-test",
+      "detected": 1797998569.155724
+    },
+    "second_process": "already running",
+    "after_crash_count": 2,
+    "synthetic_clock": {
+      "review_same_day": false,
+      "developer_window_expired": true,
+      "review_next_day": true
+    },
+    "timeout": "timeout",
+    "next_command_exit": 0
+  },
+  "timer": {
+    "key": "1797998286260592000",
+    "phase": "budget_wait",
+    "trigger": "timer",
+    "at": 1797998298.26888,
+    "due": 1797998298.260591,
+    "candidate": "5201919f5dbce86455d2ef1fbc9a8154555f3bd8",
+    "task": "integrity",
+    "ended": 1797998313.167904,
+    "head": "5201919f5dbce86455d2ef1fbc9a8154555f3bd8",
+    "next_window": "2026-12-24T00:05:00+08:00"
+  },
+  "timer_exits": [
+    0,
+    0,
+    0
+  ],
+  "timer_claim": {
+    "at": 1797998298.388525,
+    "stage": "selected",
+    "task": "integrity",
+    "candidate": "5201919f5dbce86455d2ef1fbc9a8154555f3bd8",
+    "previous": "proposal",
+    "requirements": "5dc8d6dee930bce676c8646ffb5961b4253b06abe3eb12291f7b2f373a22d326"
+  },
+  "historical_proposal_replay": {
+    "classification": "offline preflight replay only, no acceptance or role call",
+    "parent": "aa15dc6d85e556e1f62a83cd3ea588c735c1081e",
+    "digest": "dfeb23a670fa8fce5398c67238cdb97e50e5fb6e7f7e4e0c4876c35ea199809d",
+    "controller": "5201919f5dbce86455d2ef1fbc9a8154555f3bd8",
+    "at": 1797998378.255457,
+    "red": 1,
+    "green": [
+      0,
+      0,
+      0
+    ]
+  },
+  "baseline_red": {
+    "parent": "ab42af22b5e1a64a73049a9df706bd705e3f1aa2",
+    "exit": 1,
+    "summary": "FAILED (failures=8)"
+  },
+  "pending": "one-time local continuation scheduled, no independent acceptance",
+  "real_cross_day_recovery": null
+}
