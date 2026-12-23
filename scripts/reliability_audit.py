@@ -61,9 +61,18 @@ def audit(directory, spans=None):
         clocks = s.all('clock_anomaly',plan['scheduled_seconds'])
         issues = []
         phases = Counter()
+        errors = Counter()
+        unknown_transport_slots = []
         for v in rows:
             stream = v.get('stream',{})
             phases[stream.get('state','no_publication')]+=1
+            if 'transport_errors' in v:
+                errors.update(v['transport_errors'])
+            else:
+                events = s.timeline(v['run']) if v.get('run') else []
+                if not events:
+                    unknown_transport_slots.append(v['slot'])
+                errors.update(failure_class(e['body'].get('error','')) for e in events if e['stage']=='http_error')
             if v.get('failure') or v['slot'] in r['late_publications'] or stream.get('state')!='completed':
                 issues.append(dict(slot=v['slot'], delay=round(v['at']-plan['start']-v['slot']*plan['period'],3),
                                    evidence=failure_class(v['failure']) if v.get('failure') else None,
@@ -82,6 +91,7 @@ def audit(directory, spans=None):
     elapsed_slots = int(r['elapsed_wall_seconds']//plan['period'])
     return dict(as_of=utc(now), start=utc(plan['start']),end=utc(plan['end']),
                 cutoff_reached=now>=plan['end'],original_code=plan['code_id'],
+                transport_errors_retained=errors, transport_unknown_slots=unknown_transport_slots,
                 results={k:r[k] for k in keys}, streams=phases, slot_findings=issues, gaps=gaps,
                 elapsed_missing_slots=[i for i in r['missing_slots'] if i<elapsed_slots],
                 clock_without_deltas=r['clock_anomalies']-len(clocks),

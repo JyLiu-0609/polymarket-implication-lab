@@ -27,7 +27,7 @@ def failure_class(message):
         if needle in message:
             return label
     if message in ('child_exit','cycle_deadline','control_stopped','storage_limit',
-                   'clock_reversal','heartbeat_lost','worker_exception','empty_publication'):
+                   'clock_reversal','heartbeat_lost','worker_exception','empty_publication','late_start_no_full_window'):
         return message
     return 'unknown'
 
@@ -77,6 +77,10 @@ def supervise(store, cfg, deadline, row, *, target=child, heartbeat=None):
     start = time.time()
     if start >= deadline:
         row['failure'] = 'cycle_deadline'
+        return None
+    if deadline-start < cfg.get('discovery_stream_seconds', 0):
+        # Record the missed slot at full weight; never shorten or spill into the next one.
+        row['failure'] = 'late_start_no_full_window'
         return None
     previous = store.get('latest','run',{}).get('id')
     context = mp.get_context('spawn')
@@ -143,5 +147,9 @@ def supervise(store, cfg, deadline, row, *, target=child, heartbeat=None):
         run = current
         row['recovered_publication'] = True
     if run and run != previous:
+        from collections import Counter
+        events = store.timeline(run)
+        row['transport_errors'] = dict(Counter(failure_class(e['body'].get('error',''))
+                                           for e in events if e['stage']=='http_error'))
         return store.get('scout_round', run)
     return None
