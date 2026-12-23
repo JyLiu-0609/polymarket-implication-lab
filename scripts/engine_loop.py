@@ -6,6 +6,7 @@ import contextlib
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -180,7 +181,7 @@ def successful(events):
             and type(e['item'].get('exit_code')) is int and e['item']['exit_code']==0]
 
 
-def independent_probe(command):
+def independent_probe(command, output=None):
     # Never execute reviewer-supplied Python in the orchestration process.
     prefix = 'python3 -B -c '
     if not command.startswith(prefix):
@@ -195,9 +196,9 @@ def independent_probe(command):
 
     # No free-form attribute chains. One explicit project import and print of
     # the direct result, with literal arguments. No reviewer source is evaluated.
-    if len(statements)!=2:
+    if len(statements) not in (2, 3):
         return False
-    source,expr=statements
+    source,expr=statements[0],statements[-1]
     if (not isinstance(source,ast.ImportFrom) or source.level or len(source.names)!=1
             or source.names[0].asname or not isinstance(expr,ast.Expr)):
         return False
@@ -212,13 +213,26 @@ def independent_probe(command):
             and outer.func.id=='print' and len(outer.args)==1 and not outer.keywords):
         return False
     call=outer.args[0]
+    if len(statements)==3:
+        binding=statements[1]
+        if not (isinstance(binding,ast.Assign) and len(binding.targets)==1
+                and isinstance(binding.targets[0],ast.Name) and isinstance(call,ast.Name)
+                and call.id==binding.targets[0].id and call.id not in (name,'print')):
+            return False
+        call=binding.value
     if not (isinstance(call,ast.Call) and isinstance(call.func,ast.Name)
             and call.func.id==name and call.args and not call.keywords):
         return False
     try:
-        for value in call.args:
-            ast.literal_eval(value)
-    except (ValueError, TypeError):
+        args=[ast.literal_eval(value) for value in call.args]
+        if name=='elapsed_credit':
+            if len(args)!=2 or any(type(n) not in (int,float) or not math.isfinite(n) for n in args):
+                return False
+            low,high=sorted(args)
+            expected=(low,0) if low>=0 and high<=12 and high-low<2 else (0.,1)
+            if output is not None and output.strip()!=repr(expected):
+                return False
+    except (ValueError, TypeError, OverflowError, RecursionError):
         return False
     return True
 
@@ -238,7 +252,7 @@ def review_checks(events, runs):
             return 'suite' if actual and actual[1]==summary[1] else None
         if command == PROBE and output.strip()==expected:
             return 'mutations'
-        if output.strip() and independent_probe(command):
+        if output.strip() and independent_probe(command, output):
             return 'independent'
     checks = {}
     for item in commands:
@@ -324,8 +338,9 @@ JOBS = {
 inspect actual frozen code. Independently reproduce relevant edge cases, attempt at least one
 UNSEEN counterexample via python3 -B -c with a single-quoted Python source argument
 (use double quotes inside the Python, no pipes, no cd, no redirects, do not use heredocs for this probe),
-importing the candidate and calling an imported function directly in a top-level assignment,
-then printing observations. Ensure the probe actually exercises a hypothesis relevant to this task.
+with exactly one from-import, a direct function call with positional literals assigned to a single
+name, and print of that name only. A direct print of the call also works. See independent_probe
+for supported targets. Choose a new input testing a hypothesis relevant to this task.
 Use bounded output. Also run
 python3 -B scripts/review_ir.py as a distinct command to corroborate frozen mutation checks. Include commands and observable results in checks.
 Report reproducible blockers with file:line, actual vs expected and steps. Review only stated unit.
