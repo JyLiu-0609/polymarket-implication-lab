@@ -18,6 +18,8 @@ import time
 from datetime import datetime, timezone, timedelta
 
 ROOT = Path(__file__).resolve().parents[1]
+if __name__ == '__main__':
+    sys.path.insert(0,str(ROOT))
 HOME = ROOT/'local'/'engineering'
 COMMANDS = ['-m unittest discover -s tests -q','scripts/review_ir.py','scripts/check_studies.py']
 BUDGET = 2700
@@ -46,6 +48,9 @@ FINDING = obj(severity=dict(type='string',enum=['blocker','minor']),
               **dict.fromkeys(['location','evidence','reproduce','actual','expected'],STRING))
 REVIEW = obj(candidate=STRING,verdict=dict(type='string',enum=['block','pass']),
              checks=many(STRING,2),findings=many(FINDING))
+CASE = obj(target=dict(type='string',enum=['impact','coverage','disposition','ranks']),
+           input_json=STRING,observed_json=STRING)
+BOUND_REVIEW = obj(**REVIEW['properties'],cases=many(CASE,1))
 REPAIR = obj(candidate=STRING,red=STRING,changes=STRING,remaining=STRING)
 LEAD = obj(priority=dict(type='string',enum=['integrity','diagnostics','hold']),
            **dict.fromkeys('candidate progress bottleneck low_value evidence simpler_path next_hypothesis decision acceptance'.split(),STRING))
@@ -376,7 +381,7 @@ def review_checks(events,runs,*,root=None,binding=None):
     return checks
 
 
-def proof(events):
+def proof(events,require_rerun=True):
     require(not any(e['type'] in ('error','turn.failed') for e in events),'failed CLI')
     turns=[e.get('usage') for e in events if e['type']=='turn.completed']
     require(len(turns)==1 and turns[0] and turns[0].get('input_tokens',0)>0,'missing completed usage')
@@ -384,7 +389,7 @@ def proof(events):
               and e['item'].get('type')=='command_execution']
     runs=[x for x in successful(events) if direct(x['command'])==SUITE
           and SUMMARY.search(x['aggregated_output'])]
-    require(runs,'no actual independent test rerun')
+    require(runs or not require_rerun,'no actual independent test rerun')
     return dict(usage=turns[0],shell_commands=len(commands),
                 rerun=[re.search(r'Ran [1-9]\d* tests? in [^\n]+',x['aggregated_output'])[0] for x in runs])
 
@@ -477,11 +482,101 @@ only expansion and never skips an active repair. No edits, no M5 or real observa
 }
 
 
+def review_binding(ticket,runs):
+    task = ticket['task']
+    require(ticket['requirements']==fingerprint(task),'stale task')
+    require([row['command'] for row in runs]==COMMANDS and
+            all(type(r['exit']) is int and r['exit']==0 for r in runs),'bad frozen tests')
+    return dict(protocol=2,candidate=ticket['sha'],requirements=ticket['requirements'],
+                tests=fingerprint(runs),targets=list(review_targets(task['id'])))
+
+
+def review_targets(unit):
+    from scripts.review_case import TARGETS
+    require(unit in TARGETS,'no approved typed review target')
+    return TARGETS[unit]
+
+
+def typed_execution(work,report,binding,runner):
+    from scripts.review_case import expected, parse_input
+    validate(BOUND_REVIEW,report)
+    targets = [case['target'] for case in report['cases']]
+    require(len(targets)==len(set(targets)) and set(targets)==set(binding['targets']),
+            'missing or duplicate typed case')
+    results = []
+    for case in report['cases']:
+        target = case['target']
+        value = parse_input(case['input_json'])
+        prescribed = expected(target,value)
+        observed = parse_input(case['observed_json'])
+        row = runner(work,['scripts/review_case.py',target,case['input_json']])
+        require(type(row['exit']) is int and row['exit']==0,'case executor did not finish')
+        actual = parse_input(row['output'].strip())
+        require(fingerprint(actual)==fingerprint(observed),'review observation did not reproduce')
+        results.append(dict(target=target,input=value,exit=row['exit'],actual=actual,expected=prescribed,
+                            contradicted=fingerprint(actual)!=fingerprint(prescribed)))
+    return dict(binding=binding,cases=results)
+
+
+def trusted_case_runner(work,argv):
+    from scripts.dispatch import isolated
+    with tempfile.TemporaryDirectory(prefix='engine-screen-',dir='/private/tmp') as tmp:
+        import shutil
+        replay = Path(tmp)/'tree'
+        shutil.copytree(work,replay)
+        before = tree(replay)
+        result = isolated(replay,argv)
+        require(tree(replay)==before,'case executor modified archive')
+        return result
+
+
+def typed_adjudicate(tests,report,sha,receipt,ticket):
+    review = {key:report[key] for key in REVIEW['required']}
+    validate_review(review,sha)
+    replay = receipt['typed_execution']
+    require(receipt['candidate']==sha==ticket['sha'] and
+            replay['binding']==review_binding(ticket,tests),'unbound typed review')
+    issues=[]
+    for case in replay['cases']:
+        if not case['contradicted']:
+            continue
+        kind = case['target']
+        location = dict(impact='scripts/engine_loop.py:impact',coverage='polyarb/evidence.py:check_publication',
+                        disposition='polyarb/evidence.py:check_publication',ranks='scripts/receipt_diagnostic.py:ranks')[kind]
+        issues.append(dict(severity='blocker',location=location,
+                           evidence='Trusted replay contradicted the expected result',
+                           reproduce=kind+' '+json.dumps(case['input'],ensure_ascii=False),
+                           actual=json.dumps(case['actual']),expected=json.dumps(case['expected'])))
+    if issues:
+        review = dict(review,verdict='block',findings=(issues+review['findings'])[:24])
+    return gate([r['exit'] for r in tests],review,sha),review
+
+
+TYPED_REVIEW = """Independent Reviewer. Read task.json, candidate.diff, SPEC.md, PLAN.md and the frozen check results
+in test_evidence.json. The controller ran the deterministic offline suite and independent
+ledger checks on this candidate. Your job is to consider adversarial cases and judge quality.
+Read challenge.json and choose exactly one input for each target it lists. View
+scripts/review_case.py for bounded values and adapt the inputs yourself. Run the fixed local
+adapter for each case to see the result, then give the identical observed JSON in your response:
+python3 -B scripts/review_case.py impact '"scripts/dispatch.py"'
+python3 -B scripts/review_case.py coverage '"dropped_retrieval_count"'
+python3 -B scripts/review_case.py disposition '"proven_no_curve"'
+For ranks choose a JSON list with a tie around fourth and fifth position and an unknown value.
+Record the target, input_json, and observed_json as strings in cases. You may run additional
+reproductions beyond the adapter. Report actual versus expected, risk, and actionable reproduction
+steps for every blocker. The controller will rerun your selected cases in isolation before using any
+verdict. Preserve original business goals, risk restraints and historical evidence. Do not edit files.
+Pass only with no blockers."""
+
+
 def session(role,sha,work,out):
     schema={'review':REVIEW,'developer':REPAIR,'lead':LEAD}[role]
+    ticket=load(out/'ticket.json') if role=='review' else None
     if role=='review':
         frozen=load(out/'tests.json')
         before=tree(work)
+    if ticket:
+        schema=BOUND_REVIEW
     status,stdout,stderr=bounded(['codex','login','status'],work,12)
     require(status==0 and 'logged in using chatgpt' in (stdout+stderr).lower(),'ChatGPT login required')
     require(not (HOME/'STOP').exists(),'stopped')
@@ -495,7 +590,10 @@ def session(role,sha,work,out):
          '-c','model_reasoning_effort="medium"']
     for item in ('apps','plugins','memories','multi_agent','multi_agent_v2','request_permissions_tool'):
         cmd+=['--disable',item]
-    prompt=RULES+'\n'+JOBS[role]+'\nCandidate: '+sha
+    rules=RULES
+    if ticket:
+        rules=rules.replace('Run python3 -B -m unittest discover -s tests -q as a distinct shell command and inspect results.','')
+    prompt=rules+'\n'+(TYPED_REVIEW if ticket else JOBS[role])+'\nCandidate: '+sha
     save(out/(role+'.invocation.json'),dict(prompt=prompt,candidate=sha,role=role,
          budget=budget,version=bounded(['codex','--version'],work,10)[1].strip()))
     record(out,role+'-start',sha=sha)
@@ -507,7 +605,7 @@ def session(role,sha,work,out):
          completed=sum(e['type']=='turn.completed' for e in events),
          problems=[e['type'] for e in events if e['type'] in ('error','turn.failed')]))
     # Persist only known-safe commands and digests. Never store raw CLI logs.
-    evidence=proof(events)
+    evidence=proof(events,require_rerun=not ticket)
     evidence['commands']=[dict(executable=direct(c['command']) if direct(c['command']) in (SUITE,PROBE)
                          else 'other',command_digest=digest(c['command'].encode()),
                          output_digest=digest(c.get('aggregated_output','').encode()),exit=c.get('exit_code'))
@@ -516,11 +614,9 @@ def session(role,sha,work,out):
     sessions=[e['thread_id'] for e in events if e['type']=='thread.started']
     require(len(sessions)==1,'missing CLI session')
     if role=='review':
-        ticket=load(out/'ticket.json')
-        binding=challenge(ticket,frozen) if ticket else None
-        evidence['checks']=review_checks(events,frozen,root=work if ticket else ROOT,binding=binding)
+        if not ticket:
+            evidence['checks']=review_checks(events,frozen,root=ROOT)
         require(tree(work)==before and frozen==load(out/'tests.json'), 'changed frozen inputs')
-        evidence['candidate']=sha
     evidence['candidate']=sha
     result=load(answer)
     final=[e['item']['text'] for e in events if e['type']=='item.completed'
@@ -528,6 +624,12 @@ def session(role,sha,work,out):
     require(final and json.loads(final[-1])==result,'unmatched final answer')
     validate(schema,result)
     require(result['candidate']==sha,'wrong session SHA')
+    if ticket:
+        record(out,'typed-review-validated',sha=sha)
+        binding=review_binding(ticket,frozen)
+        evidence['archive']=fingerprint(before)
+        evidence['typed_execution']=typed_execution(work,result,binding,trusted_case_runner)
+        record(out,'typed-replay-completed',sha=sha,targets=binding['targets'])
     save(out/(role+'.execution.json'),dict(evidence,session_digest=digest(sessions[0].encode()),
                                            response_digest=digest(answer.read_bytes())))
     return result
@@ -551,14 +653,14 @@ def assess(task,sha,work,out):
     tests=load(out/'tests.json')
     ticket=load(out/'ticket.json')
     save(work/'test_evidence.json',tests)
-    save(work/'challenge.json',challenge(ticket,tests))
+    save(work/'challenge.json',review_binding(ticket,tests))
     record(out,'tests',sha=sha,exits=codes)
     before=tree(work)
     report=session('review',sha,work,out)
     require(tree(work)==before,'review changed snapshot')
     clean(sha)
     receipt=load(out/'review.execution.json')
-    phase,effective=adjudicate(codes,report,sha,receipt,ticket,tests)
+    phase,effective=typed_adjudicate(tests,report,sha,receipt,ticket)
     save(out/'effective-review.json',effective)
     return phase,effective
 
@@ -605,9 +707,12 @@ def check_acceptance(entry,unit):
     runs=load(folder/'tests.json')
     require(ticket==dict(task=entry,sha=candidate,requirements=fingerprint(entry)) and
             receipt and receipt.get('candidate')==candidate and
-            set(receipt.get('checks',{}))=={'suite','mutations','independent'} and
             receipt['response_digest']==digest((folder/'review.response.json').read_bytes())
             and unit.get('receipt')==fingerprint(receipt),'changed acceptance evidence')
+    if 'typed_execution' in receipt:
+        phase,_=typed_adjudicate(runs,report,candidate,receipt,ticket)
+        require(phase=='accepted_unit','unverified typed acceptance')
+        return
     probe=receipt['checks']['independent']
     require(probe.get('binding')==challenge(ticket,runs) and probe.get('edge') is True
             and probe.get('target')==probe['binding']['target']
