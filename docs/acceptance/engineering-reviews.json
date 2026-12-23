@@ -1,0 +1,336 @@
+{
+  "native_context_review": {
+    "candidate": "c9fe82634ab6d71afe5e2cf3ebb2cb63b93d84b3",
+    "verdict": "block",
+    "checks": [
+      "Reviewed frozen git archive and a550ce1 diff. git diff --check passed. No worktree, running store, network or model access.",
+      "Python 3.12.5. PYTHONPATH=tests python -m unittest test_ir_worker test_ir_inputs test_ir_terminal test_independent_review test_reliability test_m4_worker -q passed 31 tests.",
+      "python -B scripts/review_ir.py passed demo ledger control, four mutation checks and 2352 readiness cases.",
+      "Recomputed published IR-03 checkpoint arithmetic. 977.4843833446503/17280, 46 clock anomalies and 12 publication gaps totaling 25946.274 seconds support the reported failure. Neither 300-second preflight fulfills the 24-hour requirement. No private store checked."
+    ],
+    "findings": [
+      {
+        "severity": "blocker",
+        "location": "polyarb/reconciliation.py:25-36,47 and polyarb/settlement.py:98-115",
+        "evidence": "A later revision timestamp permits replaying the original observations after a valid correction. Both responses have checked_at earlier than the intervening revision.",
+        "reproduce": "extra2.py:26-39. Initialize test_ir_terminal.TerminalReview, clear mock.dispute, settle (0,1), save both records, settle (1,1), then patch polyarb.settlement.observe to return the original records by market ID and settle again. Call verify(x.export()). The equivalent resealed archive mutation is in extra_review.py:61-83.",
+        "actual": "Payouts 40,20,40 and credits +40,-20,+20. Cash increased from 1001.9050 to 1021.9050 on replay. Verification reported three revisions and no unverified fields.",
+        "expected": "Reject or quarantine observations predating the preceding revision. Keep the 20 credit until fresh evidence warrants a correction. A genuinely new (0,1) observation must still be admissible."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/reconciliation.py:149-167 and polyarb/evidence.py:110-112",
+        "evidence": "Execution metadata is collected but replay passes the plan metadata to simulate and ignores pre-leg execution_metadata events.",
+        "reproduce": "extra_review.py:45-60. Wrap test_ir_terminal.execute to log execution_metadata for each leg immediately before posting. For B store dict(b,closed=True,acceptingOrders=False) and log its correct market_ref. Retain the original plan and fills. Export and verify. Then remove that B reference from execution_metadata, reseal and verify again.",
+        "actual": "Both the closed-leg contradiction and dangling execution reference passed with filled_b=20 and cash_checks=1.",
+        "expected": "Bind applicable pre-leg checks to the IOC and reject a filled closed leg or a referenced but absent execution snapshot. Preserve valid partial fills when leg B fails."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/pricing.py:55-65, polyarb/paper.py:180-190 and polyarb/reconciliation.py:76-96",
+        "evidence": "Missing bids fields are silently interpreted as observed empty bid ladders. This occurs with correctly content-addressed source records and without editing exported trade values.",
+        "reproduce": "extra2.py:12-25. Subclass DemoClient.books. For the two-token mark request remove raw.bids from both records and recalculate snapshot_id via store.evidence. Run scan(demo=True,paper=True), export, verify. Resealed alternative in extra_review.py:22-32.",
+        "actual": "Conservative position mark changed from 11.8307 to 0 and mark_pnl from -0.7396 to -12.5703. Verification returned unverified_fields=[].",
+        "expected": "Treat absent bid evidence as unavailable and leave valuation unknown, or reject the evidence. Handle explicit empty bid arrays separately under the stated liquidation policy."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/evidence.py:131-167 and polyarb/reconciliation.py:137-148",
+        "evidence": "The published run can contradict retained candidate decisions, plans and IOC postings after resealing.",
+        "reproduce": "extra_review.py:33-44. For separate RawInputs().generate() bundles use b['run']['candidates']=[], or b['run']['positive_snapshot_quotes']=999999, or clear trades_this_run and pop the final finished event from timeline and plan_timelines[run.id]. Call verify(reseal(b)) for each.",
+        "actual": "All passed. The first returned verified_curves=0, plans=1, cash_checks=2. The second retained one actual positive curve. The third still contained both IOC postings.",
+        "expected": "Recompute quote counts and bind current-run plans to retained candidates. Verify current-run trade identities against posting evidence even if the final summary is missing, with explicit handling for retries and interrupted attempts."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/supervision.py:116-155, polyarb/follow.py:257-260 and polyarb/worker.py:46-74,183-194",
+        "evidence": "A supervised abrupt exit bypasses the child's finally cleanup. The report trusts its last tick even after the supervisor confirmed child_exit. The report also ignores the emergency-stop flag.",
+        "reproduce": "extra_review.py:15-19,84-102. Create a temporary schedule starting now-310 with a recent slot 0 publication, running pulse and watch=true. Supervise a slot 1 target that writes a fresh measurement_tick with expiry t+4 and then os._exit(17). Persist its failure row and call worker.report immediately. Repeat with emergency_stop=true. Separately pass score a 21-second-old tick with priceable_until=now+9.",
+        "actual": "child_alive=false, exit_code=17 and failure=child_exit, yet worker_alive, ready and quote_priceable were all true, including after emergency stop. The 21-second-old tick also reported quote_priceable=true.",
+        "expected": "Invalidate the failed stream on supervisor exit, respect stop controls and independently cap tick age at two sample intervals. A live parent can retain worker_alive without a valid current price."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/worker.py:97-130,177-179",
+        "evidence": "Slot coverage can be credited before the actual launch timestamp.",
+        "reproduce": "extra2.py:40-46. For schedule(100,86400,300,60), create 288 rows with a=100+300*i, at=a+200, published=a+280, stream.state='completed' and verified_intervals=[[a+j,a+j+2] for j in range(0,60,2)]. Call score(plan,rows,dict(state='finished',runtime=86400),86500).",
+        "actual": "verified_observation_seconds=17280.0 and meets_duration_and_coverage=true even though all recorded observations predate launch. accepted remains false as designed.",
+        "expected": "Exclude impossible intervals from verified and priceable time, flag the contradiction and preserve the full request denominator. Valid intervals within the actual observation lifetime should still receive credit."
+      }
+    ]
+  },
+  "dispatches": [
+    {
+      "candidate": "aa15dc6d85e556e1f62a83cd3ea588c735c1081e",
+      "unit": "integrity",
+      "criteria_digest": "5dc8d6dee930bce676c8646ffb5961b4253b06abe3eb12291f7b2f373a22d326",
+      "tests": [
+        {
+          "command": "-m unittest discover -s tests -q",
+          "exit": 0,
+          "output": "{\"slot\": 0, \"run\": null, \"stream\": null, \"error\": \"simulated_failure\", \"valid\": null}\n{\"slot\": 0, \"run\": null, \"stream\": null, \"error\": \"simulated_failure\", \"valid\": null}\n----------------------------------------------------------------------\nRan 275 tests in 7.949s\n\nOK\n"
+        },
+        {
+          "command": "scripts/review_ir.py",
+          "exit": 0,
+          "output": "PASS independent demo depth, payouts, fee ceilings, marks and account cash\nPASS all four resealed mutations rejected by the CLI at business checks\nPASS readiness matrix (total, alive, intake, priceable) [2352, 588, 192, 32]\n"
+        },
+        {
+          "command": "scripts/check_studies.py",
+          "exit": 0,
+          "output": "PASS derived data only, quote outcomes, diversity allocations and summary counts\n"
+        }
+      ],
+      "interruption": null,
+      "review": {
+        "result": {
+          "candidate": "aa15dc6d85e556e1f62a83cd3ea588c735c1081e",
+          "verdict": "block",
+          "checks": [
+            "python3 -V returned Python 3.12.7.",
+            "python3 -B -m unittest discover -s tests -q passed all 275 tests in 8.382 seconds.",
+            "Inspected candidate.diff, task.json, test_evidence.json, SPEC, PLAN and frozen implementations. Existing tests were preserved.",
+            "python3 -B - with PublicationIntegrity fixtures accepted three unseen resealed contradictions involving candidate identity, planned events and retry postings.",
+            "python3 -B - with mocked engine_loop session events returned accepted_unit without executing a suite or independent probe.",
+            "python3 -B - recomputed paired-study family selection. Broad budget 768 gained 81 and lost 77 priced requests. Audited budget 60 gained 1 and lost 3. Thirty position mismatches remained without a fabricated timing join."
+          ],
+          "findings": [
+            {
+              "severity": "blocker",
+              "location": "polyarb/evidence.py:124-135,204-220",
+              "evidence": "A positive candidate can claim unrelated market IDs while retaining the original decision metadata, books and proof.",
+              "reproduce": "Generate a fresh paper=False demo bundle. Change the positive candidate's a,b to 701491,1005343, recompute its ID with digest([rid,a,b])[:16], update the quoted candidate ID in both timelines, reseal and verify.",
+              "actual": "Verification accepted one curve whose decision metadata still identified demo-150 and demo-100.",
+              "expected": "Require candidate market IDs and direction to match the actual decision metadata and certificate before crediting the curve."
+            },
+            {
+              "severity": "blocker",
+              "location": "polyarb/evidence.py:156-161 and polyarb/reconciliation.py:153-156",
+              "evidence": "The planned event's candidate identity is ignored during replay.",
+              "reproduce": "Generate PublicationIntegrity's paper demo. Replace the planned event's candidate in both timelines with run.candidates[1].id, leaving the plan and postings unchanged. Reseal and verify.",
+              "actual": "Verification accepted the contradictory planned event and returned cash_checks=2.",
+              "expected": "Bind each applicable planned event to its retained plan, candidate and diagnostic classification."
+            },
+            {
+              "severity": "blocker",
+              "location": "polyarb/evidence.py:162-169",
+              "evidence": "The repeated-demo exception allows prior trades to be attributed to a subsequent attempt with no execution activity.",
+              "reproduce": "Generate a paper demo, then repeat with paper=False using the same store. Copy the first attempt's two trade IDs into the second run's trades_this_run, set the latest finished.paper_trades to 2 in both timelines, reseal and verify.",
+              "actual": "Verification returned cash_checks=2 although the latest attempt contained no planned, IOC or execution events.",
+              "expected": "Require attempt-specific evidence for reused trade IDs. A paper-disabled retry must retain an empty trade list."
+            },
+            {
+              "severity": "blocker",
+              "location": "scripts/engine_loop.py:150-161,260-269",
+              "evidence": "Independent execution evidence is validated by command substrings and output text, allowing fabricated test and probe evidence.",
+              "reproduce": "Use unittest.mock to supply session() with a valid fixture response, completed usage, a successful printf command containing the unittest discovery phrase in a comment and simulated 275-test success output, and a successful echo python command. Pass the returned review to gate([0,0,0],review,sha).",
+              "actual": "The mocked session passed all execution checks and gate returned accepted_unit without either required Python execution.",
+              "expected": "Reject synthetic command evidence and require independently verifiable execution of the prescribed suite and a genuine Python counterexample probe against the frozen candidate."
+            }
+          ]
+        },
+        "receipt": {
+          "usage": {
+            "input_tokens": 440801,
+            "cached_input_tokens": 392791,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 2822,
+            "reasoning_output_tokens": 106
+          },
+          "shell_commands": 12,
+          "rerun": [
+            "Ran 275 tests in 8.382s"
+          ],
+          "checks": [
+            {
+              "command_digest": "58a6a7fd9feeb11510df459dd0c49099df63a425cb384ec38ec9a7b156a118e2",
+              "output_digest": "70f425ea800f395fbc8aa24e393060a5f2221e37a19aa1ee8626d08ba56fc840"
+            },
+            {
+              "command_digest": "f255206d4c0c51dec610d55a1a968ce351a26439027ce02b7ec2f0b3bdc25deb",
+              "output_digest": "17cc2ce2066193a7c73783efa9c8eb751629597f6b602e455723231044453dd4"
+            },
+            {
+              "command_digest": "9e0ad242bd5b6d2d00f44a52f7c9b0cda20c54d7cd36674418b0c556e0e6b151",
+              "output_digest": "b598045ec5910c7132432121bb17be5fab5819e7ce096596c317ae6b99c1a215"
+            },
+            {
+              "command_digest": "1e1778b22fa51a5d3f54db95dbc90451cc03b0d3f0865d474f768f531968a29f",
+              "output_digest": "ce27e2d420810a39debd35e79cdbfc515d7b537f7380a772f8a6e51372c19168"
+            },
+            {
+              "command_digest": "7c1a4ecc8daac2b51f0cac808aa5cf754bbd95b352a96b31a9a0f584e45368f3",
+              "output_digest": "3ee8a89ce87849d0f642a2075ff663e5b59d57dd97890e0209a3ec0769f4997b"
+            },
+            {
+              "command_digest": "d0777dd3d6cbc318e169f7c690de92ae174fdf19aa9b630ca834b761d7c1d880",
+              "output_digest": "81bf5eb11cdca5d314ccbe455265b40824f06056f37a0a658aec57226352a404"
+            }
+          ],
+          "session_digest": "fb3d73a917282c13ea83ab5dd94c566c120e24486633c497697935ec93269082",
+          "response_digest": "96e3c6241d7cae9327d0a9813146d1addaf8cfce33e6eb1db6dd9514bee96583"
+        }
+      },
+      "developer": {
+        "receipt": {
+          "usage": {
+            "input_tokens": 679542,
+            "cached_input_tokens": 641286,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 5709,
+            "reasoning_output_tokens": 671
+          },
+          "shell_commands": 22,
+          "rerun": [
+            "Ran 5 tests in 0.429s",
+            "Ran 6 tests in 0.349s",
+            "Ran 9 tests in 0.374s",
+            "Ran 284 tests in 8.455s",
+            "Ran 285 tests in 8.358s"
+          ],
+          "session_digest": "323540a81e2092be3f0e17ec6aa7e0f9afe437fe888adfc3e24ab3149fc858a4",
+          "response_digest": "ce35d087309c08c5c1427dc816908ae9a85535c4e1c168938517a9e699019c95"
+        },
+        "blocker_count": 4,
+        "candidate": "aa15dc6d85e556e1f62a83cd3ea588c735c1081e",
+        "self_assessment_omitted": true
+      },
+      "staged_hashes": {
+        "polyarb/evidence.py": "e00bb404a8c83b421336c44f62d7dec872c7eff3d969905211552b2ffab4857a",
+        "polyarb/paper.py": "ab6d46ac41dabbd458c2a0407a14fc1effb5e4b4e4b4046153cef7769720e63c",
+        "polyarb/reconciliation.py": "38fa213d87249e09dcf0d60ae23e83dc0db544cf7f8f0603e76765573932e522",
+        "scripts/engine_loop.py": "14ad316dbeb70645093cddc2ed2bc37e62fa44a17232a3687c98e574d1f53cee",
+        "tests/test_repair_integrity.py": "7d2900e1f870e94861061f0ad9ed6fb699e1163f09e90f2b9df60f2e67bf1951"
+      }
+    },
+    {
+      "candidate": "c4f615290e5a4b9a4ff592b9f893727d7b36e54d",
+      "unit": "integrity",
+      "criteria_digest": "5dc8d6dee930bce676c8646ffb5961b4253b06abe3eb12291f7b2f373a22d326",
+      "tests": [
+        {
+          "command": "-m unittest discover -s tests -q",
+          "exit": 0,
+          "output": "{\"slot\": 0, \"run\": null, \"stream\": null, \"error\": \"simulated_failure\", \"valid\": null}\n{\"slot\": 0, \"run\": null, \"stream\": null, \"error\": \"simulated_failure\", \"valid\": null}\n----------------------------------------------------------------------\nRan 287 tests in 8.542s\n\nOK\n"
+        },
+        {
+          "command": "scripts/review_ir.py",
+          "exit": 0,
+          "output": "PASS independent demo depth, payouts, fee ceilings, marks and account cash\nPASS all four resealed mutations rejected by the CLI at business checks\nPASS readiness matrix (total, alive, intake, priceable) [2352, 588, 192, 32]\n"
+        },
+        {
+          "command": "scripts/check_studies.py",
+          "exit": 0,
+          "output": "PASS derived data only, quote outcomes, diversity allocations and summary counts\n"
+        }
+      ],
+      "interruption": {
+        "type": "Reject",
+        "at": 1797994472.150035,
+        "reason": "failed CLI"
+      },
+      "unverified_leads_only": {
+        "candidate": "c4f615290e5a4b9a4ff592b9f893727d7b36e54d",
+        "verdict": "block",
+        "checks": [
+          "Python 3.12.7. Inspected SPEC, PLAN, task.json, candidate.diff, test_evidence.json and frozen implementation. Existing tests were preserved.",
+          "python3 -B -m unittest discover -s tests -q passed all 287 tests.",
+          "python3 -B scripts/review_ir.py passed all four resealed mutations and the readiness matrix [2352,588,192,32].",
+          "python3 -B -c with imported review_checks accepted an unrelated module-name transformation as independent evidence.",
+          "python3 -B -c with imported verify accepted a resealed publication retaining 35 of 36 discovered candidates.",
+          "python3 -B -c with imported verify accepted two claimed initial positive quotes with only one verified curve. Duplicate trade IDs were correctly rejected."
+        ],
+        "findings": [
+          {
+            "severity": "blocker",
+            "location": "polyarb/evidence.py:117-155",
+            "evidence": "Publication verification recomputes review totals from the remaining candidates without reconciling the discovered and reviewed events.",
+            "reproduce": "Generate PublicationIntegrity's demo bundle, remove the first needs_evidence candidate, recompute review_counts and quote_reasons, reseal the manifest and call verify.",
+            "actual": "Verification succeeded with 35 candidates, a retained discovery count of 36, conflicting reviewed counts and two cash checks.",
+            "expected": "Reject publications whose candidate population or review counts contradict retained attempt evidence."
+          },
+          {
+            "severity": "blocker",
+            "location": "polyarb/evidence.py:127-151,216-234",
+            "evidence": "An initial_quote can supply an invented positive result without reproducible inputs or a valid stream upgrade.",
+            "reproduce": "On a demo quote_blocked candidate, add initial_quote with positive_conditional_quote and best.net_floor=999. Update both quoted events, increment finished valid and positive counts and corresponding REST counts, reseal and verify.",
+            "actual": "Verification accepted two initial positive quotes while replaying only one curve. The manipulated candidate remained quote_blocked.",
+            "expected": "Require reproducible initial quote evidence and a legitimate transition before crediting initial positive counts."
+          },
+          {
+            "severity": "blocker",
+            "location": "scripts/engine_loop.py:208-215,227-250",
+            "evidence": "The independent probe validator accepts arbitrary attribute calls rooted at a project import.",
+            "reproduce": "Call review_checks with matching frozen suite and mutation events plus a successful python3 -B -c probe containing import polyarb.worker as w; print(w.__name__.upper()).",
+            "actual": "The returned checks included independent, mutations and suite despite the probe exercising no candidate behavior.",
+            "expected": "Reject unrelated transformations and require evidence of an actual task-relevant candidate function invocation before accepting the review handoff."
+          }
+        ]
+      }
+    },
+    {
+      "candidate": "2639347214e7c263458117646685b4e5614ea4a5",
+      "unit": "integrity",
+      "criteria_digest": "5dc8d6dee930bce676c8646ffb5961b4253b06abe3eb12291f7b2f373a22d326",
+      "tests": [
+        {
+          "command": "-m unittest discover -s tests -q",
+          "exit": 0,
+          "output": "{\"slot\": 0, \"run\": null, \"stream\": null, \"error\": \"simulated_failure\", \"valid\": null}\n{\"slot\": 0, \"run\": null, \"stream\": null, \"error\": \"simulated_failure\", \"valid\": null}\n----------------------------------------------------------------------\nRan 291 tests in 8.760s\n\nOK\n"
+        },
+        {
+          "command": "scripts/review_ir.py",
+          "exit": 0,
+          "output": "PASS independent demo depth, payouts, fee ceilings, marks and account cash\nPASS all four resealed mutations rejected by the CLI at business checks\nPASS readiness matrix (total, alive, intake, priceable) [2352, 588, 192, 32]\n"
+        },
+        {
+          "command": "scripts/check_studies.py",
+          "exit": 0,
+          "output": "PASS derived data only, quote outcomes, diversity allocations and summary counts\n"
+        }
+      ],
+      "interruption": {
+        "type": "Reject",
+        "at": 1797994779.460476,
+        "reason": "missing independent execution"
+      },
+      "review_transport": {
+        "events": 66,
+        "exit": 0,
+        "completed": 1,
+        "problems": []
+      },
+      "unverified_leads_only": {
+        "candidate": "2639347214e7c263458117646685b4e5614ea4a5",
+        "verdict": "block",
+        "checks": [
+          "Python 3.12.7. Inspected SPEC.md, PLAN.md, task.json, candidate.diff, test_evidence.json and frozen implementation.",
+          "python3 -B -m unittest discover -s tests -q — 291 tests passed.",
+          "python3 -B scripts/review_ir.py — four resealed mutations rejected. Readiness matrix [2352,588,192,32].",
+          "python3 -B -c 'from polyarb.worker import elapsed_credit; result=elapsed_credit(6,1); print(result)' — returned (0.0, 1).",
+          "python3 -B -c readiness probes — fresh tick was priceable. Five-second-old tick with fresh receipt and future expiry was rejected.",
+          "python3 -B -c independent_probe comparison — required assignment form returned False. Nested print form returned True.",
+          "python3 -B -c review_checks reproduction using frozen outputs and the successful assignment probe — rejected with missing independent execution."
+        ],
+        "findings": [
+          {
+            "severity": "blocker",
+            "location": "scripts/engine_loop.py:198-216,241-249,325-328",
+            "evidence": "The reviewer prompt requires a top-level assignment followed by printing observations. The validator accepts exactly two statements and requires the imported call directly inside print. Existing positive tests exercise only the nested form.",
+            "reproduce": "Run the elapsed_credit assignment probe in checks. Pass its command and output as a successful command_execution event to review_checks alongside successful suite and mutation events matching test_evidence.json.",
+            "actual": "The probe executes successfully, but independent_probe returns False and review_checks raises Reject('missing independent execution'). A compliant reviewer can therefore fail the handoff.",
+            "expected": "Recognize the required assignment and printed result while retaining restrictions against unrelated or fabricated probes. Add a positive regression covering the actual reviewer instructions."
+          },
+          {
+            "severity": "minor",
+            "location": "polyarb/follow.py:115-116 and polyarb/pipeline.py:68-70",
+            "evidence": "Both files appear in candidate.diff but are absent from task.json allow.",
+            "reproduce": "Compare the candidate.diff production file headers against task.json allow.",
+            "actual": "The candidate changes initial decision retention and reviewed population evidence outside the declared file list.",
+            "expected": "Reconcile these necessary evidence changes with the authorized scope before acceptance."
+          }
+        ]
+      }
+    }
+  ]
+}

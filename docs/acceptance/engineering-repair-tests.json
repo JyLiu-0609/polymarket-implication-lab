@@ -1,0 +1,57 @@
+{
+  "candidate": "072722fcf21744980691429c12deea517796200a",
+  "red": [
+    {
+      "parent": "aa15dc6d85e556e1f62a83cd3ea588c735c1081e",
+      "test": "tests/test_repair_integrity.py",
+      "exit": 1,
+      "assertions": [
+        "FAIL: test_ioc_needs_prior_plan_in_this_attempt (test_repair_integrity.AttemptChronology.test_ioc_needs_prior_plan_in_this_attempt)",
+        "FAIL: test_disabled_retry (test_repair_integrity.Publication.test_disabled_retry)",
+        "FAIL: test_planned_classification (test_repair_integrity.Publication.test_planned_classification)",
+        "FAIL: test_planned_identity (test_repair_integrity.Publication.test_planned_identity)",
+        "FAIL: test_reidentified_quote (test_repair_integrity.Publication.test_reidentified_quote)",
+        "FAIL: test_echo_probe (test_repair_integrity.Review.test_echo_probe)",
+        "FAIL: test_print_only (test_repair_integrity.Review.test_print_only)",
+        "FAIL: test_printf_suite (test_repair_integrity.Review.test_printf_suite)",
+        "FAIL: test_shell_imitation (test_repair_integrity.Review.test_shell_imitation)",
+        "FAIL: test_unrelated_call (test_repair_integrity.Review.test_unrelated_call)"
+      ],
+      "summary": "FAILED (failures=10)"
+    },
+    {
+      "parent": "c4f615290e5a4b9a4ff592b9f893727d7b36e54d",
+      "test": "tests/test_repair_population.py",
+      "exit": 1,
+      "assertions": [
+        "FAIL: test_drop_unquoted_candidate_and_recount (test_repair_population.Population.test_drop_unquoted_candidate_and_recount)",
+        "FAIL: test_false_initial_positive (test_repair_population.Population.test_false_initial_positive)",
+        "FAIL: test_mismatched_unquoted_review_and_discovery (test_repair_population.Population.test_mismatched_unquoted_review_and_discovery)",
+        "FAIL: test_must_call_candidate_logic (test_repair_population.Probe.test_must_call_candidate_logic) (code='import polyarb.worker as w; print(w.__name__.upper())')",
+        "FAIL: test_must_call_candidate_logic (test_repair_population.Probe.test_must_call_candidate_logic) (code='from polyarb.worker import time; print(time.time())')",
+        "FAIL: test_must_call_candidate_logic (test_repair_population.Probe.test_must_call_candidate_logic) (code='from polyarb.util import utc; print(utc())')",
+        "FAIL: test_must_call_candidate_logic (test_repair_population.Probe.test_must_call_candidate_logic) (code='from scripts.engine_loop import digest; print(digest(b\"\"))')"
+      ],
+      "summary": "FAILED (failures=7)"
+    },
+    {
+      "parent": "2639347214e7c263458117646685b4e5614ea4a5",
+      "test": "tests/test_repair_probe.py",
+      "exit": 1,
+      "assertions": [
+        "ERROR: test_keyword_free_literal_assignment (test_repair_probe.ReviewerProbe.test_keyword_free_literal_assignment)",
+        "FAIL: test_requested_assignment (test_repair_probe.ReviewerProbe.test_requested_assignment)",
+        "FAIL: test_wrong_observation (test_repair_probe.ReviewerProbe.test_wrong_observation) (text='(1, 0)')",
+        "FAIL: test_wrong_observation (test_repair_probe.ReviewerProbe.test_wrong_observation) (text='ignored')",
+        "FAIL: test_wrong_observation (test_repair_probe.ReviewerProbe.test_wrong_observation) (text='(0.0, True)')",
+        "FAIL: test_wrong_observation (test_repair_probe.ReviewerProbe.test_wrong_observation) (text='(0.0, 1)\\nother')"
+      ],
+      "summary": "FAILED (failures=5, errors=1)"
+    }
+  ],
+  "combined_scratch_only": {
+    "diagnostics": "0f1c0ea40c891b80a0f3af0e000b6ffab4188384",
+    "exit": 0,
+    "summary": "----------------------------------------------------------------------\nRan 307 tests in 8.478s\n\nOK"
+  }
+}

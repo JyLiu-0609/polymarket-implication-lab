@@ -1,0 +1,54 @@
+{
+  "cutoff": "2026-12-23T02:59:45.424206+00:00",
+  "worker": {
+    "elapsed_wall_seconds": 35568.747799158096,
+    "scheduled_wall_seconds": 86400.0,
+    "actual_runtime_seconds": 9805.975904893945,
+    "verified_observation_seconds": 1596.3441693782806,
+    "requested_observation_seconds": 17280,
+    "priceable_seconds": 887.0099365711212,
+    "complete_rounds": 44,
+    "counts": {
+      "first_groups": 82,
+      "first": 458,
+      "repeat": 1,
+      "valid": 138,
+      "positive": 0,
+      "trades": 0,
+      "rate_limits": 0,
+      "model_calls": 0,
+      "unnumbered_updates": 0,
+      "reconnects": 0
+    },
+    "permanent_blockers": [
+      "clock_anomaly",
+      "coverage_unreachable",
+      "publication_gap"
+    ],
+    "clock_anomalies": 47,
+    "last_valid_pair_at": "2026-12-23T02:58:29.016452+00:00",
+    "worker_alive": true,
+    "market_data_ready": false,
+    "quote_priceable": false,
+    "max_remaining_coverage": 0.6791865838760579,
+    "accepted": false
+  },
+  "audit": {
+    "ticks_rechecked": 397,
+    "verified": 1596.3441693782806,
+    "priceable": 887.0099365711212,
+    "evicted_rounds": 26,
+    "complete_rounds": 44
+  },
+  "audit_exit": 1,
+  "issues": [
+    [
+      12,
+      "no_final_publication"
+    ],
+    [
+      76,
+      "no_final_publication"
+    ]
+  ]
+}

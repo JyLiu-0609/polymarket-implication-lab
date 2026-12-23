@@ -76,5 +76,26 @@
         "expected": "Exclude impossible intervals from verified and priceable time, flag the contradiction and preserve the full request denominator. Valid intervals within the actual observation lifetime should still receive credit."
       }
     ]
+  },
+  {
+    "id": "diagnostics",
+    "baseline": "2639347214e7c263458117646685b4e5614ea4a5",
+    "goal": "Validate the paired receipt depth diagnostic and synthetic incremental counting calibration only. No real LLM market calls, validation cohort, production changes, new observation or M5.",
+    "acceptance": [
+      "Compare observed and known top-four minimum two-leg liquidity without positional joins. Reject missing or duplicate keys. Preserve unknowns and distinguish minimum common depth, budget and exposure. Use public derived data to verify available totals. Private inputs unavailable to reviewer must remain explicitly outside review.",
+      "Calibrate the incremental counter using fixed synthetic lists only, with the same nomination/review and pricing budgets and a frozen finite-world oracle. Exclude both-direction control hits incl budget-only misses and late or unknown evidence. Preserve synthetic positive, stale negative and counterexample. No inference of actual discovery."
+    ],
+    "allow": [
+      "scripts/calibrate_increment.py",
+      "scripts/receipt_diagnostic.py"
+    ],
+    "deliverables": [
+      "scripts/calibrate_increment.py",
+      "scripts/receipt_diagnostic.py",
+      "tests/test_receipt_diagnostic.py",
+      "tests/test_increment_calibration.py",
+      "docs/acceptance/increment-calibration.json",
+      "docs/acceptance/receipt-diagnostic.json"
+    ]
   }
 ]

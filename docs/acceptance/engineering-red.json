@@ -1,0 +1,67 @@
+[
+  {
+    "parent": "c9fe82634ab6d71afe5e2cf3ebb2cb63b93d84b3",
+    "test": "test_publication_integrity.py",
+    "exit": 1,
+    "summary": "FAILED (failures=8)",
+    "assertions": [
+      "FAIL: test_hidden_current_run_postings (test_publication_integrity.PublicationIntegrity.test_hidden_current_run_postings)",
+      "FAIL: test_missing_candidate_even_with_recounted_totals (test_publication_integrity.PublicationIntegrity.test_missing_candidate_ev",
+      "FAIL: test_resealed_quote_totals (test_publication_integrity.PublicationIntegrity.test_resealed_quote_totals) (field='positive_sna",
+      "FAIL: test_resealed_quote_totals (test_publication_integrity.PublicationIntegrity.test_resealed_quote_totals) (field='valid_quotes",
+      "FAIL: test_resealed_quote_totals (test_publication_integrity.PublicationIntegrity.test_resealed_quote_totals) (field='quote_attemp",
+      "FAIL: test_resealed_quote_totals (test_publication_integrity.PublicationIntegrity.test_resealed_quote_totals) (field='quote_reason",
+      "FAIL: test_resealed_quote_totals (test_publication_integrity.PublicationIntegrity.test_resealed_quote_totals) (field='review_count",
+      "FAIL: test_wrong_direction (test_publication_integrity.PublicationIntegrity.test_wrong_direction)"
+    ]
+  },
+  {
+    "parent": "c9fe82634ab6d71afe5e2cf3ebb2cb63b93d84b3",
+    "test": "test_ledger_integrity.py",
+    "exit": 1,
+    "summary": "FAILED (failures=16)",
+    "assertions": [
+      "FAIL: test_conflicting_live_check_prevents_posting (test_ledger_integrity.Integrity.test_conflicting_live_check_prevents_posting)",
+      "FAIL: test_direct_live_call_reports_missing_checks (test_ledger_integrity.Integrity.test_direct_live_call_reports_missing_checks)",
+      "FAIL: test_missing_bids_unknown_but_explicit_empty_zero (test_ledger_integrity.Integrity.test_missing_bids_unknown_but_explicit_em",
+      "FAIL: test_old_either_leg_cannot_reverse_newer_credit (test_ledger_integrity.Integrity.test_old_either_leg_cannot_reverse_newer_cr",
+      "FAIL: test_old_either_leg_cannot_reverse_newer_credit (test_ledger_integrity.Integrity.test_old_either_leg_cannot_reverse_newer_cr",
+      "FAIL: test_preleg_references_and_terms_cannot_be_bypassed_by_resealing (test_ledger_integrity.Integrity.test_preleg_references_and",
+      "FAIL: test_preleg_references_and_terms_cannot_be_bypassed_by_resealing (test_ledger_integrity.Integrity.test_preleg_references_and",
+      "FAIL: test_preleg_references_and_terms_cannot_be_bypassed_by_resealing (test_ledger_integrity.Integrity.test_preleg_references_and",
+      "FAIL: test_preleg_references_and_terms_cannot_be_bypassed_by_resealing (test_ledger_integrity.Integrity.test_preleg_references_and",
+      "FAIL: test_preleg_references_and_terms_cannot_be_bypassed_by_resealing (test_ledger_integrity.Integrity.test_preleg_references_and",
+      "FAIL: test_preleg_references_and_terms_cannot_be_bypassed_by_resealing (test_ledger_integrity.Integrity.test_preleg_references_and",
+      "FAIL: test_preleg_references_and_terms_cannot_be_bypassed_by_resealing (test_ledger_integrity.Integrity.test_preleg_references_and",
+      "FAIL: test_preleg_references_and_terms_cannot_be_bypassed_by_resealing (test_ledger_integrity.Integrity.test_preleg_references_and",
+      "FAIL: test_reseal_stale_source_with_newer_posting_time (test_ledger_integrity.Integrity.test_reseal_stale_source_with_newer_postin",
+      "FAIL: test_reseal_stale_source_with_newer_posting_time (test_ledger_integrity.Integrity.test_reseal_stale_source_with_newer_postin",
+      "FAIL: test_resealed_absent_bids_cannot_create_loss (test_ledger_integrity.Integrity.test_resealed_absent_bids_cannot_create_loss)"
+    ]
+  },
+  {
+    "parent": "c9fe82634ab6d71afe5e2cf3ebb2cb63b93d84b3",
+    "test": "test_worker_integrity.py",
+    "exit": 1,
+    "summary": "FAILED (failures=17)",
+    "assertions": [
+      "FAIL: test_bad_timing_blocks_a_high_coverage_day (test_worker_integrity.Chronology.test_bad_timing_blocks_a_high_coverage_day)",
+      "FAIL: test_entire_day_before_launch_cannot_pass (test_worker_integrity.Chronology.test_entire_day_before_launch_cannot_pass)",
+      "FAIL: test_future_and_reversed_publications_cannot_supply_counts_or_readiness (test_worker_integrity.Chronology.test_future_and_re",
+      "FAIL: test_future_and_reversed_publications_cannot_supply_counts_or_readiness (test_worker_integrity.Chronology.test_future_and_re",
+      "FAIL: test_future_and_reversed_publications_cannot_supply_counts_or_readiness (test_worker_integrity.Chronology.test_future_and_re",
+      "FAIL: test_future_and_reversed_publications_cannot_supply_counts_or_readiness (test_worker_integrity.Chronology.test_future_and_re",
+      "FAIL: test_independent_sql_audit_quarantines_bad_timing (test_worker_integrity.Chronology.test_independent_sql_audit_quarantines_b",
+      "FAIL: test_partial_intervals_are_not_reconstructed_from_impossible_endpoints (test_worker_integrity.Chronology.test_partial_interv",
+      "FAIL: test_crash_clean_exit_and_timeout_revoke_live_tick (test_worker_integrity.TickIntegrity.test_crash_clean_exit_and_timeout_re",
+      "FAIL: test_crash_clean_exit_and_timeout_revoke_live_tick (test_worker_integrity.TickIntegrity.test_crash_clean_exit_and_timeout_re",
+      "FAIL: test_crash_clean_exit_and_timeout_revoke_live_tick (test_worker_integrity.TickIntegrity.test_crash_clean_exit_and_timeout_re",
+      "FAIL: test_independent_expiry_after_two_sampling_intervals (test_worker_integrity.TickIntegrity.test_independent_expiry_after_two_",
+      "FAIL: test_independent_expiry_after_two_sampling_intervals (test_worker_integrity.TickIntegrity.test_independent_expiry_after_two_",
+      "FAIL: test_independent_expiry_after_two_sampling_intervals (test_worker_integrity.TickIntegrity.test_independent_expiry_after_two_",
+      "FAIL: test_preflight_refusal_revokes_tick (test_worker_integrity.TickIntegrity.test_preflight_refusal_revokes_tick)",
+      "FAIL: test_stop_and_pause_apply_immediately_without_faking_parent_exit (test_worker_integrity.TickIntegrity.test_stop_and_pause_ap",
+      "FAIL: test_stop_and_pause_apply_immediately_without_faking_parent_exit (test_worker_integrity.TickIntegrity.test_stop_and_pause_ap"
+    ]
+  }
+]
