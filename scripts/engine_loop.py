@@ -181,86 +181,175 @@ def successful(events):
             and type(e['item'].get('exit_code')) is int and e['item']['exit_code']==0]
 
 
-def independent_probe(command, output=None):
-    # Never execute reviewer-supplied Python in the orchestration process.
-    prefix = 'python3 -B -c '
-    if not command.startswith(prefix):
-        return False
+def impact(paths):
+    """Conservative dependency closure. Unknown inputs invalidate all units."""
+    return any(not (p.startswith('docs/') and p.endswith('.md') and
+                    not p.startswith('docs/acceptance/') and '..' not in p.split('/'))
+               for p in paths)
+
+
+def fingerprint(obj):
+    return digest(json.dumps(obj,sort_keys=True,allow_nan=False).encode())
+
+
+def challenge(ticket, runs):
+    """Content binding for a fresh review. Not an authentication secret."""
+    task=ticket['task']
+    require(ticket['requirements']==fingerprint(task),'stale task')
+    kind={'integrity':'impact','diagnostics':'ranks'}.get(task['id'])
+    require(kind,'no approved challenge for task')
+    binding=dict(candidate=ticket['sha'],requirements=ticket['requirements'],
+                 tests=fingerprint(runs),target=kind)
+    return dict(binding,nonce=fingerprint(binding)[:16])
+
+
+def probe_spec(command):
+    """Read literal inputs only. Never evaluate the supplied program."""
+    prefix='python3 -B -c '
+    if not command.startswith(prefix) or len(command)>2048:
+        return None
     try:
-        args = shlex.split(command)
+        args=shlex.split(command)
         if len(args)!=4 or command[len(prefix):] not in literal_forms(args[3]):
-            return False
-        statements = ast.parse(args[3]).body
-    except (ValueError, SyntaxError):
-        return False
-
-    # No free-form attribute chains. One explicit project import and print of
-    # the direct result, with literal arguments. No reviewer source is evaluated.
-    if len(statements) not in (2, 3):
-        return False
-    source,expr=statements[0],statements[-1]
-    if (not isinstance(source,ast.ImportFrom) or source.level or len(source.names)!=1
-            or source.names[0].asname or not isinstance(expr,ast.Expr)):
-        return False
-    name=source.names[0].name
-    targets={'polyarb.worker':{'elapsed_credit','schedule','score','readiness'},
-             'polyarb.supervision':{'classify'},'scripts.replay_quality':{'classify_pair'},
-             'scripts.calibrate_increment':{'hit'},'scripts.receipt_diagnostic':{'ranks','join'}}
-    if name not in targets.get(source.module,set()):
-        return False
-    outer=expr.value
-    if not (isinstance(outer,ast.Call) and isinstance(outer.func,ast.Name)
-            and outer.func.id=='print' and len(outer.args)==1 and not outer.keywords):
-        return False
-    call=outer.args[0]
-    if len(statements)==3:
-        binding=statements[1]
-        if not (isinstance(binding,ast.Assign) and len(binding.targets)==1
-                and isinstance(binding.targets[0],ast.Name) and isinstance(call,ast.Name)
-                and call.id==binding.targets[0].id and call.id not in (name,'print')):
-            return False
-        call=binding.value
-    if not (isinstance(call,ast.Call) and isinstance(call.func,ast.Name)
-            and call.func.id==name and call.args and not call.keywords):
-        return False
-    try:
-        args=[ast.literal_eval(value) for value in call.args]
+            return None
+        statements=ast.parse(args[3]).body
+        if len(statements) not in (2,3):
+            return None
+        source,expr=statements[0],statements[-1]
+        if (not isinstance(source,ast.ImportFrom) or source.level or len(source.names)!=1
+                or source.names[0].asname or not isinstance(expr,ast.Expr)):
+            return None
+        name=source.names[0].name
+        if {'elapsed_credit':'polyarb.worker','impact':'scripts.engine_loop',
+                'ranks':'scripts.receipt_diagnostic'}.get(name,'')!=source.module:
+            return None
+        outer=expr.value
+        if not (isinstance(outer,ast.Call) and isinstance(outer.func,ast.Name)
+                and outer.func.id=='print' and len(outer.args)==1 and not outer.keywords):
+            return None
+        call=outer.args[0]
+        if len(statements)==3:
+            a=statements[1]
+            if not (isinstance(a,ast.Assign) and len(a.targets)==1 and
+                    isinstance(a.targets[0],ast.Name) and isinstance(call,ast.Name)
+                    and call.id==a.targets[0].id and call.id not in (name,'print')):
+                return None
+            call=a.value
+        if not (isinstance(call,ast.Call) and isinstance(call.func,ast.Name)
+                and call.func.id==name and call.args and not call.keywords):
+            return None
+        values=[ast.literal_eval(v) for v in call.args]
         if name=='elapsed_credit':
-            if len(args)!=2 or any(type(n) not in (int,float) or not math.isfinite(n) for n in args):
-                return False
-            low,high=sorted(args)
-            expected=(low,0) if low>=0 and high<=12 and high-low<2 else (0.,1)
-            if output is not None and output.strip()!=repr(expected):
-                return False
-    except (ValueError, TypeError, OverflowError, RecursionError):
+            if len(values)!=2 or any(type(n) not in (int,float) or not math.isfinite(n) for n in values):
+                return None
+        elif len(values)!=1 or type(values[0])!=list or not 1<=len(values[0])<=20:
+            return None
+        elif name=='impact':
+            if not all(type(p)==str and re.fullmatch('[A-Za-z0-9._/-]{1,120}',p)
+                       and not p.startswith('/') and '..' not in p.split('/') for p in values[0]):
+                return None
+        elif not all(n is None or type(n)==int and 0<=n<10**10 for n in values[0]):
+            return None
+        return name,values
+    except (ValueError, SyntaxError, TypeError, OverflowError, RecursionError):
+        return None
+
+
+def oracle(name,values,binding):
+    """Return the expected result and whether the case exercises the task's boundary."""
+    if name=='elapsed_credit':
+        low,high=sorted(values)
+        valid=low>=0 and high<=12 and high-low<2
+        return (low,0) if valid else (0.,1), not valid or low==0 or high==12
+    items=values[0]
+    if name=='impact':
+        ignored=[p for p in items if re.fullmatch(r'docs/(?!acceptance/).+\.md',p)]
+        # A benign report together with a real code, criterion, or dependency change.
+        token='docs/'+binding['nonce']+'.md' if binding else None
+        sensitive=[p for p in items if p not in ignored and (p.endswith('.py') or
+                   p in ('SPEC.md','PLAN.md','AGENTS.md','pyproject.toml','engineering/queue.json'))]
+        return len(ignored)!=len(items), bool(sensitive and ignored and (not token or token in ignored))
+    # Stable rank expressed as a pairwise ordering, not a second implementation of sorting.
+    ranks=['unknown' if v is None else 'top4' if sum(
+        x is not None and (x>v or (x==v and j<i)) for j,x in enumerate(items))<4
+        else 'other' for i,v in enumerate(items)]
+    known=[v for v in items if v is not None]
+    tag=int(binding['nonce'][:6],16) if binding else None
+    return ranks,(None in items and (tag is None or tag in items)
+                  and any(v is not None and items.count(v)>1 and ranks[i]=='other'
+                          and any(y==v and ranks[j]=='top4' for j,y in enumerate(items))
+                          for i,v in enumerate(items)))
+
+
+# The interpreter is given a fixed import and JSON literals, never reviewer source.
+REPLAY = """import sys,json
+sys.path.insert(0,'.')
+name,values=json.loads(sys.argv[1])
+if name=='elapsed_credit':
+    from polyarb.worker import elapsed_credit as fn
+elif name=='impact':
+    from scripts.engine_loop import impact as fn
+elif name=='ranks':
+    from scripts.receipt_diagnostic import ranks as fn
+else:
+    raise ValueError(name)
+print(fn(*values))
+"""
+
+
+def observation(command,output,root,binding=None):
+    spec=probe_spec(command)
+    if not spec:
+        return None
+    name,values=spec
+    expected,edge=oracle(name,values,binding)
+    supplemental=binding and binding['target']=='impact' and name=='elapsed_credit'
+    if binding and not supplemental and (name!=binding['target'] or not edge):
+        return None
+    if not output or len(output)>2048:
+        return None
+    data=subprocess.run([sys.executable,'-I','-B','-c',REPLAY,json.dumps(spec,allow_nan=False)],
+                        cwd=root,env={'PATH':os.defpath},capture_output=True,text=True,timeout=10)
+    if data.returncode or data.stderr or output.strip()!=data.stdout.strip():
+        return None
+    actual=data.stdout.strip()
+    if supplemental:
+        if actual==repr(expected):
+            return None
+        edge=True  # Independently replayed task failure, not an alternative route to pass.
+    return dict(target=name,inputs=values,observed=actual,expected=repr(expected),
+                counterexample=actual!=repr(expected),edge=edge,binding=binding)
+
+
+def independent_probe(command, output=None):
+    spec=probe_spec(command)
+    if not spec or not oracle(*spec,None)[1]:
         return False
-    return True
+    return output is None or observation(command,output,ROOT) is not None
 
 
-def review_checks(events, runs):
-    commands = successful(events)
-    require(len(runs)>=2 and all(r.get('command')==cmd and r.get('exit')==0
-            for r,cmd in zip(runs[:2],COMMANDS)), 'missing frozen checks')
-    summary = SUMMARY.search(runs[0]['output'])
-    expected = runs[1]['output'].strip()
-    require(summary and 'PASS all four resealed mutations rejected' in expected, 'invalid frozen checks')
-    def matches(item):
-        command = direct(item['command'])
-        output = item['aggregated_output']
-        if command == SUITE:
-            actual = SUMMARY.search(output)
-            return 'suite' if actual and actual[1]==summary[1] else None
-        if command == PROBE and output.strip()==expected:
-            return 'mutations'
-        if output.strip() and independent_probe(command, output):
-            return 'independent'
-    checks = {}
-    for item in commands:
-        kind = matches(item)
-        if kind:
-            checks[kind] = dict(command_digest=digest(item['command'].encode()),
-                                output_digest=digest(item['aggregated_output'].encode()))
-    require(checks.keys()=={'suite','mutations','independent'}, 'missing independent execution')
+def review_checks(events,runs,*,root=None,binding=None):
+    require(len(runs)>=2 and all(r.get('command')==cmd and type(r.get('exit')) is int and r['exit']==0
+            for r,cmd in zip(runs[:2],COMMANDS)),'missing frozen checks')
+    summary=SUMMARY.search(runs[0]['output'])
+    expected=runs[1]['output'].strip()
+    require(summary and 'PASS all four resealed mutations rejected' in expected,'invalid frozen checks')
+    checks={}
+    for item in successful(events):
+        command=direct(item['command'])
+        output=item['aggregated_output']
+        record=dict(command_digest=digest(item['command'].encode()),output_digest=digest(output.encode()))
+        if command==SUITE:
+            actual=SUMMARY.search(output)
+            if actual and actual[1]==summary[1]:
+                checks['suite']=record
+        elif command==PROBE and output.strip()==expected:
+            checks['mutations']=record
+        elif command.startswith('python3 -B -c '):
+            match=observation(command,output,root or ROOT,binding)
+            if match and not checks.get('independent',{}).get('counterexample'):
+                checks['independent']=dict(record,**match)
+    require(checks.keys()=={'suite','mutations','independent'},'missing independent execution')
     return checks
 
 
@@ -335,12 +424,17 @@ Run python3 -B -m unittest discover -s tests -q as a distinct shell command and 
 Return concise JSON matching the supplied schema with the full candidate SHA. Do not include shell logs."""
 JOBS = {
     'review': """Independent Reviewer. No edits. Read candidate.diff, task.json, test_evidence.json,
-inspect actual frozen code. Independently reproduce relevant edge cases, attempt at least one
-UNSEEN counterexample via python3 -B -c with a single-quoted Python source argument
-(use double quotes inside the Python, no pipes, no cd, no redirects, do not use heredocs for this probe),
-with exactly one from-import, a direct function call with positional literals assigned to a single
-name, and print of that name only. A direct print of the call also works. See independent_probe
-for supported targets. Choose a new input testing a hypothesis relevant to this task.
+inspect actual frozen code and challenge.json. Independently choose an adversarial input
+testing the given requirement. Run the matching command below once as a distinct shell command,
+substituting the actual nonce and your own inputs. No extra shell syntax in the probe.
+If target is impact, check invalidation despite an irrelevant report. Mix a harmless
+"docs/<nonce>.md" with one or more real sensitive code or criteria paths, choosing the
+ordering and a nonobvious dependency or test. For example adapt this syntax
+python3 -B -c 'from scripts.engine_loop import impact; print(impact(["docs/<nonce>.md","path/to/dependency.py"]))'
+If target is ranks, convert the first six hex digits of nonce into an integer and use it
+in a literal list with None and a tie spanning fourth and fifth place. Adapt this syntax
+python3 -B -c 'from scripts.receipt_diagnostic import ranks; print(ranks([12345678,5,4,3,3,None]))'
+Also try your own independent counterexamples beyond the required replay. Document observations.
 Use bounded output. Also run
 python3 -B scripts/review_ir.py as a distinct command to corroborate frozen mutation checks. Include commands and observable results in checks.
 Report reproducible blockers with file:line, actual vs expected and steps. Review only stated unit.
@@ -386,7 +480,9 @@ def session(role,sha,work,out):
     sessions=[e['thread_id'] for e in events if e['type']=='thread.started']
     require(len(sessions)==1,'missing CLI session')
     if role=='review':
-        evidence['checks']=review_checks(events, frozen)
+        ticket=load(out/'ticket.json')
+        binding=challenge(ticket,frozen) if ticket else None
+        evidence['checks']=review_checks(events,frozen,root=work if ticket else ROOT,binding=binding)
         require(tree(work)==before and frozen==load(out/'tests.json'), 'changed frozen inputs')
         evidence['candidate']=sha
     result=load(answer)
@@ -412,12 +508,19 @@ def assess(task,sha,work,out):
     before=context(task,sha,work)
     codes=check_tests(work,out)
     require(tree(work)==before,'tests changed snapshot')
-    save(work/'test_evidence.json',load(out/'tests.json'))
+    tests=load(out/'tests.json')
+    ticket=load(out/'ticket.json')
+    save(work/'test_evidence.json',tests)
+    save(work/'challenge.json',challenge(ticket,tests))
+    record(out,'tests',sha=sha,exits=codes)
     before=tree(work)
     report=session('review',sha,work,out)
     require(tree(work)==before,'review changed snapshot')
     clean(sha)
-    return gate(codes,report,sha),report
+    receipt=load(out/'review.execution.json')
+    phase,effective=adjudicate(codes,report,sha,receipt,ticket,tests)
+    save(out/'effective-review.json',effective)
+    return phase,effective
 
 
 def handoff(task,sha,report,out):
@@ -452,24 +555,84 @@ def changed(base,sha,*paths):
     return git('diff','--no-renames','--name-only',base,sha,'--',*paths).splitlines()
 
 
+def check_acceptance(entry,unit):
+    folder=HOME/unit['folder']
+    candidate=unit['sha']
+    report=load(folder/'review.response.json')
+    receipt=load(folder/'review.execution.json')
+    ticket=load(folder/'ticket.json')
+    runs=load(folder/'tests.json')
+    require(ticket==dict(task=entry,sha=candidate,requirements=fingerprint(entry)) and
+            receipt and receipt.get('candidate')==candidate and
+            set(receipt.get('checks',{}))=={'suite','mutations','independent'} and
+            receipt['response_digest']==digest((folder/'review.response.json').read_bytes())
+            and unit.get('receipt')==fingerprint(receipt),'changed acceptance evidence')
+    probe=receipt['checks']['independent']
+    require(probe.get('binding')==challenge(ticket,runs) and probe.get('edge') is True
+            and probe.get('target')==probe['binding']['target']
+            and probe.get('counterexample') is False and probe['observed']==probe['expected'],
+            'unverified counterexample')
+    require([r['command'] for r in runs]==COMMANDS and
+            gate([r['exit'] for r in runs],report,candidate)=='accepted_unit','unverified acceptance')
+
+
 def next_job():
     queue=load(ROOT/'engineering'/'queue.json')
     state=load(HOME/'state.json',{})
+    ids=[t['id'] for t in queue]
+    require(len(set(ids))==len(ids) and all(k in ids or k=='lead' for k in state),'queue lost task')
     for entry in queue:
-        unit=state.get(entry['id'],{})
-        if unit.get('phase')=='accepted_unit':
-            folder=HOME/unit['folder']
-            candidate=unit['sha']
-            report=load(folder/'review.response.json')
-            receipt=load(folder/'review.execution.json')
-            require(receipt and receipt.get('candidate')==candidate
-                    and set(receipt.get('checks',{}))=={'suite','mutations','independent'}
-                    and receipt['response_digest']==digest((folder/'review.response.json').read_bytes())
-                    and unit['requirements']==digest(json.dumps(entry,sort_keys=True).encode())
-                    and git('merge-base',candidate,head())==candidate,'changed acceptance evidence')
-            require(gate([r['exit'] for r in load(folder/'tests.json')],report,candidate)=='accepted_unit',
-                    'unverified acceptance')
+        key=entry['id']
+        unit=state.get(key,{})
+        if unit.get('phase')!='accepted_unit':
+            continue
+        old=unit['sha']
+        now=head()
+        require(git('merge-base',old,now)==old,'unrelated accepted ancestor')
+        changes=changed(old,now)
+        # Unknown changes are relevant, including test, config and indirect dependency edits.
+        explicit=set(entry.get('allow',[])+entry.get('deliverables',[])+entry.get('dependencies',[]))
+        reasons=[]
+        if unit['requirements']!=fingerprint(entry):
+            reasons.append('criteria')
+        if impact(changes) or explicit.intersection(changes):
+            reasons.append('dependencies')
+        if not unit.get('receipt'):
+            reasons.append('legacy_receipt')
+        if reasons:
+            # Preserve historical evidence. Execution will create a separate ticket at HEAD.
+            state[key]=dict(unit,phase='revalidate',reasons=reasons,changed=changes,
+                            requirements=fingerprint(entry))
+        else:
+            check_acceptance(entry,unit)
     return select(queue,state),state
+
+
+def adjudicate(codes,report,sha,receipt,ticket,runs):
+    """A negative observation is valid evidence. It can never be silently outvoted."""
+    validate_review(report,sha)
+    probe=receipt['checks']['independent']
+    require(ticket['sha']==sha==receipt['candidate'] and probe['binding']==challenge(ticket,runs)
+            and (probe['target']==probe['binding']['target'] or
+                 (probe['target']=='elapsed_credit' and probe['counterexample'] and ticket['task']['id']=='integrity'))
+            and probe['edge'] and probe['counterexample']==(probe['observed']!=probe['expected']),
+            'unbound review')
+    effective=report
+    if probe['counterexample']:
+        target=probe['target']
+        location={'impact':'scripts/engine_loop.py:impact','ranks':'scripts/receipt_diagnostic.py:ranks',
+                  'elapsed_credit':'polyarb/worker.py:elapsed_credit'}[target]
+        issue=dict(severity='blocker',location=location,evidence='Frozen candidate replay contradicted the independent oracle',
+                   reproduce=target+'(*'+repr(probe['inputs'])+')',actual=probe['observed'],expected=probe['expected'])
+        if report['verdict']=='pass':
+            effective=dict(report,verdict='block',findings=[issue]+report['findings'][:23])
+        elif len(report['findings'])<24:
+            effective=dict(report,findings=[issue]+report['findings'])
+    return gate(codes,effective,sha),effective
+
+
+def record(out,stage,**info):
+    save(out/'events'/(str(time.time_ns())+'-'+stage+'.json'),dict(at=time.time(),stage=stage,**info))
 
 
 def run(lead=False):
@@ -507,9 +670,11 @@ def run(lead=False):
     folder=f'{time.time_ns()}-{key}-{sha[:10]}'
     out=HOME/folder
     save(out/'ticket.json',dict(sha=sha,task=task,requirements=requirement))
+    record(out,'claimed',sha=sha,previous=current.get('phase'),reasons=current.get('reasons',[]))
     def checkpoint(phase,**extra):
         state[key]=dict(sha=sha,phase=phase,requirements=requirement,folder=folder,at=time.time(),**extra)
         save(HOME/'state.json',state)
+        record(out,phase,sha=sha,requirements=requirement)
         print(key,sha,phase,folder,flush=True)
     try:
         if lead:
@@ -521,10 +686,11 @@ def run(lead=False):
                 checkpoint('advisory')
                 return
         if repairing and current['sha']==sha:
-            report=load(HOME/current['folder']/'review.response.json')
+            prior=HOME/current['folder']
+            report=load(prior/'effective-review.json') or load(prior/'review.response.json')
             validate_review(report,sha)
             require(report['verdict']=='block','missing repair verdict')
-            save(out/'review.response.json',report)
+            save(out/'effective-review.json',report)
         else:
             if repairing:
                 # A transport failure can leave several consecutive repair commits.
@@ -538,7 +704,7 @@ def run(lead=False):
                     with tempfile.TemporaryDirectory() as tmp:
                         work=Path(tmp)
                         snapshot(parent,work)
-                        (work/path).write_bytes((ROOT/path).read_bytes())
+                        (work/path).write_bytes(subprocess.check_output(['git','show',added+':'+path],cwd=ROOT))
                         code,a,b=bounded([sys.executable,'-B','-m','unittest','discover','-s','tests',
                                           '-p',Path(path).name,'-q'],work,90)
                         save(out/(Path(path).stem+'.red.json'),dict(parent=parent,exit=code,
@@ -547,7 +713,7 @@ def run(lead=False):
             with tempfile.TemporaryDirectory() as tmp:
                 phase,report=assess(task,sha,Path(tmp),out)
             if phase=='accepted_unit':
-                checkpoint(phase,debt=report['findings'])
+                checkpoint(phase,debt=report['findings'],receipt=fingerprint(load(out/'review.execution.json')))
                 return
         handoff(task,sha,report,out)
         checkpoint('repair')

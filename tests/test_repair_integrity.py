@@ -64,7 +64,7 @@ class Review(unittest.TestCase):
                   dict(type='turn.completed', usage=dict(input_tokens=1)),
                   dict(type='item.completed', item=dict(type='agent_message', phase='final_answer',
                                                         text=json.dumps(self.review)))]
-        for cmd, result in [(suite, output), (probe, 'probe'),
+        for cmd, result in [(suite, output), (probe, '(0.0, 1)'),
                             ('python3 -B scripts/review_ir.py', mutations)]:
             events.append(dict(type='item.completed', item=dict(type='command_execution',
                           command=cmd, exit_code=0, aggregated_output=result)))
@@ -79,7 +79,7 @@ class Review(unittest.TestCase):
             report = loop.session('review', self.sha, work, self.root)
             loop.gate([0,0,0], report, self.sha)
 
-    probe = """python3 -B -c 'from polyarb.worker import schedule; print(schedule(100,86400,300,60))'"""
+    probe = """python3 -B -c 'from polyarb.worker import elapsed_credit; print(elapsed_credit(9,11))'"""
 
     def test_direct_execution_fixture(self):
         self.mocked_review("/bin/zsh -lc 'python3 -B -m unittest discover -s tests -q'", self.probe)
