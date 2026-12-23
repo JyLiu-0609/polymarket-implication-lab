@@ -433,15 +433,40 @@ def snapshot(sha,path):
 
 
 def check_tests(work,out):
-    runs=[]
-    for cmd in COMMANDS:
-        code,stdout,stderr=bounded([sys.executable,'-B',*cmd.split()],work,120)
-        text=(stdout+stderr).replace(str(work),'[archive]')
-        runs.append(dict(command=cmd,exit=code,output=text[-4000:]))
-        save(out/'tests.json',runs)
-        require(code==0 and (SUMMARY.search(text) and 'skipped=' not in text if cmd.startswith('-m')
-                             else any(line.startswith('PASS ') for line in text.splitlines())),
-                'tests failed: '+cmd)
+    runs = [dict(command=cmd, exit=None, status='not_run',
+                 reason='previous_check_not_completed') for cmd in COMMANDS]
+    target = out/'tests.json'
+    save(target,runs)
+    for row in runs:
+        cmd = row['command']
+        row.update(status='running',reason=None)
+        save(target,runs)
+        try:
+            code,stdout,stderr = bounded([sys.executable,'-B',*cmd.split()],work,120)
+        except BaseException as exc:
+            row.update(status='failed', reason=str(exc) if isinstance(exc,Reject)
+                       else type(exc).__name__)
+            save(target,runs)
+            raise
+        text = (stdout+stderr).replace(str(work),'[archive]')
+        passed = [line for line in text.splitlines() if line.startswith('PASS ')]
+        counts = re.findall(r'(?m)^Ran ([1-9]\d*) tests? in ',text)
+        observed = dict(test_count=int(counts[0]) if len(counts)==1 else None,
+                        pass_lines=passed[-20:])
+        expected = ('suite_completed_without_skips' if cmd==COMMANDS[0]
+                    else 'specialist_check_reported_pass')
+        reason = None
+        if code!=0:
+            reason = 'nonzero_exit'
+        elif cmd==COMMANDS[0]:
+            if len(counts)!=1 or not SUMMARY.search(text) or 'skipped=' in text:
+                reason = 'invalid_suite_summary'
+        elif not passed:
+            reason = 'missing_specialist_pass'
+        row.update(exit=code,output=text[-4000:],expected=expected,observed=observed,
+                   status='failed' if reason else 'passed',reason=reason)
+        save(target,runs)
+        require(not reason,'tests failed: '+cmd+' ('+str(reason)+')')
     return [r['exit'] for r in runs]
 
 
@@ -519,15 +544,86 @@ def bound_cases(report,binding):
     return results
 
 
-def typed_execution(work,report,binding,runner):
+def typed_execution(work,report,binding,runner,*,out=None):
     from scripts.review_case import parse_input
-    results = bound_cases(report,binding)
-    for case,result in zip(report['cases'],results):
+
+    audit = dict(binding=binding,status='pending',reason=None,
+                 cases=[dict(target=target,status='not_run',reason='awaiting_case_validation',exit=None)
+                        for target in binding['targets']])
+
+    def persist():
+        if out is not None:
+            save(out/'review-cases.json',audit)
+
+    def reject_plan(reason):
+        audit.update(status='rejected',reason=reason)
+        persist()
+
+    persist()
+    try:
+        validate(BOUND_REVIEW,report)
+    except Reject:
+        reject_plan('invalid_review_schema')
+        raise
+    declared = [case['target'] for case in report['cases']]
+    required = set(binding['targets'])
+    if len(declared)!=len(set(declared)) or set(declared)!=required:
+        audit.update(missing=sorted(required-set(declared)),unexpected=sorted(set(declared)-required),
+                     duplicate=sorted({name for name in declared if declared.count(name)>1}))
+        reject_plan('case_target_mismatch')
+        raise Reject('missing or duplicate typed case')
+    try:
+        results = bound_cases(report,binding)
+    except Reject:
+        reject_plan('invalid_case_input_or_observation')
+        raise
+
+    entries = {row['target']:row for row in audit['cases']}
+    for case,result in zip(report['cases'],results,strict=True):
+        entry = entries[case['target']]
+        entry.update(input=result['input'],review_observed=result['actual'],
+                     expected=result['expected'],status='not_run',reason='awaiting_executor')
+    audit['status'] = 'running'
+    persist()
+    failures = []
+    for case,result in zip(report['cases'],results,strict=True):
         target = case['target']
-        row = runner(work,['scripts/review_case.py',target,case['input_json']])
-        require(type(row['exit']) is int and row['exit']==0,'case executor did not finish')
-        actual = parse_input(row['output'].strip())
-        require(fingerprint(actual)==fingerprint(result['actual']),'review observation did not reproduce')
+        entry = entries[target]
+        entry.update(status='running',reason=None)
+        persist()
+        try:
+            row = runner(work,['scripts/review_case.py',target,case['input_json']])
+        except (OSError,Reject) as exc:
+            entry.update(status='failed',reason=str(exc) if isinstance(exc,Reject) else type(exc).__name__)
+            failures.append(target)
+            persist()
+            continue
+        entry.update(exit=row['exit'],output=row['output'][-2000:])
+        if type(row['exit']) is not int or row['exit']!=0:
+            entry.update(status='failed',reason='case_executor_nonzero_exit')
+            failures.append(target)
+        else:
+            try:
+                actual = parse_input(row['output'].strip())
+                matches_review = fingerprint(actual)==fingerprint(result['actual'])
+                contradicted = fingerprint(actual)!=fingerprint(result['expected'])
+            except (ValueError,RecursionError):
+                entry.update(status='failed',reason='invalid_executor_output')
+                failures.append(target)
+            else:
+                entry.update(actual=actual,contradicted=contradicted)
+                if not matches_review:
+                    entry.update(status='rejected',reason='review_observation_mismatch')
+                    failures.append(target)
+                else:
+                    entry['status'] = 'contradiction' if contradicted else 'matched'
+                    result.update(exit=row['exit'], actual=actual, contradicted=contradicted)
+        persist()
+    if failures:
+        reject_plan('case_evidence_incomplete')
+        raise Reject('case evidence incomplete: '+', '.join(failures))
+    audit['status'] = 'recorded'
+    persist()
     return dict(binding=binding,cases=results)
 
 
@@ -643,7 +739,7 @@ def session(role,sha,work,out):
         record(out,'typed-review-validated',sha=sha)
         binding=review_binding(ticket,frozen)
         evidence['archive']=fingerprint(before)
-        evidence['typed_execution']=typed_execution(work,result,binding,trusted_case_runner)
+        evidence['typed_execution']=typed_execution(work,result,binding,trusted_case_runner,out=out)
         record(out,'typed-replay-completed',sha=sha,targets=binding['targets'])
     save(out/(role+'.execution.json'),dict(evidence,session_digest=digest(sessions[0].encode()),
                                            response_digest=digest(answer.read_bytes())))
