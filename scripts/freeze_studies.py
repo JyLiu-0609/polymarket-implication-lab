@@ -20,6 +20,15 @@ def save(path, data):
         json.dump(data, f, separators=(',', ':'))
 
 
+def receipts(m4, out, index):
+    # Request times are kept outside the rotating book cache. Order only, no future labels.
+    runs = {run for slot,run,_ in index['slots']}
+    with Store.readonly(m4).snapshot() as s, s.connect() as db:
+        records = [json.loads(r[0]) for r in db.execute(
+            "SELECT body FROM objects WHERE kind='request_receipt' ORDER BY updated, rowid")]
+    save(out/'order.json.gz', [r for r in records if r['run'] in runs])
+
+
 def freeze(m4, broad, out, last, day, cutoff):
     if any(out.resolve().is_relative_to(root.resolve()) for root in (m4, broad)):
         raise Blocked('scratch_directory_must_be_separate')
@@ -75,6 +84,7 @@ def freeze(m4, broad, out, last, day, cutoff):
             WHERE kind='scout_round' AND json_extract(body,'$.survey.day')=?
             AND updated < ? ORDER BY updated""",(day, cutoff))
         save(out/'broad.json.gz',[json.loads(r[0]) for r in rows])
+    receipts(m4, out, index)
     save(out/'index.json.gz',index)
     print('Frozen available slots', [i[0] for i in index['slots']], 'rotated', index['missing'],
           'unpublished', index['unpublished'])

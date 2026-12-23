@@ -73,3 +73,52 @@ class DiversityReplay(unittest.TestCase):
         self.assertNotEqual(economic_family('sports','events:1','Total 10'),
                             economic_family('sports','events:2','Total 10'))
         self.assertIsNone(economic_family('crypto','events:3','Asset unknown'))
+
+
+class DerivedEvidence(unittest.TestCase):
+    def test_reference_schedule_and_summary_independent_counts(self):
+        import json
+        import gzip
+        from scripts.check_studies import FIXTURE, RESULT, results
+        fixture = json.loads(gzip.decompress(FIXTURE.read_bytes()))
+        recorded = json.loads(RESULT.read_text())
+        self.assertEqual(results(fixture),recorded)
+        experiment = fixture['observations']
+        self.assertEqual(len(experiment),155)
+        for method in ('periodic','trigger'):
+            successful = {i for i,r in enumerate(experiment) if r['rest']['priced']}
+            for i,r in enumerate(experiment):
+                sequence = r.get(method,[])
+                if method == 'trigger':
+                    self.assertLessEqual(len(sequence),30)
+                    for a,b in zip(sequence,sequence[1:]):
+                        self.assertGreaterEqual(b['at']-a['at'],1.9998)
+                for outcome in sequence:
+                    if outcome['priced']:
+                        self.assertTrue(outcome['curve_attempt'])
+                        self.assertEqual(outcome['clock'],'within_time_limits')
+                        self.assertIn(outcome['status'],('positive_conditional_quote','no_positive_size'))
+                        successful.add(i)
+            self.assertEqual(len(successful),recorded['B'][method]['covered_requests'])
+            if method=='periodic':
+                control = successful
+            else:
+                self.assertEqual(len(successful-control),recorded['B']['trigger']['gained_vs_periodic'])
+                self.assertEqual(len(control-successful),recorded['B']['trigger']['lost_vs_periodic'])
+
+    def test_ordinal_fixture_compare_with_per_round_budget(self):
+        import json
+        import gzip
+        from scripts.check_studies import FIXTURE, RESULT
+        fixture = json.loads(gzip.decompress(FIXTURE.read_bytes()))
+        report = json.loads(RESULT.read_text())['C']
+        for key,table,k in [('broad','broad_recorded_order',12),('audited','m4_receipt_order',4)]:
+            budget = sum(min(len(r),k) for r in fixture[key])
+            for record in report[table].values():
+                self.assertEqual(record['requests'],budget)
+                self.assertEqual(record['unique_pairs']+record['pair_repeats'],budget)
+                self.assertEqual(record['families']+record['unknown_family']+
+                                 record['same_family_new_pairs'],record['unique_pairs'])
+            baseline = [x for rows in fixture[key] for x in rows[:k]]
+            self.assertEqual(len({x['family'] for x in baseline}),report[table]['observed']['families'])
+            self.assertEqual(sum(x['priced'] for x in baseline),report[table]['observed']['priced_requests'])
