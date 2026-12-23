@@ -187,6 +187,10 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
         db.execute('BEGIN IMMEDIATE')
         existing=db.execute('SELECT body FROM trades WHERE id=?',(trade_id,)).fetchone()
         if existing:
+            if plan['run'].startswith('demo-v1-'):
+                reuse = dict(trade_id=trade_id, plan_id=plan['id'], scenario=scenario)
+                db.execute('INSERT INTO events(run,stage,at,body) VALUES(?,?,?,?)',
+                           (plan['run'], 'paper_reuse', time.time(), dumps(reuse)))
             return {**json.loads(existing[0]),'duplicate_ignored':True}
         checks = [dict(seq=seq, body=json.loads(body)) for seq, body in db.execute(
             "SELECT seq,body FROM events WHERE run=? AND stage='execution_metadata' "

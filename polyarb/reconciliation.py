@@ -152,7 +152,12 @@ def reconcile(bundle):
         for event in events:
             require(event['run'] == rid, 'wrong_journal_run')
             if event['stage'] == 'planned':
-                planned.add(event['body']['plan_id'])
+                data = event['body']
+                plan = plans[data['plan_id']]
+                require(plan['run'] == rid and data['candidate'] == plan['candidate_id']
+                        and type(data['diagnostic']) is bool
+                        and data['diagnostic'] is plan['diagnostic'], 'wrong_planned_event')
+                planned.add(plan['id'])
             if event['stage'] in ('execution_metadata', 'ioc_inputs', 'paper_execution',
                                   'synthetic_settlement', 'settlement_revision'):
                 journal.append(event)

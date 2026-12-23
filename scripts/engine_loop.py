@@ -1,5 +1,7 @@
 """Local engineering checkpoint runner. Never touches research stores or remote Git."""
 import argparse
+import ast
+import shlex
 import contextlib
 import fcntl
 import hashlib
@@ -147,15 +149,116 @@ def bounded(args,cwd,timeout,stdin='',limit=4*1024*1024):
         return proc.returncode,out.read().decode(),err.read().decode()
 
 
+SUITE = 'python3 -B ' + COMMANDS[0]
+PROBE = 'python3 -B scripts/review_ir.py'
+SUMMARY = re.compile(r'(?m)^Ran ([1-9]\d*) tests? in [0-9]+(?:\.[0-9]+)?s\s+OK(?: \(skipped=\d+\))?\s*\Z')
+
+
+def literal_forms(value):
+    # Shell serializers escape an embedded apostrophe with either quoted or escaped syntax.
+    return {shlex.quote(value), "'" + value.replace("'", "'\\''") + "'"}
+
+
+def direct(command):
+    # Accept the CLI's shell envelope only when it contains one literal command.
+    for shell in ('/bin/zsh', '/bin/bash', '/bin/sh', 'zsh', 'bash', 'sh'):
+        prefix = shell + (' -c ' if command.startswith(shell+' -c ') else ' -lc ')
+        if command.startswith(prefix):
+            try:
+                parts = shlex.split(command)
+            except ValueError:
+                return ''
+            if len(parts)==3 and command[len(prefix):] in literal_forms(parts[2]):
+                return parts[2]
+            return ''
+    return command
+
+
+def successful(events):
+    return [e['item'] for e in events if e['type']=='item.completed'
+            and e['item'].get('type')=='command_execution'
+            and type(e['item'].get('exit_code')) is int and e['item']['exit_code']==0]
+
+
+def independent_probe(command):
+    # Never execute reviewer-supplied Python in the orchestration process.
+    prefix = 'python3 -B -c '
+    if not command.startswith(prefix):
+        return False
+    try:
+        args = shlex.split(command)
+        if len(args)!=4 or command[len(prefix):] not in literal_forms(args[3]):
+            return False
+        statements = ast.parse(args[3]).body
+    except (ValueError, SyntaxError):
+        return False
+
+    # Look for an unconditional call through a project import. A string,
+    # unused import or call in an uninvoked function supplies no observation.
+    bindings = set()
+    for stmt in statements:
+        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            for alias in stmt.names:
+                module = alias.name if isinstance(stmt, ast.Import) else stmt.module
+                name = alias.asname or alias.name.split('.')[0]
+                bindings.discard(name)
+                if module and module.split('.')[0] in ('polyarb','scripts','tests'):
+                    bindings.add(name)
+            continue
+        if isinstance(stmt, (ast.Expr, ast.Assign, ast.AnnAssign)):
+            call = stmt.value
+            while isinstance(call, ast.Call):
+                target = call.func
+                while isinstance(target, ast.Attribute):
+                    target = target.value
+                if isinstance(target, ast.Name) and target.id in bindings:
+                    return True
+                if not call.args:
+                    break
+                call = call.args[0]
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                bindings.discard(node.id)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                bindings.discard(node.name)
+    return False
+
+
+def review_checks(events, runs):
+    commands = successful(events)
+    require(len(runs)>=2 and all(r.get('command')==cmd and r.get('exit')==0
+            for r,cmd in zip(runs[:2],COMMANDS)), 'missing frozen checks')
+    summary = SUMMARY.search(runs[0]['output'])
+    expected = runs[1]['output'].strip()
+    require(summary and 'PASS all four resealed mutations rejected' in expected, 'invalid frozen checks')
+    def matches(item):
+        command = direct(item['command'])
+        output = item['aggregated_output']
+        if command == SUITE:
+            actual = SUMMARY.search(output)
+            return 'suite' if actual and actual[1]==summary[1] else None
+        if command == PROBE and output.strip()==expected:
+            return 'mutations'
+        if output.strip() and independent_probe(command):
+            return 'independent'
+    checks = {}
+    for item in commands:
+        kind = matches(item)
+        if kind:
+            checks[kind] = dict(command_digest=digest(item['command'].encode()),
+                                output_digest=digest(item['aggregated_output'].encode()))
+    require(checks.keys()=={'suite','mutations','independent'}, 'missing independent execution')
+    return checks
+
+
 def proof(events):
     require(not any(e['type'] in ('error','turn.failed') for e in events),'failed CLI')
     turns=[e.get('usage') for e in events if e['type']=='turn.completed']
     require(len(turns)==1 and turns[0] and turns[0].get('input_tokens',0)>0,'missing completed usage')
     commands=[e['item'] for e in events if e['type']=='item.completed'
               and e['item'].get('type')=='command_execution']
-    runs=[x for x in commands if x.get('exit_code')==0 and 'unittest discover' in x['command']
-          and re.search(r'Ran [1-9]\d* tests? in ',x['aggregated_output'])
-          and 'OK' in x['aggregated_output']]
+    runs=[x for x in successful(events) if direct(x['command'])==SUITE
+          and SUMMARY.search(x['aggregated_output'])]
     require(runs,'no actual independent test rerun')
     return dict(usage=turns[0],shell_commands=len(commands),
                 rerun=[re.search(r'Ran [1-9]\d* tests? in [^\n]+',x['aggregated_output'])[0] for x in runs])
@@ -220,7 +323,12 @@ Return concise JSON matching the supplied schema with the full candidate SHA. Do
 JOBS = {
     'review': """Independent Reviewer. No edits. Read candidate.diff, task.json, test_evidence.json,
 inspect actual frozen code. Independently reproduce relevant edge cases, attempt at least one
-UNSEEN counterexample via python3 -B -c or stdin. Include commands and observable results in checks.
+UNSEEN counterexample via python3 -B -c with a single-quoted Python source argument
+(use double quotes inside the Python, no pipes, no cd, no redirects, do not use heredocs for this probe),
+importing the candidate and calling an imported function directly in a top-level assignment,
+then printing observations. Ensure the probe actually exercises a hypothesis relevant to this task.
+Use bounded output. Also run
+python3 -B scripts/review_ir.py as a distinct command to corroborate frozen mutation checks. Include commands and observable results in checks.
 Report reproducible blockers with file:line, actual vs expected and steps. Review only stated unit.
 Flag test weakening, unsafe changes or incomplete evidence. Pass only with zero blockers.""",
     'developer': """Developer. Read task.json and blockers.json. Reproduce each defect by writing NEW
@@ -236,6 +344,9 @@ hypothesis and objective acceptance, and continue/adjust/stop. No edits, no M5 o
 
 def session(role,sha,work,out):
     schema={'review':REVIEW,'developer':REPAIR,'lead':LEAD}[role]
+    if role=='review':
+        frozen=load(out/'tests.json')
+        before=tree(work)
     status,stdout,stderr=bounded(['codex','login','status'],work,12)
     require(status==0 and 'logged in using chatgpt' in (stdout+stderr).lower(),'ChatGPT login required')
     budget=reserve(HOME,role,sha,time.time())
@@ -258,18 +369,9 @@ def session(role,sha,work,out):
     sessions=[e['thread_id'] for e in events if e['type']=='thread.started']
     require(len(sessions)==1,'missing CLI session')
     if role=='review':
-        reruns=[x['item'] for x in events if x['type']=='item.completed'
-                and x['item'].get('type')=='command_execution' and x['item'].get('exit_code')==0]
-        suite=load(out/'tests.json')[0]['output']
-        n=re.search(r'Ran ([1-9]\d*) tests in ',suite)[1]
-        require(any('unittest discover -s tests -q' in r['command']
-                    and ('Ran '+n+' tests in ') in r['aggregated_output']
-                    and 'OK' in r['aggregated_output'] for r in reruns),'full suite not independently repeated')
-        require(any('python' in r['command'] and 'unittest discover' not in r['command']
-                    and r['aggregated_output'].strip() for r in reruns),'no independent probe command')
-        evidence['checks']=[dict(command_digest=digest(r['command'].encode()),
-                                 output_digest=digest(r['aggregated_output'].encode()))
-                            for r in reruns if 'python' in r['command']]
+        evidence['checks']=review_checks(events, frozen)
+        require(tree(work)==before and frozen==load(out/'tests.json'), 'changed frozen inputs')
+        evidence['candidate']=sha
     result=load(answer)
     final=[e['item']['text'] for e in events if e['type']=='item.completed'
            and e['item'].get('type')=='agent_message' and e['item'].get('phase')=='final_answer']
@@ -343,7 +445,9 @@ def next_job():
             candidate=unit['sha']
             report=load(folder/'review.response.json')
             receipt=load(folder/'review.execution.json')
-            require(receipt and receipt['response_digest']==digest((folder/'review.response.json').read_bytes())
+            require(receipt and receipt.get('candidate')==candidate
+                    and set(receipt.get('checks',{}))=={'suite','mutations','independent'}
+                    and receipt['response_digest']==digest((folder/'review.response.json').read_bytes())
                     and unit['requirements']==digest(json.dumps(entry,sort_keys=True).encode())
                     and git('merge-base',candidate,head())==candidate,'changed acceptance evidence')
             require(gate([r['exit'] for r in load(folder/'tests.json')],report,candidate)=='accepted_unit',

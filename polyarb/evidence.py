@@ -162,9 +162,21 @@ def check_publication(bundle):
     postings = [e for e in attempt if e['stage']=='ioc_inputs']
     ids = {e['body']['trade_id'] for e in postings}
     listed = set(run['trades_this_run'])
-    require(ids<=listed, 'unreported_ioc')
-    if len(starts)==1 or not rid.startswith('demo-v1-'):
-        require(ids==listed, 'unmatched_trade_ids')
+    prior = {e['body']['trade_id'] for e in events[:starts[-1]] if e['stage']=='ioc_inputs'}
+    planned = set()
+    for event in attempt:
+        data = event['body']
+        if event['stage']=='planned':
+            planned.add(data['plan_id'])
+        elif event['stage']=='ioc_inputs':
+            require(data['plan_id'] in planned,'posting_without_prior_plan')
+        elif event['stage']=='paper_reuse':
+            tid = data['trade_id']
+            require(rid.startswith('demo-v1-') and tid in prior and tid not in ids
+                    and data['plan_id'] in planned and event['seq'] < end['seq']
+                    and tid == digest([data['plan_id'],data['scenario']]), 'invalid_paper_reuse')
+            ids.add(tid)
+    require(ids==listed, 'unmatched_trade_ids')
     late = sum(e['seq']>end['seq'] for e in postings)
     count(end['body'],'paper_trades',len(listed)-late)
 
@@ -207,6 +219,8 @@ def _verify(bundle):
                 raise Blocked('missing_decision_evidence')
             continue
         a,b = (meta[k] for k in c['decision_metadata'])
+        if [c['a'],c['b']] != [str(a['id']),str(b['id'])]:
+            raise Blocked('wrong_decision_markets')
         check_proof(c['review'],a,b)
         x,y = c['decision_books']
         try:
