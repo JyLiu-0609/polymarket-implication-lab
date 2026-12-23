@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 import time
 from decimal import Decimal
-from .util import Blocked, dec, digest, dumps, utc
+from .util import Blocked, dec, digest, dumps, epoch, utc
 from .markets import rule_hash, tradable
-from .certificates import check_binding, require_checked, stop_reason
+from .certificates import check_binding, leg, require_checked, stop_reason
 from .pricing import Book, Fee, fresh, sweep
 from .logic import payoff
 from .scopes import revalidate
@@ -126,6 +126,52 @@ def simulate(plan,scenario,a,b,first_record,second_record,now_first,now_second,c
     return trade
 
 
+def preleg_witness(plan, trade, markets, times, events, lookup, cfg):
+    """Both scenarios use the same ordered checks. A failed refresh may lack B."""
+    if not events:
+        return {}
+
+    def terms(market):
+        # Match verify_execution_market. Check fresh clarification receipts separately.
+        details = leg(market)
+        details.pop('clarifications')
+        return details, [market.get(k) for k in ('orderMinSize', 'orderPriceMinTickSize',
+                                                'feesEnabled', 'feeSchedule')]
+
+    witness = {}
+    for index, event in enumerate(events):
+        data = event['body']
+        key = data['leg']
+        if index >= 2 or key != 'ab'[index] or data['plan'] != plan['id']:
+            raise Blocked('ambiguous_execution_metadata')
+        ref = data['market_ref']
+        current = lookup(ref)
+        if not current or digest(current) != ref or str(current['id']) != plan[key]:
+            raise Blocked('invalid_execution_metadata')
+        witness[key] = dict(seq=event['seq'], market_ref=ref)
+        now = times[index]
+        try:
+            tradable(current, now)
+            stamps = [current.get('_fetched_at')]
+            if plan['a'] != plan['b']:
+                require_checked(current, now, cfg)
+                stamps.append(current['_clarification_check']['at'])
+            earliest = max(now - cfg['catalog_ttl_seconds'], plan.get('decision_at', 0) - 1e-6)
+            if any(not earliest <= epoch(t) <= now + 1e-6 for t in stamps):
+                raise Blocked('stale_execution_metadata')
+            if terms(current) != terms(markets[index]):
+                raise Blocked('terms_changed_before_leg')
+        except Blocked as exc:
+            # The collector logs even a failed B check before canceling the remainder.
+            reason = 'market_expired' if str(exc) == 'market_expired_or_unknown_end' else str(exc)
+            if (key != 'b' or trade['fills_b']['filled']
+                    or (trade['fills_a']['filled'] and trade['second_leg_error'] != reason)):
+                raise
+    if 'b' not in witness and (trade['fills_b']['filled'] or trade['execution_snapshot_b']):
+        raise Blocked('missing_second_leg_check')
+    return witness
+
+
 def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_second,cfg,*,leg_errors=None):
     stops=[None,None]
 
@@ -142,6 +188,15 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
         existing=db.execute('SELECT body FROM trades WHERE id=?',(trade_id,)).fetchone()
         if existing:
             return {**json.loads(existing[0]),'duplicate_ignored':True}
+        checks = [dict(seq=seq, body=json.loads(body)) for seq, body in db.execute(
+            "SELECT seq,body FROM events WHERE run=? AND stage='execution_metadata' "
+            "AND json_extract(body,'$.plan')=? ORDER BY seq", (plan['run'], plan['id']))]
+        witness = preleg_witness(plan, trade, (a, b), (now_first, now_second), checks,
+                                 lambda ref: store.get('market', ref), cfg)
+        if trade['origin'] == 'live' and not witness and db.execute(
+                "SELECT 1 FROM events WHERE run=? AND stage='planned' AND json_extract(body,'$.plan_id')=?",
+                (plan['run'], plan['id'])).fetchone():
+            raise Blocked('missing_execution_metadata')
         row=db.execute('SELECT * FROM accounts WHERE id=?',(account,)).fetchone()
         cash=dec(row['cash']) if row else dec(cfg['paper_capital'])
         prior=[json.loads(r[0]) for r in db.execute('SELECT body FROM trades WHERE account=?',(account,))]
@@ -168,7 +223,7 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
         # This witness must survive even a crash before the presentation event.
         inputs=dict(trade_id=trade_id,plan_id=plan['id'],scenario=scenario,posted=trade['at'],
                     first=trade['execution_snapshot_a'],second=trade['execution_snapshot_b'],
-                    times=[now_first,now_second],stops=stops,config_id=digest(cfg))
+                    times=[now_first,now_second],stops=stops,config_id=digest(cfg),preleg=witness)
         db.execute('INSERT INTO events(run,stage,at,body) VALUES(?,?,?,?)',
                    (plan['run'],'ioc_inputs',time.time(),dumps(inputs)))
         for key in consumed:
@@ -178,6 +233,9 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
 
 
 def valuation(trade,a,b,records,now,cfg):
+    # An explicit [] is observed zero depth. Omission is not an observation.
+    if any(not isinstance(r['raw'].get('bids'), list) for r in records):
+        return dict(mark_value=None, mark_pnl=None, mark_at=None, mark_error='missing_bid_depth')
     ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
     fresh([ba,bb],now,cfg)
     value=dec(0)
@@ -196,7 +254,7 @@ def mark(store,trade,a,b,records,now,cfg):
         return trade
     inputs=dict(markets=[a,b],books=records,now=now,config=cfg)
     updated={**trade,**valuation(trade,a,b,records,now,cfg),'mark_input_id':digest(inputs)}
-    updated.pop('mark_error',None)
+    updated.pop('mark_method' if updated['mark_value'] is None else 'mark_error', None)
     updated.pop('duplicate_ignored',None)  # A retry response is not a new posting.
     with store.connect() as db:
         # One current mark per position. Never rely on an evictable discovery cache.
