@@ -135,7 +135,20 @@ def check_publication(bundle):
                                              for c in run['candidates']]), 'wrong_review_population')
     expected_coverage = {key: value for key, value in catalog.items()
                          if key not in ('catalog_count', 'eligible', 'candidates')}
-    if run['mode']=='LIVE_PUBLIC_DATA_PAPER_ONLY' and run['config'].get('catalog_mode')=='sweep':
+    sweep = run['mode']=='LIVE_PUBLIC_DATA_PAPER_ONLY' and run['config'].get('catalog_mode')=='sweep'
+    inventory = bundle['markets']
+    touched = {c[leg] for c in candidates.values() for leg in 'ab'}
+    total, eligible = run['catalog_count'], run['eligible_count']
+    excluded = run['excluded']
+    require(all(type(n) is int for n in (total, eligible, catalog['catalog_count'], catalog['eligible']))
+            and len(touched) <= eligible <= total
+            and all(type(n) is int and n >= 0 for n in excluded.values())
+            and eligible + sum(excluded.values()) == total
+            and all(mid == str(m['id']) for mid,m in inventory.items())
+            and touched <= inventory.keys()
+            and (inventory.keys() == touched if sweep else len(inventory) == total),
+            'wrong_catalog_population')
+    if sweep:
         expected_coverage.update(
             first_quotes=sum(c.get('first_quote') is True for c in candidates.values()),
             repeat_quotes=sum(c.get('first_quote') is False for c in candidates.values()),
@@ -167,6 +180,20 @@ def check_publication(bundle):
                     'unproven_candidate_priced')
         if c['review']['status']=='proven' and c['status']!='deferred_by_book_budget':
             expected_ids.add(cid)
+        if c['review']['status']=='proven':
+            for decision in (c, c['initial_quote']) if cid in upgrades else (c,):
+                status = decision['status']
+                if status in ('positive_conditional_quote', 'no_positive_size'):
+                    require('quote_error' not in decision, 'curve_with_blocking_reason')
+                elif status == 'quote_blocked':
+                    reason = decision.get('quote_error')
+                    require(isinstance(reason,str) and reason.strip() and 'curve' not in decision,
+                            'invalid_blocked_quote')
+                else:
+                    require(status == 'deferred_by_book_budget'
+                            and decision.get('quote_error') == 'not_sampled_in_this_round'
+                            and 'curve' not in decision and 'decision_books' not in decision,
+                            'invalid_deferred_quote')
         if cid in by_id:
             initial = c.get('initial_quote',c)
             q = by_id[cid]

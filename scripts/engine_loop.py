@@ -497,8 +497,8 @@ def review_targets(unit):
     return TARGETS[unit]
 
 
-def typed_execution(work,report,binding,runner):
-    from scripts.review_case import expected, parse_input
+def bound_cases(report,binding):
+    from scripts.review_case import admit, expected, parse_input
     validate(BOUND_REVIEW,report)
     targets = [case['target'] for case in report['cases']]
     require(len(targets)==len(set(targets)) and set(targets)==set(binding['targets']),
@@ -506,15 +506,28 @@ def typed_execution(work,report,binding,runner):
     results = []
     for case in report['cases']:
         target = case['target']
-        value = parse_input(case['input_json'])
-        prescribed = expected(target,value)
-        observed = parse_input(case['observed_json'])
+        try:
+            value = parse_input(case['input_json'])
+            admit(target,value)
+            prescribed = expected(target,value)
+            actual = parse_input(case['observed_json'])
+            contradicted = fingerprint(actual)!=fingerprint(prescribed)
+        except (ValueError, RecursionError) as exc:
+            raise Reject('invalid typed case') from exc
+        results.append(dict(target=target,input=value,exit=0,actual=actual,expected=prescribed,
+                            contradicted=contradicted))
+    return results
+
+
+def typed_execution(work,report,binding,runner):
+    from scripts.review_case import parse_input
+    results = bound_cases(report,binding)
+    for case,result in zip(report['cases'],results):
+        target = case['target']
         row = runner(work,['scripts/review_case.py',target,case['input_json']])
         require(type(row['exit']) is int and row['exit']==0,'case executor did not finish')
         actual = parse_input(row['output'].strip())
-        require(fingerprint(actual)==fingerprint(observed),'review observation did not reproduce')
-        results.append(dict(target=target,input=value,exit=row['exit'],actual=actual,expected=prescribed,
-                            contradicted=fingerprint(actual)!=fingerprint(prescribed)))
+        require(fingerprint(actual)==fingerprint(result['actual']),'review observation did not reproduce')
     return dict(binding=binding,cases=results)
 
 
@@ -531,13 +544,15 @@ def trusted_case_runner(work,argv):
 
 
 def typed_adjudicate(tests,report,sha,receipt,ticket):
+    binding = review_binding(ticket,tests)
+    cases = bound_cases(report,binding)
     review = {key:report[key] for key in REVIEW['required']}
     validate_review(review,sha)
-    replay = receipt['typed_execution']
-    require(receipt['candidate']==sha==ticket['sha'] and
-            replay['binding']==review_binding(ticket,tests),'unbound typed review')
+    require(receipt.get('candidate')==sha==ticket['sha'] and
+            fingerprint(receipt.get('typed_execution'))==fingerprint(dict(binding=binding,cases=cases)),
+            'unbound typed review')
     issues=[]
-    for case in replay['cases']:
+    for case in cases:
         if not case['contradicted']:
             continue
         kind = case['target']
@@ -709,7 +724,7 @@ def check_acceptance(entry,unit):
             receipt and receipt.get('candidate')==candidate and
             receipt['response_digest']==digest((folder/'review.response.json').read_bytes())
             and unit.get('receipt')==fingerprint(receipt),'changed acceptance evidence')
-    if 'typed_execution' in receipt:
+    if 'typed_execution' in receipt or 'cases' in report:
         phase,_=typed_adjudicate(runs,report,candidate,receipt,ticket)
         require(phase=='accepted_unit','unverified typed acceptance')
         return
