@@ -133,6 +133,21 @@ def check_publication(bundle):
             and digest(review['counts'])==digest(run['review_counts'])
             and review['population']==digest([[c['id'],c['a'],c['b'],c['review']['status']]
                                              for c in run['candidates']]), 'wrong_review_population')
+    expected_coverage = {key: value for key, value in catalog.items()
+                         if key not in ('catalog_count', 'eligible', 'candidates')}
+    if run['mode']=='LIVE_PUBLIC_DATA_PAPER_ONLY' and run['config'].get('catalog_mode')=='sweep':
+        expected_coverage.update(
+            first_quotes=sum(c.get('first_quote') is True for c in candidates.values()),
+            repeat_quotes=sum(c.get('first_quote') is False for c in candidates.values()),
+            first_groups=sum(bool(c.get('first_group')) for c in candidates.values()),
+            quoted_groups=len({c['family'] for c in candidates.values()
+                               if 'first_quote' in c and c.get('family','unclassified')!='unclassified'}),
+            control_quotes=sum(candidates[cid]['a']==candidates[cid]['b'] for cid in by_id),
+        )
+    semantic = sum(c['a']!=c['b'] for c in candidates.values())
+    require(expected_coverage.get('semantic_pairs_reviewed')==semantic
+            and expected_coverage.get('baselines')==len(candidates)-semantic
+            and digest(expected_coverage)==digest(run['coverage']), 'wrong_discovery_coverage')
     upgrades = {}
     for event in attempt:
         if event['stage']=='quoted':
@@ -146,6 +161,10 @@ def check_publication(bundle):
     expected_ids = set()
     for cid,c in candidates.items():
         require(cid==digest([rid,c['a'],c['b']])[:16], 'wrong_candidate_identity')
+        if c['review']['status']!='proven':
+            require(c['status']==c['review']['status'] and
+                    not any(key in c for key in ('curve','initial_quote','decision_books','quote_error')),
+                    'unproven_candidate_priced')
         if c['review']['status']=='proven' and c['status']!='deferred_by_book_budget':
             expected_ids.add(cid)
         if cid in by_id:
@@ -179,7 +198,8 @@ def check_publication(bundle):
         if c.get('curve'):
             require(cid in by_id and c['decision_books']==c['book_ids'], 'unbound_curve')
         else:
-            require(c['status']!='positive_conditional_quote', 'positive_without_curve')
+            require(c['status'] not in ('positive_conditional_quote', 'no_positive_size'),
+                    'price_decision_without_curve')
     require(expected_ids==by_id.keys(), 'unmatched_quote_events')
     def count(row,key,expected):
         require(type(row[key]) is int and row[key]==expected, 'wrong_count:'+key)
@@ -264,7 +284,7 @@ def _verify(bundle):
             decisions.append((dict(c['initial_quote'],a=c['a'],b=c['b'],review=c['review']),True))
     for c,initial in decisions:
         if not c.get('decision_books'):
-            if c.get('curve'):
+            if c.get('curve') or c['status'] in ('positive_conditional_quote','no_positive_size'):
                 raise Blocked('missing_decision_evidence')
             continue
         a,b = (meta[k] for k in c['decision_metadata'])
