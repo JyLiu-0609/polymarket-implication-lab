@@ -23,6 +23,7 @@ if __name__ == '__main__':
 HOME = ROOT/'local'/'engineering'
 COMMANDS = ['-m unittest discover -s tests -q','scripts/review_ir.py','scripts/check_studies.py']
 BUDGET = 2700
+ACTIVE_BUDGET = None
 TZ = timezone(timedelta(hours=8))
 
 
@@ -121,7 +122,7 @@ def locked(root):
             fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:
             raise Reject('already running') from None
-        yield
+        yield f.fileno()
 
 
 def reserve(root,role,sha,now):
@@ -138,18 +139,25 @@ def reserve(root,role,sha,now):
 
 def bounded(args,cwd,timeout,stdin='',limit=4*1024*1024):
     """Dedicated process group, no inherited keys, no unbounded transcript in memory."""
+    controller = ACTIVE_BUDGET
+    if controller is not None:
+        timeout = controller.timeout('check', timeout) if args[0]!='codex' else min(timeout,controller.pulse())
     require(timeout>0,'timeout')
     env={k:v for k,v in os.environ.items() if k in
          ('HOME','PATH','USER','LANG','TMPDIR','LC_ALL','SHELL','SYSTEMROOT')}
     env.update(PYTHONDONTWRITEBYTECODE='1',PIP_NO_CACHE_DIR='1')
     with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
         proc=subprocess.Popen(args,cwd=cwd,env=env,stdin=subprocess.PIPE,stdout=out,stderr=err,
-                              start_new_session=True)
+                              start_new_session=True,
+                              pass_fds=(controller.lock_fd,) if controller is not None
+                              and controller.lock_fd is not None else ())
         try:
             proc.stdin.write(stdin.encode())
             proc.stdin.close()
             end=time.monotonic()+timeout
             while proc.poll() is None:
+                if controller is not None:
+                    controller.pulse()
                 require(time.monotonic()<end,'timeout')
                 require(out.tell()+err.tell()<=limit,'output limit')
                 time.sleep(.1)
@@ -394,8 +402,13 @@ def proof(events,require_rerun=True):
                 rerun=[re.search(r'Ran [1-9]\d* tests? in [^\n]+',x['aggregated_output'])[0] for x in runs])
 
 
+def frozen_git(*args):
+    timeout = ACTIVE_BUDGET.timeout('check',30) if ACTIVE_BUDGET is not None else None
+    return subprocess.check_output(['git',*args],cwd=ROOT,timeout=timeout)
+
+
 def git(*args):
-    return subprocess.check_output(['git',*args],cwd=ROOT).decode().strip()
+    return frozen_git(*args).decode().strip()
 
 
 def head():
@@ -423,7 +436,7 @@ def tree(root):
 
 def snapshot(sha,path):
     import io,tarfile
-    raw=subprocess.check_output(['git','archive','--format=tar',sha],cwd=ROOT)
+    raw=frozen_git('archive','--format=tar',sha)
     with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
         for m in archive:
             require(m.isfile() or m.isdir(),'archive links prohibited')
@@ -691,7 +704,9 @@ def session(role,sha,work,out):
     status,stdout,stderr=bounded(['codex','login','status'],work,12)
     require(status==0 and 'logged in using chatgpt' in (stdout+stderr).lower(),'ChatGPT login required')
     require(not (HOME/'STOP').exists(),'stopped')
-    budget=reserve(HOME,role,sha,time.time())
+    controller = ACTIVE_BUDGET
+    call = controller.reserve(role,sha) if controller is not None else None
+    budget = controller.report() if controller is not None else reserve(HOME,role,sha,time.time())
     shape=out/(role+'.schema.json')
     answer=out/(role+'.response.json')
     save(shape,schema)
@@ -708,7 +723,15 @@ def session(role,sha,work,out):
     save(out/(role+'.invocation.json'),dict(prompt=prompt,candidate=sha,role=role,
          budget=budget,version=bounded(['codex','--version'],work,10)[1].strip()))
     record(out,role+'-start',sha=sha)
-    rc,data,_=bounded(cmd+['-'],work,min(600,budget['start']+BUDGET-time.time()),prompt)
+    timeout = controller.timeout(role) if controller is not None else min(600,budget['start']+BUDGET-time.time())
+    try:
+        rc,data,_ = bounded(cmd+['-'],work,timeout,prompt)
+    except BaseException:
+        if controller is not None:
+            controller.record_call(call,status='interrupted')
+        raise
+    if controller is not None:
+        controller.record_call(call,status='transport_returned' if rc==0 else 'transport_failed')
     record(out,role+'-exit',sha=sha,exit=rc)
     require(rc==0 and answer.is_file() and answer.stat().st_size<64000,'CLI failed or missing result')
     events=[json.loads(line) for line in data.splitlines()]
@@ -717,6 +740,8 @@ def session(role,sha,work,out):
          problems=[e['type'] for e in events if e['type'] in ('error','turn.failed')]))
     # Persist only known-safe commands and digests. Never store raw CLI logs.
     evidence=proof(events,require_rerun=not ticket)
+    if controller is not None:
+        controller.record_call(call,status='transport_returned',usage=evidence['usage'])
     evidence['commands']=[dict(executable=direct(c['command']) if direct(c['command']) in (SUITE,PROBE)
                          else 'other',command_digest=digest(c['command'].encode()),
                          output_digest=digest(c.get('aggregated_output','').encode()),exit=c.get('exit_code'))
@@ -743,6 +768,8 @@ def session(role,sha,work,out):
         record(out,'typed-replay-completed',sha=sha,targets=binding['targets'])
     save(out/(role+'.execution.json'),dict(evidence,session_digest=digest(sessions[0].encode()),
                                            response_digest=digest(answer.read_bytes())))
+    if controller is not None:
+        controller.record_call(call,status='finished')
     return result
 
 
@@ -913,7 +940,7 @@ def red_parents(base,sha,new,out):
         with tempfile.TemporaryDirectory() as tmp:
             work=Path(tmp)
             snapshot(parent,work)
-            (work/path).write_bytes(subprocess.check_output(['git','show',added+':'+path],cwd=ROOT))
+            (work/path).write_bytes(frozen_git('show',added+':'+path))
             code,a,b=bounded([sys.executable,'-B','-m','unittest','discover','-s','tests',
                               '-p',Path(path).name,'-q'],work,90)
             save(out/(Path(path).stem+'.red.json'),dict(parent=parent,exit=code,
@@ -922,6 +949,9 @@ def red_parents(base,sha,new,out):
 
 
 def run(lead=False):
+    if ACTIVE_BUDGET is None:
+        from scripts.workday import require_legacy_allowed
+        require_legacy_allowed(ROOT,HOME)
     task,state=next_job()
     sha=head()
     clean(sha)

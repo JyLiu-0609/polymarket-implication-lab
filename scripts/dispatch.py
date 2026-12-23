@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -12,7 +13,7 @@ import time
 from datetime import datetime, timedelta
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from scripts import engine_loop as e
+from scripts import engine_loop as e, workday
 
 order=e.order
 
@@ -129,12 +130,15 @@ def integrate(folder,sha,approval,out):
                     fromfile='/dev/null' if fresh else 'a/'+path,tofile='b/'+path))
     data=''.join(patch).encode()
     def git(*args,stdin=None):
+        timeout = e.ACTIVE_BUDGET.timeout('check',30) if e.ACTIVE_BUDGET is not None else 30
         subprocess.run(['git','-c','core.hooksPath=/dev/null','-c','commit.gpgsign=false',*args],
-                       cwd=e.ROOT,input=stdin,check=True,timeout=30)
+                       cwd=e.ROOT,input=stdin,check=True,timeout=timeout)
     git('apply','--check','--index','--whitespace=error','-',stdin=data)
     e.record(out,'integration-prepared',parent=sha,screen=approval,files=proposal['files'])
     e.clean(sha)
     e.require(not (e.HOME/'STOP').exists(),'stopped')
+    if e.ACTIVE_BUDGET is not None and e.ACTIVE_BUDGET.pulse()<30:
+        raise workday.Limit('insufficient_time_to_integrate')
     git('apply','--index','--whitespace=error','-',stdin=data)
     git('diff','--cached','--check')
     e.require(e.head()==sha and set(e.git('diff','--cached','--name-only').splitlines())==set(proposal['files'])
@@ -171,17 +175,29 @@ def offline(task,current,sha,out):
     e.save(checkpoint,item)
 
 
+def can_call(role):
+    controller = e.ACTIVE_BUDGET
+    return (controller.available(role) if controller is not None
+            else available(e.HOME,role,time.time()))
+
+
 def direction_due(state,now):
     # The independent c9fe826 direction review predates the CLI state format.
     last=state.get('lead',{}).get('at')
     if last is None:
         last=int(e.git('log','-1','--format=%ct','--','docs/acceptance/lead-c9fe826.json') or '0')
+    if e.ACTIVE_BUDGET is not None:
+        return datetime.fromtimestamp(last,e.ACTIVE_BUDGET.zone).date() < e.ACTIVE_BUDGET.local_date
     return now-last>=7*86400
 
 
 def execute(out,approval,started):
     rounds=0
+    previous_task=None
+    controller=e.ACTIVE_BUDGET
     while True:
+        if controller is not None:
+            controller.pulse()
         e.require(not (e.HOME/'STOP').exists(),'stopped')
         sha=e.head()
         e.clean(sha)
@@ -191,15 +207,23 @@ def execute(out,approval,started):
         key=task['id']
         current=state.get(key,{})
         e.record(out,'selected',task=key,candidate=sha,previous=current.get('phase'),requirements=e.fingerprint(task))
-        if time.monotonic()-started>=e.BUDGET or rounds>=3:
+        if controller is None and (time.monotonic()-started>=e.BUDGET or rounds>=3):
             return 'dispatch_limit',key
+        if controller is not None:
+            controller.check_retries(key)
+            if key!=previous_task:
+                rounds=0
+            previous_task=key
+            if rounds>=3:
+                return 'dispatch_limit',key
         if (current.get('phase') not in ('repair','proposal') and
-                direction_due(state,time.time()) and available(e.HOME,'lead',time.time())):
+                direction_due(state,time.time()) and can_call('lead')):
             e.run(lead=True)
             e.record(out,'weekly-direction',candidate=sha)
             continue
-        if key!='integrity':
-            # Claim only. Expansion and M5 remain gated even after a real pass.
+        if key!='integrity' and (controller is None or not all(
+                (e.ROOT/path).is_file() for path in task.get('deliverables',[]))):
+            # Legacy acceptance holds the next task, and daytime cannot invent missing work.
             e.save(out/'next-claim.json',dict(task=task,candidate=sha,at=time.time(),
                    hold='harness_only',basis=e.load(e.HOME/'lead-plan.json',{})))
             return 'claimed_held',key
@@ -214,19 +238,32 @@ def execute(out,approval,started):
             approval=None
             continue
         role='developer' if current.get('phase')=='repair' and current['sha']==sha else 'review'
-        if not available(e.HOME,role,time.time()):
-            offline(task,current,sha,out)
+        if not can_call(role):
+            if controller is None:
+                offline(task,current,sha,out)
             return 'budget_wait',key
         rounds+=1
-        e.run()
+        try:
+            e.run()
+        except (workday.Limit,KeyboardInterrupt):
+            raise
+        except Exception:
+            if controller is not None:
+                controller.failure(key,sha,'execution_interrupted')
+            raise
         new=e.load(e.HOME/'state.json')[key]
+        if controller is not None:
+            if new['phase']=='accepted_unit':
+                controller.success(key)
+            elif new['phase'] in ('repair','proposal'):
+                controller.failure(key,sha,'review_blocked')
         e.record(out,'checkpoint',state=new)
         if new['phase']=='accepted_unit':
             e.require(new['sha']==e.head(),'candidate moved')
             after,_=e.next_job()
             if after:
                 e.save(out/'next-claim.json',dict(candidate=sha,task=after,at=time.time(),hold='harness_only'))
-            if available(e.HOME,'lead',time.time()):
+            if can_call('lead'):
                 e.run(lead=True)
                 after,_=e.next_job()
                 plan=e.load(e.HOME/'lead-plan.json',{})
@@ -234,10 +271,28 @@ def execute(out,approval,started):
                 if after:
                     e.save(out/'next-claim.json',dict(candidate=sha,task=after,at=time.time(),
                            hold='harness_only',basis=plan))
-            return 'claimed_held' if after else 'maintenance',after['id'] if after else None
+            if controller is None or after is None:
+                return 'claimed_held' if after else 'maintenance',after['id'] if after else None
 
 
-def dispatch(trigger,approval=None,delay=0):
+def run_daytime(out,approval,started,controller,trigger,lock_fd):
+    previous = signal.getsignal(signal.SIGTERM)
+    def interrupted(signum,frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM,interrupted)
+    controller.lock_fd = lock_fd
+    e.ACTIVE_BUDGET = controller
+    try:
+        with controller.activity(out.name,trigger):
+            result = execute(out,approval,started)
+            controller.finish(result[0],result[0])
+            return result
+    finally:
+        e.ACTIVE_BUDGET = None
+        signal.signal(signal.SIGTERM,previous)
+
+
+def dispatch(trigger,approval=None,delay=0,daytime=False):
     root=e.HOME/'dispatches'
     now=time.time()
     key=str(time.time_ns())
@@ -246,18 +301,48 @@ def dispatch(trigger,approval=None,delay=0):
     e.save(out/'trigger.json',dict(trigger=trigger,requested=now,due=due))
     if delay:
         time.sleep(delay)
-    with e.locked(e.HOME):
+    with e.locked(e.HOME) as lock_fd:
         recover(root)
         item=dict(key=key,phase='running',trigger=trigger,at=time.time(),due=due,candidate=e.head())
         e.save(root/'active.json',item)
         e.save(out/'started.json',item)
+        controller=None
         try:
             e.require(item['at']>=due,'early trigger')
-            phase,task=execute(out,approval,time.monotonic())
+            if daytime:
+                policy=workday.load_policy(e.ROOT)
+                workday.activation(e.ROOT,e.HOME,item['candidate'],policy)
+                controller=workday.Meter(e.HOME,policy)
+                e.record(out,'workday-context',policy=e.fingerprint(policy),
+                         documents={name:e.digest((e.ROOT/name).read_bytes())
+                                    for name in workday.CONTEXT_PATHS})
+                try:
+                    phase,task=run_daytime(out,approval,time.monotonic(),controller,trigger,lock_fd)
+                except workday.Limit as exc:
+                    phase,task='budget_wait',None
+                    item['stop_reason']=str(exc)
+                finally:
+                    report=controller.report()
+                    state=e.load(e.HOME/'state.json',{})
+                    accepted={key:{'candidate':row['sha'],'evidence':row['folder']}
+                              for key,row in state.items() if row.get('phase')=='accepted_unit'
+                              and datetime.fromtimestamp(row['at'],controller.zone).date()==controller.local_date}
+                    lead=state.get('lead',{})
+                    direction=e.load(e.HOME/lead['folder']/'lead.response.json') if lead.get('folder') else None
+                    report.update(candidate=e.head(), engineering_state=state, dispatch_record=out.name,
+                                  accepted_today=accepted, latest_direction=direction,
+                                  last_direction_date=datetime.fromtimestamp(lead['at'],controller.zone).date().isoformat()
+                                  if 'at' in lead else None,
+                                  next_task_claim=e.load(out/'next-claim.json'))
+                    e.save(out/'workday-report.json',report)
+            else:
+                workday.require_legacy_allowed(e.ROOT,e.HOME)
+                phase,task=execute(out,approval,time.monotonic())
             result=dict(item,phase=phase,task=task,ended=time.time(),head=e.head())
             if phase in ('budget_wait','dispatch_limit'):
                 tomorrow=datetime.now(e.TZ).date()+timedelta(days=1)
-                result['next_window']=str(tomorrow)+'T00:05:00+08:00'
+                result['next_window']=(controller.next_window() if controller is not None
+                                       else str(tomorrow)+'T00:05:00+08:00')
         except BaseException as exc:
             result=dict(item,phase='interrupted',ended=time.time(),error=type(exc).__name__,
                         reason=str(exc) if isinstance(exc,e.Reject) else 'inspect local checks')
@@ -278,9 +363,11 @@ if __name__=='__main__':
     cli.add_argument('--after',type=int,choices=range(1,301),metavar='SECONDS')
     cli.add_argument('--screened',help='Desktop integrator-reviewed proposal digest')
     cli.add_argument('--scheduled',action='store_true',help='Only for the real Codex automation')
+    cli.add_argument('--workday',action='store_true',
+                     help='Start the separately accepted daytime policy')
     args=cli.parse_args()
     try:
         dispatch('timer' if args.after else 'desktop-scheduled' if args.scheduled else 'manual',
-                 args.screened,args.after or 0)
+                 args.screened,args.after or 0,args.workday)
     except e.Reject as exc:
         sys.exit(str(exc))

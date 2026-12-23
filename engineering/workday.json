@@ -1,0 +1,15 @@
+{
+  "id": "taipei-workday-v1",
+  "status": "pending_acceptance",
+  "timezone": "Asia/Taipei",
+  "opens": "09:00",
+  "closes": "18:00",
+  "execution_seconds": 21600,
+  "role_calls": {"developer": 10, "review": 10, "lead": 3},
+  "operation_timeouts": {
+    "developer": 1200,
+    "review": 1200,
+    "lead": 600,
+    "check": 180
+  }
+}
