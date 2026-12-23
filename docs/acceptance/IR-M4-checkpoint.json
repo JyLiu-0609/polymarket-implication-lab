@@ -1,0 +1,190 @@
+{
+  "aggregate": {
+    "actual_runtime_seconds": 3770.4908339136164,
+    "clock_anomalies": 22,
+    "complete_rounds": 17,
+    "counts": {
+      "first": 178,
+      "first_groups": 33,
+      "model_calls": 0,
+      "positive": 0,
+      "rate_limits": 0,
+      "reconnects": 0,
+      "repeat": 0,
+      "trades": 0,
+      "unnumbered_updates": 0,
+      "valid": 29
+    },
+    "coverage_of_full_wall": 0.006690371102756924,
+    "coverage_of_request": 0.03345185551378462,
+    "elapsed_wall_seconds": 14100.858971118927,
+    "heartbeat_age_seconds": 27.150416135787964,
+    "last_book_success": {
+      "at": "2026-12-22T20:44:21.247440+00:00",
+      "latest_exchange_at": "1797972260960",
+      "tokens": 20
+    },
+    "last_valid_pair_at": "2026-12-22T20:44:21.227560+00:00",
+    "max_remaining_coverage": 0.8702574110693402,
+    "observations": {
+      "asynchronous_books": 449,
+      "no_feasible_size:below_minimum_cash": 152,
+      "no_feasible_size:below_minimum_cash,over_budget": 102,
+      "no_positive_size": 138,
+      "stale_book": 2745,
+      "waiting_for_depth": 140
+    },
+    "permanent_blockers": [
+      "clock_anomaly",
+      "coverage_unreachable",
+      "publication_gap"
+    ],
+    "priceable_seconds": 120.88294339179993,
+    "requested_observation_seconds": 17280,
+    "scheduled_wall_seconds": 86400.0,
+    "state": "running",
+    "verified_observation_seconds": 578.0480632781982,
+    "worker_alive": false
+  },
+  "as_of": "2026-12-22T21:01:57.499085+00:00",
+  "code_id": "e5fd9782cdab51f399666d83d65eb02c03ed45c6b3aea64b6036cca7f4129319",
+  "config_id": "78680e556fc05fb73cbc36bff752094747f4d873032022d8ab9485ff4a7fe88a",
+  "excluded_detail_slots": [
+    1,
+    2
+  ],
+  "final_blocked": {
+    "asynchronous_books": 18,
+    "no_feasible_size:below_minimum_cash": 2,
+    "no_feasible_size:below_minimum_cash,over_budget": 9,
+    "orderbook_unavailable": 1,
+    "request_latency_exceeded": 4,
+    "stale_book": 115
+  },
+  "independent_audit": {
+    "as_of": "2026-12-22T21:01:57.748686+00:00",
+    "complete_rounds": 17,
+    "elapsed": 14101.108572244644,
+    "evicted_rounds": 2,
+    "exit_code": 1,
+    "issues": [
+      [
+        12,
+        "no_final_publication"
+      ]
+    ],
+    "priceable": 120.88294339179993,
+    "requested": 17280,
+    "runtime": 3770.4908339136164,
+    "scheduled": 86400.0,
+    "ticks_rechecked": 306,
+    "totals": {
+      "first": 178,
+      "first_groups": 33,
+      "positive": 0,
+      "repeat": 0,
+      "trades": 0,
+      "valid": 29
+    },
+    "verified": 578.0480632781982
+  },
+  "publication_gaps_seconds": [
+    3269.052,
+    2378.015,
+    1844.028,
+    2022.021,
+    1126.11
+  ],
+  "retained": {
+    "above_sequential_exposure_cap": 11,
+    "asynchronous_exchange_skew_seconds": {
+      "maximum": 25.198,
+      "median": 7.004,
+      "n": 25
+    },
+    "best_final_net_dollars": {
+      "maximum": -0.719,
+      "median": -4.361,
+      "n": 29
+    },
+    "initial": {
+      "asynchronous_books": 25,
+      "no_feasible_size:below_minimum_cash": 2,
+      "no_feasible_size:below_minimum_cash,over_budget": 9,
+      "no_positive_size": 17,
+      "orderbook_unavailable": 1,
+      "request_latency_exceeded": 4,
+      "stale_book": 96
+    },
+    "methods": {
+      "GET /book,GET /book": 16,
+      "POST /books,POST /books": 137
+    },
+    "minimum_pair_shares": {
+      "maximum": 833.34,
+      "median": 400.0,
+      "n": 11
+    },
+    "oldest_stale_age_seconds": {
+      "maximum": 909.126,
+      "median": 144.293,
+      "n": 96
+    },
+    "push": {
+      "asynchronous_books": 383,
+      "no_feasible_size:below_minimum_cash": 30,
+      "no_feasible_size:below_minimum_cash,over_budget": 67,
+      "no_positive_size": 138,
+      "stale_book": 2272,
+      "waiting_for_depth": 116
+    },
+    "push_timing": {
+      "asynchronous_books": {
+        "exchange_skew": 383,
+        "exchange_stale_0": 383,
+        "receipt_skew": 306,
+        "same_refs_as_previous_blocked_observation": 209
+      },
+      "stale_book": {
+        "exchange_skew": 1952,
+        "exchange_stale_1": 800,
+        "exchange_stale_2": 1472,
+        "old_exchange_recent_receipts": 1178,
+        "old_receipt": 1094,
+        "receipt_skew": 623,
+        "same_refs_as_previous_blocked_observation": 2034
+      }
+    },
+    "recovered_to_priced": {
+      "asynchronous_books": 7,
+      "stale_book": 5
+    },
+    "rest_timing": {
+      "asynchronous_books": {
+        "exchange_skew": 25,
+        "exchange_stale_0": 25
+      },
+      "stale_book": {
+        "exchange_skew": 86,
+        "exchange_stale_1": 38,
+        "exchange_stale_2": 58,
+        "old_exchange_recent_receipts": 96
+      }
+    },
+    "size_block_causes": {
+      "insufficient_common_depth": 2,
+      "over_budget": 9
+    },
+    "slowest_request_on_stale_seconds": {
+      "maximum": 4.64,
+      "median": 0.425,
+      "n": 96
+    },
+    "ticks_read": 306
+  },
+  "schedule_end": "2026-12-23T17:06:56.640114+00:00",
+  "schedule_start": "2026-12-22T17:06:56.640114+00:00",
+  "unpublished_slots": [
+    12
+  ]
+}

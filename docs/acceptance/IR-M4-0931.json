@@ -1,0 +1,115 @@
+{
+  "as_of": "2026-12-23T01:31:10.411602+00:00",
+  "audit": {
+    "as_of": "2026-12-23T01:31:10.448109+00:00",
+    "complete_rounds": 25,
+    "evicted_rounds": 9,
+    "exit_code": 1,
+    "initial_blocked": {
+      "asynchronous_books": 30,
+      "market_expired_or_unknown_end": 2,
+      "no_feasible_size:below_minimum_cash": 2,
+      "no_feasible_size:below_minimum_cash,over_budget": 13,
+      "orderbook_unavailable": 3,
+      "request_latency_exceeded": 8,
+      "stale_book": 143
+    },
+    "issues": [
+      [
+        12,
+        "no_final_publication"
+      ],
+      [
+        76,
+        "no_final_publication"
+      ]
+    ],
+    "observations": {
+      "asynchronous_books": 502,
+      "empty_ask_book": 1,
+      "no_feasible_size:below_minimum_cash": 152,
+      "no_feasible_size:below_minimum_cash,over_budget": 103,
+      "no_positive_size": 155,
+      "stale_book": 2793,
+      "waiting_for_depth": 167
+    },
+    "priceable": 120.88294339179993,
+    "runtime": 4708.683753921825,
+    "ticks_rechecked": 176,
+    "totals": {
+      "first": 248,
+      "first_groups": 48,
+      "positive": 0,
+      "repeat": 1,
+      "trades": 0,
+      "valid": 48
+    },
+    "verified": 582.2906651496887
+  },
+  "gaps_seconds": [
+    3269.052,
+    2378.015,
+    1844.028,
+    2022.021,
+    1126.11,
+    1013.248,
+    1988.915,
+    2915.809,
+    2955.13,
+    2864.959,
+    2124.571,
+    1444.416
+  ],
+  "missing_slots": 74,
+  "result": {
+    "actual_runtime_seconds": 4708.683753921825,
+    "clock_anomalies": 45,
+    "complete_rounds": 25,
+    "counts": {
+      "first": 248,
+      "first_groups": 48,
+      "model_calls": 0,
+      "positive": 0,
+      "rate_limits": 0,
+      "reconnects": 0,
+      "repeat": 1,
+      "trades": 0,
+      "unnumbered_updates": 0,
+      "valid": 48
+    },
+    "coverage_of_full_wall": 0.006739475291084361,
+    "coverage_of_request": 0.0336973764554218,
+    "data_bytes": 113803815,
+    "elapsed_wall_seconds": 30253.771488189697,
+    "heartbeat_age_seconds": 0.6113009452819824,
+    "last_book_success": {
+      "at": "2026-12-23T01:30:33.607131+00:00",
+      "latest_exchange_at": "1797989412000",
+      "tokens": 4
+    },
+    "last_valid_pair_at": "2026-12-23T01:00:31.163806+00:00",
+    "max_remaining_coverage": 0.6864751542331996,
+    "observations": {
+      "asynchronous_books": 502,
+      "empty_ask_book": 1,
+      "no_feasible_size:below_minimum_cash": 152,
+      "no_feasible_size:below_minimum_cash,over_budget": 103,
+      "no_positive_size": 155,
+      "stale_book": 2793,
+      "waiting_for_depth": 167
+    },
+    "permanent_blockers": [
+      "clock_anomaly",
+      "coverage_unreachable",
+      "publication_gap"
+    ],
+    "priceable_seconds": 120.88294339179993,
+    "quote_priceable": false,
+    "ready": false,
+    "requested_observation_seconds": 17280,
+    "scheduled_wall_seconds": 86400.0,
+    "state": "running",
+    "verified_observation_seconds": 582.2906651496887,
+    "worker_alive": true
+  }
+}
