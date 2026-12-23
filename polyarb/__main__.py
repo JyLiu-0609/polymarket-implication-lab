@@ -128,7 +128,8 @@ def main():
         from .worker import run as measure, report as read_measurement
         try:
             if args.action=='run':
-                result=measure(args.data_dir,cfg,args.seconds,args.period,args.window)
+                from .supervision import supervise
+                result=measure(args.data_dir,cfg,args.seconds,args.period,args.window,driver=supervise)
             else:
                 result=read_measurement(args.data_dir)
                 if args.action=='pause':

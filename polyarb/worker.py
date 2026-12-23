@@ -8,6 +8,7 @@ from pathlib import Path
 from .forward import directory_bytes
 from .ledger import append, code_version
 from .scout import Scout
+from .supervision import classify, failure_class
 from .store import Store
 from .util import Blocked, digest, epoch, utc
 
@@ -83,6 +84,8 @@ def score(plan, rounds, pulse, now):
     missing_coverage=[]
     valid=priceable=0.
     failures=Counter()
+    late, ontime, unpublished, delays = [], [], [], []
+    classified = Counter()
     seen=set()
     totals=Counter()
     last_group=start
@@ -93,10 +96,17 @@ def score(plan, rounds, pulse, now):
         seen.add(i)
         left=start+i*plan['period']
         right=min(until,left+plan['period'])
+        delays.append(max(0, row.get('at',left)-left))
         if row.get('failure'):
+            classified[failure_class(row['failure'])] += 1
             failures[row['failure']]+=1
         if not row.get('published'):
+            unpublished.append(i)
             continue
+        if row['published'] >= left+plan['period']:
+            late.append(i)
+        elif left <= row['published'] <= until:
+            ontime.append(row['published'])
         stream=row['stream']
         freshness.update(stream.get('observations',{}))
         if row.get('last_valid') and (not last_valid or row['last_valid']>last_valid):
@@ -142,7 +152,15 @@ def score(plan, rounds, pulse, now):
         blockers.append('coverage_unreachable')
     if events:
         blockers.append('publication_gap')
-    return dict(scheduled_wall_seconds=end-start,elapsed_wall_seconds=elapsed,
+    health = readiness(plan,ontime,pulse,now)
+    if not health['worker_alive'] and pulse.get('state') == 'running':
+        evidence = 'heartbeat_stale_cause_unknown'
+    else:
+        evidence = 'heartbeat_present' if health['worker_alive'] else 'not_running'
+    return dict(unpublished_slots=unpublished,late_publications=late,
+                failure_classes=dict(classified),collector_evidence=evidence,
+                launch_delay_max_seconds=max(delays, default=None),
+                scheduled_wall_seconds=end-start,elapsed_wall_seconds=elapsed,
                 actual_runtime_seconds=runtime,runtime_method='monotonic heartbeat lower bound excluding gaps over 12s',
                 requested_observation_seconds=requested,verified_observation_seconds=valid,
                 priceable_seconds=priceable,coverage_of_request=valid/requested,
@@ -152,7 +170,7 @@ def score(plan, rounds, pulse, now):
                 observations=dict(freshness),last_valid_pair_at=last_valid,
                 uncredited_by_completed_slot=missing_coverage,
                 max_remaining_coverage=min(1.,maximum),
-                **readiness(plan,completed,pulse,now),state=pulse.get('state','unknown'),
+                **health,state=pulse.get('state','unknown'),
                 permanent_blockers=blockers,
                 last_book_success=pulse.get('last_book_success'),clock_anomalies=pulse.get('anomalies',0),
                 data_bytes=pulse.get('bytes'),last_run=pulse.get('last_run'),
@@ -170,7 +188,10 @@ def report(directory):
         pulse=store.get('worker','pulse',{})
         pulse['latest_tick']=store.get('connection','measurement_tick')
         result=score(plan,store.all('measurement_slot',plan['slots']+1),pulse,time.time())
-        return dict(plan=plan,result=result,clock_events=store.all('clock_anomaly',plan['scheduled_seconds']))
+        clocks=store.all('clock_anomaly',plan['scheduled_seconds'])
+        result['clock_evidence']=dict(Counter(classify(c['wall_delta'],c['monotonic_delta'],[]) for c in clocks))
+        result['clock_without_deltas']=max(0,result['clock_anomalies']-len(clocks))
+        return dict(plan=plan,result=result,clock_events=clocks,last_phase=store.get('worker','phase'))
 
 
 def elapsed_credit(wall,mono):
@@ -192,7 +213,7 @@ def heartbeat_sample(store, pulse, wall, mono, t, m):
                    ('worker','pulse',json.dumps(pulse),t))
 
 
-def run(directory,cfg,seconds,period,window):
+def run(directory,cfg,seconds,period,window,*,driver=None):
     schedule(0,seconds,period,window)
     directory=Path(directory)
     if directory.exists() and any(directory.iterdir()):
@@ -205,6 +226,7 @@ def run(directory,cfg,seconds,period,window):
     store=Store(directory)
     plan=schedule(time.time(),seconds,period,window)
     scout=Scout(store,cfg,default=True)
+    plan['bounded_slots'] = driver is not None
     plan.update(config_id=digest(scout.cfg),max_book_age_seconds=scout.cfg['max_book_age_seconds'],
                 storage_limit=cfg['discovery_storage_limit_bytes'])
     store.put('worker','plan',plan)
@@ -238,6 +260,9 @@ def run(directory,cfg,seconds,period,window):
                 state='storage_limit'
                 break
             index=int((time.time()-plan['start'])//period)
+            if index>=plan['slots']:
+                state='finished'
+                break
             if index<0:
                 state='clock_reversal'
                 break
@@ -247,8 +272,22 @@ def run(directory,cfg,seconds,period,window):
             seen.add(index)
             row=dict(slot=index,at=time.time())
             try:
-                summary=scout.cycle()
+                if driver is None:
+                    summary=scout.cycle()
+                else:
+                    deadline=plan['start']+(index+1)*period
+                    summary=driver(store,scout.cfg,deadline,row,heartbeat=thread)
+                    if not summary:
+                        row.setdefault('failure','empty_publication')
+                    if 'storage_limit' in row.get('failure',''):
+                        pulse['stop_reason']='storage_limit'
+                        store.put('control','watch',False)
+                    if row.get('failure') in ('clock_reversal','heartbeat_lost'):
+                        pulse['stop_reason']=row['failure']
+                        store.put('control','watch',False)
             except (Blocked, OSError,ValueError) as exc:
+                if driver is not None:
+                    raise  # A supervisor failure may leave writer ownership unknown.
                 row['failure']=str(exc)[:160]
                 if 'storage_limit' in str(exc):
                     store.put('control','watch',False)
