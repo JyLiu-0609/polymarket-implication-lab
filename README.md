@@ -2,13 +2,25 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
-**[Latest activity and gaps](docs/ACTIVITY.md)** · The local scanner records new event groups, priceable pairs and simulated fills. The daily maintenance job publishes reviewed totals when evidence changes. GitHub checks test the software. They do not collect live quotes.
+**[Latest activity and gaps](docs/ACTIVITY.md)** · The local scanner records new event groups, priceable pairs and simulated fills. Public updates are frozen pending release review. The scheduled check is read-only. GitHub checks test the software. They do not collect live quotes.
 
 [中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md) · [Cloud deployment](docs/CLOUD_DEPLOYMENT.md) · [看板阅读指南](docs/DASHBOARD_zh.md)
 
 This is research software, with real public market data and **paper trading only**. It contains no wallet integration, signing keys, or live-order endpoint. No executable positive-profit portfolio has been verified in the recorded samples. Unavailable or stale data is reported as a coverage limitation, never as proof that no opportunities exist.
 
 ![Orbit discovery with a real December 18 snapshot](docs/screenshots/orbit.png)
+
+## Local engineering review
+
+The current development branch contains [reliability and sampling experiments](docs/acceptance/ABC-checks.md). The first full-day measurement failed its acceptance criteria. A short successful connectivity test does not establish continuous availability. Run the offline checks below from the repository root with Python 3.11 or newer.
+
+~~~sh
+python -m unittest discover -s tests -q
+python scripts/review_ir.py
+python scripts/check_studies.py
+~~~
+
+The bundled anonymous development sample reproduces summary statistics and sampling assignments. Full market replay requires the retained private inputs. Neither experimental selection nor event-triggered repricing has been enabled in the production scanner.
 
 ## Start the local scanner
 

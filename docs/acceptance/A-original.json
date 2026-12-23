@@ -1,0 +1,517 @@
+{
+  "as_of": "2026-12-23T02:06:58.972709+00:00",
+  "clock_without_deltas": 46,
+  "cutoff_reached": false,
+  "delta_evidence": {},
+  "elapsed_missing_slots": [
+    13,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    31,
+    32,
+    33,
+    34,
+    35,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    44,
+    45,
+    47,
+    48,
+    49,
+    51,
+    52,
+    53,
+    54,
+    55,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    77,
+    78,
+    80,
+    81,
+    82,
+    83,
+    84,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    94,
+    95,
+    96,
+    98,
+    99
+  ],
+  "end": "2026-12-23T17:06:56.640114+00:00",
+  "gaps": [
+    {
+      "end": "2026-12-22T18:58:20.907065+00:00",
+      "errors": [
+        "tls_failure",
+        "transport_timeout"
+      ],
+      "seconds": 3269.052,
+      "sleep_overlap_seconds": 2898.0,
+      "start": "2026-12-22T18:03:51.854945+00:00"
+    },
+    {
+      "end": "2026-12-22T19:37:58.921861+00:00",
+      "errors": [
+        "transport_timeout"
+      ],
+      "seconds": 2378.015,
+      "sleep_overlap_seconds": 2217.922,
+      "start": "2026-12-22T18:58:20.907065+00:00"
+    },
+    {
+      "end": "2026-12-22T20:08:42.949625+00:00",
+      "errors": [],
+      "seconds": 1844.028,
+      "sleep_overlap_seconds": 1747.078,
+      "start": "2026-12-22T19:37:58.921861+00:00"
+    },
+    {
+      "end": "2026-12-22T20:42:24.970664+00:00",
+      "errors": [
+        "transport_timeout"
+      ],
+      "seconds": 2022.021,
+      "sleep_overlap_seconds": 1909.0,
+      "start": "2026-12-22T20:08:42.949625+00:00"
+    },
+    {
+      "end": "2026-12-22T21:01:11.081023+00:00",
+      "errors": [
+        "transport_timeout"
+      ],
+      "seconds": 1126.11,
+      "sleep_overlap_seconds": 1035.0,
+      "start": "2026-12-22T20:42:24.970664+00:00"
+    },
+    {
+      "end": "2026-12-22T21:18:04.329418+00:00",
+      "errors": [],
+      "seconds": 1013.248,
+      "sleep_overlap_seconds": 954.0,
+      "start": "2026-12-22T21:01:11.081023+00:00"
+    },
+    {
+      "end": "2026-12-22T21:51:13.244659+00:00",
+      "errors": [
+        "transport_timeout"
+      ],
+      "seconds": 1988.915,
+      "sleep_overlap_seconds": 1880.0,
+      "start": "2026-12-22T21:18:04.329418+00:00"
+    },
+    {
+      "end": "2026-12-22T22:39:49.054017+00:00",
+      "errors": [
+        "transport_timeout"
+      ],
+      "seconds": 2915.809,
+      "sleep_overlap_seconds": 2781.0,
+      "start": "2026-12-22T21:51:13.244659+00:00"
+    },
+    {
+      "end": "2026-12-22T23:29:04.184235+00:00",
+      "errors": [
+        "transport_timeout"
+      ],
+      "seconds": 2955.13,
+      "sleep_overlap_seconds": 2811.0,
+      "start": "2026-12-22T22:39:49.054017+00:00"
+    },
+    {
+      "end": "2026-12-23T00:16:49.143168+00:00",
+      "errors": [
+        "tls_failure"
+      ],
+      "seconds": 2864.959,
+      "sleep_overlap_seconds": 2728.0,
+      "start": "2026-12-22T23:29:04.184235+00:00"
+    },
+    {
+      "end": "2026-12-23T00:52:13.714609+00:00",
+      "errors": [],
+      "seconds": 2124.571,
+      "sleep_overlap_seconds": 1988.0,
+      "start": "2026-12-23T00:16:49.143168+00:00"
+    },
+    {
+      "end": "2026-12-23T01:16:18.131093+00:00",
+      "errors": [
+        "transport_timeout"
+      ],
+      "seconds": 1444.416,
+      "sleep_overlap_seconds": 1339.0,
+      "start": "2026-12-23T00:52:13.714609+00:00"
+    }
+  ],
+  "independent": {
+    "as_of": "2026-12-23T02:06:59.020988+00:00",
+    "complete_rounds": 33,
+    "elapsed": 32402.380874156952,
+    "evicted_rounds": 16,
+    "exit_code": 1,
+    "initial_blocked": {
+      "asynchronous_books": 40,
+      "empty_ask_book": 1,
+      "market_expired_or_unknown_end": 2,
+      "no_feasible_size:below_minimum_cash": 2,
+      "no_feasible_size:below_minimum_cash,over_budget": 14,
+      "orderbook_unavailable": 16,
+      "request_latency_exceeded": 8,
+      "stale_book": 167
+    },
+    "issues": [
+      [
+        12,
+        "no_final_publication"
+      ],
+      [
+        76,
+        "no_final_publication"
+      ]
+    ],
+    "observations": {
+      "asynchronous_books": 1231,
+      "empty_ask_book": 30,
+      "no_feasible_size:below_minimum_cash": 172,
+      "no_feasible_size:below_minimum_cash,over_budget": 169,
+      "no_positive_size": 595,
+      "stale_book": 3713,
+      "waiting_for_depth": 243
+    },
+    "priceable": 475.7468354701996,
+    "requested": 17280,
+    "runtime": 6655.842051035725,
+    "scheduled": 86400.0,
+    "ticks_rechecked": 342,
+    "totals": {
+      "first": 337,
+      "first_groups": 65,
+      "positive": 0,
+      "repeat": 1,
+      "trades": 0,
+      "valid": 88
+    },
+    "verified": 977.4843833446503
+  },
+  "matched_sleep_seconds": 25701.0,
+  "original_code": "e5fd9782cdab51f399666d83d65eb02c03ed45c6b3aea64b6036cca7f4129319",
+  "results": {
+    "actual_runtime_seconds": 6655.842051035725,
+    "clock_anomalies": 46,
+    "complete_rounds": 33,
+    "counts": {
+      "first": 337,
+      "first_groups": 65,
+      "model_calls": 0,
+      "positive": 0,
+      "rate_limits": 0,
+      "reconnects": 0,
+      "repeat": 1,
+      "trades": 0,
+      "unnumbered_updates": 0,
+      "valid": 88
+    },
+    "coverage_of_full_wall": 0.011313476659081601,
+    "coverage_of_request": 0.056567383295408,
+    "elapsed_wall_seconds": 32402.332595348358,
+    "failure_classes": {
+      "tls_failure": 3,
+      "transport_timeout": 12
+    },
+    "last_book_success": {
+      "at": "2026-12-23T02:02:50.188399+00:00",
+      "latest_exchange_at": "1797991367275",
+      "tokens": 4
+    },
+    "last_valid_pair_at": "2026-12-23T02:03:24.366247+00:00",
+    "late_publications": [
+      4,
+      5,
+      15,
+      22,
+      30,
+      36,
+      43,
+      46,
+      50,
+      56,
+      66,
+      79,
+      85,
+      93,
+      97
+    ],
+    "launch_delay_max_seconds": 292.53094720840454,
+    "max_remaining_coverage": 0.681567383295408,
+    "permanent_blockers": [
+      "clock_anomaly",
+      "coverage_unreachable",
+      "publication_gap"
+    ],
+    "priceable_seconds": 475.7468354701996,
+    "requested_observation_seconds": 17280,
+    "scheduled_wall_seconds": 86400.0,
+    "state": "running",
+    "unpublished_slots": [
+      12,
+      76
+    ],
+    "verified_observation_seconds": 977.4843833446503,
+    "worker_alive": true
+  },
+  "slot_findings": [
+    {
+      "delay": 0.01,
+      "evidence": null,
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 4,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 227.986,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 5,
+      "stream": "completed"
+    },
+    {
+      "delay": 0.007,
+      "evidence": "tls_failure",
+      "exit_code": null,
+      "last_phase": null,
+      "published": false,
+      "slot": 12,
+      "stream": null
+    },
+    {
+      "delay": 74.983,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 15,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 84.318,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 22,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 62.315,
+      "evidence": null,
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 30,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 106.358,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 36,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 28.382,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 43,
+      "stream": "no_eligible_pairs"
+    },
+    {
+      "delay": 254.469,
+      "evidence": null,
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 46,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 67.739,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 50,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 256.656,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 56,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 172.467,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 66,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 127.595,
+      "evidence": "tls_failure",
+      "exit_code": null,
+      "last_phase": null,
+      "published": false,
+      "slot": 76,
+      "stream": null
+    },
+    {
+      "delay": 187.526,
+      "evidence": null,
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 79,
+      "stream": "no_eligible_pairs"
+    },
+    {
+      "delay": 292.531,
+      "evidence": null,
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 85,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 17.127,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 93,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 261.544,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 97,
+      "stream": "observation_gap"
+    },
+    {
+      "delay": 142.544,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 100,
+      "stream": "completed"
+    },
+    {
+      "delay": 0.012,
+      "evidence": "tls_failure",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 102,
+      "stream": "no_eligible_pairs"
+    },
+    {
+      "delay": 59.504,
+      "evidence": "transport_timeout",
+      "exit_code": null,
+      "last_phase": null,
+      "published": true,
+      "slot": 103,
+      "stream": "completed"
+    }
+  ],
+  "start": "2026-12-22T17:06:56.640114+00:00",
+  "streams": {
+    "completed": 18,
+    "no_eligible_pairs": 3,
+    "no_publication": 2,
+    "observation_gap": 12
+  },
+  "transport_errors_retained": {
+    "connect_failure": 3,
+    "tls_failure": 72,
+    "transport_timeout": 38
+  },
+  "transport_unknown_slots": [
+    1,
+    2,
+    5,
+    7,
+    8,
+    9,
+    10,
+    12,
+    22,
+    30,
+    36,
+    46,
+    50,
+    56,
+    66,
+    76,
+    85,
+    93
+  ]
+}
