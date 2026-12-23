@@ -193,35 +193,34 @@ def independent_probe(command):
     except (ValueError, SyntaxError):
         return False
 
-    # Look for an unconditional call through a project import. A string,
-    # unused import or call in an uninvoked function supplies no observation.
-    bindings = set()
-    for stmt in statements:
-        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
-            for alias in stmt.names:
-                module = alias.name if isinstance(stmt, ast.Import) else stmt.module
-                name = alias.asname or alias.name.split('.')[0]
-                bindings.discard(name)
-                if module and module.split('.')[0] in ('polyarb','scripts','tests'):
-                    bindings.add(name)
-            continue
-        if isinstance(stmt, (ast.Expr, ast.Assign, ast.AnnAssign)):
-            call = stmt.value
-            while isinstance(call, ast.Call):
-                target = call.func
-                while isinstance(target, ast.Attribute):
-                    target = target.value
-                if isinstance(target, ast.Name) and target.id in bindings:
-                    return True
-                if not call.args:
-                    break
-                call = call.args[0]
-        for node in ast.walk(stmt):
-            if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
-                bindings.discard(node.id)
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                bindings.discard(node.name)
-    return False
+    # No free-form attribute chains. One explicit project import and print of
+    # the direct result, with literal arguments. No reviewer source is evaluated.
+    if len(statements)!=2:
+        return False
+    source,expr=statements
+    if (not isinstance(source,ast.ImportFrom) or source.level or len(source.names)!=1
+            or source.names[0].asname or not isinstance(expr,ast.Expr)):
+        return False
+    name=source.names[0].name
+    targets={'polyarb.worker':{'elapsed_credit','schedule','score','readiness'},
+             'polyarb.supervision':{'classify'},'scripts.replay_quality':{'classify_pair'},
+             'scripts.calibrate_increment':{'hit'},'scripts.receipt_diagnostic':{'ranks','join'}}
+    if name not in targets.get(source.module,set()):
+        return False
+    outer=expr.value
+    if not (isinstance(outer,ast.Call) and isinstance(outer.func,ast.Name)
+            and outer.func.id=='print' and len(outer.args)==1 and not outer.keywords):
+        return False
+    call=outer.args[0]
+    if not (isinstance(call,ast.Call) and isinstance(call.func,ast.Name)
+            and call.func.id==name and call.args and not call.keywords):
+        return False
+    try:
+        for value in call.args:
+            ast.literal_eval(value)
+    except (ValueError, TypeError):
+        return False
+    return True
 
 
 def review_checks(events, runs):
@@ -365,6 +364,9 @@ def session(role,sha,work,out):
     rc,data,_=bounded(cmd+['-'],work,min(600,budget['start']+BUDGET-time.time()),prompt)
     require(rc==0 and answer.is_file() and answer.stat().st_size<64000,'CLI failed or missing result')
     events=[json.loads(line) for line in data.splitlines()]
+    save(out/(role+'.transport.json'),dict(events=len(events),exit=rc,
+         completed=sum(e['type']=='turn.completed' for e in events),
+         problems=[e['type'] for e in events if e['type'] in ('error','turn.failed')]))
     evidence=proof(events)
     sessions=[e['thread_id'] for e in events if e['type']=='thread.started']
     require(len(sessions)==1,'missing CLI session')
@@ -510,16 +512,21 @@ def run(lead=False):
             save(out/'review.response.json',report)
         else:
             if repairing:
-                # Independently rerun new tests with the rejected code.
-                with tempfile.TemporaryDirectory() as tmp:
-                    work=Path(tmp)
-                    snapshot(current['sha'],work)
-                    for path in new:
-                        require(re.fullmatch('tests/test_[a-z0-9_]+.py',path),'not a regression')
+                # A transport failure can leave several consecutive repair commits.
+                # Each red file must fail immediately before its first introduction.
+                for path in new:
+                    require(re.fullmatch(r'tests/test_[a-z0-9_]+\.py',path),'not a regression')
+                    added=git('log','--format=%H','--diff-filter=A',current['sha']+'..'+sha,'--',path)
+                    require(re.fullmatch('[a-f0-9]{40}',added),'ambiguous regression history')
+                    parent=git('rev-parse',added+'^')
+                    require(git('merge-base',current['sha'],parent)==current['sha'],'wrong regression parent')
+                    with tempfile.TemporaryDirectory() as tmp:
+                        work=Path(tmp)
+                        snapshot(parent,work)
                         (work/path).write_bytes((ROOT/path).read_bytes())
                         code,a,b=bounded([sys.executable,'-B','-m','unittest','discover','-s','tests',
                                           '-p',Path(path).name,'-q'],work,90)
-                        save(out/(Path(path).stem+'.red.json'),dict(parent=current['sha'],exit=code,
+                        save(out/(Path(path).stem+'.red.json'),dict(parent=parent,exit=code,
                              output=(a+b).replace(tmp,'[archive]')[-2200:]))
                         require(code==1 and 'FAIL:' in b,'no assertion failed against rejected parent')
             with tempfile.TemporaryDirectory() as tmp:

@@ -65,7 +65,9 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False,de
             if broad:
                 from .discovery import reviewed as save_review
                 save_review(store,c,review)
-        store.event(run,'reviewed',{'counts':dict(Counter(c['review']['status'] for c in reviewed)),'ai':reviewer.status()})
+        store.event(run,'reviewed',{'counts':dict(Counter(c['review']['status'] for c in reviewed)),
+                     'population':digest([[c['id'],c['a'],c['b'],c['review']['status']] for c in reviewed]),
+                     'ai':reviewer.status()})
         store.put('status','scan',{'running':True,'run':run,'stage':'orderbooks','candidates':len(reviewed)})
         proven=[c for c in reviewed if c['review']['status']=='proven']
         # Round-robin baseline coverage across daemon runs; always prioritize the

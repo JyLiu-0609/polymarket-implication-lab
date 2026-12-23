@@ -46,6 +46,9 @@ def collect(view, run_id=None):
             ids.update(c.get(field,[]))
         meta.update(c.get('decision_metadata',[]))
         histories.add(c['review'].get('history_id'))
+        initial = c.get('initial_quote', {})
+        ids.update(initial.get('decision_books', []))
+        meta.update(initial.get('decision_metadata', []))
     for p in plans:
         ref = view.get('plan_digest',p['id'])
         if ref != digest(p):
@@ -120,6 +123,26 @@ def check_publication(bundle):
     candidates = {c['id']:c for c in run['candidates']}
     require(len(candidates)==len(run['candidates']) and len(quotes)==len(by_id),
             'duplicate_candidate_or_quote')
+    discovered, reviewed = ([e for e in attempt if e['stage']==kind] for kind in ('discovered','reviewed'))
+    require(len(discovered)==len(reviewed)==1 and
+            discovered[0]['seq'] < reviewed[0]['seq'] < end['seq'], 'missing_population')
+    catalog = discovered[0]['body']
+    review = reviewed[0]['body']
+    require(type(catalog['candidates']) is int and catalog['candidates']==len(candidates)
+            and catalog['catalog_count']==run['catalog_count'] and catalog['eligible']==run['eligible_count']
+            and digest(review['counts'])==digest(run['review_counts'])
+            and review['population']==digest([[c['id'],c['a'],c['b'],c['review']['status']]
+                                             for c in run['candidates']]), 'wrong_review_population')
+    upgrades = {}
+    for event in attempt:
+        if event['stage']=='quoted':
+            require(reviewed[0]['seq'] < event['seq'] < end['seq'],'quote_outside_initial_phase')
+        if event['stage']=='stream_repriced':
+            require(event['seq']>end['seq'],'early_stream_event')
+            entry=event['body']
+            upgrades.setdefault(entry['candidate'],[]).append(entry)
+    require(upgrades.keys()=={cid for cid,c in candidates.items() if 'initial_quote' in c},
+            'missing_or_invented_stream_transition')
     expected_ids = set()
     for cid,c in candidates.items():
         require(cid==digest([rid,c['a'],c['b']])[:16], 'wrong_candidate_identity')
@@ -131,6 +154,28 @@ def check_publication(bundle):
             require(q['status']==initial['status'] and q.get('reason')==initial.get('quote_error')
                     and digest(q.get('net_floor'))==digest(initial.get('curve',{}).get('best',{}).get('net_floor')),
                     'initial_quote_event_mismatch')
+        if cid in upgrades:
+            prior = c['initial_quote']
+            changes = upgrades[cid]
+            prev = prior['status']
+            reason = prior.get('quote_error','')
+            require(run.get('stream_observation') and run['mode']=='LIVE_PUBLIC_DATA_PAPER_ONLY'
+                    and c.get('curve') and prior.get('decision_books')
+                    and ((prev=='no_positive_size' and prior.get('curve') and len(changes)==1
+                          and c['status']=='positive_conditional_quote')
+                         or (prev=='quote_blocked' and not prior.get('curve')
+                             and (reason in ('stale_book','asynchronous_books','empty_ask_book')
+                                  or reason.startswith('no_feasible_size:')))),
+                    'invalid_stream_transition')
+            last = changes[-1]
+            require(len(changes)<=2 and all(x['previous']==prev for x in changes)
+                    and (len(changes)==1 or (changes[0]['decision']=='no_positive_size'
+                         and changes[0]['tick']<last['tick'] and last['decision']=='positive_conditional_quote'))
+                    and last['books']==c['decision_books'] and last['tick']==c['stream_tick']
+                    and last['decision']==c['status'] and last['at']==c['stream_checked_at']==utc(c['decision_at'])
+                    and prior['decision_at']<=c['decision_at'], 'stream_event_mismatch')
+        else:
+            require('stream_tick' not in c and 'stream_checked_at' not in c,'unbound_stream_tick')
         if c.get('curve'):
             require(cid in by_id and c['decision_books']==c['book_ids'], 'unbound_curve')
         else:
@@ -213,7 +258,11 @@ def _verify(bundle):
             raise Blocked('proof_does_not_reproduce')
     check_publication(bundle)
     checked = blocked = 0
+    decisions = [(c,False) for c in r['candidates']]
     for c in r['candidates']:
+        if 'initial_quote' in c:
+            decisions.append((dict(c['initial_quote'],a=c['a'],b=c['b'],review=c['review']),True))
+    for c,initial in decisions:
         if not c.get('decision_books'):
             if c.get('curve'):
                 raise Blocked('missing_decision_evidence')
@@ -228,11 +277,11 @@ def _verify(bundle):
         except Blocked as exc:
             if c.get('curve') or str(exc)!=c.get('quote_error'):
                 raise Blocked('block_does_not_reproduce') from exc
-            blocked += 1
+            blocked += int(not initial)
             continue
         if digest(curve)!=digest(c.get('curve')) or curve['decision']!=c['status']:
             raise Blocked('curve_does_not_reproduce')
-        checked += 1
+        checked += int(not initial)
     for p in bundle['plans']:
         if p.get('code_id')!=code_version():
             raise Blocked('incompatible_plan_version')
