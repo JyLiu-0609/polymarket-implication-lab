@@ -80,7 +80,7 @@
   {
     "id": "orbit-product-review",
     "baseline": "f4b8bdf",
-    "candidate": "cb7044de5668173dadf828cc0bc0d73f0bb3ad6e",
+    "candidate": "10f5af901b0875f7aa2b8a9c740880ccc97b8084",
     "branch": "codex/orbit-product-readiness",
     "priority": 0,
     "stage": "implemented_browser_review_pending",

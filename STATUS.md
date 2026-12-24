@@ -1,6 +1,6 @@
 # Orbit 产品就绪交接 · 2026-12-24 台北
 
-当前产品工作树 `codex/orbit-product-readiness`。已验证代码 SHA `cb7044de5668173dadf828cc0bc0d73f0bb3ad6e`，父业务版本 `f4b8bdf`。分支最新交接 SHA 用 `git rev-parse codex/orbit-product-readiness`。本地候选 [Orbit 8767](http://127.0.0.1:8767/) 当前从原广域采集库读取。旧 `8765` 连接历史库并缺少持续扫描路由。当前持有原库的 `8766` 采集器及原开关保持原状。
+当前产品工作树 `codex/orbit-product-readiness`。已验证代码 SHA `10f5af901b0875f7aa2b8a9c740880ccc97b8084`，父业务版本 `f4b8bdf`。分支最新交接 SHA 用 `git rev-parse codex/orbit-product-readiness`。本地候选 [Orbit 8767](http://127.0.0.1:8767/) 当前从原广域采集库读取。旧 `8765` 连接历史库并缺少持续扫描路由。当前持有原库的 `8766` 采集器及原开关保持原状。
 
 - **已完成候选实现与本机验收**　来源隔离、实时保存数据与演示隔离、覆盖及核验漏斗、失败原因、固定轮次规则和价格证据、趋势、模拟持仓。在浏览器检查真实数据及回显，通过 344 项测试和 HTTP 验收。实际命令、截图口径、异常及边界见 [产品候选验收](docs/acceptance/orbit-product-readiness-2026-12-24.md)。
 - **待独立审查 · P0**　`orbit-product-review`。按队列冻结代码 SHA，复验源库、旧入口版本偏差、浏览器核心路径和只读控制。原采集器拥有实时扫描控制，候选入口仅刷新。合法控制已在独立夹具复验，待上线前另评估迁移。不得自动合并、发布、切换原服务。
