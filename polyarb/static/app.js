@@ -556,7 +556,7 @@ async function activity(){
     const d=await api('/api/discovery/day?mode=live');
     const recent=(d.recent||[]).slice(-10).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
     const peak=Math.max(1,...recent.map(row=>row.valid??0));
-    const trend=recent.length?`<h4>最近轮次的可定价次数</h4><div class="sectors">${recent.map(row=>`<div><span>${esc(stamp(row.at))}</span>${row.valid==null?'':`<progress aria-label="可定价次数" value="${esc(row.valid)}" max="${peak}"></progress>`}<b>${displayCount(row.valid)}</b></div>`).join('')}</div>`:'';
+    const trend=recent.length?`<h4>最近轮次的可定价次数</h4><p class="smallcopy muted">采用采集轮次当时记录，可能含后续补价或已撤回的证明。总览按当前可复核的快照统计。</p><div class="sectors">${recent.map(row=>`<div><span>${esc(stamp(row.at))}</span>${row.valid==null?'':`<progress aria-label="可定价次数" value="${esc(row.valid)}" max="${peak}"></progress>`}<b>${displayCount(row.valid)}</b></div>`).join('')}</div>`:'';
     target.innerHTML=`<h3>过去 24 小时 · ${number(d.rounds)} 轮已完成</h3>
       <p>新覆盖 ${number(d.first_groups)} 个事件组，首次取价 ${number(d.first)} 对，重复 ${number(d.repeat)} 次。快照中有 ${number(d.valid)} 次能计算成本，${number(d.positive)} 次为正。</p>
       <p>有效盘口跟踪 ${number(Math.round(d.covered_seconds))} 秒。跟踪中有 ${number(d.stream_positive)} 对次出现正价差。</p>
@@ -779,24 +779,25 @@ document.querySelectorAll("[data-tab]").forEach(
 );
 $("#closeSheet").onclick = () => $("#sheet").close();
 $("#sheet").onclose = () => { if($("#sheet").open)return; $("#sheetBody").replaceChildren(); if(tab==='discovery')detail=null;refresh(); };
-$("#demoMode").onclick = () => {
-  listFilter="all";
-  mode = "demo";
-  history.replaceState(null,'','?mode=demo');
+function switchMode(nextMode) {
+  if (mode === nextMode) return;
+  mode = nextMode;
+  history.replaceState(null, '', '?mode=' + mode);
   state = null;
   selected = null;
   detail = null;
+  listFilter = "all";
+  $("#demoMode").classList.toggle("active", mode === "demo");
+  $("#liveMode").classList.toggle("active", mode === "live");
+  for (const id of ["decision", "metrics", "workspace"]) $("#" + id).replaceChildren();
+  $("#tools").hidden = true;
+  $("#notice").hidden = false;
+  $("#notice").textContent = mode === "demo" ? "正在读取合成演示…" : "正在读取真实研究库…";
+  if ($("#sheet").open) $("#sheet").close();
   refresh();
-};
-$("#liveMode").onclick = () => {
-  listFilter="all";
-  mode = "live";
-  history.replaceState(null,'','?mode=live');
-  state = null;
-  selected = null;
-  detail = null;
-  refresh();
-};
+}
+$("#demoMode").onclick = () => switchMode("demo");
+$("#liveMode").onclick = () => switchMode("live");
 async function scanOnce() {
   try {
     await api("/api/scan", {
@@ -1206,7 +1207,7 @@ function renderPortfolio() {
           pending = ts.filter(
             (t) => !["settled_demo", "canceled_unfilled"].includes(t.status),
           );
-        return `<section class="panel account"><h3>${label}</h3><p class="muted smallcopy">${desc} · ${ts.length} 笔模拟记录</p><div class="numbers"><div><small>可用模拟资金</small><strong>${a ? money(a.available_cash) : source.forward && state.forward.paper_initial_capital ? money(state.forward.paper_initial_capital) : "暂无持仓"}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(ts.length && ts.every(t=>t.realized_pnl!=null) ? ts.reduce((a, t) => a + n(t.realized_pnl), 0) : null)}</strong></div><div><small>未结算资金占用</small><strong>${money(a && pending.every(t=>t.cash_spent!=null) ? pending.reduce((a, t) => a + n(t.cash_spent), 0) : null)}</strong></div><div><small>未配对份额</small><strong>${pending.reduce((a, t) => a + n(t.unhedged_shares), 0)} 份</strong></div></div><p class="smallcopy muted">${!a ? "当前数据源没有此情景的账户记录。" : "待结算支付和估值不会记成已实现利润。"}</p></section>`;
+        return `<section class="panel account"><h3>${label}</h3><p class="muted smallcopy">${desc} · ${ts.length} 笔模拟记录</p><div class="numbers"><div><small>可用模拟资金</small><strong>${a ? money(a.available_cash) : source.forward && state.forward.paper_initial_capital ? money(state.forward.paper_initial_capital) : "—"}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(ts.length && ts.every(t=>t.realized_pnl!=null) ? ts.reduce((a, t) => a + n(t.realized_pnl), 0) : null)}</strong></div><div><small>未结算资金占用</small><strong>${money(a && pending.every(t=>t.cash_spent!=null) ? pending.reduce((a, t) => a + n(t.cash_spent), 0) : null)}</strong></div><div><small>未配对份额</small><strong>${(a || pending.length) && pending.every(t=>t.unhedged_shares!=null) ? number(pending.reduce((a,t)=>a+n(t.unhedged_shares),0))+' 份' : "—"}</strong></div></div><p class="smallcopy muted">${!a ? "当前数据源没有此情景的账户记录。" : "待结算支付和估值不会记成已实现利润。"}</p></section>`;
       })
       .join(
         "",
