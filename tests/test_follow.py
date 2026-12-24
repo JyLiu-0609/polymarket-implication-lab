@@ -89,6 +89,8 @@ class FollowTests(unittest.TestCase):
         records['demo-150-no']['received_at'] -= 3
         self.assertEqual(check(0)['status'], 'invalid_book_timestamps')
         records['demo-150-no']['sent_at'] -= 3
+        self.assertEqual(check(0)['status'], 'future_book_timestamp_or_clock_skew')
+        records['demo-150-no']['raw']['timestamp'] = int((self.now-3)*1000)
         self.assertEqual(check(0)['status'], 'asynchronous_books')
         records['demo-150-no']['connection_session'] = 'other'
         self.assertEqual(check(0)['status'], 'connection_mismatch')

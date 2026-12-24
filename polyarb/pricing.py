@@ -73,18 +73,23 @@ class Book:
 
 
 def fresh(books,now,cfg):
+    if not math.isfinite(now):
+        raise Blocked('invalid_decision_timestamp')
     if len({b.origin for b in books})!=1:
         raise Blocked('mixed_data_origins')
     for b in books:
         if not all(math.isfinite(t) for t in (b.sent,b.received,b.exchange)) or b.received<b.sent:
             raise Blocked('invalid_book_timestamps')
+        # Request and receipt are in the decision's local clock domain. Only the
+        # exchange clock has the existing skew allowance, anchored to receipt.
+        if b.received>now:
+            raise Blocked('book_received_after_decision')
         if b.request_latency_measured and b.received-b.sent>cfg['max_request_latency_seconds']:
             raise Blocked('request_latency_exceeded')
-        for t in (b.sent,b.received,b.exchange):
-            if now-t>cfg['max_book_age_seconds']:
-                raise Blocked('stale_book')
-            if t-now>2:
-                raise Blocked('future_book_timestamp_or_clock_skew')
+        if any(now-t>cfg['max_book_age_seconds'] for t in (b.sent,b.received,b.exchange)):
+            raise Blocked('stale_book')
+        if b.exchange-b.received>2:
+            raise Blocked('future_book_timestamp_or_clock_skew')
     for field in ('exchange','received'):
         stamps=[getattr(b,field) for b in books]
         if max(stamps)-min(stamps)>cfg['max_book_skew_seconds']:
