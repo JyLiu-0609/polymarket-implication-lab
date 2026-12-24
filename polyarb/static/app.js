@@ -514,23 +514,24 @@ function sheet(html){
   if(!$('#sheet').open) $('#sheet').showModal();
   $('#sheet').scrollTop=0;
 }
+let caseRequest=0;
 async function openCase(c){
-  if(!c)return;
-  const run=state.run.id, context=mode;
+  if(!c || !state?.run)return;
+  const sequence=++caseRequest, frozen=state.run, context=mode, section=tab;
   try{
-    const evidence=await api('/api/detail?mode='+mode+'&run='+encodeURIComponent(run)+'&id='+encodeURIComponent(c.id));
-    if(run!==state?.run?.id||context!==mode)return;
+    const evidence=await api('/api/detail?mode='+context+'&run='+encodeURIComponent(frozen.id)+'&id='+encodeURIComponent(c.id));
+    if(sequence!==caseRequest||section!==tab||context!==mode)return;
     detail=evidence;
     const q=c.curve?.best, why=reasonText(c.quote_error);
-    const cfg=state.run.config,t=evidence.timing;
+    const cfg=frozen.config,t=evidence.timing;
     const help=q?`<details id="costHelp"><summary>怎么算才达标</summary>
       <p>两边都买齐，按规则正常结算。含费成本最多 ${money(n(q.conditional_payout_floor)-n(q.buffer)-n(cfg.min_net_profit))}，整笔才能在预留后至少剩 ${money(cfg.min_net_profit)}。预留前，最低支付减去含费成本为 ${money(n(q.conditional_payout_floor)-n(q.spend))}。</p>
       <p>风险预留为每笔 ${money(cfg.fixed_cost)} 加每组 ${money(cfg.buffer_per_pair)}。用来给临时变价等误差留余量，尚未按实盘损失校准。模拟账户保留这笔资金，实际手续费已另计。只成交一边的损失可能更大。</p></details>`:
       t?`<p>交易所时间差 ${n(t.exchange)} 秒，本地接收差 ${n(t.arrival)} 秒，最长请求耗时 ${n(t.request).toFixed(3)} 秒。重新收到同一份数据仍可能过期。后续只有收到合格的新盘口才重新估价。</p>`:'';
-    const text=q?`买入 ${esc(q.quantity)} 组，含费成本 ${money(q.spend)}，最低支付 ${money(q.conditional_payout_floor)}。预留 ${money(q.buffer)} 后，净下界为 ${money(q.net_floor)}。${n(q.quantity)>n(state.run.config.max_unhedged_shares)?'该规模超过单腿敞口上限。':''}`:esc(why[1]);
-    sheet('<small>'+(mode==='demo'?'合成演示':(c.stream_tick?'同步补价 · ':'报价快照 · ')+esc(stamp(c.stream_checked_at||state.run.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p>'+help+'<div id="detail"></div>');
+    const text=q?`买入 ${esc(q.quantity)} 组，含费成本 ${money(q.spend)}，最低支付 ${money(q.conditional_payout_floor)}。预留 ${money(q.buffer)} 后，净下界为 ${money(q.net_floor)}。${n(q.quantity)>n(cfg.max_unhedged_shares)?'该规模超过单腿敞口上限。':''}`:esc(why[1]);
+    sheet('<small>'+(mode==='demo'?'合成演示':(c.stream_tick?'同步补价 · ':'报价快照 · ')+esc(stamp(c.stream_checked_at||frozen.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p>'+help+'<div id="detail"></div>');
     renderDetail();
-  }catch(e){toast('请刷新后查看这条记录。')}
+  }catch(e){if(sequence===caseRequest&&section===tab&&context===mode)toast(detailError(e));}
 }
 async function activity(){
   const w=state.scout||{}, s=w.stream||state.run?.stream_observation;
@@ -700,16 +701,24 @@ function renderCandidates() {
   });
   if (detail && selected) renderDetail();
 }
+function detailError(error) {
+  return ({
+    snapshot_no_longer_retained:'该轮证据已超过留存范围。可刷新查看最新记录。',
+    candidate_not_found:'该候选不在选中的扫描记录中。',
+    saved_market_evidence_unavailable:'该轮没有保留完整的合约证据。',
+  })[error.message] || `无法打开证据（${error.message}）。`;
+}
 async function choose(id) {
+  const run=state?.run?.id, archive=archiveTab, context=mode;
+  if(!run)return;
   try {
-    const run=state?.run?.id, archive=archiveTab;
-    const data = await api(`/api/detail?mode=${mode}&id=${encodeURIComponent(id)}`);
-    if(tab!=='research'||archive!==archiveTab||state?.run?.id!==run)return;
+    const data = await api(`/api/detail?mode=${context}&run=${encodeURIComponent(run)}&id=${encodeURIComponent(id)}`);
+    if(tab!=='research'||archive!==archiveTab||context!==mode)return;
     detail=data;
     selected = id;
     render();
   } catch (e) {
-    toast(e.message);
+    if(tab==='research'&&archive===archiveTab&&context===mode)toast(detailError(e));
   }
 }
 function chart(rows) {
@@ -745,7 +754,7 @@ function renderDetail() {
     $("#calculate").onclick = async () => {
       try {
         const x = await api(
-          `/api/quote?mode=${mode}&run=${encodeURIComponent(state.run.id)}&id=${c.id}&quantity=${encodeURIComponent($("#quantity").value)}`,
+          `/api/quote?mode=${mode}&run=${encodeURIComponent(detail.run_id)}&id=${encodeURIComponent(c.id)}&quantity=${encodeURIComponent($("#quantity").value)}`,
         );
         $("#calcresult").textContent =
           `${$("#quantity").value}份 / 资金 ${money(x.quote.capital)} / 条件净收益 ${money(x.quote.net_floor)} · ${fmt(x.sampled_at)} 固定快照`;

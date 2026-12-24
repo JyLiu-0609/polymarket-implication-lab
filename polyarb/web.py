@@ -50,8 +50,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
     from .scout import Scout
     control_lock = threading.Lock()
 
-    def dashboard_run(store, mode):
-        run = latest(store)
+    def dashboard_run(store, mode, run_id=None):
+        run = latest(store,run_id=run_id)
         expected = 'SYNTHETIC_DEMO' if mode=='demo' else 'LIVE_PUBLIC_DATA_PAPER_ONLY'
         if run and run.get('mode')!=expected:
             raise Blocked('dashboard_data_mode_mismatch')
@@ -82,14 +82,16 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             return False
         def log_message(self,fmt,*args):
             pass
-        def context(self,query,load_run=True):
+        def context(self,query,load_run=True,retained=False):
             mode=query.get('mode',['demo'])[0]
             if mode not in ('demo','live'):
                 raise Blocked('invalid_mode')
             store=demo if mode=='demo' else live
-            r=dashboard_run(store,mode) if load_run or query.get('run') else None
-            if query.get('run') and (not r or r['id']!=query['run'][0]):
-                raise Blocked('snapshot_changed_refresh_to_recalculate')
+            selected=query.get('run',[None])[0]
+            r=dashboard_run(store,mode,selected if retained else None) if load_run or selected else None
+            if selected and (not r or r['id']!=selected):
+                reason='snapshot_no_longer_retained' if retained else 'snapshot_changed_refresh_to_recalculate'
+                raise Blocked(reason)
             return store,r,mode
         def forward_summary(self,mode):
             from .cloud import active_directory
@@ -117,7 +119,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                     store,r,mode=self.context(q,parsed.path not in (
                         '/api/state','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
                         '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail',
-                        '/api/forward','/api/forward/detail','/api/evidence'))
+                        '/api/forward','/api/forward/detail','/api/evidence'),
+                        retained=parsed.path in ('/api/detail','/api/quote'))
                     if parsed.path=='/api/state':
                         from .audit import Reviewer
                         from .discovery import report as discovery_report
@@ -186,19 +189,27 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         c=next((c for c in r['candidates'] if c['id']==cid),None)
                         if not c:
                             raise Blocked('candidate_not_found')
-                        markets=store.get('run_markets',r['id'])
+                        markets=store.get('run_markets',r['id'],{})
+                        if c['a'] not in markets or c['b'] not in markets:
+                            raise Blocked('saved_market_evidence_unavailable')
                         from .timing import gaps
-                        self.send(200,{'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
+                        self.send(200,{'run_id':r['id'],'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
                             'timing':gaps(store,c) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,
                             'books':[store.get('book',key) for key in c.get('book_ids',[])],
                             'plans':[p for p in store.all('plan') if p['candidate_id']==cid]})
                     elif parsed.path=='/api/quote':
                         if not r:
                             raise Blocked('no_run')
-                        c=next(c for c in r['candidates'] if c['id']==q.get('id',[''])[0])
-                        if c.get('proof_withdrawn'):raise Blocked('saved_relation_proof_withdrawn')
-                        markets=store.get('run_markets',r['id']);a,b=markets[c['a']],markets[c['b']]
-                        records=[store.get('book',key) for key in c['book_ids']]
+                        c=next((c for c in r['candidates'] if c['id']==q.get('id',[''])[0]),None)
+                        if not c:
+                            raise Blocked('candidate_not_found')
+                        if c.get('proof_withdrawn'):
+                            raise Blocked('saved_relation_proof_withdrawn')
+                        markets=store.get('run_markets',r['id'],{})
+                        if c['a'] not in markets or c['b'] not in markets:
+                            raise Blocked('saved_market_evidence_unavailable')
+                        a,b=markets[c['a']],markets[c['b']]
+                        records=[store.get('book',key) for key in c.get('book_ids',[])]
                         # This is a frozen snapshot calculator, explicitly NOT a
                         # current tradable quote, in both UI modes.
                         if len(records)!=2 or any(record is None for record in records):

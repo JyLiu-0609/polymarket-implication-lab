@@ -22,8 +22,11 @@ def serve_check(root):
     writer = Store(source)
 
     def publish(key):
+        candidates=[dict(id='first-pair',a='a',b='b')] if key=='record-one' else []
         writer.put('run',key,dict(id=key,mode='LIVE_PUBLIC_DATA_PAPER_ONLY',
-                                 finished_at=utc(),candidates=[]))
+                                 finished_at=utc(),candidates=candidates))
+        if candidates:
+            writer.put('run_markets',key,dict(a=dict(id='a'),b=dict(id='b')))
         writer.put('latest','run',dict(id=key))
 
     writer.put('control','watch',True)
@@ -76,6 +79,15 @@ def serve_check(root):
             assert not (source/'demo').exists() and not (source/'scan.lock').exists()
             publish('record-two')
             assert request('/api/state?mode=live')[1]['run']['id']=='record-two'
+            detail_url='/api/detail?mode=live&run=record-one&id=first-pair'
+            status,detail=request(detail_url)
+            assert status==200 and detail['run_id']=='record-one' and detail['a']['id']=='a'
+            assert request(detail_url.replace('record-one','record-absent'))==(
+                422,dict(error='snapshot_no_longer_retained'))
+            assert request(detail_url.replace('mode=live','mode=demo'))==(
+                422,dict(error='snapshot_no_longer_retained'))
+            assert request(detail_url.replace('/detail','/quote'))==(
+                422,dict(error='saved_book_unavailable'))
             assert request('/api/state?mode=demo')[1]['run']['id'].startswith('demo-')
             writer.put('run','wrong-mode',dict(id='wrong-mode',mode='SYNTHETIC_DEMO',candidates=[]))
             writer.put('latest','run',dict(id='wrong-mode'))
