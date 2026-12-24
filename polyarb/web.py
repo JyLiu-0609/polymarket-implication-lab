@@ -121,7 +121,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         with store.snapshot() as view:
                             r=dashboard_run(view,mode)
                             progress = view.get('status','scan')
-                            last_run_at = r.get('finished_at') if r else None
+                            last_run_at = (r.get('published_at') or r.get('finished_at')) if r else None
                             scan_age = max(0, time.time()-epoch(last_run_at)) if last_run_at else None
                             control_reason = ('collector_owned_elsewhere' if observer else 'dashboard_is_read_only'
                                               if read_only else None)
@@ -131,7 +131,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                            'reason':control_reason,'refresh':True},
                                 'source':{'kind':'synthetic_demo' if mode=='demo' else 'collector_database'
                                                   if observer else 'local_database',
-                                          'last_success':last_run_at,'age_seconds':scan_age,
+                                          'last_success':last_run_at,'snapshot_at':r.get('finished_at') if r else None,
+                                          'age_seconds':scan_age,
                                           'stale':scan_age>300 if scan_age is not None and mode=='live' else None,
                                           'watch_requested':view.get('control','watch') if mode=='live' else None},
                                 'discovery_live':discovery_report(view) if r and r.get('discovery') and mode=='live' else None,

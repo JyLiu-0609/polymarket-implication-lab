@@ -76,7 +76,7 @@ def serve_check(root):
             publish('record-two')
             assert request('/api/state?mode=live')[1]['run']['id']=='record-two'
             assert request('/api/state?mode=demo')[1]['run']['id'].startswith('demo-')
-            writer.put('run','wrong-mode',dict(id='wrong-mode',mode='SYNTHETIC_DEMO'))
+            writer.put('run','wrong-mode',dict(id='wrong-mode',mode='SYNTHETIC_DEMO',candidates=[]))
             writer.put('latest','run',dict(id='wrong-mode'))
             assert request('/api/state?mode=live')==(422,dict(error='dashboard_data_mode_mismatch'))
             print('PASS: active collector mirror reads revisions, refuses controls, and separates demo storage.')

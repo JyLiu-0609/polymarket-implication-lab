@@ -113,8 +113,11 @@ async function refresh(manual=false) {
           next.discovery_live,
         ]);
     state = next;
-    if (manual) toast('已从研究库重新读取 · '+stamp(next.run?.finished_at));
-    if (unchanged) return;
+    if (manual) toast('已从研究库重新读取 · '+stamp(next.source?.last_success||next.run?.finished_at));
+    if (unchanged) {
+      if($('#readAt'))$('#readAt').textContent=stamp(next.server_now);
+      return;
+    }
     if (changed) {
       selected = null;
       detail = null;
@@ -342,14 +345,18 @@ function runMetrics(r, daily) {
   const hasDaily = daily?.rounds > 0;
   const valid = r?.valid_quotes, attempts = r?.quote_attempts;
   const rate = attempts > 0 && valid != null ? (100 * valid / attempts).toFixed(1)+'%' : '未知';
-  const counts = r?.review_counts || {};
+  const counts = r?.candidates?.reduce((all,candidate)=>{
+    const key=candidate.review?.status||'未知';
+    all[key]=(all[key]||0)+1;
+    return all;
+  },{}) || {};
   const items = Object.entries(daily?.by_topic||{}).sort((a,b)=>b[1].unique-a[1].unique);
   const max = Math.max(1,...items.map(([,row])=>row.unique));
   const categories = items.length ? items.slice(0,8).map(([label,count])=>
     `<div><span>${esc(names[label]||label)}</span><progress aria-label="${esc(names[label]||label)}组合" value="${esc(count.unique)}" max="${max}"></progress><b>${displayCount(count.unique)}</b></div>`).join(''):
     '<p>暂无可归类的日内组合记录。</p>';
   const errors = Object.entries(r?.quote_reasons||{}).filter(([code])=>!['no_positive_size','positive_conditional_quote'].includes(code)).sort((a,b)=>b[1]-a[1]);
-  const blockers = errors.length ? errors.slice(0,6).map(([code,count])=>`<div><dt>${esc(statusLabels[code]||reasonText(code)[0])}</dt><dd>${displayCount(count)}</dd></div>`).join(''):
+  const blockers = errors.length ? errors.slice(0,6).map(([code,count])=>`<div><dt>${esc(statusLabels[code]||({not_sampled_in_this_round:'本轮未取价'}[code])||reasonText(code)[0])}</dt><dd>${displayCount(count)}</dd></div>`).join(''):
     '<div><dt>已记录的排除原因</dt><dd>未知</dd></div>';
   return `<div class="research-grid">
     <section class="panel padded"><h3>今日市场覆盖</h3><small>${esc(daily?.date||'台北日期未知')} · 有逐对明细的完成轮次</small>
@@ -373,7 +380,10 @@ function home() {
   const r=state.run, demo=mode==='demo', worker=state.scout||{}, src=state.source||{}, actions=state.actions||{};
   const results=checks(), positive=results.filter(c=>c.status==='positive_conditional_quote'), valid=results.filter(c=>c.curve);
   const active=worker.enabled===true, busy=state.progress?.running===true, isExternal=state.deployment?.observer===true;
-  const issue=worker.error||state.last_failure?.error||r?.catalog_errors?.[0];
+  const lastFailure=state.last_failure;
+  const latest=src.last_success||r?.finished_at;
+  const issue=worker.error||r?.catalog_errors?.[0]||
+    (lastFailure && (!latest || Date.parse(lastFailure.at)>=Date.parse(latest)) ? lastFailure.error : null);
   const label=demo?'合成演示':state.emergency_stop?'紧急停止':isExternal
     ? (src.watch_requested===true?'独立采集器已配置运行':src.watch_requested===false?'独立采集器已配置暂停':'采集开关未知')
     : busy?'单次扫描中':worker.pausing?'暂停中':active?'持续扫描已启用':actions.watch?'持续扫描已暂停':'采集状态未知';
@@ -390,9 +400,10 @@ function home() {
   $('#decision').innerHTML=`<div class="terminal panel">
     <div class="terminal-body"><div class="status"><i class="${src.stale||issue?'warn':active||busy?'on':''}"></i>${label}${!demo&&src.stale?' · 数据已超过 5 分钟':''}</div>
     <h1>${headline}</h1><p>${summary}</p><div class="actions">${button}</div>${demo?'':`<p class="smallcopy">${policy}</p>`}</div>
-    <dl class="terminal-meta"><div><dt>最近成功扫描 · 台北</dt><dd>${r?.finished_at?esc(stamp(r.finished_at)):'未知'}</dd></div>
+    <dl class="terminal-meta"><div><dt>最近成功扫描 · 台北</dt><dd>${latest?esc(stamp(latest)):'未知'}</dd></div>
     <div><dt>最近有效盘口 · 台北</dt><dd>${r?.latest_valid_pair_at?esc(stamp(r.latest_valid_pair_at)):'未知'}</dd></div>
-    <div><dt>数据源</dt><dd>${demo?'独立演示库':isExternal?'广域采集库 · 只读':'本机研究库'}</dd></div></dl></div>`;
+    <div><dt>数据源</dt><dd>${demo?'独立演示库':isExternal?'广域采集库 · 只读':'本机研究库'}</dd></div>
+    <div><dt>本次读数 · 台北</dt><dd id="readAt">${state.server_now?esc(stamp(state.server_now)):'未知'}</dd></div></dl></div>`;
   const today=!demo && state.daily?.rounds>0;
   $('#metrics').innerHTML=statTiles(demo?[
     ['示例合约',displayCount(r?.catalog_count)],['跨市场组合',displayCount(r?results.length:null)],
@@ -508,7 +519,7 @@ async function activity(){
   const info=state.deployment?.observer?'从原采集器持有的 SQLite 研究库读取，未启动额外采集器。':'本机服务的扫描状态。';
   sheet(`<h2>运行详情</h2><p>${info}</p><small>接口 ${displayCount(state.deployment?.api_version)} · 代码 ${esc(state.deployment?.code_id?.slice(0,12)||'未知')}</small>
     <dl class="fact-list"><div><dt>已记录的运行阶段</dt><dd>${esc(saved?.stage || (saved?.running===false?'空闲':'未知'))}</dd></div>
-    <div><dt>最近异常</dt><dd>${esc(state.last_failure?.error || '无可用异常记录')}</dd></div></dl>
+    <div><dt>最近录得异常</dt><dd>${state.last_failure?.at?esc(stamp(state.last_failure.at))+' · ':''}${esc(state.last_failure?.error || '无可用异常记录')}</dd></div></dl>
   <div id="day">正在读取过去 24 小时的记录…</div>
   <dl class="fact-list"><div><dt>最近完成</dt><dd>${esc(stamp(state.run?.finished_at))}</dd></div>
   <div><dt>本次启动后完成</dt><dd>${number(w.rounds)} 轮</dd></div>
@@ -523,9 +534,13 @@ async function activity(){
   const target=$('#day');
   try{
     const d=await api('/api/discovery/day?mode=live');
+    const recent=(d.recent||[]).slice(-10).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+    const peak=Math.max(1,...recent.map(row=>row.valid??0));
+    const trend=recent.length?`<h4>最近轮次的可定价次数</h4><div class="sectors">${recent.map(row=>`<div><span>${esc(stamp(row.at))}</span>${row.valid==null?'':`<progress aria-label="可定价次数" value="${esc(row.valid)}" max="${peak}"></progress>`}<b>${displayCount(row.valid)}</b></div>`).join('')}</div>`:'';
     target.innerHTML=`<h3>过去 24 小时 · ${number(d.rounds)} 轮已完成</h3>
       <p>新覆盖 ${number(d.first_groups)} 个事件组，首次取价 ${number(d.first)} 对，重复 ${number(d.repeat)} 次。快照中有 ${number(d.valid)} 次能计算成本，${number(d.positive)} 次为正。</p>
       <p>有效盘口跟踪 ${number(Math.round(d.covered_seconds))} 秒。跟踪中有 ${number(d.stream_positive)} 对次出现正价差。</p>
+      ${trend}
       ${d.rounds?`<details><summary>最近几轮的首次与重复取价</summary>
       <div class="tablewrap"><table><thead><tr><th>扫描时间</th><th>首次</th><th>重复</th><th>可定价</th></tr></thead><tbody>
       ${d.recent.map(r=>`<tr><td>${esc(stamp(r.at))}</td><td>${number(r.first)}</td><td>${number(r.repeat)}</td><td>${number(r.valid)}</td></tr>`).join('')}
