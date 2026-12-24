@@ -196,3 +196,32 @@ with e.locked(home):
                                   self.home,10)
         self.assertLess(time.monotonic()-start,5)
         self.assertEqual(meter.report()['charged_seconds'],1)
+
+
+    def test_same_day_policy_changes_cannot_replace_usage(self):
+        with self.meter().activity('first-policy','manual'):
+            self.clock.advance(3)
+        path=self.home/'workday/2026-12-26.json'
+        original=path.read_bytes()
+        self.policy['execution_seconds'] += 1
+        with self.assertRaisesRegex(e.Reject,'policy changed during workday'):
+            self.meter()
+        self.assertEqual(path.read_bytes(),original)
+
+    def test_previously_used_legacy_allowance_blocks_daytime_activation(self):
+        self.policy['status']='active'
+        day=datetime.now(ZoneInfo(self.policy['timezone'])).date().isoformat()
+        path=self.home/(day+'.budget.json')
+        e.save(path,{'calls':[{'role':'review'}]})
+        original=path.read_bytes()
+        with self.assertRaisesRegex(e.Reject,'legacy allowance already used today'):
+            workday.activation(e.ROOT,self.home,'a'*40,self.policy)
+        self.assertEqual(path.read_bytes(),original)
+
+    def test_activated_daytime_policy_cannot_spend_legacy_allowance(self):
+        root=self.home/'source'
+        self.policy['status']='active'
+        e.save(root/workday.POLICY_PATH,self.policy)
+        e.save(self.home/'workday-activation.json',{'candidate':'a'*40})
+        with self.assertRaisesRegex(e.Reject,'use active daytime entry point'):
+            workday.require_legacy_allowed(root,self.home)

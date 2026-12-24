@@ -146,15 +146,17 @@ def bounded(args,cwd,timeout,stdin='',limit=4*1024*1024):
     env={k:v for k,v in os.environ.items() if k in
          ('HOME','PATH','USER','LANG','TMPDIR','LC_ALL','SHELL','SYSTEMROOT')}
     env.update(PYTHONDONTWRITEBYTECODE='1',PIP_NO_CACHE_DIR='1')
-    with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
-        proc=subprocess.Popen(args,cwd=cwd,env=env,stdin=subprocess.PIPE,stdout=out,stderr=err,
+    with (tempfile.TemporaryFile() as source, tempfile.TemporaryFile() as out,
+          tempfile.TemporaryFile() as err):
+        # An unread pipe can block before we reach the first deadline or STOP check.
+        source.write(stdin.encode())
+        source.seek(0)
+        end = time.monotonic()+timeout
+        proc=subprocess.Popen(args,cwd=cwd,env=env,stdin=source,stdout=out,stderr=err,
                               start_new_session=True,
                               pass_fds=(controller.lock_fd,) if controller is not None
                               and controller.lock_fd is not None else ())
         try:
-            proc.stdin.write(stdin.encode())
-            proc.stdin.close()
-            end=time.monotonic()+timeout
             while proc.poll() is None:
                 if controller is not None:
                     controller.pulse()
@@ -162,8 +164,9 @@ def bounded(args,cwd,timeout,stdin='',limit=4*1024*1024):
                 require(out.tell()+err.tell()<=limit,'output limit')
                 time.sleep(.1)
         except BaseException:
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(proc.pid,signal.SIGKILL)
+            if proc.poll() is None:
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(proc.pid,signal.SIGKILL)
             proc.wait()
             raise
         require(out.tell()+err.tell()<=limit,'output limit')
