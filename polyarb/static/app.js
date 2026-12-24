@@ -739,13 +739,13 @@ function renderDetail() {
     r = c.review,
     q = c.curve?.best,
     model = r.model_answer || r.legacy_review;
-  target.innerHTML = `<div class="panel"><div class="detailhead"><div><small>CASE ${esc(c.id)} / ${esc(c.retrieval)}</small><h3>${c.a === c.b ? "同一合约：YES + NO" : r.measurement?.family==="sports"?"总分 · 买入高门槛 Under 和低门槛 Over":"A ⇒ B：NO(A) + YES(B)"}</h3></div>${pill(c.status)}</div><div class="detailgrid"><div class="detailcell"><h4>规则与逻辑证据</h4><div class="label">VERDICT / ${esc(r.reviewer)}</div><p>${esc(reasonText(r.reason)[0])}</p><div class="label">反例尝试</div><p>${esc(r.counterexample_attempt || r.counterexample || model?.counterexample_attempt || model?.counterexample_attempt || "仍需完整规则审核")}</p><div class="label">前提与未决事项</div><p>${esc((r.assumptions || []).join(" "))}</p>${model ? `<details><summary>${r.replay ? "历史 AI 审核回放（不是实时调用）" : "实时模型结构化输出"}</summary><pre class="rule">${esc(JSON.stringify(model, null, 2))}</pre></details>` : ""}${[
+  target.innerHTML = `<div class="panel"><div class="detailhead"><div><small>CASE ${esc(c.id)} / ${esc(c.retrieval)}</small><h3>${c.a === c.b ? "同一合约：YES + NO" : r.measurement?.family==="sports"?"总分 · 买入高门槛 Under 和低门槛 Over":"A ⇒ B：NO(A) + YES(B)"}</h3></div>${pill(c.status)}</div><div class="detailgrid"><div class="detailcell"><h4>规则与逻辑证据</h4><div class="label">VERDICT / ${esc(r.reviewer)}</div><p>${esc(r.status==='proven'&&reasonText(r.reason)[0]==='其他校验未通过'?'已按规则核对 · '+(r.reason||'未保留细项'):reasonText(r.reason)[0])}</p><div class="label">反例尝试</div><p>${esc(r.counterexample_attempt || r.counterexample || model?.counterexample_attempt || model?.counterexample_attempt || "仍需完整规则审核")}</p><div class="label">前提与未决事项</div><p>${esc((r.assumptions || []).join(" "))}</p>${model ? `<details><summary>${r.replay ? "历史 AI 审核回放（不是实时调用）" : "实时模型结构化输出"}</summary><pre class="rule">${esc(JSON.stringify(model, null, 2))}</pre></details>` : ""}${[
     ["A", detail.a],
     ["B", detail.b],
   ]
     .map(
       ([leg, m]) =>
-        `<details><summary>${leg} / ${esc(m.question)} · 完整规则</summary><p class="mono">ID ${esc(m.id)} · ${esc(m.version)}<br>Source: ${esc(m.resolutionSource)}<br>Fetched: ${esc(m._fetched_at || "历史快照 2026-11-09")}<br>End metadata: ${esc(m.endDate)}</p><pre class="rule">${esc(m.description)}</pre><p class="rulehash">RULE SHA256 ${esc(r["rule_hash_" + leg.toLowerCase()])}</p></details>`,
+        `<details><summary>${leg} / ${esc(m.question)} · 完整规则</summary><p class="mono">ID ${esc(m.id)} · ${esc(m.version)}<br>Source: ${esc(m.resolutionSource)}<br>Fetched: ${esc(m._fetched_at || "未知")}<br>End metadata: ${esc(m.endDate)}</p><pre class="rule">${esc(m.description)}</pre><p class="rulehash">RULE SHA256 ${esc(r["rule_hash_" + leg.toLowerCase()])}</p></details>`,
     )
     .join(
       "",
@@ -759,7 +759,7 @@ function renderDetail() {
         $("#calcresult").textContent =
           `${$("#quantity").value}份 / 资金 ${money(x.quote.capital)} / 条件净收益 ${money(x.quote.net_floor)} · ${fmt(x.sampled_at)} 固定快照`;
       } catch (e) {
-        $("#calcresult").textContent = "拦截：" + e.message;
+        $("#calcresult").textContent = "未通过「" + reasonText(e.message)[0] + "」 · " + e.message;
       }
     };
 }
@@ -864,6 +864,8 @@ function runningStatus(f) {
 }
 function reasonText(reason) {
   const s = String(reason || "");
+  if(s==='verified_shared_predicate_and_nested_cutoffs')return ['相同结算条件下，较严格门槛蕴含较宽松门槛','完整规则下已核对共同的判定条件与门槛方向。'];
+  if(s==='identical_explicit_full_rules_and_resolution_parameters')return ['完整规则和结算参数相同','两次结算使用相同事件条件。'];
   if(s==='specific_event_implies_general')return ['特定事件满足更广的条件','已核对完整规则、观察区间和结算来源。'];
   if(s==='general_does_not_imply_specific')return ['反过来不成立','一般条件可以单独发生。'];
   if (s.includes("pinned_rules") || s.includes("rules_changed"))
