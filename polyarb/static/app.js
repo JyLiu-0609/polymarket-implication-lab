@@ -65,6 +65,26 @@ async function api(path, opts) {
   }
   return x;
 }
+let dailyCache=null, dailyError=null, dailyRequestedAt=0, dailyPending=false;
+async function refreshDaily(force) {
+  // The whole-day ledger can be slow. Keep the latest scan useful while it loads.
+  if (dailyPending || (!force && Date.now()-dailyRequestedAt<45000)) return;
+  dailyPending=true;
+  dailyRequestedAt=Date.now();
+  try {
+    dailyCache=await api('/api/discovery/daily?mode=live');
+    dailyError=null;
+  } catch (error) {
+    dailyError=error.message;
+  } finally {
+    dailyPending=false;
+    if (state?.mode==='live' && mode==='live') {
+      state.daily=dailyCache;
+      state.dailyError=dailyError;
+      if (!$('#sheet').open) render();
+    }
+  }
+}
 async function refresh(manual=false) {
   if (refreshing || $('#sheet').open) {
     if (manual) toast('已有读数请求，请稍候。');
@@ -74,15 +94,14 @@ async function refresh(manual=false) {
   refreshing = true;
   try {
     const requested=requestedMode;
-    let dailyError=null;
     if (!state) {
       $('#notice').hidden=false;
       $('#notice').textContent='正在连接研究服务…';
     }
-    const [next,dayData]=await Promise.all([api("/api/state?mode="+requested),
-      requested==='live'?api('/api/discovery/daily?mode=live').catch((err)=>{dailyError=err.message;return null}):null]);
-    next.daily=dayData;
-    next.dailyError=dailyError;
+    if (requested==='live') void refreshDaily(manual);
+    const next=await api("/api/state?mode="+requested);
+    next.daily=requested==='live'?dailyCache:null;
+    next.dailyError=requested==='live'?dailyError:null;
     if(requested!==mode)return;
     const changed = state?.run?.id !== next.run?.id;
     if (state?.forward?.cohort_id !== next.forward?.cohort_id) {

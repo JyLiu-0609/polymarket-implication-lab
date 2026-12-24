@@ -8,9 +8,10 @@ import sys
 import tempfile
 import time
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
+DIRECT = build_opener(ProxyHandler({}))
 sys.path.insert(0,str(ROOT))
 from polyarb.store import Store
 from polyarb.util import utc
@@ -39,7 +40,7 @@ def serve_check(root):
         def request(path, body=None):
             req = Request(address+path,data=body,headers={'X-Lab-Action':'1'}) if body is not None else address+path
             try:
-                with urlopen(req,timeout=10) as res:
+                with DIRECT.open(req,timeout=10) as res:
                     return res.status,json.load(res)
             except HTTPError as e:
                 return e.code,json.load(e)
@@ -89,6 +90,79 @@ def serve_check(root):
                 process.wait(timeout=5)
 
 
+def owned_controls_check(root):
+    """Test authorized HTTP controls on a fresh scratch store with no collector I/O."""
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0))
+        port=sock.getsockname()[1]
+    program="""
+import sys
+from polyarb import __main__ as cli
+from polyarb.scout import Scout
+from polyarb.util import load_config
+from polyarb.web import serve
+
+original=cli.run_scan
+def fixture_scan(store,cfg,**options):
+    if options.get('demo'):
+        return original(store,cfg,**options)
+    assert options['paper'] is False and cfg['model_call_limit']==0
+    store.put('local_fixture','manual_read_only',True)
+
+# Test the actual control state and lock. Network collection is deliberately absent.
+Scout.loop=lambda self: None
+cli.run_scan=fixture_scan
+serve(sys.argv[1],load_config(),int(sys.argv[2]))
+"""
+    with tempfile.TemporaryFile() as log:
+        service=subprocess.Popen([sys.executable,'-B','-c',program,str(root),str(port)],
+                                 cwd=ROOT,stdout=log,stderr=log)
+        base=f'http://127.0.0.1:{port}'
+        def request(path,body=None):
+            req=Request(base+path,data=body,headers={'X-Lab-Action':'1','Origin':base})
+            try:
+                with DIRECT.open(req,timeout=10) as res:
+                    return res.status,json.load(res)
+            except HTTPError as error:
+                return error.code,json.load(error)
+        try:
+            for _ in range(100):
+                try:
+                    if request('/healthz')[0]==200:
+                        break
+                except OSError:
+                    if service.poll() is not None:
+                        break
+                    time.sleep(.1)
+            if service.poll() is not None:
+                log.seek(0)
+                raise RuntimeError(log.read().decode())
+            assert request('/api/watch',b'{"enabled":true}')[1]['enabled'] is True
+            assert request('/api/state?mode=live')[1]['scout']['enabled'] is True
+            assert request('/api/scan',b'{}')==(409,dict(error='pause_watch_before_manual_scan'))
+            assert request('/api/watch',b'{"enabled":false}')[1]['enabled'] is False
+            assert request('/api/scan',b'{}')==(202,dict(queued=True,paper_only=True,places_paper_orders=False))
+            for _ in range(40):
+                _,state=request('/api/state?mode=live')
+                if state.get('progress',{}).get('running') is False:
+                    break
+                time.sleep(.05)
+            else:
+                raise RuntimeError('owned manual command did not reach terminal state')
+            view=Store.readonly(root)
+            assert view.get('local_fixture','manual_read_only') is True
+            assert view.get('control','watch') is False and not view.trades()
+            print('PASS: controlled owner start/pause, overlap rejection, and no-order single scan (offline fixture).')
+        finally:
+            service.terminate()
+            try:
+                service.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                service.kill()
+                service.wait(timeout=5)
+
+
 if __name__=='__main__':
     with tempfile.TemporaryDirectory(prefix='orbit-observer-check-') as directory:
         serve_check(Path(directory))
+        owned_controls_check(Path(directory)/'owner')

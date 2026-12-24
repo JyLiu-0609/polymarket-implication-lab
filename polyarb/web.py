@@ -82,12 +82,12 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             return False
         def log_message(self,fmt,*args):
             pass
-        def context(self,query):
+        def context(self,query,load_run=True):
             mode=query.get('mode',['demo'])[0]
             if mode not in ('demo','live'):
                 raise Blocked('invalid_mode')
             store=demo if mode=='demo' else live
-            r=dashboard_run(store,mode)
+            r=dashboard_run(store,mode) if load_run or query.get('run') else None
             if query.get('run') and (not r or r['id']!=query['run'][0]):
                 raise Blocked('snapshot_changed_refresh_to_recalculate')
             return store,r,mode
@@ -114,7 +114,10 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                 return
             try:
                 if parsed.path.startswith('/api/'):
-                    store,r,mode=self.context(q)
+                    store,r,mode=self.context(q,parsed.path not in (
+                        '/api/state','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
+                        '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail',
+                        '/api/forward','/api/forward/detail','/api/evidence'))
                     if parsed.path=='/api/state':
                         from .audit import Reviewer
                         from .discovery import report as discovery_report
