@@ -1,3 +1,38 @@
+# Polymarket 核心业务交接 · 2026-12-24 台北
+
+业务分支 `codex/core-market-research`。已实测的代码与证据提交为 `2075ae8d08e6be5591ee94f9dcd101d3f16f2346`，共同基线为 `697eff69b1dc19e2002be8c4a03e5e052774ce42`。交接文件提交后的业务分支最新 SHA 用 `git rev-parse codex/core-market-research` 解析。审查与后续本地集成都要记录实际完整 SHA。本节的代码 SHA 仅标识已实测内容。依据 [业务证据](docs/acceptance/core-quote-research-2026-12-24.md)、[对照明细](docs/acceptance/quote-windows-2026-12-24.json) 和 [任务队列](engineering/queue.json)。
+
+## 已实现、待审和下一步
+
+| 优先级 | 工作 | 状态与验收 |
+| --- | --- | --- |
+| P0 | 原 Harness 独立复审与白天机制验收 | Harness 冻结 `697eff6`，12 月 25 日 09:00 台北原一次性任务。白天预算冻结 `8652eb7`，候选仍待启用。两项收口前业务代码独立保存。 |
+| P1 | `core-quote-review`，决策时点与跟踪对照 | `87b13f6` 固定时点反例，`dd8872e` 修复本地收包、交易所时钟和非法决策时刻校验，`2075ae8` 实现固定截点回放。离线通过，待绑定同一候选 SHA 的独立业务审查。 |
+| P2 | `diagnostics`，查证收据对照与增量统计 | 原任务保留。成果在 `codex/engine-diagnostics` 的 `0f1c0ea`，已本地复跑，待独立复审。保留既有口径、负对照、源数据范围和未知值，不重复开发。 |
+| P3 | `core-quote-paired-preflight`，下一项业务开发 | 待开始。用 Python 离线实现对照输入检查和预检。锁定等请求预算、同一证据时点、事件家族分离和相同原有门槛。先用已有冻结样本检验配对方法。真实采集需后续获得批准，预检不充作 M4 或 M5。 |
+
+**今日实测**　父版本时点回归出现 6 处断言失败，修复版保留 2 秒远端时钟偏差和正常正对照，同时拒绝模型或回放在决策后取得的盘口。完整 `344` 项通过。专项账本、就绪矩阵、开发样本和干净安装各自通过，生成的聚合 JSON 逐字节匹配。前后对同一已有冻结原件执行只读复算，均通过。一次并行回归中的既有监督测试未收到阶段记录，单项及串行全量重跑通过。作为间歇风险保留。
+
+```sh
+python -B -m unittest discover -s tests -p 'test_quote*.py' -v
+python -B -m unittest discover -s tests -q
+python -B scripts/quote_window_study.py | cmp - docs/acceptance/quote-windows-2026-12-24.json
+python -B scripts/review_ir.py
+python -B scripts/check_studies.py
+python -B scripts/check_wheel.py
+```
+
+全窗口实际对照为初始 22 / 155 可定价、跟踪后 35 / 155，达标 0。30 秒截点会漏掉完整跟踪补回的 5 次。记录覆盖受原件轮转和设备空档限制，既有样本不是未见验证集。两臂缺少同期定价时保留未知。已知技术债包括不连续 M4、缺乏家族独立性证据、部分原始负例不可重放、正式 AI 增量验证未开展。旧策略的轮询和费用、盈亏、持仓风险条件保持原样。
+
+## 接管顺序
+
+1. 原 Harness 与白天策略均通过正式验收且获准启用后，日间调度在选任务前读取业务分支的 SPEC、PLAN、AGENTS、STATUS 与 `engineering/queue.json`，再核实最新检查点、旧回执、调用预算和 `STOP`。可用 `git show codex/core-market-research:STATUS.md` 和 `git show codex/core-market-research:engineering/queue.json` 从另一工作树只读定位，把实际 SHA 和任务 ID 记入接管记录。
+2. 检查工作树干净、共同祖先、分叉后文件及补丁是否已在获准分支存在。实测当时业务与白天预算候选相对 `697eff6` 的变更路径无交集。这项检查不能代表明日集成兼容性。用临时合并预览复跑两边相关确定性测试。改动定价、依赖或要求后按既有影响检查重新验证。保留原分支、任务顺序与原收据，不复制预算或提前合并。
+3. 在现有授权窗口领取 `core-quote-review` 并冻结业务候选。Reviewer 使用独立上下文核对需求、代码、实际回放及反例，回执绑定候选 SHA。旧分派器尚不支持两个新增业务 ID 的结构化审查入口，队列扩展字段在旧分派器里只是交接信息。接管者须先核实正式版本支持的业务审查路由。用当时受支持的独立审查、隔离测试和审批流程处理，路由缺失时记为接管阻塞，保留候选，不尝试自动写入通过或替换审查路径。
+4. 只有真实回执和集成候选复验都通过才更新验收状态。随后按 [PLAN](PLAN.md) 和队列选择下一可执行业务项。在白天政策、独立审查和现有授权范围内持续推进，按日记实际成果、证据、用量、停止原因和下一项。请先推进已经登记的任务，遇到未授权的在线实验、路线、成本、权限或发布问题时沿用原升级流程。
+
+---
+
 # Harness 分工与业务验证 · 2026-12-24 台北
 
 候选代码为 1a922a7。独立工作树 codex/engine-loop。原有市场采集、运行目录、权限与调用限制沿用既定设置。
