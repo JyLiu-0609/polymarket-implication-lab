@@ -1,0 +1,1602 @@
+{
+  "original": {
+    "registered_at": "2026-12-25T17:09:49.447414+00:00",
+    "base": "841a95db2834cdad1c8de8c1be21491134f85ec8",
+    "kind": "offline_public_market_transport_delay_sensitivity",
+    "archives": {
+      "H1": {
+        "kind": "cross_market_development",
+        "planned_seconds": 300,
+        "end": "2026-12-25T10:38:34.190346+00:00",
+        "objects": {
+          "summary.json": "dbf6208fcce796475b42075456c738df356d2d8a3f08aae1e4e3f78af742086b",
+          "rounds.ndjson": "f787d02c8e34426b87d5779d16f4161c29278467d74386f592f3365cccb69a85",
+          "metadata.ndjson": "13198b5f7ee5d1ae63b675570c1ab7384fc3d60839d9904cbe9e9e8326762a27",
+          "lab.sqlite3": "e5c13c5df1cb1c9774486d760358d44935b990eb5a615eb6fd18b2d4098e3f25",
+          "websocket/tape/20261225T10-af15f6f1513c4f16b4130d9a468facd6.jsonl.gz": "dff398812af3f82935221ff38a07283ab75ff927672fcaac05cc87c07a7f4668"
+        }
+      },
+      "H2": {
+        "kind": "cross_market_development",
+        "planned_seconds": 300,
+        "end": "2026-12-25T10:43:45.745770+00:00",
+        "objects": {
+          "summary.json": "916cccfcf456d816f1e61675b9eb6241382e824425fff75dddfd27af17764852",
+          "rounds.ndjson": "33e7cf83e9dd3c26878878383eca7e3c8f0c8b7f288d16b0ef421d25f76d2302",
+          "metadata.ndjson": "c8014b3b76252c50d8b3236fa1c7f2576b7c8aed3bb2c982c4f55b99bafe9770",
+          "lab.sqlite3": "db0dd5bbb81a682d4a5cf1278e1c5a9e063beed0604a3b88f916abad8a30df5a",
+          "websocket/tape/20261225T10-1da3a1d5b9fe42e0944153cec56d2946.jsonl.gz": "7c1f049f5e9b289d852449a4fb4c2e47ec0ae0b20a728cb0034db4b248b11a8e"
+        }
+      },
+      "H3": {
+        "kind": "cross_market_development",
+        "planned_seconds": 300,
+        "end": "2026-12-25T10:55:31.360957+00:00",
+        "objects": {
+          "summary.json": "ac668870c3af25c541ccaae00fb67127dff3a90beaf3bb82c07a72f0fc65ef2f",
+          "rounds.ndjson": "fdabac44e1abdbaf8aa54a205c0e9c6b9db2fdd77a549cf6ebd2102bd081777e",
+          "metadata.ndjson": "5e0f7b5b5d030a9bc3934ac1969033947b37223e244ab7ce13c97c399087145b",
+          "lab.sqlite3": "b25dc550205702b4d58bd320dd064dfde82e4fa3ad8861d07941ef5b53d07458",
+          "websocket/tape/20261225T10-49a38b6305ce4bdc902a8acc4215f30f.jsonl.gz": "e02196f2e5f542b7164cbb68e2f170776741a9d0c720febbfa99f035afcd05ae"
+        }
+      },
+      "H4": {
+        "kind": "cross_market_development",
+        "planned_seconds": 300,
+        "end": "2026-12-25T11:18:14.802023+00:00",
+        "objects": {
+          "summary.json": "9d389cddc0090dd9a980b936af8bae847b1710deb07e509ea401e832a5a09fcc",
+          "rounds.ndjson": "9a560da9e49da69a0fb39a54291576a066dac5b3d9b9ff223ce83bf650309808",
+          "metadata.ndjson": "b11dfd9b028b1c59089e7837c020d9c7323dc99385290d53fc8b8fb6d2a3b068",
+          "lab.sqlite3": "a495722d759b515ee94ee158401131b1cd605cf0b87db512ccd849267ba3b444",
+          "websocket/tape/20261225T11-af3bd1f4a8f848f2ba4a7ab43588f4ff.jsonl.gz": "6f564e1fd3f562099342fcfd1dd236988199edf30cea5445bb00ae9c57b5ae07"
+        }
+      },
+      "S3": {
+        "kind": "same_market_control",
+        "planned_seconds": 1800,
+        "end": "2026-12-25T15:45:34.361051+00:00",
+        "objects": {
+          "summary.json": "90fe73ee83734c9db37cf57968fa45b91b2d78ebcde04cfab452f327b226a880",
+          "rounds.ndjson": "bd8945930b317b2455f1d890286cc79715406e97b3d595632ff8b7e2c007ecbb",
+          "metadata.ndjson": "fc36d87e46388d8981f9cfc0a4466bcb25740d1acf898bf6f20289974e93f0ba",
+          "lab.sqlite3": "1c5f77ace265e2a3995eaac2338cdcf0b3d1cf6ebccd87ee23c70dd07cad097a",
+          "websocket/tape/20261225T15-f598cebc8b6b4b6f9321c46cf1db2b13.jsonl.gz": "59dd52e4a9fbdd4d370007e9a48fd1ae57c0a8cc806c151ac22f017c71ca6d2e"
+        }
+      }
+    },
+    "delays_ms": [
+      0,
+      250,
+      1000,
+      3000
+    ],
+    "primary": "Strict priceability for the existing single-check policy against as-recorded scheduled handles. Count gained, lost, repeated economics and per-pair concentration separately.",
+    "signal": "First pair-relevant synchronized frame, then delay. The depth references must still be the originals. Constraints and rules must be available by the signal and still valid at decision time. A due time past the scheduled endpoint keeps the endpoint; a rejected delayed decision consumes its slot.",
+    "limits": "Separate cross-market pairs from same-market controls. Preserve incomplete traces and the original thresholds. Latencies are stress scenarios and not empirical production processing times or fill simulation.",
+    "book_requests": 0,
+    "model_calls": 0
+  },
+  "followup": {
+    "registered_at": "2026-12-25T17:11:45.646908+00:00",
+    "original_plan": "7c006a7c9754a873db2b357ea0b1fd936232df12350603b5197c09cea8e5e19c",
+    "depth": "latest",
+    "delays_ms": [
+      250,
+      1000,
+      3000
+    ],
+    "rule": "Use the latest observed pair on the same uninterrupted connection by the due time. Reuse only the previously known REST constraints. Keep every quality gate and the same matched pricing budget.",
+    "limitation": "Exploratory follow-up after the pinned-depth results were known. It uses the same archived study cohort and hypothetically injected times. Do not treat it as an independent holdout.",
+    "same_market_plans": {
+      "S3": "96acc341ece510675ec2c593e7172d31f27a8c7d5193fb56b26a6b5f2ea780cc"
+    }
+  },
+  "receipt": {
+    "kind": "archived_real_quote_timing",
+    "frozen_at": "2026-12-25T17:09:49.447414+00:00",
+    "followup_at": "2026-12-25T17:11:45.646908+00:00",
+    "archive_end": "2026-12-25T15:45:34.361051+00:00",
+    "source_plan": "7c006a7c9754a873db2b357ea0b1fd936232df12350603b5197c09cea8e5e19c",
+    "followup_plan": "18a84b676a1b1acfc90a82f807f2c164d99bda5d93f3fbcb0f5782ba107589cd",
+    "book_requests": 0,
+    "model_calls": 0,
+    "rows": [
+      {
+        "scope": "cross_market",
+        "delay_ms": 0,
+        "depth": "pinned",
+        "distinct_gained_quote_states": 6,
+        "slots": 130,
+        "periodic_priced": 11,
+        "policy_priced": 35,
+        "gained": 24,
+        "lost": 0,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 36,
+        "pairs": 10,
+        "pairs_with_gain": 5
+      },
+      {
+        "scope": "cross_market",
+        "delay_ms": 250,
+        "depth": "latest",
+        "distinct_gained_quote_states": 6,
+        "slots": 130,
+        "periodic_priced": 11,
+        "policy_priced": 35,
+        "gained": 24,
+        "lost": 0,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 36,
+        "pairs": 10,
+        "pairs_with_gain": 5
+      },
+      {
+        "scope": "cross_market",
+        "delay_ms": 250,
+        "depth": "pinned",
+        "distinct_gained_quote_states": 5,
+        "slots": 130,
+        "periodic_priced": 11,
+        "policy_priced": 15,
+        "gained": 11,
+        "lost": 7,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 36,
+        "pairs": 10,
+        "pairs_with_gain": 5
+      },
+      {
+        "scope": "cross_market",
+        "delay_ms": 1000,
+        "depth": "latest",
+        "distinct_gained_quote_states": 6,
+        "slots": 130,
+        "periodic_priced": 11,
+        "policy_priced": 33,
+        "gained": 23,
+        "lost": 1,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 35,
+        "pairs": 10,
+        "pairs_with_gain": 5
+      },
+      {
+        "scope": "cross_market",
+        "delay_ms": 1000,
+        "depth": "pinned",
+        "distinct_gained_quote_states": 4,
+        "slots": 130,
+        "periodic_priced": 11,
+        "policy_priced": 9,
+        "gained": 7,
+        "lost": 9,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 35,
+        "pairs": 10,
+        "pairs_with_gain": 4
+      },
+      {
+        "scope": "cross_market",
+        "delay_ms": 3000,
+        "depth": "latest",
+        "distinct_gained_quote_states": 4,
+        "slots": 130,
+        "periodic_priced": 11,
+        "policy_priced": 28,
+        "gained": 17,
+        "lost": 0,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 34,
+        "pairs": 10,
+        "pairs_with_gain": 4
+      },
+      {
+        "scope": "cross_market",
+        "delay_ms": 3000,
+        "depth": "pinned",
+        "distinct_gained_quote_states": 2,
+        "slots": 130,
+        "periodic_priced": 11,
+        "policy_priced": 5,
+        "gained": 3,
+        "lost": 9,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 34,
+        "pairs": 10,
+        "pairs_with_gain": 2
+      },
+      {
+        "scope": "same_market",
+        "delay_ms": 0,
+        "depth": "pinned",
+        "distinct_gained_quote_states": 3,
+        "slots": 57,
+        "periodic_priced": 43,
+        "policy_priced": 47,
+        "gained": 4,
+        "lost": 0,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 47,
+        "pairs": 3,
+        "pairs_with_gain": 2
+      },
+      {
+        "scope": "same_market",
+        "delay_ms": 250,
+        "depth": "latest",
+        "distinct_gained_quote_states": 3,
+        "slots": 57,
+        "periodic_priced": 43,
+        "policy_priced": 47,
+        "gained": 4,
+        "lost": 0,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 47,
+        "pairs": 3,
+        "pairs_with_gain": 2
+      },
+      {
+        "scope": "same_market",
+        "delay_ms": 250,
+        "depth": "pinned",
+        "distinct_gained_quote_states": 3,
+        "slots": 57,
+        "periodic_priced": 43,
+        "policy_priced": 20,
+        "gained": 3,
+        "lost": 26,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 47,
+        "pairs": 3,
+        "pairs_with_gain": 2
+      },
+      {
+        "scope": "same_market",
+        "delay_ms": 1000,
+        "depth": "latest",
+        "distinct_gained_quote_states": 3,
+        "slots": 57,
+        "periodic_priced": 43,
+        "policy_priced": 47,
+        "gained": 4,
+        "lost": 0,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 47,
+        "pairs": 3,
+        "pairs_with_gain": 2
+      },
+      {
+        "scope": "same_market",
+        "delay_ms": 1000,
+        "depth": "pinned",
+        "distinct_gained_quote_states": 3,
+        "slots": 57,
+        "periodic_priced": 43,
+        "policy_priced": 16,
+        "gained": 3,
+        "lost": 30,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 47,
+        "pairs": 3,
+        "pairs_with_gain": 2
+      },
+      {
+        "scope": "same_market",
+        "delay_ms": 3000,
+        "depth": "latest",
+        "distinct_gained_quote_states": 3,
+        "slots": 57,
+        "periodic_priced": 43,
+        "policy_priced": 47,
+        "gained": 4,
+        "lost": 0,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 47,
+        "pairs": 3,
+        "pairs_with_gain": 2
+      },
+      {
+        "scope": "same_market",
+        "delay_ms": 3000,
+        "depth": "pinned",
+        "distinct_gained_quote_states": 1,
+        "slots": 57,
+        "periodic_priced": 43,
+        "policy_priced": 11,
+        "gained": 1,
+        "lost": 33,
+        "periodic_positive": 0,
+        "policy_positive": 0,
+        "triggered_checks": 47,
+        "pairs": 3,
+        "pairs_with_gain": 1
+      }
+    ],
+    "archives": [
+      {
+        "name": "H1",
+        "kind": "cross_market_development",
+        "end": "2026-12-25T10:38:34.190346+00:00"
+      },
+      {
+        "name": "H2",
+        "kind": "cross_market_development",
+        "end": "2026-12-25T10:43:45.745770+00:00"
+      },
+      {
+        "name": "H3",
+        "kind": "cross_market_development",
+        "end": "2026-12-25T10:55:31.360957+00:00"
+      },
+      {
+        "name": "H4",
+        "kind": "cross_market_development",
+        "end": "2026-12-25T11:18:14.802023+00:00"
+      },
+      {
+        "name": "S3",
+        "kind": "same_market_control",
+        "end": "2026-12-25T15:45:34.361051+00:00"
+      }
+    ],
+    "cross_market_by_archive": [
+      {
+        "archive": "H1",
+        "metrics": [
+          {
+            "delay_ms": 0,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "680952",
+                  "680951"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7467889",
+                  "7134350"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7867363",
+                  "7492521"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 4,
+                "gained": 3,
+                "lost": 0,
+                "triggered_checks": 4,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 250,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "680952",
+                  "680951"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7467889",
+                  "7134350"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7867363",
+                  "7492521"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 3,
+                "gained": 2,
+                "lost": 0,
+                "triggered_checks": 4,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 1000,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "680952",
+                  "680951"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7467889",
+                  "7134350"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7867363",
+                  "7492521"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 1,
+                "gained": 1,
+                "lost": 1,
+                "triggered_checks": 4,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 3000,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "680952",
+                  "680951"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7467889",
+                  "7134350"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7867363",
+                  "7492521"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 1,
+                "triggered_checks": 4,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 250,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "680952",
+                  "680951"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7467889",
+                  "7134350"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7867363",
+                  "7492521"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 4,
+                "gained": 3,
+                "lost": 0,
+                "triggered_checks": 4,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 1000,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "680952",
+                  "680951"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7467889",
+                  "7134350"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7867363",
+                  "7492521"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 4,
+                "gained": 3,
+                "lost": 0,
+                "triggered_checks": 4,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 3000,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "680952",
+                  "680951"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7467889",
+                  "7134350"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7867363",
+                  "7492521"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 2,
+                "gained": 1,
+                "lost": 0,
+                "triggered_checks": 4,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "archive": "H2",
+        "metrics": [
+          {
+            "delay_ms": 0,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "7360425",
+                  "7360424"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7401646",
+                  "7401645"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 5,
+                "policy_priced": 10,
+                "gained": 5,
+                "lost": 0,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 250,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "7360425",
+                  "7360424"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7401646",
+                  "7401645"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 5,
+                "policy_priced": 1,
+                "gained": 1,
+                "lost": 5,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 1000,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "7360425",
+                  "7360424"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7401646",
+                  "7401645"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 5,
+                "policy_priced": 1,
+                "gained": 1,
+                "lost": 5,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 3000,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "7360425",
+                  "7360424"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7401646",
+                  "7401645"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 5,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 5,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 250,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "7360425",
+                  "7360424"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7401646",
+                  "7401645"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 5,
+                "policy_priced": 10,
+                "gained": 5,
+                "lost": 0,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 1000,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "7360425",
+                  "7360424"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7401646",
+                  "7401645"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 5,
+                "policy_priced": 10,
+                "gained": 5,
+                "lost": 0,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 3000,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "7360425",
+                  "7360424"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7401646",
+                  "7401645"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 5,
+                "policy_priced": 9,
+                "gained": 4,
+                "lost": 0,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "archive": "H3",
+        "metrics": [
+          {
+            "delay_ms": 0,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "1087310",
+                  "1087309"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 2,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7590471",
+                  "7590470"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 4,
+                "policy_priced": 11,
+                "gained": 7,
+                "lost": 0,
+                "triggered_checks": 11,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "8023027",
+                  "8023028"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 250,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "1087310",
+                  "1087309"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 2,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7590471",
+                  "7590470"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 4,
+                "policy_priced": 5,
+                "gained": 3,
+                "lost": 2,
+                "triggered_checks": 11,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "8023027",
+                  "8023028"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 1000,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "1087310",
+                  "1087309"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 2,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7590471",
+                  "7590470"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 4,
+                "policy_priced": 4,
+                "gained": 3,
+                "lost": 3,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "8023027",
+                  "8023028"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 3000,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "1087310",
+                  "1087309"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 1,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7590471",
+                  "7590470"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 4,
+                "policy_priced": 3,
+                "gained": 2,
+                "lost": 3,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "8023027",
+                  "8023028"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 250,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "1087310",
+                  "1087309"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 2,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7590471",
+                  "7590470"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 4,
+                "policy_priced": 11,
+                "gained": 7,
+                "lost": 0,
+                "triggered_checks": 11,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "8023027",
+                  "8023028"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 1000,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "1087310",
+                  "1087309"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 2,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7590471",
+                  "7590470"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 4,
+                "policy_priced": 10,
+                "gained": 7,
+                "lost": 1,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "8023027",
+                  "8023028"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 3000,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "1087310",
+                  "1087309"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 1,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7590471",
+                  "7590470"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 4,
+                "policy_priced": 10,
+                "gained": 6,
+                "lost": 0,
+                "triggered_checks": 10,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "8023027",
+                  "8023028"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 0,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 0,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "archive": "H4",
+        "metrics": [
+          {
+            "delay_ms": 0,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "6948989",
+                  "6948988"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 2,
+                "gained": 1,
+                "lost": 0,
+                "triggered_checks": 1,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7715957",
+                  "7715956"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 8,
+                "gained": 8,
+                "lost": 0,
+                "triggered_checks": 8,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 250,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "6948989",
+                  "6948988"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 2,
+                "gained": 1,
+                "lost": 0,
+                "triggered_checks": 1,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7715957",
+                  "7715956"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 4,
+                "gained": 4,
+                "lost": 0,
+                "triggered_checks": 8,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 1000,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "6948989",
+                  "6948988"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 1,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 1,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7715957",
+                  "7715956"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 2,
+                "gained": 2,
+                "lost": 0,
+                "triggered_checks": 8,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 3000,
+            "depth": "pinned",
+            "pairs": [
+              {
+                "pair": [
+                  "6948989",
+                  "6948988"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 1,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 1,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7715957",
+                  "7715956"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 1,
+                "gained": 1,
+                "lost": 0,
+                "triggered_checks": 8,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 250,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "6948989",
+                  "6948988"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 2,
+                "gained": 1,
+                "lost": 0,
+                "triggered_checks": 1,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7715957",
+                  "7715956"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 8,
+                "gained": 8,
+                "lost": 0,
+                "triggered_checks": 8,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 1000,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "6948989",
+                  "6948988"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 2,
+                "gained": 1,
+                "lost": 0,
+                "triggered_checks": 1,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7715957",
+                  "7715956"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 7,
+                "gained": 7,
+                "lost": 0,
+                "triggered_checks": 8,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          },
+          {
+            "delay_ms": 3000,
+            "depth": "latest",
+            "pairs": [
+              {
+                "pair": [
+                  "6948989",
+                  "6948988"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 1,
+                "policy_priced": 1,
+                "gained": 0,
+                "lost": 0,
+                "triggered_checks": 1,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              },
+              {
+                "pair": [
+                  "7715957",
+                  "7715956"
+                ],
+                "control": false,
+                "slots": 13,
+                "periodic_priced": 0,
+                "policy_priced": 6,
+                "gained": 6,
+                "lost": 0,
+                "triggered_checks": 8,
+                "policy_positive": 0,
+                "periodic_positive": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "archive": "S3",
+        "metrics": []
+      }
+    ]
+  }
+}

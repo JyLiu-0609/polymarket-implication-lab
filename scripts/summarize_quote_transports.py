@@ -4,6 +4,7 @@ from bisect import bisect_left
 from decimal import Decimal
 from collections import Counter, defaultdict
 import gzip
+from heapq import heappop, heappush
 import json
 import math
 from pathlib import Path
@@ -147,15 +148,16 @@ def prior_constraints(directory):
     return result
 
 
-def event_result(depth, now, left, right, cfg, constraints, *, evidence=None):
+def event_result(depth, now, left, right, cfg, constraints, *, evidence=None, signal_at=None):
     bound={}
     oldest=now
+    constraints_at=now if signal_at is None else signal_at
     try:
         for market,side in ((left,'no'),(right,'yes')):
             require_checked(market,now,cfg)
             tradable(market,now)
             tid=token(market,side)
-            earlier=[r for r in constraints[tid] if r['received_at']<=now]
+            earlier=[r for r in constraints[tid] if r['received_at']<=constraints_at]
             if not earlier:
                 raise Blocked('no_pre_event_rest_constraints')
             record=max(earlier,key=lambda r:r['received_at'])
@@ -280,7 +282,9 @@ def one_check_policy(periodic_status, triggered_status):
         pair_rows.append(dict(pair=list(pair),control=pair[0]==pair[1],slots=len(keys),
             periodic_priced=len(keys & periodic_priced),policy_priced=len(keys & priced),
             gained=len(keys & (priced-periodic_priced)),lost=len(keys & (periodic_priced-priced)),
-            triggered_checks=len(keys & triggered_status.keys())))
+            triggered_checks=len(keys & triggered_status.keys()),
+            policy_positive=sum(used[k]=='positive_conditional_quote' for k in keys),
+            periodic_positive=sum(periodic_status[k]=='positive_conditional_quote' for k in keys)))
     return dict(policy='first synchronized relevant update, else the scheduled endpoint',
                 slots=len(used),triggered_checks=len(used.keys() & triggered_status.keys()),
                 scheduled_fallbacks=len(used.keys()-triggered_status.keys()),
@@ -318,8 +322,12 @@ def eligible_intervals(rows, meta, report, cfg):
     return moments,eligible
 
 
-def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False):
+def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False, delay_ms=0, decision_depth='pinned'):
     """Max one quote check per pair and adjacent periodic interval."""
+    if type(delay_ms) is not int or not 0<=delay_ms<=5000 or delay_ms and not heldout:
+        raise ValueError('decision delay requires heldout replay and 0–5000 ms')
+    if decision_depth not in ('pinned','latest') or not delay_ms and decision_depth!='pinned':
+        raise ValueError('a delayed decision is required to use the latest depth')
     meta=ndjson(directory/'metadata.ndjson')
     if not rows or not meta:
         raise Blocked('no_matching_timing_evidence')
@@ -341,11 +349,37 @@ def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False)
 
     hits={}
     receipts=[]
+    pending=[]
+    reserved=set()
+    too_late=set()
     diagnostics=DepthDiagnostics() if diagnose else None
     depth=None
     active=None
     processed=0
+
+    def finish(key,receipt,status):
+        hits[key]=status
+        if heldout:
+            receipts.append(dict(receipt,status=status))
+
+    def resolve_before(at):
+        while pending and pending[0][0]<at:
+            due,key,seen_depth,token_ids,refs,left,right,receipt=heappop(pending)
+            if depth is not seen_depth:
+                status='trigger_stream_interrupted'
+            else:
+                replaced=tuple(depth.refs.get(tid) for tid in token_ids)!=refs
+                receipt['depth_replaced']=replaced
+                if replaced and decision_depth=='pinned':
+                    status='trigger_depth_replaced'
+                else:
+                    status=event_result(depth,due,left,right,cfg,constraints,evidence=receipt,
+                                        signal_at=receipt['observed_at'])
+            finish(key,receipt,status)
+
     for item in tape:
+        if pending:
+            resolve_before(timestamp(item))
         if item['kind']=='subscription':
             active=item['connection_session']
             depth=DepthState(item['tokens'],check_sequences=True)
@@ -384,13 +418,27 @@ def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False)
                     diagnostics.record(key,depth,ids,now,flags)
                 if heldout and not any(depth.receipts.get(tid)==now for tid in ids):
                     continue
-                if key not in hits and not flags:
-                    receipt=dict(pair=[a,b],index=i,decision_end=moments[i],
-                                 observed_at=now,connection=active,trigger=item['seq'],
-                                 rule_hashes=[enrolled[a],enrolled[b]])
-                    hits[key]=event_result(depth,now,left,right,cfg,constraints,evidence=receipt)
-                    if heldout:
-                        receipts.append(dict(receipt,status=hits[key]))
+                if key in reserved or key in hits or flags:
+                    continue
+                due=now+delay_ms/1000
+                if due>moments[i]:
+                    too_late.add(key)
+                    continue
+                receipt=dict(pair=[a,b],index=i,decision_end=moments[i],
+                             observed_at=now,connection=active,trigger=item['seq'],
+                             rule_hashes=[enrolled[a],enrolled[b]])
+                if not delay_ms:
+                    finish(key,receipt,event_result(depth,now,left,right,cfg,constraints,evidence=receipt))
+                    continue
+                receipt['decision_due']=due
+                reserved.add(key)
+                refs=tuple(depth.refs.get(tid) for tid in ids)
+                heappush(pending,(due,key,depth,ids,refs,left,right,receipt))
+
+    if pending:
+        resolve_before(math.nextafter(timestamp(tape[-1]),math.inf))
+    for _,key,_,_,_,_,_,receipt in pending:
+        finish(key,receipt,'trigger_observation_ended')
 
     periodic_status={}
     for row in rows:
@@ -404,6 +452,8 @@ def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False)
         row['periodic_priced']=(row['index'],*row['pair']) in periodic
     return {**({'depth_diagnostics':diagnostics.report(report['pairs'],eligible,hits)} if diagnostics else {}),
             **({'one_check_policy':one_check_policy(periodic_status,hits)} if heldout else {}),
+            **({'decision_delay_ms':delay_ms,'decision_depth':decision_depth,
+                'late_signals_kept_endpoint':len(too_late-reserved)} if delay_ms else {}),
             'event_receipts': receipts, 'scope':'offline replay of retained public depth events and prior REST constraints',
             'eligible_pair_intervals':len(eligible)*len(report['pairs']),
             'by_pair':paired_detail(report['pairs'],eligible,periodic,hits),
@@ -420,7 +470,15 @@ if __name__=='__main__':
     parser.add_argument('--depth-diagnostics',action='store_true',help='Attribute timing failures and identical ask updates in the replay.')
     parser.add_argument('--heldout',action='store_true',
                         help='Freeze time and enrollment, split controls, require updates to the pair.')
+    parser.add_argument('--decision-delay-ms',type=int,default=0,
+                        help='Stress the trigger with a fixed delay on the same recorded books')
+    parser.add_argument('--decision-depth',choices=('pinned','latest'),default='pinned',
+                        help='At the delayed deadline, require original depth or price the latest observed depth')
     args=parser.parse_args()
+    if args.decision_depth=='latest' and not args.decision_delay_ms:
+        parser.error('--decision-depth latest requires --decision-delay-ms')
+    if args.decision_delay_ms and (not 0<args.decision_delay_ms<=5000 or not (args.heldout and args.timing_replay)):
+        parser.error('--decision-delay-ms requires --heldout --timing-replay and 1–5000 ms')
     if args.depth_diagnostics and not args.timing_replay:
         parser.error('--depth-diagnostics requires --timing-replay')
     report=json.loads((args.directory/'summary.json').read_text())
@@ -448,5 +506,5 @@ if __name__=='__main__':
     if control is not None:
         stats['fixed_control']=control
     if args.timing_replay and rows:
-        stats['timing_replay']=event_timing(args.directory,report,rows,report['config'] if 'config' in report else load_config(),heldout=args.heldout,diagnose=args.depth_diagnostics)
+        stats['timing_replay']=event_timing(args.directory,report,rows,report['config'] if 'config' in report else load_config(),heldout=args.heldout,diagnose=args.depth_diagnostics,delay_ms=args.decision_delay_ms,decision_depth=args.decision_depth)
     print(json.dumps(stats,indent=2))

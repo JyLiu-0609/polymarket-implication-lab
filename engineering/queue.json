@@ -745,5 +745,24 @@
       "docs/acceptance/orbit-batch-clarifications-2026-12-26.md",
       "docs/acceptance/orbit-batch-clarifications-2026-12-26.json"
     ]
+  },
+  {
+    "id": "orbit-decision-delay-replay",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "841a95db2834cdad1c8de8c1be21491134f85ec8",
+    "stage": "sealed_real_archives_replayed_prospective_and_independent_review_pending",
+    "goal": "Separate a priceable trigger snapshot from a priceable state after processing delay.",
+    "acceptance": [
+      "Retest unchanged real archives under explicit delays and a fixed matched policy budget.",
+      "Keep unknown or invalid outcomes when evidence is late, replaced or interrupted.",
+      "Expose both study scopes and distinct economic observations in Orbit.",
+      "Require independently approved rules and measured delay in a new prospective test."
+    ],
+    "next_action": "Review the frozen replay and independent rule proposals. After formal rule admission, preregister decision-time repricing and actual timing measurements in the already planned matched prospective window.",
+    "evidence": [
+      "docs/acceptance/orbit-decision-delay-2026-12-26.md",
+      "docs/acceptance/orbit-decision-delay-2026-12-26.json"
+    ]
   }
 ]

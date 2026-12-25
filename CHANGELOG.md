@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- Replayed the effect of decision delay on sealed public order-book archives and added an Orbit view that separates cross-market observations from same-market controls.
+
 - Workbench reads both markets' official clarifications in one paginated request sequence and keeps the exact per-market proof and shared transport receipts.
 
 - Added an opt-in equal-budget shortlist allocation that uses confirmed shared tags and skips previously studied Treasury curve variants. Rule-only receipts now show the book request boundary even when rule verification is blocked.

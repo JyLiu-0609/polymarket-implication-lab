@@ -134,6 +134,9 @@ dd{margin:0;text-align:right;font-weight:550}
 .timeline-item{padding:17px}
 .timeline-item b{margin-left:12px}
 .tablewrap{overflow:auto;max-height:520px}
+#quoteTimingStudy{scroll-margin-top:55px}
+#quoteTimingRows .tablewrap{max-height:none}
+#quoteTimingRows td:first-child{min-width:9em}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
 td,th{padding:14px 17px;border-bottom:1px solid var(--line);min-width:100px}
 th{background:#fafbfc;color:#677185;font-size:12px;font-weight:540;position:sticky;top:0;z-index:1}

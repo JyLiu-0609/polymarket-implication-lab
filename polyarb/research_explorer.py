@@ -167,7 +167,7 @@ def overview(index, db, run, daily):
     def count(table):
         return db.execute('SELECT count(*) FROM '+table).fetchone()[0] if exists(db,table) else None
     ai={k:daily.get(k) for k in ('codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
-    return dict(at=utc(),ai=ai,historical_seen=count('discovery_seen'),rolling_retained=count('discovery_pool'),
+    return dict(at=utc(),ai=ai,decision_delay_replay=get(index,'decision_delay_replay'),historical_seen=count('discovery_seen'),rolling_retained=count('discovery_pool'),
                 catalog_rows=index.execute('SELECT count(*) FROM markets').fetchone()[0],
                 gamma=gamma,gamma_latest=latest_scopes,sync=get(index,'sync'),verified_frontier=get(index,'verified_frontier'),
                 market_reasons=dict(counts),queue=queue,daily=daily,

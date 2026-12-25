@@ -576,9 +576,9 @@ function excludedList(counts){
   return Object.entries(counts||{}).sort((a,b)=>b[1]-a[1])
     .map(([reason,value])=>`<div><dt>${esc(gateNames[reason]||reason)}</dt><dd>${displayCount(value)}</dd></div>`).join('');
 }
-function coverageTable(rows,columns){
+function coverageTable(rows,columns,heading='领域'){
   if(!rows.length)return '<p>无该领域的可用记录。</p>';
-  return `<div class="tablewrap"><table><thead><tr><th>领域</th>${columns.map(([label])=>'<th>'+label+'</th>').join('')}</tr></thead><tbody>
+  return `<div class="tablewrap"><table><thead><tr><th>${esc(heading)}</th>${columns.map(([label])=>'<th>'+label+'</th>').join('')}</tr></thead><tbody>
     ${rows.map(([key,row])=>`<tr><td>${esc(funnelNames[key]||key)}</td>${columns.map(([,field])=>'<td>'+displayCount(row[field])+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function eventExplorer(target, category, run) {
@@ -1029,12 +1029,29 @@ function openResearchExplorer(type,market='',picker=null,source='collector'){
   });
   load();
 }
+function archivedTimingStudy(body,study){
+  const scope=body.querySelector('#quoteTimingScope');
+  const target=body.querySelector('#quoteTimingRows');
+  const render=()=>{
+    const rows=study.rows.filter(row=>row.scope===scope.value).map(row=>{
+      const policy=row.delay_ms===0?'即时触发':row.depth==='pinned'?'起始盘口':'最新盘口';
+      return [row.delay_ms+' 毫秒 · '+policy,row];
+    });
+    target.innerHTML=coverageTable(rows,[['可比较时段','slots'],['定时可定价','periodic_priced'],
+      ['触发可定价','policy_priced'],['新增','gained'],['漏失','lost'],['不同新增报价','distinct_gained_quote_states'],
+      ['达标','policy_positive']],'决策策略');
+  };
+  scope.onchange=render;
+  render();
+}
 async function openCoverageLedger(){
   sheet('<h2>目录与研究覆盖</h2><div id="researchLedger">正在读取…</div>');
   const body=$('#researchLedger');
   try{
     const d=await api('/api/research/overview?mode=live');
     const r=d.run, gamma=d.gamma, latest=d.gamma_latest, day=d.daily, ex=d.experiment, front=d.verified_frontier;
+    const timing=d.decision_delay_replay;
+    const hasTiming=timing?.kind==='archived_real_quote_timing'&&Array.isArray(timing.rows);
     const marketRows=Object.entries(d.market_reasons).map(([key,counts])=>[key,{count:Object.values(counts).reduce((a,b)=>a+b,0),eligible:counts.eligible||0}]);
     const dayRows=Object.entries(day?.by_topic||{}).map(([key,counts])=>[key,{...counts,first:counts.first||0,priced:counts.priced||0}]);
     body.innerHTML=`<div class="compact-stats">${statTiles([['全市场开放',gamma?.exhausted&&!gamma.evicted_this_cycle?displayCount(gamma.retained_this_cycle)+'（游标遍历）':'未知'],
@@ -1055,6 +1072,13 @@ async function openCoverageLedger(){
       <p>目录容量 ${displayCount(d.limits?.discovery_pool_limit)} · 目录新鲜限制 ${displayCount(d.limits?.catalog_ttl_seconds)} 秒 ·
         回访额度 ${displayCount(d.limits?.revisit_limit)} · 盘口年龄限制 ${displayCount(d.limits?.max_book_age_seconds)} 秒。</p>
       <details><summary>本轮合约与报价排除</summary><dl class="fact-list">${excludedList(r?.excluded)}${excludedList(r?.quote_reasons)}</dl></details>
+      ${hasTiming?`<details id="quoteTimingStudy"><summary>真实盘口历史回放 · 报价时机</summary>
+        <p>来源 ${esc(timing.archives.map(a=>a.name).join('、'))} 的留存盘口 · 最新观察 ${stamp(timing.archive_end)}。两种策略每时段最多检查一次。
+        延迟为回放设定。最新盘口指决策前已收到的盘口。不同新增报价按组合、份额、成本与净下界去重。</p>
+        <label for="quoteTimingScope">观察口径</label> <select id="quoteTimingScope">
+          <option value="cross_market">跨市场对照</option><option value="same_market">同合约基准</option>
+        </select><div id="quoteTimingRows"></div>
+        <p>未验证实时成交或收益。最新盘口重算是在同一历史样本上追加的探索对照。</p></details>`:''}
       <h3>已归档候选状态</h3><dl class="fact-list">${Object.entries(d.queue||{}).map(([status,count])=>`<div><dt>${esc(explorerStatus[status]||status)}</dt><dd>${displayCount(count)}</dd></div>`).join('')}</dl>
       <h3>模型辅助发现</h3><p>当天保留的模型调用 ${displayCount(d.ai?.codex_calls)} 次、提名 ${displayCount(d.ai?.codex_nominated)} 条、审查回执 ${displayCount(d.ai?.codex_reviews)} 条。提名需经过独立证明，离线对照未调用模型。</p>
       <h3>首次取价与有效报价领域</h3><p>${esc(day?.date||'未知日期')} · 已保存逐对明细 · ${displayCount(day?.attempts)} 次请求，其中回访 ${displayCount(day?.repeats)}。</p>
@@ -1067,6 +1091,7 @@ async function openCoverageLedger(){
         <button id="verifiedFrontierView" class="link">查看已保存的离线提名</button>`:''}
       ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。各组均未请求盘口，新组合可定价性未知。</p>
       ${coverageTable(Object.entries(ex.arms).map(([key,row])=>[researchNames[key]||key,{...row,proven:row.by_verdict.proven||0}]),[['候选事件组','event_groups'],['条件证明','proven'],['可安排取价','planned_requests'],['计划首次','planned_first']])}`:''}`;
+    if(hasTiming)archivedTimingStudy(body,timing);
     const sample=body.querySelector('#latestCatalogView');
     if(sample)sample.onclick=()=>openResearchExplorer('markets','',null,'latest');
     const saved=body.querySelector('#verifiedFrontierView');

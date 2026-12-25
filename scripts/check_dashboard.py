@@ -22,6 +22,7 @@ p.add_argument('--cross-event-frontier',action='store_true',help='open a real pe
 p.add_argument('--portfolio-frontier',metavar='ARCHIVE_KEY',help='verify theme provenance for a saved deadline candidate')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
+p.add_argument('--decision-delay-study',action='store_true',help='compare the historical price timing panel with its JSON receipt')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','creation-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
@@ -75,7 +76,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.workbench_pair or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -179,6 +180,29 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until(f"document.querySelector('#benchA')?.value==={ident}")
             assert not errors,errors
             print('PASS: actual newest-ID sample, current market details, and Workbench selection.',args.latest_listing)
+            raise SystemExit(0)
+        if args.decision_delay_study:
+            report=evaluate("fetch('/api/research/overview?mode=live').then(async r=>(await r.json()).decision_delay_replay)")
+            assert report['kind']=='archived_real_quote_timing' and report['book_requests']==0
+            for _ in range(2):
+                evaluate("document.querySelector('#coverageLedger').click()")
+                until("!!document.querySelector('#quoteTimingStudy summary')")
+                evaluate("document.querySelector('#quoteTimingStudy summary').click();"
+                         "document.querySelector('#quoteTimingStudy').scrollIntoView({block:'start'})")
+                for scope in ('cross_market','same_market'):
+                    evaluate(f"document.querySelector('#quoteTimingScope').value={json.dumps(scope)};"
+                             "document.querySelector('#quoteTimingScope').dispatchEvent(new Event('change'))")
+                    rows=evaluate("[...document.querySelectorAll('#quoteTimingRows tbody tr')].map(tr=>"
+                                  "[...tr.querySelectorAll('td')].slice(1).map(x=>Number(x.textContent)))")
+                    columns=('slots','periodic_priced','policy_priced','gained','lost',
+                             'distinct_gained_quote_states','policy_positive')
+                    expected=[[r[k] for k in columns] for r in report['rows'] if r['scope']==scope]
+                    assert rows==expected,(scope,rows,expected)
+                    screenshot('archived-quote-timing-'+scope,False)
+                command('Page.navigate',{'url':url})
+                until("!!document.querySelector('#coverageLedger')")
+            assert not errors,errors
+            print('PASS: archived timing study, scopes and prices match the API after reload.',flush=True)
             raise SystemExit(0)
         if args.frontier_archive:
             evaluate("document.querySelector('#coverageLedger').click()")
