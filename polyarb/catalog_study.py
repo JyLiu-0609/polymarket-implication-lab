@@ -1,6 +1,6 @@
 """Equal-review-budget metadata experiment. Nomination never authorizes pricing."""
 from collections import Counter, defaultdict
-from itertools import combinations
+from itertools import combinations, zip_longest
 import json
 import re
 import time
@@ -11,7 +11,7 @@ from .discovery import family
 from .logic import deterministic_review
 from .markets import eligibility, rule_hash
 from .rotation import identity, plan
-from .util import Blocked, dec, digest, utc
+from .util import Blocked, dec, digest, epoch, utc
 from .market_catalog import put, unpack
 
 # Only dates in the title are used for retrieval. No inference from a redacted rule.
@@ -153,6 +153,42 @@ def threshold_nomination(market):
     return (signature(market),search),rank
 
 
+
+def deadline_nomination(market):
+    """Exact outcome retrieval. A title deadline cannot establish implication."""
+    title=market['question'].casefold()
+    matches=list(DEADLINE.finditer(title))
+    if len(matches)!=1:
+        return None
+    match=matches[0]
+    bound,date=match[0].split(maxsplit=1)
+    if date.startswith('the end of '):
+        bound+=' the end of'
+        date=date.removeprefix('the end of ')
+    body=market['description']
+    # Date-specific texts qualify only when the one occurrence labels the
+    # explicit decision deadline. Other dated exceptions remain significant.
+    term=re.compile(r'(?<![\w])'+re.escape(date)+r'(?![\w])',re.I)
+    found=list(term.finditer(body))
+    if len(found)==1 and re.match(r',? 11:59 PM ET\b',body[found[0].end():],re.I):
+        body=term.sub('[deadline]',body,count=1)
+    title=' '.join((title[:match.start()]+bound+' [deadline]'+title[match.end():]).split())
+    conditions=[market.get(k) for k in ('resolutionSource','version','resolutionMechanism',
+                'fallbackResolutionType','missingDataPolicy','voidPolicy','cancellationPolicy',
+                'clarifications','additionalContext')]
+    return digest([title,body,conditions]),epoch(market['endDate'])
+
+
+def frontier_pairs(groups):
+    """Yield one nearest distinct cutoff pair per reviewed retrieval group."""
+    for (family_key,pattern),members in sorted(groups.items()):
+        sequence=sorted(members,key=lambda row:(row[0],str(row[1]['id'])))
+        pairs=[(upper[0]-lower[0],str(upper[1]['id']),str(lower[1]['id']),upper,lower)
+               for lower,upper in zip(sequence,sequence[1:]) if lower[0]<upper[0]]
+        if pairs:
+            yield family_key,pattern,min(pairs,key=lambda item:item[:3])[3:]
+
+
 def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=False):
     """Archive new representatives. Older catalog rules only nominate a refresh."""
     from .expanded import predicate
@@ -168,11 +204,16 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
         if not exists(source,'quoted_groups'):
             raise Blocked('frontier_quote_history_unavailable')
         quoted={row[0] for row in source.execute('SELECT family FROM quoted_groups')}
-    reviewed={row[0] for row in db.execute(
-        "SELECT DISTINCT json_extract(body,'$.candidate.family') FROM nominations "
-        "WHERE json_extract(body,'$.candidate.retrieval') IN ('verified_event_frontier','threshold_review_frontier')")}
+    archive=db.execute("SELECT json_extract(body,'$.candidate.family'), "
+                       "json_extract(body,'$.candidate.deadline_anchor') FROM nominations "
+                       "WHERE json_extract(body,'$.candidate.retrieval') IN "
+                       "('verified_event_frontier','threshold_review_frontier','deadline_review_frontier')").fetchall()
+    reviewed={row[0] for row in archive}
+    known_anchors={row[1] for row in archive if row[1]}
+    quoted_events={event for key in quoted if key.startswith('events:') for event in key[7:].split(',')}
     candidates=defaultdict(list)
     nominations=defaultdict(list)
+    deadlines=defaultdict(list)
     excluded=Counter()
     searched=0
     for row in db.execute("SELECT * FROM markets WHERE seen BETWEEN ? AND ? "
@@ -194,6 +235,13 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
             excluded['no_single_event']+=1
             continue
         key=family(market,market)
+        deadline=deadline_nomination(market) if include_retained else None
+        if deadline:
+            anchor,close=deadline
+            if ids & quoted_events:
+                known_anchors.add(anchor)
+            elif key not in reviewed:
+                deadlines[key,anchor].append((close,market,row['seen']))
         if key in quoted or key in reviewed:
             excluded['existing_family']+=1
             continue
@@ -204,7 +252,7 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
             if lead:
                 pattern,rank=lead
                 nominations[key,pattern].append((rank,market,row['seen']))
-            else:
+            elif not deadline:
                 excluded['no_matching_reviewed_predicate_or_threshold']+=1
         else:
             excluded['no_reviewed_single_event_predicate']+=1
@@ -253,35 +301,45 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
                 statuses[status]+=1
                 staged[key]=dict(a=hi,b=lo,sector=topic,status=status)
             break
-    for (key,_),members in sorted(nominations.items()):
+    deadline_pairs_ready=list(frontier_pairs(deadlines))
+    # Share the existing archive cap across retrieval paths. Unused slots
+    # are available to the other path. Rule-proved representatives go first.
+    for threshold,deadline in zip_longest(frontier_pairs(nominations),deadline_pairs_ready):
+        for kind,placement in (('threshold',threshold),('deadline',deadline)):
+            if not placement or len(staged)>=available:
+                continue
+            key,anchor,(higher,lower)=placement
+            is_deadline=kind=='deadline'
+            if key in staged or is_deadline and anchor in known_anchors:
+                continue
+            first,second=(lower,higher) if is_deadline else (higher,lower)
+            a,b=first[1],second[1]
+            left,right=str(a['id']),str(b['id'])
+            c=dict(a=left,b=right,family=key,retrieval=kind+'_review_frontier')
+            if is_deadline:
+                c['deadline_anchor']=anchor
+            review=dict(status='unreviewed',reason='shared_rule_'+kind+'_candidate')
+            item=dict(candidate=c,markets=[a,b],review=review,as_of=utc(now),
+                      catalog_observed_at=[utc(first[2]),utc(second[2])])
+            topic=sector(a)
+            version=digest([left,right,rule_hash(a),rule_hash(b)])
+            if db.execute('INSERT OR IGNORE INTO nominations VALUES(?,?,?,?,?)',
+                    (version,topic,'unreviewed',now,json.dumps(item,ensure_ascii=False))).rowcount:
+                by_topic[topic]+=1
+                statuses['unreviewed']+=1
+                staged[key]=dict(a=left,b=right,sector=topic,status='unreviewed')
+                if is_deadline:
+                    known_anchors.add(anchor)
         if len(staged)>=available:
             break
-        if key in staged:
-            continue
-        sequence=sorted(members,key=lambda row:(row[0],str(row[1]['id'])))
-        pairs=[(high[0]-low[0],str(high[1]['id']),str(low[1]['id']),high,low)
-               for low,high in zip(sequence,sequence[1:]) if low[0]<high[0]]
-        if not pairs:
-            continue
-        _,hi,lo,high,low=min(pairs,key=lambda item:item[:3])
-        a,b=high[1],low[1]
-        c=dict(a=hi,b=lo,family=key,retrieval='threshold_review_frontier')
-        review=dict(status='unreviewed',reason='shared_rule_threshold_candidate')
-        item=dict(candidate=c,markets=[a,b],review=review,as_of=utc(now),
-                  catalog_observed_at=[utc(high[2]),utc(low[2])])
-        topic=sector(a)
-        version=digest([hi,lo,rule_hash(a),rule_hash(b)])
-        if db.execute('INSERT OR IGNORE INTO nominations VALUES(?,?,?,?,?)',
-                (version,topic,'unreviewed',now,json.dumps(item,ensure_ascii=False))).rowcount:
-            by_topic[topic]+=1
-            statuses['unreviewed']+=1
-            staged[key]=dict(a=hi,b=lo,sector=topic,status='unreviewed')
     stats=dict(at=utc(now),source_run=run['id'],searched_markets=searched,excluded=dict(excluded),
-               candidate_families=len({key for (key,_),group in (*candidates.items(),*nominations.items())
+               candidate_families=len({key for (key,_),group in (*candidates.items(),*nominations.items(),*deadlines.items())
                                        if len(group)>1}),
                already_quoted_family_records=len(quoted),proof_checks=dict(policies),
                available_slots=available,review_budget=review_budget,persisted_event_families=len(staged),
                retained_event_families=len(reviewed)+len(staged),include_retained=include_retained,
+               deadline_markets=sum(len(group) for group in deadlines.values()),
+               deadline_anchors=len({anchor for _,anchor,_ in deadline_pairs_ready}),
                by_topic=dict(by_topic),by_status=dict(statuses),placements=staged,model_calls=0,book_calls=0)
     put(db,'verified_frontier',stats)
     return stats

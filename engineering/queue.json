@@ -485,5 +485,23 @@
       "docs/acceptance/orbit-v1-unquoted-deadline-screen.json",
       "docs/acceptance/orbit-workbench-rule-document-2026-12-25.md"
     ]
+  },
+  {
+    "id": "orbit-retained-deadline-discovery",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "stage": "frozen_replay_browser_verified_independent_review_pending",
+    "goal": "Increase genuinely new event coverage and expose rule-research leads using the same metadata budget.",
+    "next_action": "Independently review deadline normalization, archive alias handling and the real Chrome transfer. Resolve the Stripe and Bloomberg rules separately, then replay unseen later catalogs at their actual cutoffs before claiming ongoing discovery or pricing coverage.",
+    "acceptance": [
+      "Use real point-in-time catalog retention and the same nomination cap. Record displaced results and keep unverified leads out of pricing.",
+      "Show the complete two rules, real source scope and pending status in the Orbit archive.",
+      "Verify actual new economic drivers and proven rule direction in future windows before counting pricing experiments."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-deadline-frontier-2026-12-25.md",
+      "docs/acceptance/orbit-deadline-frontier-result-2026-12-25.json",
+      "docs/acceptance/orbit-deadline-frontier-plan-2026-12-25.json"
+    ]
   }
 ]

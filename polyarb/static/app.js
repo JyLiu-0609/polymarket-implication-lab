@@ -837,8 +837,8 @@ function researchRecord(body, result, type, back, picker) {
     }
     if(!picker)body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
   }else{
-    body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval)} · ${esc(result.family)}</p>
-      <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(({retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核'})[result.reason]||result.reason||'未记录')} · ${stamp(result.last_review)}</p>
+    body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
+      <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(({retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核',shared_rule_deadline_candidate:'同事件的早截止与晚截止，方向待审核'})[result.reason]||result.reason||'未记录')} · ${stamp(result.last_review)}</p>
       <p>取价 ${result.last_request?'最后记录 '+stamp(result.last_request.at)+' · '+esc(result.last_request.stage||'状态未知'):
         result.scope==='offline_nominations'?'离线探索未请求盘口':'未留存请求记录'}。该记录不足以确认现在可成交。</p>
       ${result.review?`<details><summary>冻结审查依据与反例</summary><pre class="rule">${esc(JSON.stringify(result.review,null,2))}</pre></details>`:''}
@@ -885,7 +885,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector'){
       }
       const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button></td>
         <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}</td>
-        <td>${esc(isMarket?stamp(row.seen):row.kind)}</td></tr>`).join('');
+        <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):row.kind==='deadline_review_frontier'?'截止日期待核对':row.kind)}</td></tr>`).join('');
       body.innerHTML=`<p>${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
         ${lines?'<div class="tablewrap"><table><thead><tr><th>记录</th><th>领域</th><th>状态</th><th>'+
           (isMarket?'看到时间':'发现方式')+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>没有匹配的记录。</p>'}

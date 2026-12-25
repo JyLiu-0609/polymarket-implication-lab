@@ -16,6 +16,7 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
+p.add_argument('--deadline-frontier',action='store_true',help='open a real pending deadline candidate')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
@@ -24,6 +25,8 @@ p.add_argument('--workbench-catalog',action='store_true',help='select both suppl
 p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
+if args.deadline_frontier and not args.frontier_archive:
+    p.error('--deadline-frontier requires --frontier-archive')
 if args.pending_frontier and not args.frontier_archive:
     p.error('--pending-frontier requires --frontier-archive')
 if args.market_search and not args.workbench_catalog:
@@ -119,14 +122,30 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('#verifiedFrontierView').click()")
             until("!!document.querySelector('#researchResults [data-record]')")
             assert evaluate("document.querySelector('#researchFilters').elements.source.value==='offline'")
-            kind=json.dumps('threshold_review_frontier' if args.pending_frontier else 'verified_event_frontier')
-            assert json.loads(kind) in evaluate("document.querySelector('#researchResults').textContent")
-            evaluate(f"Array.from(document.querySelectorAll('#researchResults tr')).find(x=>x.textContent.includes({kind})).querySelector('button').click()")
+            kind=('deadline_review_frontier' if args.deadline_frontier else
+                  'threshold_review_frontier' if args.pending_frontier else 'verified_event_frontier')
+            placement=json.dumps(f'#researchResults [data-kind="{kind}"]')
+            until(f"!!document.querySelector({placement})")
+            evaluate(f"document.querySelector({placement}).closest('tr').querySelector('button').click()")
             until("!!document.querySelector('#researchResults #benchCandidate')")
             archive=evaluate("document.querySelector('#researchResults').textContent")
             assert '离线探索未请求盘口' in archive
-            if args.pending_frontier:
+            if args.pending_frontier or args.deadline_frontier:
                 assert '待审核' in archive and '方向待审核' in archive
+            if args.deadline_frontier:
+                assert '早截止与晚截止' in archive
+                pinned=evaluate("Array.from(document.querySelectorAll('#researchResults details[open] summary'))"
+                                ".map(x=>x.textContent.split(' · ').at(-1))")
+                assert len(pinned)==2 and all(mid.isdecimal() for mid in pinned)
+                screenshot('frontier-deadline-evidence',False)
+                evaluate("document.querySelector('#benchCandidate').click()")
+                until("!!document.querySelector('#benchA') && !!document.querySelector('#benchB')")
+                chosen=evaluate("['A','B'].map(side=>document.querySelector('#bench'+side).value)")
+                assert chosen==pinned and chosen[0]!=chosen[1]
+                print('PASS: actual deadline archive, two frozen rules, and Workbench pair preparation.',chosen,flush=True)
+                if not args.workbench_pair:
+                    assert not errors,errors
+                    raise SystemExit(0)
             screenshot('frontier-archived-evidence',False)
             evaluate("document.querySelector('#closeSheet').click()")
             print('PASS: browser coverage → actual offline frontier → frozen rules and quote boundary.',flush=True)
