@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from polyarb.continuous import DepthState
 from polyarb.util import load_config
-from scripts.summarize_quote_transports import event_result, summarize, synchronized_times
+from scripts.summarize_quote_transports import DepthDiagnostics, event_result, summarize, synchronized_times, timing_failures
 import test_workbench
 
 
@@ -45,3 +45,30 @@ class QuoteTransportSummaryTests(unittest.TestCase):
         with patch('scripts.summarize_quote_transports.require_checked'):
             status=event_result(DepthState(futures),fixture.now,a,b,fixture.cfg,futures)
         self.assertEqual(status,'no_pre_event_rest_constraints')
+
+    def test_observed_synchronized_interval_and_repeat_are_distinct(self):
+        cfg=load_config()
+        pair=('a','b')
+        depth=DepthState(pair)
+        diagnostic=DepthDiagnostics()
+        def book(size):
+            return {'asks':[{'price':'0.30','size':size}]}
+        depth.cache.update(a=book('10'),b=book('12'))
+        def record(slot, now, a, b):
+            depth.last_exchange.update(a=a,b=b)
+            depth.receipts.update(a=a,b=b)
+            flags=timing_failures(depth,pair,now,cfg)
+            diagnostic.record((slot,*pair),depth,pair,now,flags)
+        record(1,100,60,100)
+        record(1,101,101,100)
+        record(2,102,101,102)
+        depth.cache['b']=book('11')
+        record(2,103,103,102)
+        record(3,150,103,150)
+        row=diagnostic.report([pair],range(1,5),{})['by_pair'][0]
+        self.assertEqual(row['with_synchronized_book_seen'],2)
+        self.assertEqual(row['without_observed_frame'],1)
+        self.assertEqual(row['failed_intervals_by_flag'],{'exchange_skew':1,'receipt_skew':1,'stale_a':1})
+        self.assertEqual(row['relevant_updates'],5)
+        self.assertEqual(row['changed_ask_ladder_updates'],1)
+        self.assertEqual(row['distinct_synchronized_ask_ladders'],2)

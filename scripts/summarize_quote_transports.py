@@ -1,6 +1,7 @@
 """Summarize paired observations and optionally replay recorded depth timing."""
 import argparse
 from bisect import bisect_left
+from decimal import Decimal
 from collections import Counter, defaultdict
 import gzip
 import json
@@ -60,16 +61,82 @@ def summarize(rows):
     return dict(observations=len(rows),counts=dict(counts),median_paired_rest_exchange_skew=median(gaps) if gaps else None)
 
 
-def synchronized_times(depth, ids, now, cfg):
+def timing_failures(depth, ids, now, cfg):
     try:
-        a,b=(depth.last_exchange[tid] for tid in ids)
-        x,y=(depth.receipts[tid] for tid in ids)
+        exchange = tuple(depth.last_exchange[tid] for tid in ids)
+        receipt = tuple(depth.receipts[tid] for tid in ids)
     except KeyError:
-        return False
+        return {'missing_book'}
     age=cfg['max_book_age_seconds']
     skew=cfg['max_book_skew_seconds']
-    return (all(0<=now-r<=age for r in (x,y)) and all(now-t<=age for t in (a,b))
-            and a-x<=2 and b-y<=2 and abs(a-b)<=skew and abs(x-y)<=skew)
+    flags=set()
+    for leg,stamp,arrived in zip(('a','b'),exchange,receipt):
+        if arrived > now or stamp-arrived > 2:
+            flags.add('clock_'+leg)
+        if now-stamp > age or now-arrived > age:
+            flags.add('stale_'+leg)
+    if abs(exchange[0]-exchange[1]) > skew:
+        flags.add('exchange_skew')
+    if abs(receipt[0]-receipt[1]) > skew:
+        flags.add('receipt_skew')
+    return flags
+
+
+def synchronized_times(depth, ids, now, cfg):
+    return not timing_failures(depth, ids, now, cfg)
+
+
+class DepthDiagnostics:
+    """Count observed states and ask changes without changing the quote policy."""
+    def __init__(self):
+        self.flags=defaultdict(set)
+        self.synced=set()
+        self.synced_signatures=defaultdict(set)
+        self.relevant_frames=Counter()
+        self.ask_changes=Counter()
+        self.last={}
+        self.gaps=0
+        self.invalid_frames=0
+
+    def reset(self):
+        self.last.clear()
+
+    def record(self,key,depth,ids,now,flags):
+        pair=key[1:]
+        self.flags[key].update(flags)
+        if not flags:
+            self.synced.add(key)
+        if not any(depth.receipts.get(tid)==now for tid in ids):
+            return
+        self.relevant_frames[pair]+=1
+        if any(tid not in depth.cache for tid in ids):
+            return
+        signature=tuple(tuple(sorted((Decimal(level['price']),Decimal(level['size']))
+                        for level in depth.cache[tid]['asks'])) for tid in ids)
+        if pair in self.last and self.last[pair]!=signature:
+            self.ask_changes[pair]+=1
+        self.last[pair]=signature
+        if not flags:
+            self.synced_signatures[pair].add(signature)
+
+    def report(self,pairs,eligible,hits):
+        rows=[]
+        for left,right in pairs:
+            pair=(left,right)
+            keys={(i,*pair) for i in eligible}
+            observed=keys & self.flags.keys()
+            synced=keys & self.synced
+            blockers=Counter(flag for key in observed-synced for flag in self.flags[key])
+            rows.append(dict(pair=list(pair),control=left==right,eligible_intervals=len(keys),
+                observed_intervals=len(observed),without_observed_frame=len(keys-observed),
+                with_synchronized_book_seen=len(synced),
+                failed_intervals_by_flag=dict(sorted(blockers.items())),
+                reached_quote_gate=sum(key in hits for key in keys),
+                relevant_updates=self.relevant_frames[pair],
+                changed_ask_ladder_updates=self.ask_changes[pair],
+                distinct_synchronized_ask_ladders=len(self.synced_signatures[pair])))
+        return dict(scope='observed in recorded frames; flags may overlap; ask changes are not opportunities',
+                    stream_gaps=self.gaps,invalid_frames=self.invalid_frames,by_pair=rows)
 
 
 def prior_constraints(directory):
@@ -161,7 +228,7 @@ def paired_detail(pairs, eligible, periodic, hits):
     return out
 
 
-def event_timing(directory, report, rows, cfg, *, heldout=False):
+def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False):
     """Max one quote check per pair and adjacent periodic interval."""
     meta=ndjson(directory/'metadata.ndjson')
     samples=sorted({row['at'] for row in rows})
@@ -197,6 +264,7 @@ def event_timing(directory, report, rows, cfg, *, heldout=False):
 
     hits={}
     receipts=[]
+    diagnostics=DepthDiagnostics() if diagnose else None
     depth=None
     active=None
     processed=0
@@ -205,14 +273,22 @@ def event_timing(directory, report, rows, cfg, *, heldout=False):
             active=item['connection_session']
             depth=DepthState(item['tokens'],check_sequences=True)
             depth.reset(active)
+            if diagnostics:
+                diagnostics.reset()
         elif item['kind']=='gap' and active==item['connection_session']:
             depth=None
+            if diagnostics:
+                diagnostics.gaps+=1
+                diagnostics.reset()
         elif item['kind']=='events' and depth and active==item['connection_session']:
             now=timestamp(item)
             try:
                 depth.ingest(item['events'],now,dict(tape_session=item['tape_session'],seq=item['seq']))
             except (Blocked,KeyError,ValueError):
                 depth=None
+                if diagnostics:
+                    diagnostics.invalid_frames+=1
+                    diagnostics.reset()
                 continue
             i=bisect_left(moments,now)
             if i not in eligible or not any(event.get('event_type') in ('book','price_change') for event in item['events']):
@@ -226,9 +302,12 @@ def event_timing(directory, report, rows, cfg, *, heldout=False):
                     continue
                 key=(i,a,b)
                 ids=(token(left,'no'),token(right,'yes'))
+                flags=timing_failures(depth,ids,now,cfg)
+                if diagnostics:
+                    diagnostics.record(key,depth,ids,now,flags)
                 if heldout and not any(depth.receipts.get(tid)==now for tid in ids):
                     continue
-                if key not in hits and synchronized_times(depth,ids,now,cfg):
+                if key not in hits and not flags:
                     receipt=dict(pair=[a,b],index=i,decision_end=moments[i],
                                  observed_at=now,connection=active,trigger=item['seq'],
                                  rule_hashes=[enrolled[a],enrolled[b]])
@@ -245,7 +324,8 @@ def event_timing(directory, report, rows, cfg, *, heldout=False):
     event_priced={key for key,status in hits.items() if status in PRICED}
     for row in receipts:
         row['periodic_priced']=(row['index'],*row['pair']) in periodic
-    return {'event_receipts': receipts, 'scope':'offline replay of retained public depth events and prior REST constraints',
+    return {**({'depth_diagnostics':diagnostics.report(report['pairs'],eligible,hits)} if diagnostics else {}),
+            'event_receipts': receipts, 'scope':'offline replay of retained public depth events and prior REST constraints',
             'eligible_pair_intervals':len(eligible)*len(report['pairs']),
             'by_pair':paired_detail(report['pairs'],eligible,periodic,hits),
             'depth_frames_checked':processed,'event_quote_attempts':len(hits),'event_outcomes':dict(Counter(hits.values())),
@@ -257,9 +337,12 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path)
     parser.add_argument('--timing-replay',action='store_true')
+    parser.add_argument('--depth-diagnostics',action='store_true',help='Attribute timing failures and identical ask updates in the replay.')
     parser.add_argument('--heldout',action='store_true',
                         help='Freeze time and enrollment, split controls, require updates to the pair.')
     args=parser.parse_args()
+    if args.depth_diagnostics and not args.timing_replay:
+        parser.error('--depth-diagnostics requires --timing-replay')
     report=json.loads((args.directory/'summary.json').read_text())
     if 'ended' not in report:
         parser.error('The source experiment must be closed.')
@@ -279,5 +362,5 @@ if __name__=='__main__':
     else:
         stats=summarize(rows)
     if args.timing_replay:
-        stats['timing_replay']=event_timing(args.directory,report,rows,report['config'] if 'config' in report else load_config(),heldout=args.heldout)
+        stats['timing_replay']=event_timing(args.directory,report,rows,report['config'] if 'config' in report else load_config(),heldout=args.heldout,diagnose=args.depth_diagnostics)
     print(json.dumps(stats,indent=2))

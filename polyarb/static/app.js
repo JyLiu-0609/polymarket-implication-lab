@@ -652,20 +652,43 @@ const workbenchError={...statusLabels,
   emergency_stop:'研究采集已急停',
 };
 const workbenchReason=x=>workbenchError[x]||reasonText(x)?.[0]||x||'未记录';
-let benchA='',benchB='';
+let benchA='',benchB='',benchQuantity='10';
+const benchMarketNames=new Map();
 function openWorkbench(a=benchA,b=benchB){
   if(mode!=='live'||!state?.actions?.workbench)return;
+  benchA=String(a??'');benchB=String(b??'');
+  const sideField=side=>`<div><label>市场 ${side}<input id="bench${side}" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>
+    <small id="benchName${side}"></small><button type="button" id="benchFind${side}" class="link">搜索市场 ${side}</button></div>`;
   sheet('<small>真实行情 · 手动研究</small><h2>双腿研究台</h2>'+
     '<p>验证 A ⇒ B，再用两腿的实际卖盘计算买入 A 否、B 是的含费成本。A、B 可填同一个市场 ID 检查 YES + NO 基准。</p>'+
-    '<form id="benchForm" class="explorer-filters"><label>市场 A<input id="benchA" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>'+
-    '<label>市场 B<input id="benchB" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>'+
-    '<label>配对份额<input id="benchQuantity" inputmode="decimal" value="10" required></label>'+
+    '<form id="benchForm" class="explorer-filters">'+sideField('A')+sideField('B')+
+    '<label>配对份额<input id="benchQuantity" inputmode="decimal" required></label>'+
     '<button type="submit" id="benchSubmit">核查规则并取价</button></form>'+
     '<p id="benchStatus" role="status"></p><div id="benchResult"></div><div id="benchHistory"></div>');
-  $('#benchA').value=a;$('#benchB').value=b;
+  const aField=$('#benchA'),bField=$('#benchB'),quantityField=$('#benchQuantity');
+  aField.value=benchA;bField.value=benchB;quantityField.value=benchQuantity;
+  function saveDraft(){
+    benchA=aField.value;benchB=bField.value;benchQuantity=quantityField.value;
+    for(const side of ['A','B']){
+      const field=side==='A'?aField:bField;
+      $('#benchName'+side).textContent=benchMarketNames.get(field.value)||'';
+    }
+  }
+  for(const input of [aField,bField,quantityField])input.oninput=saveDraft;
+  saveDraft();
   const form=$('#benchForm'),status=$('#benchStatus'),result=$('#benchResult'),list=$('#benchHistory');
   let pending=false;
   const visible=()=>mode==='live'&&form.isConnected&&$('#sheet').open;
+  const searchButtons=Array.from(form.querySelectorAll('[id^=benchFind]'));
+  searchButtons.forEach(button=>button.onclick=()=>{
+    if(pending)return;
+    saveDraft();
+    const side=button.id.slice(-1);
+    openResearchExplorer('markets','',{side,back:()=>openWorkbench(),choose:row=>{
+      benchMarketNames.set(String(row.id),row.title);
+      openWorkbench(side==='A'?row.id:benchA,side==='B'?row.id:benchB);
+    }});
+  });
   function show(row, historical){
     const market=(id,side)=>{
       const m=row.markets[id];
@@ -721,7 +744,8 @@ function openWorkbench(a=benchA,b=benchB){
         try{
           const row=await api('/api/research/workbench?mode=live&id='+encodeURIComponent(button.dataset.study));
           if(visible()&&!pending){
-            $('#benchA').value=row.a;$('#benchB').value=row.b;$('#benchQuantity').value=row.quantity;
+            aField.value=row.a;bField.value=row.b;quantityField.value=row.quantity;
+            saveDraft();
             show(row,true);
           }
         }catch(error){if(visible())status.textContent=workbenchReason(error.message);}
@@ -731,11 +755,12 @@ function openWorkbench(a=benchA,b=benchB){
   form.onsubmit=async event=>{
     event.preventDefault();
     if(pending)return;
-    benchA=$('#benchA').value;benchB=$('#benchB').value;
-    const quantity=$('#benchQuantity').value;
+    saveDraft();
+    const quantity=benchQuantity;
     pending=true;
     const button=$('#benchSubmit');
     button.disabled=true;
+    searchButtons.forEach(search=>search.disabled=true);
     status.textContent='正在核对当前结算规则与公开卖盘…';
     result.replaceChildren();
     try{
@@ -744,12 +769,15 @@ function openWorkbench(a=benchA,b=benchB){
         body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity})});
       if(visible()){status.textContent='结果已保存。';show(row,false);await history();}
     }catch(error){if(visible())status.textContent=workbenchReason(error.message);}
-    finally{pending=false;button.disabled=false;}
+    finally{
+      pending=false;button.disabled=false;
+      searchButtons.forEach(search=>search.disabled=false);
+    }
   };
   history();
 }
 
-function researchRecord(body, result, type, back) {
+function researchRecord(body, result, type, back, picker) {
   function rules(m){
     return m?`<details open><summary>${esc(m.question||m.id)} · ${esc(m.id)}</summary>
       <p>规则来源 ${esc(m.resolutionSource||'未留存')} · 抓取 ${stamp(m._fetched_at)} · 截止 ${stamp(m.endDate)}</p>
@@ -764,12 +792,20 @@ function researchRecord(body, result, type, back) {
         Negative Risk ${result.neg_risk==null?'未知':result.neg_risk?'是':'否'}</p>
       <p>目录观察 ${stamp(result.seen)} · 上游更新 ${stamp(result.market_updated)} · 来源 ${esc(result.origin)}</p>`
       +'<button id="researchRelated" class="link">查找该合约的已记录候选</button>'+rules(result.rules);
-    if(state.actions?.workbench){
+    if(picker){
+      body.querySelector('#researchRelated').replaceWith(Object.assign(document.createElement('button'),{
+        type:'button',id:'benchPickMarket',className:'link',textContent:'选择为市场 '+picker.side,
+        onclick:()=>picker.choose(result)}));
+    }else if(state.actions?.workbench){
       body.querySelector('#researchRelated').insertAdjacentHTML('afterend','<button id="benchSetA" class="link">设为市场 A</button><button id="benchSetB" class="link">设为市场 B</button>');
-      body.querySelector('#benchSetA').onclick=()=>openWorkbench(result.id,benchB);
-      body.querySelector('#benchSetB').onclick=()=>openWorkbench(benchA,result.id);
+      function select(side){
+        benchMarketNames.set(String(result.id),result.title);
+        openWorkbench(side==='A'?result.id:benchA,side==='B'?result.id:benchB);
+      }
+      body.querySelector('#benchSetA').onclick=()=>select('A');
+      body.querySelector('#benchSetB').onclick=()=>select('B');
     }
-    body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
+    if(!picker)body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
   }else{
     body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval)} · ${esc(result.family)}</p>
       <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(result.reason||'未记录')} · ${stamp(result.last_review)}</p>
@@ -782,12 +818,12 @@ function researchRecord(body, result, type, back) {
   }
   body.querySelector('#researchBack').onclick=back;
 }
-function openResearchExplorer(type,market=''){
+function openResearchExplorer(type,market='',picker=null){
   const isMarket=type==='markets';
-  const title=isMarket?'市场目录':'候选档案';
+  const title=picker?'选择市场 '+picker.side:isMarket?'市场目录':'候选档案';
   const statuses=isMarket?['eligible','excluded']:['unreviewed','proven','quote_pending','rejected','needs_review','needs_evidence','needs_human_review'];
   let page=0,sequence=0;
-  sheet(`<h2>${title}</h2><p>${isMarket?'独立元数据索引。筛查结论以入库时点为准。':
+  sheet(`<h2>${title}</h2>${picker?'<button id="benchBackFromCatalog" class="link">返回双腿研究台</button>':''}<p>${isMarket?'独立元数据索引。筛查结论以入库时点为准。':
     market?'按市场 ID '+esc(market)+' 查找已归档候选。':'可查询采集器保存的规则队列及独立离线提名。领域筛选以记录中的证明类别为准。'}</p>
     <form id="researchFilters" class="explorer-filters">
       <label>搜索 <input name="q" maxlength="100" placeholder="合约标题或 ID"></label>
@@ -798,6 +834,7 @@ function openResearchExplorer(type,market=''){
       <button type="submit">查询</button>
     </form><div id="researchResults" aria-live="polite"></div>`);
   const body=$('#researchResults'),form=$('#researchFilters');
+  if(picker)$('#benchBackFromCatalog').onclick=picker.back;
   async function load(){
     const current=++sequence;
     const query=new URLSearchParams(new FormData(form));
@@ -830,7 +867,7 @@ function openResearchExplorer(type,market=''){
         body.textContent='正在读取原始证据…';
         try{
           const detail=await api(url+'&id='+encodeURIComponent(b.dataset.record));
-          if(token===sequence)researchRecord(body,detail,type,load);
+          if(token===sequence&&body.isConnected)researchRecord(body,detail,type,load,picker);
         }catch(error){
           if(token!==sequence)return;
           body.innerHTML='<button class="link" id="researchBack">返回列表</button><p>'+esc(actionMessage(error))+'</p>';

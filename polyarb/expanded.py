@@ -203,6 +203,22 @@ def predicate(m):
     match = re.fullmatch(spec['question'],question)
     if not match:
         return None
+    group = sig
+    if 'reviewed_event' in spec:
+        # The number in the title is linked to the listed threshold only in
+        # the exact reviewed event and instrument metadata.
+        from .markets import token
+        members = m.get('events')
+        if (not isinstance(members,list) or len(members)!=1
+                or not isinstance(members[0],dict) or str(members[0].get('id'))!=spec['reviewed_event']
+                or m.get('groupItemTitle')!=spec['listed_title'].format(match[1])
+                or any(m.get(k) for k in ('cancellationPolicy','voidPolicy','missingDataPolicy'))):
+            return None
+        try:
+            token(m,'yes')
+        except Blocked:
+            return None
+        group = digest([sig,spec['reviewed_event']])
     try:
         if deadline:
             close = datetime.fromtimestamp(epoch(m.get('endDate')), ET)
@@ -216,7 +232,7 @@ def predicate(m):
             return None
     except (ValueError, TypeError, OverflowError, OSError):
         return None
-    return Predicate(spec['topic'],sig,spec['metric'],spec['operator'],value,spec['window'],start)
+    return Predicate(spec['topic'],group,spec['metric'],spec['operator'],value,spec['window'],start)
 
 
 def nested(a, b):

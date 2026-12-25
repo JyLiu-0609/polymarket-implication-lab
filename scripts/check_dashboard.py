@@ -16,8 +16,14 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
+p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
+p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
+if args.market_search and not args.workbench_catalog:
+    p.error('--market-search requires --workbench-catalog')
+if args.workbench_catalog and not args.workbench_pair:
+    p.error('--workbench-catalog requires --workbench-pair')
 if args.workbench_pair and not args.url:
     p.error('--workbench-pair requires a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -100,8 +106,27 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate('state.actions.workbench && !state.actions.scan && !state.actions.watch')
             evaluate("document.querySelector('#openWorkbench').click()")
             a,b=map(json.dumps,args.workbench_pair)
-            evaluate(f"document.querySelector('#benchA').value={a};document.querySelector('#benchB').value={b};"
-                     "document.querySelector('#benchSubmit').click()")
+            if args.workbench_catalog:
+                evaluate("document.querySelector('#benchQuantity').value='12'")
+                queries=map(json.dumps,args.market_search) if args.market_search else (a,b)
+                for side, mid, query in zip('AB',(a,b),queries):
+                    until(f"!!document.querySelector('#benchFind{side}')")
+                    evaluate(f"document.querySelector('#benchFind{side}').click()")
+                    until("!!document.querySelector('#researchFilters')")
+                    evaluate(f"document.querySelector('#researchFilters').elements.q.value={query};"
+                             "document.querySelector('#researchFilters').requestSubmit()")
+                    selector=json.dumps('[data-record="'+json.loads(mid)+'"]')
+                    until(f"!!document.querySelector({selector})")
+                    evaluate(f"document.querySelector({selector}).click()")
+                    until("!!document.querySelector('#benchPickMarket')")
+                    assert evaluate("!!document.querySelector('#researchResults details pre')")
+                    evaluate("document.querySelector('#benchPickMarket').click()")
+                    until(f"document.querySelector('#bench{side}')?.value==={mid}")
+                assert evaluate(f"document.querySelector('#benchA').value==={a} && document.querySelector('#benchB').value==={b}")
+                assert evaluate("document.querySelector('#benchQuantity').value==='12'")
+            else:
+                evaluate(f"document.querySelector('#benchA').value={a};document.querySelector('#benchB').value={b}")
+            evaluate("document.querySelector('#benchSubmit').click()")
             until("!!document.querySelector('#benchOutcome')",checks=265)
             assert '结果已保存' in evaluate("document.querySelector('#benchStatus').textContent")
             outcome=evaluate("document.querySelector('#benchOutcome').textContent")
