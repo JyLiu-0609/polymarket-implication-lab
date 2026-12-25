@@ -158,5 +158,23 @@
     "sleep_at": "2026-12-25T20:00:57+08:00",
     "wake_at": "2026-12-25T20:16:24+08:00",
     "kind": "local power log Maintenance Sleep and DarkWake"
+  },
+  "scheduled_exchange_timestamps": {
+    "6948989:6948988": {
+      "both_exchange_stamps_old": 5,
+      "one_exchange_stamp_old": 2
+    },
+    "7715957:7715956": {
+      "one_exchange_stamp_old": 2,
+      "both_exchange_stamps_fresh": 4,
+      "fresh_with_exchange_skew_over_limit": 4,
+      "both_exchange_stamps_old": 1
+    },
+    "1087310:1087309": {
+      "both_exchange_stamps_old": 7
+    },
+    "8023027:8023028": {
+      "both_exchange_stamps_old": 7
+    }
   }
 }
