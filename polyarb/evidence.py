@@ -4,9 +4,11 @@ from .ledger import code_version
 from .logic import deterministic_review
 from .markets import rule_hash
 from .pricing import Book, quote, size_curve
-from .util import Blocked, digest, atomic_json, utc, dec
+from .paper import make_plan
+from .reconciliation import reconcile
+from .util import Blocked, digest, atomic_json, utc
 
-FORMAT = 'implication-evidence-v1'
+FORMAT = 'implication-evidence-v2'
 
 
 def fetch(store, kind, key):
@@ -80,6 +82,8 @@ def collect(view, run_id=None):
                   execution_metadata={ref:fetch(view,'market',ref) for ref in sorted(meta-{None})},
                   histories={ref:view.get('history_record',ref) for ref in sorted(histories-{None})},
                   data_notice='Local research evidence including simulated accounts. Keep private.')
+    bundle['mark_inputs'] = {t['id']:view.get('mark_inputs', t['id'])
+                             for t in trades if t.get('mark_input_id')}
     bundle['manifest'] = digest(bundle)
     return bundle
 
@@ -89,7 +93,7 @@ def verify(bundle):
         return _verify(bundle)
     except Blocked:
         raise
-    except (IndexError, KeyError, TypeError, ValueError, AttributeError) as exc:
+    except (IndexError, KeyError, TypeError, ValueError, AttributeError, ArithmeticError, OSError) as exc:
         raise Blocked('invalid_evidence_structure') from exc
 
 
@@ -152,23 +156,16 @@ def _verify(bundle):
                   p['quantity'],p['decision_at'],p['config'])
         if digest(q)!=digest(p['quote']):
             raise Blocked('plan_amount_does_not_reproduce')
-    for t in bundle['trades']:
-        for name in ('execution_snapshot_a','execution_snapshot_b'):
-            if t.get(name) and t[name] not in books:
-                raise Blocked('missing_execution_evidence')
-        cash = sum(dec(fill['shares'])*dec(fill['price'])+dec(fill['fee'])
-                   for side in ('fills_a','fills_b') for fill in t[side]['fills'])
-        if cash!=dec(t['cash_spent']):
-            raise Blocked('fill_cash_does_not_reconcile')
-    for row in bundle['accounts']:
-        balance=dec(row['initial'])
-        for t in bundle['trades']:
-            if t['account']==row['id']:
-                balance+=dec((t.get('settlement') or {}).get('payout',0))-dec(t['cash_spent'])
-        if balance!=dec(row['cash']):
-            raise Blocked('account_balance_mismatch')
+        expected = make_plan(p['run'], {'id':p['candidate_id']}, p['review'], p['quantity'], a, b,
+                             parse(p['snapshot_a'],a,'no'), parse(p['snapshot_b'],b,'yes'),
+                             q, p['config'], p['diagnostic'])
+        for key in expected:
+            if key != 'created_at' and digest(expected[key]) != digest(p[key]):
+                raise Blocked('plan_does_not_reproduce:'+key)
+        if p['run'] == r['id'] and digest(p['config']) != r['config_id']:
+            raise Blocked('plan_config_mismatch')
     return dict(run=r['id'],verified_curves=checked,replayed_blocks=blocked,
-                plans=len(bundle['plans']),cash_checks=len(bundle['trades']),manifest=bundle['manifest'])
+                plans=len(bundle['plans']),manifest=bundle['manifest'],**reconcile(bundle))
 
 
 def export(store, path, run_id=None):

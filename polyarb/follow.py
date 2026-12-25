@@ -72,7 +72,11 @@ def observe(pair, records, now, cfg, curves=None, sources=None):
         fresh((ba, bb), now, cfg)
         row['synchronized'] = True
         curve = size_curve(a, b, ba, bb, now, cfg)
-        row.update(status=curve['decision'], best=curve['best'])
+        expiry = min(oldest + cfg['catalog_ttl_seconds'], epoch(a['endDate']), epoch(b['endDate']),
+                     min(ba.sent, ba.received, ba.exchange, bb.sent, bb.received, bb.exchange)
+                     + cfg['max_book_age_seconds'])
+        row.update(status=curve['decision'], best=curve['best'], priceable_until=expiry,
+                   receipt_at=max(ba.received, bb.received), latest_exchange_at=max(ba.exchange, bb.exchange))
         if curves is not None:
             curves[cid]=curve
     except KeyError:
@@ -206,6 +210,15 @@ def follow(store, result, cfg, *, paper=False):
             curves={}
             rows = [observe(p, records, now, cfg, curves, sources[p[0]]) for p in pairs]
             tick['priced']=[r['id'] for r in rows if 'best' in r]
+            if cfg.get('measurement_only'):
+                # Replace even on failed ticks. Bound availability by the next missed sample.
+                priced = [r for r in rows if 'best' in r]
+                latest = dict(at=now, pairs=len(priced))
+                if priced:
+                    witness = max(priced, key=lambda r: r['priceable_until'])
+                    latest.update(receipt_at=witness['receipt_at'], latest_exchange_at=witness['latest_exchange_at'],
+                                  priceable_until=min(witness['priceable_until'], end, now+2*interval))
+                store.put('connection','measurement_tick',latest)
             covered, gap = coverage_interval(previous, tick, interval)
             tick['gap']=gap
             if covered:
@@ -243,6 +256,8 @@ def follow(store, result, cfg, *, paper=False):
             time.sleep(max(0, min(now+interval-time.time(), deadline-time.monotonic(), end-time.time())))
     finally:
         collector.stop()
+        if cfg.get('measurement_only'):
+            store.put('connection','measurement_tick',dict(at=time.time(),pairs=0))
     if report['state']=='completed' and time.time()-end>max(10,interval*2):
         report['state']='observation_gap'
     if report['state'] == 'completed' and not report['covered_seconds']:

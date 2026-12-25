@@ -1,0 +1,103 @@
+{
+  "as_of": "2026-12-23T02:05:03.728283+00:00",
+  "clock_without_deltas": 0,
+  "cutoff_reached": true,
+  "delta_evidence": {},
+  "elapsed_missing_slots": [],
+  "end": "2026-12-23T01:57:06.991154+00:00",
+  "gaps": [],
+  "independent": {
+    "as_of": "2026-12-23T02:05:03.774072+00:00",
+    "complete_rounds": 2,
+    "elapsed": 300.0,
+    "evicted_rounds": 0,
+    "exit_code": 0,
+    "initial_blocked": {
+      "stale_book": 3
+    },
+    "issues": [],
+    "observations": {
+      "stale_book": 87,
+      "waiting_for_depth": 3
+    },
+    "priceable": 0,
+    "requested": 120,
+    "runtime": 300.00478056812426,
+    "scheduled": 300.0,
+    "ticks_rechecked": 30,
+    "totals": {
+      "first": 3,
+      "first_groups": 1,
+      "positive": 0,
+      "repeat": 0,
+      "trades": 0,
+      "valid": 0
+    },
+    "verified": 56.24084997177124
+  },
+  "matched_sleep_seconds": null,
+  "original_code": "a63dd44475e09900c69293eb99dfdf8a4491ab4ee0e43b1acfc98f6803edfb1a",
+  "results": {
+    "actual_runtime_seconds": 300.0,
+    "clock_anomalies": 0,
+    "complete_rounds": 2,
+    "counts": {
+      "first": 3,
+      "first_groups": 1,
+      "model_calls": 0,
+      "positive": 0,
+      "rate_limits": 0,
+      "reconnects": 0,
+      "repeat": 0,
+      "trades": 0,
+      "unnumbered_updates": 0,
+      "valid": 0
+    },
+    "coverage_of_full_wall": 0.18746949990590414,
+    "coverage_of_request": 0.46867374976476034,
+    "elapsed_wall_seconds": 300.0,
+    "failure_classes": {
+      "transport_timeout": 1
+    },
+    "last_book_success": {
+      "at": "2026-12-23T01:52:22.075822+00:00",
+      "latest_exchange_at": "1797990632101",
+      "tokens": 4
+    },
+    "last_valid_pair_at": null,
+    "late_publications": [],
+    "launch_delay_max_seconds": 0.008877992630004883,
+    "max_remaining_coverage": 0.46867374976476034,
+    "permanent_blockers": [
+      "coverage_unreachable"
+    ],
+    "priceable_seconds": 0.0,
+    "requested_observation_seconds": 120,
+    "scheduled_wall_seconds": 300.0,
+    "state": "finished",
+    "unpublished_slots": [],
+    "verified_observation_seconds": 56.24084997177124,
+    "worker_alive": false
+  },
+  "slot_findings": [
+    {
+      "delay": 0.009,
+      "evidence": "transport_timeout",
+      "exit_code": 0,
+      "last_phase": "stream",
+      "published": true,
+      "slot": 1,
+      "stream": "no_eligible_pairs"
+    }
+  ],
+  "start": "2026-12-23T01:52:06.991154+00:00",
+  "streams": {
+    "completed": 1,
+    "no_eligible_pairs": 1
+  },
+  "transport_errors_retained": {
+    "tls_failure": 1,
+    "transport_timeout": 3
+  },
+  "transport_unknown_slots": []
+}

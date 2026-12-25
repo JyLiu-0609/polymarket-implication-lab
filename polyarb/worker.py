@@ -8,6 +8,7 @@ from pathlib import Path
 from .forward import directory_bytes
 from .ledger import append, code_version
 from .scout import Scout
+from .supervision import classify, failure_class
 from .store import Store
 from .util import Blocked, digest, epoch, utc
 
@@ -17,7 +18,7 @@ def schedule(start, seconds, period, window):
         raise Blocked('invalid_window_schedule')
     return dict(start=start,end=start+seconds,period=period,window=window,slots=seconds//period,
                 scheduled_seconds=seconds,requested_seconds=seconds//period*window,
-                minimum_coverage=.90,maximum_gap=900,code_id=code_version())
+                minimum_coverage=.90,maximum_gap=900,max_book_age_seconds=30,code_id=code_version())
 
 
 def clipped(intervals,start,end):
@@ -32,6 +33,47 @@ def clipped(intervals,start,end):
     return total
 
 
+def age_seconds(now, stamp):
+    if isinstance(stamp, bool):
+        return None
+    try:
+        age = now - epoch(stamp)
+        return age if math.isfinite(age) else None
+    except (Blocked, TypeError, OverflowError, OSError):
+        return None
+
+
+def readiness(plan, completed, pulse, now):
+    """Availability at query time, separate from past priceable intervals."""
+    ttl = plan.get('max_book_age_seconds', 30)
+
+    def recent(stamp):
+        age = age_seconds(now, stamp)
+        return age is not None and 0 <= age <= ttl
+
+    beat = age_seconds(now, pulse.get('at'))
+    alive = pulse.get('state') == 'running' and beat is not None and 0 <= beat <= 12
+    published = bool(completed) and 0 <= now-max(completed) <= plan['maximum_gap']
+    book = pulse.get('last_book_success')
+    book = book if isinstance(book, dict) else {}
+    tick = pulse.get('latest_tick')
+    tick = tick if isinstance(tick, dict) else {}
+    rest = recent(book.get('at')) and ('latest_exchange_at' not in book or recent(book['latest_exchange_at']))
+    stream = (recent(tick.get('at')) and recent(tick.get('receipt_at'))
+              and recent(tick.get('latest_exchange_at')))
+    ready = alive and published and now < plan['end'] and (rest or stream)
+    expiry = age_seconds(now, tick.get('priceable_until'))
+    count = tick.get('pairs')
+    priceable = (ready and recent(tick.get('at')) and type(count) is int and count > 0
+                 and expiry is not None and -ttl <= expiry < 0
+                 and stream)
+    return dict(worker_alive=alive, heartbeat_age_seconds=beat, ready=ready, market_data_ready=ready,
+                quote_priceable=priceable, latest_tick=tick or None,
+                recent_publication=published, fresh_rest=rest, fresh_stream=stream,
+                last_book_receipt_age_seconds=age_seconds(now, book.get('at')),
+                latest_exchange_age_seconds=age_seconds(now, book.get('latest_exchange_at')))
+
+
 def score(plan, rounds, pulse, now):
     start,end=plan['start'],plan['end']
     until=min(end,max(start,now))
@@ -42,6 +84,8 @@ def score(plan, rounds, pulse, now):
     missing_coverage=[]
     valid=priceable=0.
     failures=Counter()
+    late, ontime, unpublished, delays = [], [], [], []
+    classified = Counter()
     seen=set()
     totals=Counter()
     last_group=start
@@ -52,10 +96,17 @@ def score(plan, rounds, pulse, now):
         seen.add(i)
         left=start+i*plan['period']
         right=min(until,left+plan['period'])
+        delays.append(max(0, row.get('at',left)-left))
         if row.get('failure'):
+            classified[failure_class(row['failure'])] += 1
             failures[row['failure']]+=1
         if not row.get('published'):
+            unpublished.append(i)
             continue
+        if row['published'] >= left+plan['period']:
+            late.append(i)
+        elif left <= row['published'] <= until:
+            ontime.append(row['published'])
         stream=row['stream']
         freshness.update(stream.get('observations',{}))
         if row.get('last_valid') and (not last_valid or row['last_valid']>last_valid):
@@ -94,9 +145,22 @@ def score(plan, rounds, pulse, now):
     remaining=plan['slots']-len(seen.union(range(due)))
     maximum=(valid+remaining*plan['window'])/requested
     runtime=min(pulse.get('runtime',0),elapsed)
-    heartbeat_age=now-pulse.get('at',0)
-    alive=0<=heartbeat_age<=12 and pulse.get('state')=='running'
-    return dict(scheduled_wall_seconds=end-start,elapsed_wall_seconds=elapsed,
+    blockers=[]
+    if pulse.get('anomalies'):
+        blockers.append('clock_anomaly')
+    if maximum < plan['minimum_coverage']:
+        blockers.append('coverage_unreachable')
+    if events:
+        blockers.append('publication_gap')
+    health = readiness(plan,ontime,pulse,now)
+    if not health['worker_alive'] and pulse.get('state') == 'running':
+        evidence = 'heartbeat_stale_cause_unknown'
+    else:
+        evidence = 'heartbeat_present' if health['worker_alive'] else 'not_running'
+    return dict(unpublished_slots=unpublished,late_publications=late,
+                failure_classes=dict(classified),collector_evidence=evidence,
+                launch_delay_max_seconds=max(delays, default=None),
+                scheduled_wall_seconds=end-start,elapsed_wall_seconds=elapsed,
                 actual_runtime_seconds=runtime,runtime_method='monotonic heartbeat lower bound excluding gaps over 12s',
                 requested_observation_seconds=requested,verified_observation_seconds=valid,
                 priceable_seconds=priceable,coverage_of_request=valid/requested,
@@ -106,9 +170,8 @@ def score(plan, rounds, pulse, now):
                 observations=dict(freshness),last_valid_pair_at=last_valid,
                 uncredited_by_completed_slot=missing_coverage,
                 max_remaining_coverage=min(1.,maximum),
-                worker_alive=alive,state=pulse.get('state','unknown'),heartbeat_age_seconds=heartbeat_age,
-                ready=alive and bool(completed) and until-max(completed)<=plan['maximum_gap']
-                      and bool(pulse.get('last_book_success')),
+                **health,state=pulse.get('state','unknown'),
+                permanent_blockers=blockers,
                 last_book_success=pulse.get('last_book_success'),clock_anomalies=pulse.get('anomalies',0),
                 data_bytes=pulse.get('bytes'),last_run=pulse.get('last_run'),
                 meets_duration_and_coverage=(end-start>=86400 and until==end and not events
@@ -123,8 +186,12 @@ def report(directory):
         if not plan:
             raise Blocked('unknown_measurement')
         pulse=store.get('worker','pulse',{})
+        pulse['latest_tick']=store.get('connection','measurement_tick')
         result=score(plan,store.all('measurement_slot',plan['slots']+1),pulse,time.time())
-        return dict(plan=plan,result=result)
+        clocks=store.all('clock_anomaly',plan['scheduled_seconds'])
+        result['clock_evidence']=dict(Counter(classify(c['wall_delta'],c['monotonic_delta'],[]) for c in clocks))
+        result['clock_without_deltas']=max(0,result['clock_anomalies']-len(clocks))
+        return dict(plan=plan,result=result,clock_events=clocks,last_phase=store.get('worker','phase'))
 
 
 def elapsed_credit(wall,mono):
@@ -133,7 +200,20 @@ def elapsed_credit(wall,mono):
     return min(wall,mono),0
 
 
-def run(directory,cfg,seconds,period,window):
+def heartbeat_sample(store, pulse, wall, mono, t, m):
+    credit, anomaly = elapsed_credit(t-wall, m-mono)
+    pulse.update(at=t, runtime=pulse['runtime']+credit, anomalies=pulse['anomalies']+anomaly,
+                 bytes=directory_bytes(store.directory), last_book_success=store.get('connection','last_book_success'))
+    # Preserve the measured deltas, never infer a cause or credit the missing interval.
+    with store.connect() as db:
+        if anomaly:
+            append(db, 'clock_anomaly', str(pulse['anomalies']),
+                   dict(start=wall, end=t, wall_delta=t-wall, monotonic_delta=m-mono, credit=0))
+        db.execute('INSERT OR REPLACE INTO objects VALUES(?,?,?,?)',
+                   ('worker','pulse',json.dumps(pulse),t))
+
+
+def run(directory,cfg,seconds,period,window,*,driver=None):
     schedule(0,seconds,period,window)
     directory=Path(directory)
     if directory.exists() and any(directory.iterdir()):
@@ -146,7 +226,9 @@ def run(directory,cfg,seconds,period,window):
     store=Store(directory)
     plan=schedule(time.time(),seconds,period,window)
     scout=Scout(store,cfg,default=True)
-    plan.update(config_id=digest(scout.cfg),storage_limit=cfg['discovery_storage_limit_bytes'])
+    plan['bounded_slots'] = driver is not None
+    plan.update(config_id=digest(scout.cfg),max_book_age_seconds=scout.cfg['max_book_age_seconds'],
+                storage_limit=cfg['discovery_storage_limit_bytes'])
     store.put('worker','plan',plan)
     store.put('worker','config',scout.cfg)
     done=threading.Event()
@@ -156,10 +238,7 @@ def run(directory,cfg,seconds,period,window):
         while True:
             done.wait(3)
             t,m=time.time(),time.monotonic()
-            credit,anomaly=elapsed_credit(t-wall,m-mono)
-            pulse.update(at=t,runtime=pulse['runtime']+credit,anomalies=pulse['anomalies']+anomaly,
-                         bytes=directory_bytes(directory),last_book_success=store.get('connection','last_book_success'))
-            store.put('worker','pulse',pulse)
+            heartbeat_sample(store,pulse,wall,mono,t,m)
             if done.is_set():
                 return
             if t<wall or pulse['bytes']>=plan['storage_limit'] or t>=plan['end']:
@@ -181,6 +260,9 @@ def run(directory,cfg,seconds,period,window):
                 state='storage_limit'
                 break
             index=int((time.time()-plan['start'])//period)
+            if index>=plan['slots']:
+                state='finished'
+                break
             if index<0:
                 state='clock_reversal'
                 break
@@ -190,8 +272,22 @@ def run(directory,cfg,seconds,period,window):
             seen.add(index)
             row=dict(slot=index,at=time.time())
             try:
-                summary=scout.cycle()
+                if driver is None:
+                    summary=scout.cycle()
+                else:
+                    deadline=plan['start']+(index+1)*period
+                    summary=driver(store,scout.cfg,deadline,row,heartbeat=thread)
+                    if not summary:
+                        row.setdefault('failure','empty_publication')
+                    if 'storage_limit' in row.get('failure',''):
+                        pulse['stop_reason']='storage_limit'
+                        store.put('control','watch',False)
+                    if row.get('failure') in ('clock_reversal','heartbeat_lost'):
+                        pulse['stop_reason']=row['failure']
+                        store.put('control','watch',False)
             except (Blocked, OSError,ValueError) as exc:
+                if driver is not None:
+                    raise  # A supervisor failure may leave writer ownership unknown.
                 row['failure']=str(exc)[:160]
                 if 'storage_limit' in str(exc):
                     store.put('control','watch',False)

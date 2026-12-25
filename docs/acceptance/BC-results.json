@@ -1,0 +1,452 @@
+{
+  "B": {
+    "asynchronous_books": {
+      "clock": {
+        "exchange_skew_only": 32
+      },
+      "comparable": 23,
+      "empty_at_first_comparison": 0,
+      "first_push_matches": {
+        "same_asks": 9,
+        "same_exchange": 6,
+        "same_prices": 20,
+        "same_top": 18
+      },
+      "median": {
+        "age": 11.530999999999999,
+        "arrival_skew": 0.0,
+        "exchange_skew": 8.257,
+        "latency": 0.421
+      },
+      "n": 32,
+      "same_batch": 26
+    },
+    "capture_diagnostics": {
+      "reproduced_at_saved_prefix": 11
+    },
+    "diverging_ticks": 0,
+    "periodic": {
+      "coverage": 0.22580645161290322,
+      "covered_requests": 35,
+      "extra_vs_rest": 13,
+      "full_curve_attempts": 404,
+      "median_first_recovery_seconds": 12.0949,
+      "positive_requests": 0,
+      "priced_rate": 0.11772205694857629,
+      "push_checks": 2353,
+      "push_clock": {
+        "both_skew": 447,
+        "exchange_skew_only": 55,
+        "old_exchange_recent_receipts": 746,
+        "old_receipt_and_exchange": 602,
+        "receipt_skew_only": 1,
+        "within_time_limits": 404
+      },
+      "push_priced": 277
+    },
+    "requests": 155,
+    "rest": {
+      "coverage": 0.14193548387096774,
+      "covered_requests": 22,
+      "extra_vs_rest": 0,
+      "full_curve_attempts": 0,
+      "median_first_recovery_seconds": null,
+      "positive_requests": 0,
+      "priced_rate": null,
+      "push_checks": 0,
+      "push_clock": {},
+      "push_priced": 0
+    },
+    "rest_status": {
+      "asynchronous_books": 32,
+      "empty_ask_book": 1,
+      "market_expired_or_unknown_end": 2,
+      "no_feasible_size:below_minimum_cash": 1,
+      "no_feasible_size:below_minimum_cash,over_budget": 7,
+      "no_positive_size": 22,
+      "orderbook_unavailable": 14,
+      "request_latency_exceeded": 6,
+      "stale_book": 70
+    },
+    "stale_book": {
+      "clock": {
+        "old_exchange_recent_receipts": 70
+      },
+      "comparable": 45,
+      "empty_at_first_comparison": 11,
+      "first_push_matches": {
+        "same_asks": 39,
+        "same_exchange": 35,
+        "same_prices": 44,
+        "same_top": 44
+      },
+      "median": {
+        "age": 88.08250000000001,
+        "arrival_skew": 0.0,
+        "exchange_skew": 45.388999999999996,
+        "latency": 0.419
+      },
+      "n": 70,
+      "same_batch": 63
+    },
+    "trigger": {
+      "coverage": 0.22580645161290322,
+      "covered_requests": 35,
+      "extra_vs_rest": 13,
+      "full_curve_attempts": 288,
+      "gained_vs_periodic": 0,
+      "lost_vs_periodic": 0,
+      "median_first_recovery_seconds": 11.8812,
+      "positive_requests": 0,
+      "priced_rate": 0.2718232044198895,
+      "push_checks": 905,
+      "push_clock": {
+        "both_skew": 325,
+        "exchange_skew_only": 44,
+        "old_exchange_recent_receipts": 165,
+        "old_receipt_and_exchange": 83,
+        "within_time_limits": 288
+      },
+      "push_priced": 246
+    },
+    "unavailable": {
+      "no_eligible_pairs": 32,
+      "stale_clarification_or_metadata": 25
+    },
+    "unnumbered_pair_events": 0
+  },
+  "C": {
+    "broad_all": {
+      "domains": 11,
+      "families": 172,
+      "grouped_redundancy": 0.9809058614564832,
+      "lost_vs_observed_proofs": null,
+      "mix": {
+        "consumer": 5,
+        "crypto": 120,
+        "earnings": 19,
+        "energy": 12,
+        "entertainment": 17,
+        "equities": 4,
+        "politics": 2,
+        "rates": 80,
+        "science": 3,
+        "sports": 8543,
+        "stocks": 203
+      },
+      "new_vs_observed_proofs": null,
+      "pair_repeats": 13,
+      "positive": 0,
+      "priced_families": 132,
+      "priced_pairs": 2506,
+      "priced_requests": 2506,
+      "proof_directions": null,
+      "repeat_fraction": 0.0014431616341030195,
+      "requests": 9008,
+      "same_family_new_pairs": 8823,
+      "unique_pairs": 8995,
+      "unknown_family": 0
+    },
+    "broad_recorded_order": {
+      "family": {
+        "domains": 10,
+        "families": 131,
+        "grouped_redundancy": 0.8294270833333334,
+        "lost_vs_observed_proofs": null,
+        "mix": {
+          "consumer": 3,
+          "crypto": 14,
+          "earnings": 3,
+          "energy": 4,
+          "entertainment": 7,
+          "equities": 1,
+          "rates": 14,
+          "science": 1,
+          "sports": 651,
+          "stocks": 70
+        },
+        "new_vs_observed_proofs": null,
+        "pair_repeats": 0,
+        "positive": 0,
+        "priced_families": 100,
+        "priced_pairs": 214,
+        "priced_requests": 214,
+        "proof_directions": null,
+        "repeat_fraction": 0.0,
+        "requests": 768,
+        "same_family_new_pairs": 637,
+        "unique_pairs": 768,
+        "unknown_family": 0
+      },
+      "observed": {
+        "domains": 9,
+        "families": 119,
+        "grouped_redundancy": 0.8450520833333334,
+        "lost_vs_observed_proofs": null,
+        "mix": {
+          "consumer": 1,
+          "crypto": 5,
+          "earnings": 2,
+          "energy": 4,
+          "equities": 2,
+          "rates": 11,
+          "science": 1,
+          "sports": 673,
+          "stocks": 69
+        },
+        "new_vs_observed_proofs": null,
+        "pair_repeats": 0,
+        "positive": 0,
+        "priced_families": 89,
+        "priced_pairs": 210,
+        "priced_requests": 210,
+        "proof_directions": null,
+        "repeat_fraction": 0.0,
+        "requests": 768,
+        "same_family_new_pairs": 649,
+        "unique_pairs": 768,
+        "unknown_family": 0
+      },
+      "stratified": {
+        "domains": 11,
+        "families": 145,
+        "grouped_redundancy": 0.8111979166666666,
+        "lost_vs_observed_proofs": null,
+        "mix": {
+          "consumer": 5,
+          "crypto": 33,
+          "earnings": 19,
+          "energy": 12,
+          "entertainment": 17,
+          "equities": 4,
+          "politics": 2,
+          "rates": 62,
+          "science": 3,
+          "sports": 436,
+          "stocks": 175
+        },
+        "new_vs_observed_proofs": null,
+        "pair_repeats": 3,
+        "positive": 0,
+        "priced_families": 92,
+        "priced_pairs": 195,
+        "priced_requests": 195,
+        "proof_directions": null,
+        "repeat_fraction": 0.00390625,
+        "requests": 768,
+        "same_family_new_pairs": 620,
+        "unique_pairs": 765,
+        "unknown_family": 0
+      }
+    },
+    "broad_rounds": 64,
+    "first_domain_mix": {
+      "consumer": 5,
+      "crypto": 91,
+      "earnings": 18,
+      "energy": 6,
+      "entertainment": 14,
+      "rates": 72,
+      "science": 2,
+      "sports": 8507,
+      "stocks": 151
+    },
+    "first_requests": 8866,
+    "first_ten_batch_group_coverage": 157,
+    "later_group_coverage": 15,
+    "m4_all": {
+      "domains": 4,
+      "families": 29,
+      "grouped_redundancy": 0.8129032258064516,
+      "lost_vs_observed_proofs": 0,
+      "mix": {
+        "crypto": 110,
+        "earnings": 3,
+        "rates": 1,
+        "sports": 41
+      },
+      "new_vs_observed_proofs": 0,
+      "pair_repeats": 0,
+      "positive": 0,
+      "priced_families": 6,
+      "priced_pairs": 22,
+      "priced_requests": 22,
+      "proof_directions": 155,
+      "repeat_fraction": 0.0,
+      "requests": 155,
+      "same_family_new_pairs": 126,
+      "unique_pairs": 155,
+      "unknown_family": 0
+    },
+    "m4_input_proofs": 155,
+    "m4_receipt_order": {
+      "combined": {
+        "domains": 4,
+        "families": 23,
+        "grouped_redundancy": 0.6166666666666667,
+        "lost_vs_observed_proofs": 24,
+        "mix": {
+          "crypto": 28,
+          "earnings": 3,
+          "rates": 1,
+          "sports": 28
+        },
+        "new_vs_observed_proofs": 24,
+        "pair_repeats": 0,
+        "positive": 0,
+        "priced_families": 4,
+        "priced_pairs": 4,
+        "priced_requests": 4,
+        "proof_directions": 60,
+        "repeat_fraction": 0.0,
+        "requests": 60,
+        "same_family_new_pairs": 37,
+        "unique_pairs": 60,
+        "unknown_family": 0
+      },
+      "family": {
+        "domains": 4,
+        "families": 26,
+        "grouped_redundancy": 0.5666666666666667,
+        "lost_vs_observed_proofs": 22,
+        "mix": {
+          "crypto": 24,
+          "earnings": 2,
+          "rates": 1,
+          "sports": 33
+        },
+        "new_vs_observed_proofs": 22,
+        "pair_repeats": 0,
+        "positive": 0,
+        "priced_families": 4,
+        "priced_pairs": 4,
+        "priced_requests": 4,
+        "proof_directions": 60,
+        "repeat_fraction": 0.0,
+        "requests": 60,
+        "same_family_new_pairs": 34,
+        "unique_pairs": 60,
+        "unknown_family": 0
+      },
+      "liquidity": {
+        "domains": 4,
+        "families": 14,
+        "grouped_redundancy": 0.7666666666666667,
+        "lost_vs_observed_proofs": 28,
+        "mix": {
+          "crypto": 46,
+          "earnings": 2,
+          "rates": 1,
+          "sports": 11
+        },
+        "new_vs_observed_proofs": 28,
+        "pair_repeats": 0,
+        "positive": 0,
+        "priced_families": 3,
+        "priced_pairs": 7,
+        "priced_requests": 7,
+        "proof_directions": 60,
+        "repeat_fraction": 0.0,
+        "requests": 60,
+        "same_family_new_pairs": 46,
+        "unique_pairs": 60,
+        "unknown_family": 0
+      },
+      "observed": {
+        "domains": 4,
+        "families": 19,
+        "grouped_redundancy": 0.6833333333333333,
+        "lost_vs_observed_proofs": 0,
+        "mix": {
+          "crypto": 41,
+          "earnings": 2,
+          "rates": 1,
+          "sports": 16
+        },
+        "new_vs_observed_proofs": 0,
+        "pair_repeats": 0,
+        "positive": 0,
+        "priced_families": 4,
+        "priced_pairs": 6,
+        "priced_requests": 6,
+        "proof_directions": 60,
+        "repeat_fraction": 0.0,
+        "requests": 60,
+        "same_family_new_pairs": 41,
+        "unique_pairs": 60,
+        "unknown_family": 0
+      },
+      "stratified": {
+        "domains": 4,
+        "families": 23,
+        "grouped_redundancy": 0.6166666666666667,
+        "lost_vs_observed_proofs": 20,
+        "mix": {
+          "crypto": 28,
+          "earnings": 3,
+          "rates": 1,
+          "sports": 28
+        },
+        "new_vs_observed_proofs": 20,
+        "pair_repeats": 0,
+        "positive": 0,
+        "priced_families": 4,
+        "priced_pairs": 5,
+        "priced_requests": 5,
+        "proof_directions": 60,
+        "repeat_fraction": 0.0,
+        "requests": 60,
+        "same_family_new_pairs": 37,
+        "unique_pairs": 60,
+        "unknown_family": 0
+      }
+    },
+    "m4_rounds": 16,
+    "m4_unavailable_prior_liquidity": 33,
+    "repeat_against_all_history": 142,
+    "top_ten_event_requests": 1491
+  },
+  "scope": {
+    "as_of": "2026-12-23T01:49:38.606102+00:00",
+    "before": 1797990000.0,
+    "day": "2026-12-23",
+    "included": [
+      0,
+      3,
+      4,
+      6,
+      11,
+      15,
+      43,
+      66,
+      79,
+      85,
+      93,
+      97,
+      100,
+      101,
+      102,
+      103
+    ],
+    "last_slot": 103,
+    "rotated": [
+      1,
+      2,
+      5,
+      7,
+      8,
+      9,
+      10,
+      22,
+      30,
+      36,
+      46,
+      50,
+      56
+    ],
+    "unpublished": [
+      12,
+      76
+    ]
+  }
+}

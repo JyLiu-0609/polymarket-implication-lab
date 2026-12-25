@@ -46,7 +46,16 @@ def observe(client, original):
     m=checked_market(client,mid)
     url=CLOB+'/markets/'+condition
     book=client.http.get(url)
-    now=time.time()
+    return interpret(original,m,book,time.time(),client.cfg)
+
+
+def interpret(original,m,book,now,cfg):
+    """Interpret the two retained responses without retrieving new information."""
+    mid=str(original['id'])
+    condition=original['conditionId']
+    url=CLOB+'/markets/'+condition
+    if str(m['id'])!=mid or m['conditionId']!=condition:
+        raise Blocked('terminal_market_mismatch')
     # Only the dynamic UMA process history may change without a fresh audit.
     if rule_hash(dict(m,umaResolutionStatuses=original.get('umaResolutionStatuses')))!=rule_hash(original):
         issue='resolution_terms_changed'
@@ -56,12 +65,12 @@ def observe(client, original):
     try:
         if issue:
             raise Blocked(issue)
-        require_checked(m,now,client.cfg)
+        require_checked(m,now,cfg)
         value=result(m,book,now)
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         issue=str(exc) or 'ambiguous_response'
     return dict(market=mid,condition=condition,gamma=m,clob=book,source=url,
-                yes=value,issue=issue,observed_at=utc(now))
+                yes=value,issue=issue,observed_at=utc(now),checked_at=now,metadata_ttl=cfg["catalog_ttl_seconds"])
 
 
 def settle(store, client, trade_id):
