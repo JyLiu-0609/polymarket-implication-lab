@@ -24,7 +24,7 @@ The new event IDs were 1045555, 1560714 and 774075. The two business leads conce
 
 ## Second recorded catalog
 
-At 13:01:04 UTC the original collector was read through one SQLite snapshot. Its last complete publication time was 12:59:24 UTC. The [follow-up plan and aggregate](orbit-deadline-frontier-followup-2026-12-25.json) bind 10,000 retained rules and 319 excluded event IDs, including the first-wave nominations, the earlier pilots and recorded quote history. The plan was frozen before replay. Both arms searched 281 in-scope market records with the same budget.
+At 13:01:04 UTC the original collector was read through one SQLite snapshot. Its last complete scan finished at 12:59:24 UTC. The separate publication field was unavailable. The [follow-up plan and aggregate](orbit-deadline-frontier-followup-2026-12-25.json) bind 10,000 retained rules and 319 excluded event IDs, including the first-wave nominations, the earlier pilots and recorded quote history. The plan was frozen before replay. Both arms searched 281 in-scope market records with the same budget.
 
 | Outcome | Existing | With deadline retrieval |
 | --- | ---: | ---: |
@@ -34,7 +34,7 @@ At 13:01:04 UTC the original collector was read through one SQLite snapshot. Its
 | Sectors observed among all leads | 2 | 4 |
 | Proven directions, books and model calls | 0 / 0 / 0 | 0 / 0 / 0 |
 
-The updated arm archived seven political, nine technology, three business and one energy event ID. The politics set includes potentially related judicial confirmation events. The technology set includes several SpaceX and Anthropic subjects also represented in older research. The energy lead compares the same CME active-month daily-high definition with different starting points. It needs original exchange coverage of the additional interval before a forward direction can qualify. Do not infer independence from event IDs or treat unverified directions as priceable.
+The updated arm archived seven political, nine technology, three business and one energy event ID. The politics set includes potentially related judicial confirmation events. The technology set includes several SpaceX and Anthropic subjects also represented in older research. The energy lead compares the same CME active-month daily-high definition with different starting points. It needs original exchange coverage of the additional interval before a forward direction can qualify. The official CME continuous series tracks settlement prices. Its product page alone does not certify the required daily highs under the market's contract-roll rule. CME lists official high data in End of Market Summary files. This comparison did not acquire or establish complete coverage of that interval. Do not infer independence from event IDs or treat unverified directions as priceable. [CME continuous series](https://www.cmegroup.com/market-data/cme-group-continuous-price-series.html) · [CME End of Market Summary catalog](https://datamine.new.cmegroup.com/catalog?category=FE05).
 
 The second set produced 20 incremental pending rows relative to the excluded first wave and pilots, with 16 additional deadline leads over the older algorithm. Its input came from a later real collector observation rather than extra passes over the first snapshot. The two windows still overlap in retained markets. This establishes observable rotation across two source times. It does not estimate long-run yield.
 
