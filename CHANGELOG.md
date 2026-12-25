@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- Workbench reads both markets' official clarifications in one paginated request sequence and keeps the exact per-market proof and shared transport receipts.
+
 - Added an opt-in equal-budget shortlist allocation that uses confirmed shared tags and skips previously studied Treasury curve variants. Rule-only receipts now show the book request boundary even when rule verification is blocked.
 
 - New live cross-market trials require a curated independent review tied to the exact current rule proposal, using the same evaluator as Workbench.

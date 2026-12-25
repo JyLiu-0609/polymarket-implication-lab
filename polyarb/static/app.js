@@ -639,6 +639,7 @@ const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
 const workbenchError={...statusLabels,
   market_metadata_unavailable:'无法取得完整的当前规则或澄清',
   no_current_independent_proof:'当前规则未能证明 A ⇒ B',
+  outside_supported_exact_rule_templates:'规则超出确定性校验范围，需独立核查',
   rule_document_review_pending:'外链规则和截止日期已核对，待独立复审后取价',
   rule_document_reverse_direction:'反向关系不成立，未请求盘口',
   rule_document_market_changed:'外链规则所对应的市场或规则版本已变化',
@@ -742,7 +743,7 @@ function openWorkbench(a=benchA,b=benchB){
     const market=(id,side)=>{
       const m=row.markets[id];
       return m?`<details><summary>${side} · ${esc(m.question)} · ${esc(id)}</summary>
-        <p>Gamma 读取 ${stamp(m._fetched_at)} · 截止 ${stamp(m.endDate)} · 来源 ${esc(m.resolutionSource||'未注明')}</p>
+        <p>Gamma 读取 ${stamp(m._fetched_at)} · 截止 ${stamp(m.endDate)} · 结算来源字段 ${esc(m.resolutionSource||'未填写')}</p>
         <pre class="rule">${esc(m.description||'未提供规则')}</pre>
         ${m.clarifications||m.additionalContext?`<pre class="rule">${esc(JSON.stringify(m.clarifications||m.additionalContext,null,2))}</pre>`:''}</details>`:
         `<p>${side} · ${esc(id)} · ${esc(workbenchReason(row.metadata_errors[id]))}</p>`;
@@ -800,7 +801,7 @@ function openWorkbench(a=benchA,b=benchB){
         <p>${Object.entries(receipt.states).map(([state,count])=>`${esc(state==='synchronized_signal'?'捕捉到同步盘口':workbenchReason(state))} ${number(count)} 帧`)
           .join(' · ')||'本次等待没有可核查的盘口更新'}</p></details>`:''}
       ${metadataReads.length?`<details id="benchMetadataReads"><summary>规则来源 · Gamma${recovery?` · ${recovery.state==='ok'?'已恢复':'重试仍未通过'}`:''}</summary>
-        ${metadataReads.map(entry=>`<p>${esc(metadataStage[entry.stage]||entry.stage)} · ${esc(entry.market_ids.join(' / '))}
+        ${metadataReads.map(entry=>`<p>${esc(metadataStage[entry.stage]||entry.stage)}${entry.stage==='clarifications'&&entry.market_ids.length===2?'（两腿同次读取）':''} · ${esc(entry.market_ids.join(' / '))}
           · ${entry.attempt===2?'重试':'首次读取'} · ${esc(metadataState[entry.state]||entry.state)}</p>`).join('')}</details>`:''}
       ${clarifications.length?`<details open id="benchClarificationGate"><summary>需要复核的官方澄清</summary>
         ${clarifications.map((leg,i)=>`<div class="bench-clarification"><h4>${i?'B':'A'} · ${esc(leg.id)}</h4>
@@ -915,7 +916,7 @@ function openWorkbench(a=benchA,b=benchB){
 function researchRecord(body, result, type, back, picker) {
   function rules(m){
     return m?`<details open><summary>${esc(m.question||m.id)} · ${esc(m.id)}</summary>
-      <p>规则来源 ${esc(m.resolutionSource||'未留存')} · 抓取 ${stamp(m._fetched_at)} · 截止 ${stamp(m.endDate)}</p>
+      <p>结算来源字段 ${esc(m.resolutionSource||'未填写，请参阅完整规则')} · 抓取 ${stamp(m._fetched_at)} · 截止 ${stamp(m.endDate)}</p>
       <pre class="rule">${esc(m.description||'没有留存完整规则。')}</pre></details>`:'<p>冻结规则不可用。</p>';
   }
   const returnButton='<button class="link" id="researchBack">返回列表</button>';

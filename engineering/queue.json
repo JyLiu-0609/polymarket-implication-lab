@@ -727,5 +727,23 @@
       "docs/acceptance/orbit-domain-frontier-2026-12-26.md",
       "docs/acceptance/orbit-domain-frontier-2026-12-26.json"
     ]
+  },
+  {
+    "id": "orbit-workbench-clarification-batch",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "b621f86e7d65884256d09285a7651f6a2b640d6b",
+    "stage": "real_gamma_comparison_and_browser_verified_independent_review_pending",
+    "goal": "Recover both legs under the same public rule evidence and retry budget.",
+    "acceptance": [
+      "Compare per-leg and shared requests on sealed market/rule pins and identical retry budgets.",
+      "Reject other-market results and require complete pagination before submitting books.",
+      "Reopen actual separately partitioned clarifications in Chrome without a book request."
+    ],
+    "next_action": "Use the new Workbench receipt format to preserve exact rule input. Obtain legitimate independent approval for a cross-market proposal before the next paired price trial.",
+    "evidence": [
+      "docs/acceptance/orbit-batch-clarifications-2026-12-26.md",
+      "docs/acceptance/orbit-batch-clarifications-2026-12-26.json"
+    ]
   }
 ]

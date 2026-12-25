@@ -7,7 +7,7 @@ import sqlite3
 import time
 import uuid
 
-from .certificates import checked_market, require_checked
+from .certificates import checked_market, checked_pair_clarifications, require_checked
 from .ledger import code_version
 from . import benchmark_rules, fed_rate_rules, manual_deadlines, treasury_rules
 from .logic import deterministic_review
@@ -75,12 +75,14 @@ def book_pair(row, sides, tokens, books, errors, now):
     return parsed
 
 
-def read_market_rules(client, market_ids, *, batch=True):
+def read_market_rules(client, market_ids, *, batch=True, batch_clarifications=True):
     ids=tuple(dict.fromkeys(market_ids))
     current={}
     if batch and hasattr(client,'refresh_markets'):
         try:
             current=client.refresh_markets(ids)
+            if len(ids)==2 and batch_clarifications:
+                return checked_pair_clarifications(client,current),{}
         except Blocked as error:
             return {},{mid:str(error) for mid in ids}
     markets,errors={},{}

@@ -22,10 +22,12 @@ def compare(plan,stop_path):
     def stopped():
         return source.get('control','emergency_stop',False)
     cfg=load_config()
+    compare_clarifications=plan.get('study')=='Gamma Workbench clarification batch'
+    arms=('individual_clarifications','batched_clarifications') if compare_clarifications else ('individual','batched')
     results=[]
     for i in range(plan['rounds']):
         for j,case in enumerate(plan['cases']):
-            order=('individual','batched') if (i+j)%2==0 else ('batched','individual')
+            order=arms if (i+j)%2==0 else arms[::-1]
             for arm in order:
                 t=time.monotonic()
                 arm_row=dict(round=i+1,pair=case['pair'],started_at=utc(),arm=arm)
@@ -35,15 +37,21 @@ def compare(plan,stop_path):
                 client=public_client(cfg,stopped=stopped)
                 if arm=='individual':
                     client.http.disable_recovery()
-                markets,errors=read_market_rules(client,case['pair'],batch=arm=='batched')
+                markets,errors=read_market_rules(client,case['pair'],batch=arm!='individual',
+                                                 batch_clarifications=arm=='batched_clarifications')
                 arm_row.update(elapsed_seconds=round(time.monotonic()-t,3),
                     rule_pins_match=[rule_hash(markets[mid]) if mid in markets else None
                                      for mid in case['pair']]==case['rules'],
                     complete_markets=len(markets),missing_markets=sorted(errors),
                     reads=client.http.metadata_reads)
+                if compare_clarifications:
+                    arm_row['rule_versions']={mid:rule_hash(market) for mid,market in markets.items()}
+                    arm_row['clarification_counts']={mid:len(market.get('clarifications') or [])
+                                                    for mid,market in markets.items()}
+                    arm_row['errors']=errors
                 results.append(arm_row)
     counts={}
-    for name in ('individual','batched'):
+    for name in arms:
         selected=[r for r in results if r['arm']==name]
         attempts=[a for row in selected for a in row['reads']]
         counts[name]=dict(studies=len(selected),complete=sum(r['rule_pins_match'] for r in selected),

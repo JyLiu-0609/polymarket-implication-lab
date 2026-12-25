@@ -6,6 +6,49 @@ SCHEMA = 'relation/2'
 URL = GAMMA + '/market-clarifications'
 
 
+def _clarification_pages(client, ids):
+    if getattr(client, 'http', None) is None:
+        raise Blocked('clarification_transport_unavailable')
+    seen, pages = set(), []
+    for offset in range(0, 10000, 100):
+        query = {'market_id': list(ids) if len(ids)>1 else ids[0], 'limit': 100, 'offset': offset}
+        if len(ids)>1:
+            query.update(order='id', ascending='true')
+        page = client.http.get(URL, query)
+        if not isinstance(page, list) or len(page) > 100:
+            raise Blocked('clarification_envelope_unknown')
+        for row in page:
+            if not isinstance(row, dict) or str(row.get('marketId')) not in ids:
+                raise Blocked('clarification_filter_mismatch')
+            key = str(row['id']) if type(row.get('id')) in (str, int) else ''
+            if not key or key in seen:
+                raise Blocked('clarification_pagination_not_advancing')
+            seen.add(key)
+        pages.append(page)
+        if len(page) < 100:
+            return pages
+    raise Blocked('clarification_pagination_limit')
+
+
+def _page_receipts(pages):
+    return [{'offset': index*100, 'count': len(page), 'sha256': digest(page)}
+            for index,page in enumerate(pages)]
+
+
+def _clarified(market, mid, pages, at, *, fixed=False):
+    rows = [row for page in pages for row in page]
+    # Never erase inline terms. Empty results preserve existing non-cohort pins.
+    if rows or (fixed and not market.get('clarifications')):
+        if market.get('clarifications'):
+            market['_inline_context'] = market['clarifications']
+        market['clarifications'] = sorted(rows, key=lambda row: str(row['id']))
+    market['_clarifications_checked_at'] = at
+    market['_clarification_check'] = {
+        'market': mid, 'source': URL, 'pages': _page_receipts(pages), 'at': at,
+        'state': 'present' if market.get('clarifications') or market.get('additionalContext') else 'empty'}
+    return market
+
+
 def checked_market(client, mid, *, fixed=False, expected=None, current=None):
     market = dict(client.refresh(mid) if current is None else current)
     market.setdefault('_fetched_at', utc())
@@ -13,38 +56,20 @@ def checked_market(client, mid, *, fixed=False, expected=None, current=None):
         raise Blocked('market_refresh_mismatch')
     if expected is not None and not fixed and rule_hash(market) != expected:
         raise Blocked('rules_changed_before_quote')
-    if getattr(client, 'http', None) is None:
-        raise Blocked('clarification_transport_unavailable')
-    pages, seen, rows = [], set(), []
-    for offset in range(0, 10000, 100):
-        query = {'market_id': mid, 'limit': 100, 'offset': offset}
-        page = client.http.get(URL, query)
-        if not isinstance(page, list) or len(page) > 100:
-            raise Blocked('clarification_envelope_unknown')
-        for row in page:
-            if not isinstance(row, dict) or str(row.get('marketId')) != str(mid):
-                raise Blocked('clarification_filter_mismatch')
-            key = str(row['id']) if type(row.get('id')) in (str, int) else ''
-            if not key or key in seen:
-                raise Blocked('clarification_pagination_not_advancing')
-            seen.add(key)
-        pages.append({'offset': offset, 'count': len(page), 'sha256': digest(page)})
-        rows.extend(page)
-        if len(page) < 100:
-            break
-    else:
-        raise Blocked('clarification_pagination_limit')
-    # Never erase inline terms. Empty results preserve existing non-cohort pins.
-    if rows or (fixed and not market.get('clarifications')):
-        if market.get('clarifications'):
-            market['_inline_context'] = market['clarifications']
-        market['clarifications'] = sorted(rows, key=lambda row: str(row['id']))
+    mid = str(mid)
+    return _clarified(market, mid, _clarification_pages(client, (mid,)), utc(), fixed=fixed)
+
+
+def checked_pair_clarifications(client, current):
+    ids = tuple(current)
+    if len(ids)!=2 or any(str(m.get('id')) != mid for mid,m in current.items()):
+        raise Blocked('market_refresh_mismatch')
+    pages = _clarification_pages(client, ids)
     at = utc()
-    market['_clarifications_checked_at'] = at
-    market['_clarification_check'] = {
-        'market': str(mid), 'source': URL, 'pages': pages, 'at': at,
-        'state': 'present' if market.get('clarifications') or market.get('additionalContext') else 'empty'}
-    return market
+    receipt = {'market_ids': list(ids), 'pages': _page_receipts(pages)}
+    return {mid: _clarified({**market, '_clarification_batch': receipt}, mid,
+                            [[row for row in page if str(row['marketId']) == mid] for page in pages], at)
+            for mid,market in current.items()}
 
 
 def leg(m):
@@ -78,8 +103,19 @@ def require_checked(m, now, cfg):
     check = m.get('_clarification_check', {})
     if check.get('state') != 'empty' or m.get('clarifications') or m.get('additionalContext'):
         raise Blocked('clarification_requires_manual_reaudit')
-    if check.get('source') != URL or check.get('market') != str(m['id']) or check.get('pages') != [
-            {'offset': 0, 'count': 0, 'sha256': digest([])}]:
+    empty = _page_receipts([[]])
+    if '_clarification_batch' in m:
+        batch = m['_clarification_batch']
+        ids = batch.get('market_ids') if isinstance(batch, dict) else None
+        if (not isinstance(ids, list) or len(ids)!=2 or not all(isinstance(mid, str) for mid in ids)
+                or ids[0]==ids[1] or str(m['id']) not in ids):
+            raise Blocked('clarification_not_verified')
+        # Even an empty leg cannot clear an order plan if the complete pair
+        # response contains clarifications. Keep the wire receipt distinct
+        # from the per-market rule certificate used by historical review pins.
+        if batch.get('pages') != empty:
+            raise Blocked('clarification_requires_manual_reaudit')
+    if check.get('source') != URL or check.get('market') != str(m['id']) or check.get('pages') != empty:
         raise Blocked('clarification_not_verified')
     for stamp in (check.get('at'), m.get('_fetched_at')):
         if not -2 <= now - epoch(stamp) <= cfg['catalog_ttl_seconds']:

@@ -30,6 +30,7 @@ p.add_argument('--workbench-rules-only',action='store_true',help='click the rule
 p.add_argument('--workbench-treasury',choices=('forward','reverse'),help='verify the Treasury observation and witness')
 p.add_argument('--workbench-fed',choices=('forward','reverse'),help='verify the Fed rule evidence without pricing')
 p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
+p.add_argument('--workbench-clarification-batch',action='store_true',help='verify a shared read and both saved clarification records')
 p.add_argument('--workbench-metadata',action='store_true',help='verify recorded Gamma rule reads in the Workbench')
 p.add_argument('--workbench-push-study',action='store_true',help='compare captured push evidence and REST in Workbench')
 p.add_argument('--workbench-depth',action='store_true',help='verify per-leg live push observations and their history')
@@ -62,6 +63,8 @@ if args.workbench_deadline and not args.workbench_pair:
     p.error('--workbench-deadline requires --workbench-pair')
 if args.workbench_document and not args.workbench_pair:
     p.error('--workbench-document requires --workbench-pair')
+if args.workbench_clarification_batch and not (args.workbench_metadata and args.workbench_rules_only):
+    p.error('--workbench-clarification-batch requires --workbench-metadata and --workbench-rules-only')
 if args.workbench_metadata and not args.workbench_pair:
     p.error('--workbench-metadata requires --workbench-pair')
 if args.workbench_push_study and not args.workbench_pair:
@@ -318,9 +321,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
             if args.workbench_rules_only:
                 assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
-                if not (args.workbench_treasury or args.workbench_deadline or args.workbench_document
-                        or args.workbench_fed or args.workbench_benchmark):
-                    assert '本次未请求盘口' in outcome,outcome
+                assert '本次未请求盘口' in evaluate("document.querySelector('#benchRuleOnlyScope')?.textContent||''")
             if args.workbench_treasury:
                 assert ('独立复审' if args.workbench_treasury=='forward' else '反向关系') in outcome,outcome
                 evaluate("document.querySelector('#benchTreasuryThreshold').open=true")
@@ -358,6 +359,9 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('#benchMetadataReads').open=true")
                 admitted=evaluate("document.querySelector('#benchMetadataReads').textContent")
                 assert '规则版本' in admitted and all(mid in admitted for mid in args.workbench_pair)
+                if args.workbench_clarification_batch:
+                    assert '规则澄清（两腿同次读取）' in admitted,admitted
+                    assert evaluate("document.querySelectorAll('#benchClarificationGate pre').length===2")
             if args.workbench_depth:
                 card="document.querySelector('#benchDepthObservation')"
                 until(f"!!{card}")
@@ -394,6 +398,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelector('#benchPushResult').textContent")==prefix
             if args.workbench_metadata:
                 assert evaluate("document.querySelector('#benchMetadataReads').textContent")==admitted
+                if args.workbench_clarification_batch:
+                    assert evaluate("document.querySelectorAll('#benchClarificationGate pre').length===2")
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
             if args.workbench_depth:
