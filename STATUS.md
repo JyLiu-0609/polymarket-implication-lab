@@ -1,3 +1,11 @@
+# Orbit 手动实时报价与对照 · 2026-12-25 台北
+
+当前业务分支 `codex/orbit-live-workbench`，产品候选 `a499eab`，回放候选 `53256a1`。本机 [Orbit 8768](http://127.0.0.1:8768/?mode=live) 已从独立工作树启动。总览的「双腿研究台」支持公开市场 ID、方向校验、真实卖盘取价、费用与份额调整、拒绝原因及可重开的本机历史。政治案例真实浏览器中 10 组含费成本 $15.7324、最低正常支付 $10，反向规则拒绝且未请求盘口。跟踪、持仓和交易流程不由工作台启动。
+
+1832.2 秒真实同组对照共 90 轮、每臂 360 次关系检查。批量 REST 与持续 WebSocket 各 14/360 和 14/360 次可定价，0 次达标。短试验的消息触发回放补回 2 次定价，另一个含政治样本的复验新增 1 次同时漏掉 1 次。保留标准，暂无证据表明替换轮询能稳定提高有效报价率。
+
+`python -m unittest discover -s tests -q` 实跑 359 项通过。另复验普通和托管 HTTP、观察者权限与急停、前端超时恢复、Chrome 实机与离线、干净 wheel 的离线复现入口。政治样本的已保存订单簿和费率能够复算同一完整曲线。独立业务复审待执行，按 [接受记录](docs/acceptance/orbit-workbench-2026-12-25.md) 和 [队列](engineering/queue.json) 从冻结代码继续。公开开发 [Draft #29](https://github.com/JyLiu-0609/polymarket-implication-lab/pull/29) 及前置 [#20](https://github.com/JyLiu-0609/polymarket-implication-lab/pull/20)–[#28](https://github.com/JyLiu-0609/polymarket-implication-lab/pull/28) 已开立。原采集器、原研究证据和正式发布条件保持。下一项是冻结未见事件家族，复审同预算的事件触发对照与真实价差。Harness 单次复审仍为 12 月 26 日 09:00 台北，白天预算机制待正式验收。
+
 # Orbit 市场目录与发现 · 2026-12-25 台北
 
 业务分支 `codex/orbit-market-discovery`。实测本机候选 `b448072`。新增独立可恢复目录、真实市场搜索、规则详情、候选档案、待取价筛选与分层覆盖。349 项测试及真实浏览器验证通过，待独立复审。[验收、命令和剩余工作](docs/acceptance/market-discovery-2026-12-25.md)。

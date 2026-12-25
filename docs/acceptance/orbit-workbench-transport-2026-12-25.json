@@ -1,0 +1,343 @@
+{
+  "primary": {
+    "mode": "LIVE_PUBLIC_DATA",
+    "started": "2026-12-25T09:37:04.707923+00:00",
+    "ended": "2026-12-25T10:07:36.882254+00:00",
+    "planned_seconds": 1800,
+    "interval_seconds": 20,
+    "wall_seconds": 1832.174,
+    "elapsed_seconds": 1832.163,
+    "pairs": [
+      [
+        "7838618",
+        "7838609"
+      ],
+      [
+        "7335969",
+        "7335966"
+      ],
+      [
+        "7841579",
+        "7841574"
+      ],
+      [
+        "7842215",
+        "7842212"
+      ]
+    ],
+    "rounds": 90,
+    "accessibility": {
+      "rest_all": 89,
+      "ws_not_connected": 6,
+      "ws_connected": 84,
+      "rest_incomplete": 1
+    },
+    "outcomes": {
+      "rest": {
+        "stale_book": 191,
+        "market_metadata_unavailable": 110,
+        "asynchronous_books": 39,
+        "no_positive_size": 14,
+        "request_latency_exceeded": 3,
+        "book_unavailable": 3
+      },
+      "websocket": {
+        "waiting_for_depth": 17,
+        "market_metadata_unavailable": 110,
+        "stale_book": 180,
+        "asynchronous_books": 39,
+        "no_positive_size": 14
+      }
+    },
+    "http_attempts": [
+      {
+        "event": "http",
+        "endpoint": "https://clob.polymarket.com/books",
+        "count": 89
+      },
+      {
+        "event": "http",
+        "endpoint": "https://gamma-api.polymarket.com/market-clarifications",
+        "count": 66
+      },
+      {
+        "event": "http",
+        "endpoint": "https://gamma-api.polymarket.com/markets/keyset",
+        "count": 66
+      },
+      {
+        "event": "http_error",
+        "endpoint": "https://clob.polymarket.com/book",
+        "count": 18
+      },
+      {
+        "event": "http_error",
+        "endpoint": "https://clob.polymarket.com/books",
+        "count": 5
+      },
+      {
+        "event": "http_error",
+        "endpoint": "https://gamma-api.polymarket.com/markets/keyset",
+        "count": 22
+      }
+    ],
+    "time_between_first_and_last_record": 1824.7492561340332,
+    "longest_gap_seconds": 55.4518301486969,
+    "gaps_above_twice_cadence": 2,
+    "tape_event_counts": {
+      "subscription": 5,
+      "events": 324,
+      "gap": 2
+    },
+    "paired_analysis": {
+      "observations": 360,
+      "counts": {
+        "rest_priced": 14,
+        "websocket_priced": 14,
+        "rest_positive": 0,
+        "websocket_positive": 0,
+        "both_priced": 14,
+        "rest_only_priced": 0,
+        "websocket_only_priced": 0,
+        "rest_metadata_usable": 250,
+        "rest_with_two_parsed_books": 247,
+        "websocket_metadata_usable": 250,
+        "websocket_with_two_parsed_books": 233,
+        "both_arms_have_timestamps": 233,
+        "both_arms_same_exchange_timestamps": 233,
+        "asynchronous_rest_from_same_response": 39
+      },
+      "median_paired_rest_exchange_skew": 28.69700002670288
+    },
+    "at_decision_within_requested_window": {
+      "observations": 356,
+      "counts": {
+        "rest_priced": 14,
+        "websocket_priced": 14,
+        "rest_positive": 0,
+        "websocket_positive": 0,
+        "both_priced": 14,
+        "rest_only_priced": 0,
+        "websocket_only_priced": 0,
+        "rest_metadata_usable": 247,
+        "rest_with_two_parsed_books": 247,
+        "websocket_metadata_usable": 247,
+        "websocket_with_two_parsed_books": 233,
+        "both_arms_have_timestamps": 233,
+        "both_arms_same_exchange_timestamps": 233,
+        "asynchronous_rest_from_same_response": 39
+      },
+      "median_paired_rest_exchange_skew": 28.69700002670288
+    },
+    "decisions_after_requested_window": 4
+  },
+  "short_canary": {
+    "mode": "LIVE_PUBLIC_DATA",
+    "started": "2026-12-25T09:50:21.904458+00:00",
+    "ended": "2026-12-25T09:53:23.135694+00:00",
+    "planned_seconds": 180,
+    "interval_seconds": 20,
+    "wall_seconds": 181.231,
+    "elapsed_seconds": 181.231,
+    "pairs": [
+      [
+        "7838618",
+        "7838609"
+      ],
+      [
+        "7841579",
+        "7841574"
+      ]
+    ],
+    "rounds": 9,
+    "accessibility": {
+      "rest_all": 9,
+      "ws_not_connected": 1,
+      "ws_connected": 8
+    },
+    "outcomes": {
+      "rest": {
+        "stale_book": 16,
+        "asynchronous_books": 2
+      },
+      "websocket": {
+        "waiting_for_depth": 2,
+        "stale_book": 14,
+        "asynchronous_books": 2
+      }
+    },
+    "http_attempts": [
+      {
+        "event": "http",
+        "endpoint": "https://clob.polymarket.com/books",
+        "count": 9
+      },
+      {
+        "event": "http",
+        "endpoint": "https://gamma-api.polymarket.com/market-clarifications",
+        "count": 4
+      },
+      {
+        "event": "http",
+        "endpoint": "https://gamma-api.polymarket.com/markets/keyset",
+        "count": 4
+      }
+    ],
+    "time_between_first_and_last_record": 157.36384081840515,
+    "longest_gap_seconds": 20.63815402984619,
+    "gaps_above_twice_cadence": 0,
+    "tape_event_counts": {
+      "subscription": 1,
+      "events": 17
+    },
+    "paired_analysis": {
+      "observations": 18,
+      "counts": {
+        "rest_priced": 0,
+        "websocket_priced": 0,
+        "rest_positive": 0,
+        "websocket_positive": 0,
+        "both_priced": 0,
+        "rest_only_priced": 0,
+        "websocket_only_priced": 0,
+        "rest_metadata_usable": 18,
+        "rest_with_two_parsed_books": 18,
+        "websocket_metadata_usable": 18,
+        "websocket_with_two_parsed_books": 16,
+        "both_arms_have_timestamps": 16,
+        "both_arms_same_exchange_timestamps": 16,
+        "asynchronous_rest_from_same_response": 2
+      },
+      "median_paired_rest_exchange_skew": 42.03099989891052
+    },
+    "same_tape_event_trigger": {
+      "scope": "offline replay of retained public depth events and prior REST constraints",
+      "eligible_pair_intervals": 16,
+      "depth_frames_checked": 17,
+      "event_quote_attempts": 2,
+      "event_outcomes": {
+        "no_positive_size": 2
+      },
+      "periodic_strict_quotes": 0,
+      "paired_added_quotes": 2,
+      "paired_lost_quotes": 0
+    }
+  },
+  "mixed_domain_canary": {
+    "mode": "LIVE_PUBLIC_DATA",
+    "started": "2026-12-25T09:56:31.154726+00:00",
+    "ended": "2026-12-25T10:04:31.562734+00:00",
+    "planned_seconds": 480,
+    "interval_seconds": 20,
+    "wall_seconds": 480.408,
+    "elapsed_seconds": 480.406,
+    "pairs": [
+      [
+        "7709431",
+        "1643703"
+      ],
+      [
+        "7838618",
+        "7838609"
+      ]
+    ],
+    "rounds": 24,
+    "accessibility": {
+      "rest_all": 24,
+      "ws_not_connected": 1,
+      "ws_connected": 23
+    },
+    "outcomes": {
+      "rest": {
+        "stale_book": 33,
+        "asynchronous_books": 11,
+        "no_positive_size": 4
+      },
+      "websocket": {
+        "waiting_for_depth": 2,
+        "stale_book": 31,
+        "asynchronous_books": 11,
+        "no_positive_size": 4
+      }
+    },
+    "http_attempts": [
+      {
+        "event": "http",
+        "endpoint": "https://clob.polymarket.com/books",
+        "count": 24
+      },
+      {
+        "event": "http",
+        "endpoint": "https://gamma-api.polymarket.com/market-clarifications",
+        "count": 12
+      },
+      {
+        "event": "http",
+        "endpoint": "https://gamma-api.polymarket.com/markets/keyset",
+        "count": 12
+      }
+    ],
+    "time_between_first_and_last_record": 457.18617391586304,
+    "longest_gap_seconds": 23.124022960662842,
+    "gaps_above_twice_cadence": 0,
+    "tape_event_counts": {
+      "events": 168,
+      "subscription": 2,
+      "gap": 1
+    },
+    "paired_analysis": {
+      "observations": 48,
+      "counts": {
+        "rest_priced": 4,
+        "websocket_priced": 4,
+        "rest_positive": 0,
+        "websocket_positive": 0,
+        "both_priced": 4,
+        "rest_only_priced": 0,
+        "websocket_only_priced": 0,
+        "rest_metadata_usable": 48,
+        "rest_with_two_parsed_books": 48,
+        "websocket_metadata_usable": 48,
+        "websocket_with_two_parsed_books": 46,
+        "both_arms_have_timestamps": 46,
+        "both_arms_same_exchange_timestamps": 46,
+        "asynchronous_rest_from_same_response": 11
+      },
+      "median_paired_rest_exchange_skew": 31.942999839782715
+    },
+    "same_tape_event_trigger": {
+      "scope": "offline replay of retained public depth events and prior REST constraints",
+      "eligible_pair_intervals": 42,
+      "depth_frames_checked": 165,
+      "event_quote_attempts": 4,
+      "event_outcomes": {
+        "no_positive_size": 4
+      },
+      "periodic_strict_quotes": 4,
+      "paired_added_quotes": 1,
+      "paired_lost_quotes": 1
+    }
+  },
+  "public_gamma_transport": {
+    "attempts_per_transport": 12,
+    "native_curl_successes": 9,
+    "raw_urllib_successes": 0,
+    "both_timeout": 3,
+    "urllib_certificate_failure_with_curl_success": 9,
+    "scope": "paired raw transports; standard Http already falls back to native curl on certificate failure"
+  },
+  "public_clob_time_probes": [
+    {
+      "round_trip_seconds": 0.402,
+      "server_minus_local_midpoint_seconds": -0.339
+    },
+    {
+      "round_trip_seconds": 0.41,
+      "server_minus_local_midpoint_seconds": -0.745
+    },
+    {
+      "round_trip_seconds": 0.397,
+      "server_minus_local_midpoint_seconds": -0.149
+    }
+  ]
+}

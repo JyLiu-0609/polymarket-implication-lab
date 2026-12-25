@@ -1,0 +1,117 @@
+from decimal import Decimal
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+from polyarb.certificates import URL
+from polyarb.demo import DemoClient, fixtures, DEMO_NOW
+from polyarb.store import Store
+from polyarb.util import Blocked, load_config
+from polyarb.workbench import History, inputs, sample
+
+
+class WorkbenchTests(TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name)
+        self.history = History(path/'workbench.sqlite3')
+        self.cfg = load_config()
+        demo = DemoClient(Store(path))
+        records, _ = demo.books(['demo-150-no', 'demo-100-yes'])
+        self.a, self.b = [dict(m, id=str(100+i), _fetched_at=DEMO_NOW)
+                          for i, m in enumerate(fixtures()[-2:])]
+        self.books = {tid:dict(record, origin='live', method='POST /books')
+                      for tid,record in records.items()}
+        self.now = demo.clock
+        self.client = TestClient(self.a, self.b, self.books)
+
+    def run_sample(self, a='100', b='101', quantity='20'):
+        return sample(a, b, Decimal(quantity), self.cfg, self.client, clock=lambda: self.now)
+
+    @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
+    def test_proof_allows_strict_quote_and_reproducible_history(self, stamp):
+        row = self.run_sample()
+        self.assertEqual(row['status'], 'positive_conditional_quote')
+        self.assertFalse(row['requested']['execution_ready'])
+        self.assertEqual(row['requested']['quantity'], Decimal(20))
+        self.assertEqual(row['exchange_skew_seconds'], 0)
+        self.history.save(row)
+        self.assertEqual(self.history.read()[0]['id'], row['id'])
+        self.assertEqual(self.history.read(row['id'])['records'][0]['raw'],
+                         self.books['demo-150-no']['raw'])
+
+    @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
+    def test_reverse_relationship_returns_rules_without_requesting_books(self, stamp):
+        row = self.run_sample('101', '100')
+        self.assertEqual(row['reason'], 'no_current_independent_proof')
+        self.assertIn(row['review']['status'], {'rejected', 'needs_review'})
+        self.assertEqual(set(row['markets']), {'100', '101'})
+        self.assertEqual(self.client.book_requests, 0)
+
+    @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
+    def test_stale_recently_received_and_asynchronous_books_stay_blocked(self, stamp):
+        record = self.books['demo-150-no']
+        for age, reason in [(31, 'stale_book'), (3, 'asynchronous_books')]:
+            with self.subTest(age=age):
+                record['raw']['timestamp'] = int((self.now-age)*1000)
+                row = self.run_sample()
+                self.assertEqual(row['reason'], reason)
+                self.assertIsNone(row['result'])
+                self.assertEqual(row['timing'][0]['age_seconds'], age)
+                self.assertGreater(row['exchange_skew_seconds'], 2)
+
+    @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
+    def test_wrong_condition_and_missing_leg_never_return_price(self, stamp):
+        record = self.books['demo-150-no']
+        record['raw']['market'] = 'unexpected'
+        self.assertEqual(self.run_sample()['reason'], 'unverified_workbench_book_identity')
+        del self.books['demo-150-no']
+        row = self.run_sample()
+        self.assertEqual(row['reason'], 'book_unavailable')
+        self.assertIsNone(row['timing'][0])
+        self.assertIsNotNone(row['timing'][1])
+
+    @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
+    def test_requested_size_rejection_preserves_other_feasible_sizes(self, stamp):
+        row = self.run_sample(quantity='5')
+        self.assertIsNotNone(row['result'])
+        self.assertIsNone(row['requested'])
+        self.assertEqual(row['quantity_error'], 'below_minimum_cash')
+
+    def test_inputs_reject_path_ids_and_out_of_policy_sizes(self):
+        self.assertEqual(inputs(dict(a='100', b='100', quantity='20.01'), self.cfg),
+                         ('100', '100', Decimal('20.01')))
+        for a, quantity in [('100/../../x', '10'), ('100', '0.00001'), ('100', '1e400')]:
+            with self.subTest(a=a, quantity=quantity), self.assertRaises(Blocked):
+                inputs(dict(a=a, b='101', quantity=quantity), self.cfg)
+
+    def test_history_retention_preserves_recent_outcomes(self):
+        self.assertEqual(self.history.read(), [])
+        for i in range(105):
+            self.history.save({'id':f'{i:032x}', 'status':'blocked'})
+        self.assertEqual(len(self.history.read()),20)
+        self.assertEqual(self.history.read()[0]['id'],f'{104:032x}')
+        with self.assertRaisesRegex(Blocked,'observation_not_found'):
+            self.history.read('0'*32)
+
+
+class TestClient:
+    def __init__(self, a, b, books):
+        self.markets = {m['id']:m for m in (a,b)}
+        self.orders = books
+        self.http = self
+        self.book_requests = 0
+
+    def refresh(self, mid):
+        return self.markets[mid]
+
+    def get(self, url, params):
+        if url != URL:
+            raise AssertionError('unexpected_offline_endpoint')
+        return []
+
+    def books(self, tokens):
+        self.book_requests += 1
+        return {tid:self.orders[tid] for tid in tokens if tid in self.orders}, {}

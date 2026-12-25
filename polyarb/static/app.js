@@ -55,7 +55,7 @@ function toast(t) {
   setTimeout(() => ($("#toast").style.display = "none"), 6000);
 }
 async function api(path, opts={}) {
-  const {signal, ...options}=opts;
+  const {signal, timeoutMs=12000, ...options}=opts;
   const transport=new AbortController();
   let timer, cancel;
   const deadline=new Promise((resolve,reject)=>{
@@ -64,7 +64,7 @@ async function api(path, opts={}) {
       transport.abort();
     };
     cancel=()=>stop('read_cancelled');
-    timer=setTimeout(()=>stop('read_timeout'),12000);
+    timer=setTimeout(()=>stop('read_timeout'),timeoutMs);
   });
   async function response() {
     const r=await fetch(path,{...options,signal:transport.signal});
@@ -430,6 +430,7 @@ function home() {
     actions.watch?'本机拥有扫描控制。手动扫描只采集公开行情，不模拟下单。':state.deployment?.read_only?'本服务为只读，扫描控制由服务所有者管理。':'后端未提供控制能力信息，扫描控制暂不可用。';
   const button = demo?'<button class="primary" id="tryExample">查看示例 '+right+'</button>':
     '<button class="primary" id="refreshSource">刷新研究数据</button>'+
+    (actions.workbench?'<button class="link" id="openWorkbench">双腿研究台</button>':'')+
     (actions.scan && !active?'<button class="link" id="scan" '+(busy?'disabled':'')+'>扫描一次（只读行情）</button>':'')+
     (actions.watch?'<button class="link" id="watch" '+(worker.pausing?'disabled':'')+'>'+(active?'暂停持续扫描':'开始持续扫描')+'</button>':'')+
     '<button class="link" id="activity">运行详情 '+right+'</button>';
@@ -457,6 +458,7 @@ function home() {
   }
   readFeedback();
   if($('#refreshSource'))$('#refreshSource').onclick=()=>refresh(true);
+  if($('#openWorkbench'))$('#openWorkbench').onclick=()=>openWorkbench();
   if($('#watch'))$('#watch').onclick=()=>watch(!active);
   if($('#scan'))$('#scan').onclick=scanOnce;
   if($('#activity'))$('#activity').onclick=activity;
@@ -559,6 +561,10 @@ async function openCase(c){
     const text=q?`买入 ${esc(q.quantity)} 组，含费成本 ${money(q.spend)}，最低支付 ${money(q.conditional_payout_floor)}。预留 ${money(q.buffer)} 后，净下界为 ${money(q.net_floor)}。${n(q.quantity)>n(cfg.max_unhedged_shares)?'该规模超过单腿敞口上限。':''}`:esc(why[1]);
     sheet('<small>'+(mode==='demo'?'合成演示':(c.stream_tick?'同步补价 · ':'报价快照 · ')+esc(stamp(c.stream_checked_at||frozen.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p>'+help+'<div id="detail"></div>');
     renderDetail();
+    if(mode==='live'&&state.actions?.workbench){
+      $('#detail').insertAdjacentHTML('beforebegin','<button class="link" id="benchFromCase">带入双腿研究台</button>');
+      $('#benchFromCase').onclick=()=>openWorkbench(c.a,c.b);
+    }
   }catch(e){if(sequence===caseRequest&&section===tab&&context===mode)toast(detailError(e));}
 }
 const funnelNames={...names,sports:'体育',politics:'政治与民调',technology:'科技',business:'商业',
@@ -630,6 +636,119 @@ function eventExplorer(target, category, run) {
 const explorerStatus={...statusLabels,unreviewed:'待审核',eligible:'入库时合格',excluded:'入库时未入选',unknown:'未知',quote_pending:'已证明 · 无取价记录'};
 const researchNames={existing_retrieval:'既有检索',event_first:'事件优先',core_plus_exploration:'混合探索'};
 const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
+const workbenchError={...statusLabels,
+  market_metadata_unavailable:'无法取得完整的当前规则或澄清',
+  no_current_independent_proof:'当前规则未能证明 A ⇒ B',
+  stale_book:'交易所盘口时间过旧',
+  same_condition_complement:'同一二元合约的互补结果',
+  asynchronous_books:'两腿盘口时间不同步',
+  book_unavailable:'一条或两条腿未返回可用盘口',
+  read_timeout:'请求超时。可以重试，也可打开历史查看后台是否已完成。',
+  workbench_request_in_progress:'上一笔真实取价仍在执行',
+  workbench_request_cooldown:'请间隔至少 5 秒后再试',
+  invalid_workbench_quantity:'份额超出当前范围或精度',
+  clarification_requires_manual_reaudit:'结算澄清需要独立复核',
+  unverified_workbench_book_identity:'盘口标的或市场结构无法核实',
+  emergency_stop:'研究采集已急停',
+};
+const workbenchReason=x=>workbenchError[x]||reasonText(x)?.[0]||x||'未记录';
+let benchA='',benchB='';
+function openWorkbench(a=benchA,b=benchB){
+  if(mode!=='live'||!state?.actions?.workbench)return;
+  sheet('<small>真实行情 · 手动研究</small><h2>双腿研究台</h2>'+
+    '<p>验证 A ⇒ B，再用两腿的实际卖盘计算买入 A 否、B 是的含费成本。A、B 可填同一个市场 ID 检查 YES + NO 基准。</p>'+
+    '<form id="benchForm" class="explorer-filters"><label>市场 A<input id="benchA" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>'+
+    '<label>市场 B<input id="benchB" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>'+
+    '<label>配对份额<input id="benchQuantity" inputmode="decimal" value="10" required></label>'+
+    '<button type="submit" id="benchSubmit">核查规则并取价</button></form>'+
+    '<p id="benchStatus" role="status"></p><div id="benchResult"></div><div id="benchHistory"></div>');
+  $('#benchA').value=a;$('#benchB').value=b;
+  const form=$('#benchForm'),status=$('#benchStatus'),result=$('#benchResult'),list=$('#benchHistory');
+  let pending=false;
+  const visible=()=>mode==='live'&&form.isConnected&&$('#sheet').open;
+  function show(row, historical){
+    const market=(id,side)=>{
+      const m=row.markets[id];
+      return m?`<details><summary>${side} · ${esc(m.question)} · ${esc(id)}</summary>
+        <p>Gamma 读取 ${stamp(m._fetched_at)} · 截止 ${stamp(m.endDate)} · 来源 ${esc(m.resolutionSource||'未注明')}</p>
+        <pre class="rule">${esc(m.description||'未提供规则')}</pre>
+        ${m.clarifications||m.additionalContext?`<pre class="rule">${esc(JSON.stringify(m.clarifications||m.additionalContext,null,2))}</pre>`:''}</details>`:
+        `<p>${side} · ${esc(id)} · ${esc(workbenchReason(row.metadata_errors[id]))}</p>`;
+    };
+    const q=row.requested, best=row.result?.best;
+    const displayed=q||best;
+    const price=(x)=>`<tr><td>${esc(x.quantity)}</td><td>${money(x.spend)}</td><td>${money(n(x.a?.fees)+n(x.b?.fees))}</td>
+      <td>${money(x.buffer)}</td><td>${money(x.capital)}</td><td>${money(x.conditional_payout_floor)}</td><td>${money(x.net_floor)}</td></tr>`;
+    const depth=(i)=>{
+      const book=row.records[i]?.raw, levels=book?.asks;
+      if(!levels?.length)return '无卖盘记录';
+      return [...levels].sort((a,b)=>n(a.price)-n(b.price)).slice(0,5)
+        .map(x=>`${esc(x.price)} × ${esc(x.size)}`).join(' · ');
+    };
+    result.innerHTML=`
+      <div class="sectionhead"><h3>${historical?'历史取价记录':'本次已保存的取价'}</h3><small>${stamp(row.finished_at)}</small></div>
+      <p id="benchOutcome">${esc(workbenchReason(row.reason||row.status))}</p>
+      ${row.review?`<p>规则判断 ${pill(row.review.status)} · ${esc(workbenchReason(row.review.reason))}</p>
+        <details><summary>证明依据、假设与反例</summary><pre class="rule">${esc(JSON.stringify(row.review,null,2))}</pre></details>`:''}
+      ${market(row.a,'A')}${market(row.b,'B')}
+      ${row.timing.length?`<h3>卖盘证据</h3><p>交易所两腿差 ${row.exchange_skew_seconds==null?'—':n(row.exchange_skew_seconds).toFixed(3)+' 秒'} ·
+        本机接收差 ${row.receipt_skew_seconds==null?'—':n(row.receipt_skew_seconds).toFixed(3)+' 秒'} · 取价时 ${stamp(row.decided_at)}</p>
+        <dl class="fact-list">${['A 否','B 是'].map((label,i)=>{
+          const t=row.timing[i];
+          return `<div><dt>${label}</dt><dd>${t?`${esc(t.method)} · 盘口 ${stamp(t.exchange)} · 收到 ${stamp(t.received)} ·
+            年龄 ${n(t.age_seconds).toFixed(2)} 秒 · 请求 ${n(t.latency_seconds).toFixed(3)} 秒<br>最优五档 ${depth(i)} · 共 ${esc(t.ask_levels)} 档`:'未返回盘口'}</dd></div>`;
+        }).join('')}</dl>`:''}
+      ${row.book_errors&&Object.keys(row.book_errors).length?`<details><summary>上游取价错误</summary><pre class="rule">${esc(JSON.stringify(row.book_errors,null,2))}</pre></details>`:''}
+      ${row.quantity_error?`<p>选定的份额无法定价 · ${esc(workbenchReason(row.quantity_error))}</p>`:''}
+      ${displayed?`<div class="tablewrap"><table><thead><tr><th>份额</th><th>含费成本</th><th>其中费用</th><th>风险预留</th><th>所需资金</th><th>最低支付</th><th>净下界</th></tr></thead>
+        <tbody>${q?price(q):''}${best&&(!q||n(best.quantity)!==n(q.quantity))?price(best):''}</tbody></table></div>
+        <p>共同盘口深度 ${esc(displayed.common_depth)} 份。净下界以两腿买齐及正常二元结算为条件。
+          ${n(displayed.quantity)>n(row.config.max_unhedged_shares)?'该规模超过单腿敞口上限。':'实际成交情况仍需检验。'}</p>
+        <details><summary>逐腿费用与最低订单</summary><dl class="fact-list">${displayed.conditions.map((c,i)=>
+          `<div><dt>${i?'B 是':'A 否'}</dt><dd>费用 ${money((i?displayed.b:displayed.a).fees)} · 最低 ${esc(c.minimum_shares)} 份及 ${money(c.minimum_cash)}
+            · 价格档距 ${esc(c.tick)} · 费用来源 ${esc(c.source)}</dd></div>`).join('')}</dl></details>`:''}
+      <details><summary>完整证据及参数 · ${esc(row.id)}</summary><pre class="rule">${esc(JSON.stringify(row,null,2))}</pre></details>`;
+  }
+  async function history(){
+    try{
+      const entries=await api('/api/research/workbench?mode=live');
+      if(!visible())return;
+      list.innerHTML='<h3>最近研究</h3>'+(entries.length?entries.map(row=>
+        `<p><button type="button" class="link" data-study="${esc(row.id)}">${esc(row.a)} → ${esc(row.b)}</button> · ${stamp(row.finished_at)} · ${esc(workbenchReason(row.reason||row.status))}</p>`).join('')
+        :'<p>暂无保存的研究记录。</p>');
+      list.querySelectorAll('[data-study]').forEach(button=>button.onclick=async()=>{
+        if(pending)return;
+        try{
+          const row=await api('/api/research/workbench?mode=live&id='+encodeURIComponent(button.dataset.study));
+          if(visible()&&!pending){
+            $('#benchA').value=row.a;$('#benchB').value=row.b;$('#benchQuantity').value=row.quantity;
+            show(row,true);
+          }
+        }catch(error){if(visible())status.textContent=workbenchReason(error.message);}
+      });
+    }catch(error){if(visible())list.textContent='历史记录不可用 · '+workbenchReason(error.message);}
+  }
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(pending)return;
+    benchA=$('#benchA').value;benchB=$('#benchB').value;
+    const quantity=$('#benchQuantity').value;
+    pending=true;
+    const button=$('#benchSubmit');
+    button.disabled=true;
+    status.textContent='正在核对当前结算规则与公开卖盘…';
+    result.replaceChildren();
+    try{
+      const row=await api('/api/research/workbench',{method:'POST',timeoutMs:25000,
+        headers:{'Content-Type':'application/json','X-Lab-Action':'1'},
+        body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity})});
+      if(visible()){status.textContent='结果已保存。';show(row,false);await history();}
+    }catch(error){if(visible())status.textContent=workbenchReason(error.message);}
+    finally{pending=false;button.disabled=false;}
+  };
+  history();
+}
+
 function researchRecord(body, result, type, back) {
   function rules(m){
     return m?`<details open><summary>${esc(m.question||m.id)} · ${esc(m.id)}</summary>
@@ -645,6 +764,11 @@ function researchRecord(body, result, type, back) {
         Negative Risk ${result.neg_risk==null?'未知':result.neg_risk?'是':'否'}</p>
       <p>目录观察 ${stamp(result.seen)} · 上游更新 ${stamp(result.market_updated)} · 来源 ${esc(result.origin)}</p>`
       +'<button id="researchRelated" class="link">查找该合约的已记录候选</button>'+rules(result.rules);
+    if(state.actions?.workbench){
+      body.querySelector('#researchRelated').insertAdjacentHTML('afterend','<button id="benchSetA" class="link">设为市场 A</button><button id="benchSetB" class="link">设为市场 B</button>');
+      body.querySelector('#benchSetA').onclick=()=>openWorkbench(result.id,benchB);
+      body.querySelector('#benchSetB').onclick=()=>openWorkbench(benchA,result.id);
+    }
     body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
   }else{
     body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval)} · ${esc(result.family)}</p>
@@ -652,7 +776,9 @@ function researchRecord(body, result, type, back) {
       <p>取价 ${result.last_request?'最后记录 '+stamp(result.last_request.at)+' · '+esc(result.last_request.stage||'状态未知'):
         result.scope==='offline_nominations'?'离线探索未请求盘口':'未留存请求记录'}。该记录不足以确认现在可成交。</p>
       ${result.review?`<details><summary>冻结审查依据与反例</summary><pre class="rule">${esc(JSON.stringify(result.review,null,2))}</pre></details>`:''}
+      ${state.actions?.workbench&&result.a&&result.b?'<button class="link" id="benchCandidate">带入双腿研究台</button>':''}
       ${rules(result.a)}${rules(result.b)}`;
+    if(body.querySelector('#benchCandidate'))body.querySelector('#benchCandidate').onclick=()=>openWorkbench(result.a.id,result.b.id);
   }
   body.querySelector('#researchBack').onclick=back;
 }

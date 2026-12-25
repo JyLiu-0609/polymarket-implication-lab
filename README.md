@@ -236,3 +236,14 @@ Structured results include direction, exact rule evidence, assumptions, a counte
 The dashboard has candidate filters, full-rule disclosures, size/depth curves, rejected cases, scenario accounts, a traceable timeline, and JSON export. The ordinary server binds to localhost and checks action headers/origin. The optional hosted supervisor requires a password, serves a read-only dashboard behind the provider HTTPS proxy and keeps cloud activation separate from code upload.
 
 MIT applies to original project code. Third-party rules, prices, documentation and research retain their owners' rights; see [sources and data conditions](docs/SOURCES.md). This repository is not affiliated with Polymarket or Binance.
+
+### Orbit manual research
+
+Use an existing public-market collector data directory and a distinct local dashboard directory.
+
+```sh
+python -m polyarb --data-dir local/orbit-workbench serve \
+  --observe-dir runtime/broad-discovery-20261211 --port 8768 --workbench
+```
+
+Open [Orbit](http://127.0.0.1:8768/?mode=live), choose **双腿研究台**, and enter market IDs A and B and paired shares. The test refreshes the rules, clarifications and both public buy-side books. Enter the same market ID twice for the complementary-outcome control. The market and candidate explorers can populate the workbench when their local catalog index is present. Recent tests and their raw evidence are stored in the dashboard directory and are accessible after a page reload. The dashboard directory must be separate from the collector's data. The observer has no live or paper order submission.

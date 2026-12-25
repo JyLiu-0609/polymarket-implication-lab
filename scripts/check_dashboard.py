@@ -15,7 +15,11 @@ import urllib.request
 from pathlib import Path
 
 root=Path(__file__).resolve().parent.parent
-p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
+p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
+args=p.parse_args()
+if args.workbench_pair and not args.url:
+    p.error('--workbench-pair requires a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
     raise SystemExit('Install Chrome for this optional isolated frontend check.')
@@ -32,7 +36,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             url=f'http://127.0.0.1:{port}'
         chrome_log=tmp/'chrome-stderr.log'
         with chrome_log.open('wb') as output:
-            browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--no-default-browser-check',
+            browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--no-default-browser-check','--no-proxy-server',
                 '--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+str(tmp/'chrome'),url],stdout=subprocess.DEVNULL,stderr=output)
         active=tmp/'chrome'/'DevToolsActivePort';deadline=time.monotonic()+30
         while time.monotonic()<deadline:
@@ -74,11 +78,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             r=command('Runtime.evaluate',{'expression':code,'returnByValue':True,'awaitPromise':True})
             if r.get('exceptionDetails'):raise AssertionError(r['exceptionDetails'])
             return r.get('result',{}).get('value')
-        def until(code):
-            for _ in range(100):
+        def until(code,checks=100):
+            for _ in range(checks):
                 if evaluate(code):return
                 time.sleep(.1)
-            raise AssertionError('UI wait failed: '+code+' '+str(errors)[:600])
+            raise AssertionError('UI wait failed: '+code+' '+str(errors)[:600]+
+                str(evaluate('({url:location.href, text:document.body?.innerText?.slice(0,240)})')))
         def screenshot(name,full=True):
             if args.screenshots:
                 out=Path(args.screenshots);out.mkdir(parents=True,exist_ok=True)
@@ -87,10 +92,43 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
         command('Page.navigate',{'url':url})
-        until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision h2')")
+        until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.workbench_pair:
+            assert evaluate('state.actions.workbench && !state.actions.scan && !state.actions.watch')
+            evaluate("document.querySelector('#openWorkbench').click()")
+            a,b=map(json.dumps,args.workbench_pair)
+            evaluate(f"document.querySelector('#benchA').value={a};document.querySelector('#benchB').value={b};"
+                     "document.querySelector('#benchSubmit').click()")
+            until("!!document.querySelector('#benchOutcome')",checks=265)
+            assert '结果已保存' in evaluate("document.querySelector('#benchStatus').textContent")
+            outcome=evaluate("document.querySelector('#benchOutcome').textContent")
+            screenshot('workbench-live',False)
+            until("!!document.querySelector('[data-study]')")
+            study=evaluate("document.querySelector('[data-study]').dataset.study")
+            evaluate("document.querySelector('#closeSheet').click()")
+            command('Page.navigate',{'url':url})
+            until("!!document.querySelector('#openWorkbench')")
+            evaluate("document.querySelector('#openWorkbench').click()")
+            until("!!document.querySelector('[data-study]')")
+            assert evaluate("document.querySelector('[data-study]').dataset.study")==study
+            evaluate("document.querySelector('[data-study]').click()")
+            until("document.querySelector('#benchResult h3')?.textContent==='历史取价记录'")
+            assert evaluate("document.querySelector('#benchOutcome').textContent")==outcome
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            screenshot('workbench-mobile',False)
+            command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
+            evaluate("document.querySelector('#closeSheet').click()")
+            evaluate("document.querySelector('#demoMode').click()")
+            until("state?.mode==='demo'")
+            assert not evaluate("!!document.querySelector('#openWorkbench')")
+            assert not errors,errors
+            print('PASS: actual browser public quote attempt, stored evidence reopened after reload, mobile workbench, collector controls disabled.',
+                  'Outcome:',outcome,'Study ID:',study,flush=True)
+            raise SystemExit(0)
         if evaluate('!!state.run?.discovery'):
             assert '首次取价' in evaluate("document.querySelector('#metrics').textContent")
             if evaluate("!!document.querySelector('#activity')"):
@@ -199,7 +237,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         until("mode === 'demo' && state?.mode === 'demo'")
         assert '合成' in evaluate("document.querySelector('#notice').textContent")
         evaluate("document.querySelector('[data-tab=discovery]').click()")
-        assert not evaluate("!!document.querySelector('#watch')")
+        assert not evaluate("!!document.querySelector('#watch') || !!document.querySelector('#openWorkbench')")
         evaluate("document.querySelector('#tryExample').click()")
         until("document.querySelector('#sheet').open && !!document.querySelector('#detail')")
         evaluate("document.querySelector('#closeSheet').click()")
