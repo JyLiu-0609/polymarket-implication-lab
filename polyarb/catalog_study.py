@@ -140,6 +140,7 @@ CUTOFF=re.compile(r'\b(above|below|at least|at most|more than|less than)\s+'
                   rf'(?P<currency>\$?)(?P<amount>{NUMBER})')
 SUFFIX_CUTOFF=re.compile(rf'\b(?P<amount>{NUMBER})%?\s+or\s+(?P<direction>higher|lower)\b')
 RANK_CUTOFF=re.compile(r'\btop\s+(?P<amount>[1-9][0-9]*)\b')
+TREASURY_YIELD=re.compile(rf'will the [0-9]+-year treasury yield (hit|dip below) (?P<amount>{NUMBER})% in 20[0-9]{{2}}\?')
 FED_RATE=re.compile(r"will the fed's upper bound reach ([0-9.]+)% or (higher|lower) in 20[0-9]{2}\?")
 
 
@@ -147,7 +148,9 @@ def threshold_nomination(market, *, expanded=False):
     """Retrieve title threshold variants with matching rule structure for human review only."""
     from .expanded import signature
     title=' '.join(market.get('question','').casefold().split())
-    matches=[(part,part[1] in ('below','at most','less than')) for part in CUTOFF.finditer(title)]
+    treasury=TREASURY_YIELD.fullmatch(title) if expanded else None
+    matches=([(treasury,treasury[1]=='dip below')] if treasury else
+             [(part,part[1] in ('below','at most','less than')) for part in CUTOFF.finditer(title)])
     if expanded:
         matches.extend((part,part['direction']=='lower') for part in SUFFIX_CUTOFF.finditer(title))
         matches.extend((part,True) for part in RANK_CUTOFF.finditer(title))
@@ -165,6 +168,15 @@ def threshold_nomination(market, *, expanded=False):
                                    market['description'])
         if count!=2:
             return None
+        terms={**market,'description':description}
+    if treasury:
+        open_clause,close_clause=('less than','is lower than') if lower else ('greater than or equal to','reaches or exceeds')
+        description=market['description']
+        for clause in (open_clause,close_clause):
+            target=f'{clause} {match["amount"]}%'
+            if description.count(target)!=1:
+                return None
+            description=description.replace(target,f'{clause} [cutoff]%',1)
         terms={**market,'description':description}
     if expanded:
         context=[market.get(k) for k in ('resolutionMechanism','missingDataPolicy','voidPolicy',
@@ -228,13 +240,16 @@ def group_events(key):
     return set(key[7:].split(',')) if key.startswith('events:') else set()
 
 
-def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=False, expand_retrieval=False):
+def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=False,
+                      expand_retrieval=False, tagged_sample=False):
     """Archive new representatives. Older catalog rules only nominate a refresh."""
     from .expanded import predicate
     from .research_explorer import exists
 
     if type(limit) is not int or not 1<=limit<=12:
         raise Blocked('invalid_frontier_limit')
+    if tagged_sample and (not include_retained or not expand_retrieval):
+        raise Blocked('tagged_sample_requires_expanded_retained_frontier')
     now=time.time() if now is None else now
     cfg=run['config']
     fresh_after=now-cfg['catalog_ttl_seconds']
@@ -255,9 +270,16 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
     nominations=defaultdict(list)
     deadlines=defaultdict(list)
     excluded=Counter()
+    tags_by_market=defaultdict(set)
+    if tagged_sample:
+        for mid,tag_id in db.execute('SELECT id,confirmed_tag FROM latest_members WHERE confirmed_tag IS NOT NULL'):
+            tags_by_market[mid].add(tag_id)
+        category_filter="category NOT IN ('crypto','sports') AND id IN (SELECT id FROM latest_members WHERE confirmed_tag IS NOT NULL)"
+    else:
+        category_filter="category NOT IN ('crypto','sports','unknown')"
     searched=0
     for row in db.execute("SELECT * FROM markets WHERE seen BETWEEN ? AND ? "
-            "AND status='eligible' AND category NOT IN ('crypto','sports','unknown') ORDER BY id",
+            "AND status='eligible' AND "+category_filter+" ORDER BY id",
             (discovery_after,now)):
         searched+=1
         market=unpack(row)
@@ -267,7 +289,7 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
         try:
             eligibility(market,now,cfg)
             ids=events(market)
-            rule=predicate(market)
+            rule=predicate(market) if row['category']!='unknown' else None
         except (Blocked,TypeError,ValueError,KeyError):
             excluded['invalid_or_ineligible']+=1
             continue
@@ -361,6 +383,8 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
             c=dict(a=left,b=right,family=key,retrieval=kind+'_review_frontier')
             if is_deadline:
                 c['deadline_anchor']=anchor
+            if tagged_sample:
+                c['official_tags']=sorted(tags_by_market[left]&tags_by_market[right])
             review=dict(status='unreviewed',reason='shared_rule_'+kind+'_candidate')
             item=dict(candidate=c,markets=[a,b],review=review,as_of=utc(now),
                       catalog_observed_at=[utc(first[2]),utc(second[2])])
@@ -388,5 +412,7 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
                by_topic=dict(by_topic),by_status=dict(statuses),placements=staged,model_calls=0,book_calls=0)
     if expand_retrieval:
         stats.update(expanded_retrieval=True,cross_event_deadline_anchors=len(extra))
+    if tagged_sample:
+        stats['tagged_sample']=True
     put(db,'verified_frontier',stats)
     return stats

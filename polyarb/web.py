@@ -208,7 +208,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                     if parsed.path=='/api/research/candidates':
                                         result=nominations(index,**query,key=param('id') or None)
                                     elif parsed.path=='/api/research/markets':
-                                        result=market_list(index,**query,market_id=param('id') or None)
+                                        result=market_list(index,**query,market_id=param('id') or None,feed=param('feed','retained'))
                                     else:
                                         from .survey import report
                                         day=report(store,activity=True)

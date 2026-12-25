@@ -598,5 +598,23 @@
       "docs/acceptance/orbit-selection-admission-2026-12-25.md",
       "docs/acceptance/orbit-selection-admission-2026-12-25.json"
     ]
+  },
+  {
+    "id": "orbit-latest-tagged-listing-and-nomination",
+    "branch": "codex/orbit-heldout",
+    "baseline": "fbfa4e29458f49617a94c75169a5202b3d71e80a",
+    "priority": 1,
+    "stage": "fixed_budget_public_metadata_and_browser_paths_verified_independent_review_pending",
+    "goal": "Acquire new public listing cohorts across official topics and retain auditable rule-review leads.",
+    "acceptance": [
+      "Compare the same number of market-page calls from the same starting index. Count tag lookups and duplicate rows separately.",
+      "Reproduce tagged discovery on the same frozen rules and prove it cannot authorize pricing of unclassified candidates.",
+      "Browse the real sampled markets and verify current rule failures and provenance in the Workbench."
+    ],
+    "next_action": "Independently check source and staleness assumptions for the freshest disjoint economic-family leads. Review the Treasury first-published observations and correction cutoff alongside the Artemis launch deadline rules. Apply strict previous study coverage before freezing a new prospective pricing window.",
+    "evidence": [
+      "docs/acceptance/orbit-latest-tagged-listings-2026-12-25.md",
+      "docs/acceptance/orbit-latest-tagged-listings-2026-12-25.json"
+    ]
   }
 ]

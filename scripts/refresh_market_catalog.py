@@ -20,6 +20,8 @@ def main():
     parser.add_argument('--out',type=Path,required=True,help='Separate Orbit dashboard storage directory')
     parser.add_argument('--sync',action='store_true',help='Import the observed local rolling pool')
     parser.add_argument('--pages',type=int,choices=range(11),default=0)
+    parser.add_argument('--feed',choices=('catalog','latest'),default='catalog',help='select the separate newest-ID metadata sample')
+    parser.add_argument('--tag-id',type=int,help='keep a separate latest-ID sample for this official Polymarket tag')
     parser.add_argument('--restart-cursor',action='store_true',help='Start a new Gamma pass if the saved cursor expired')
     parser.add_argument('--study',action='store_true',help='Run bounded metadata-only nomination comparison')
     parser.add_argument('--verified-frontier',action='store_true',
@@ -27,7 +29,12 @@ def main():
     parser.add_argument('--include-retained',action='store_true',help='Include retained rules only in the pending-refresh frontier')
     parser.add_argument('--expand-retrieval',action='store_true',
                         help='explicitly enable the experimental suffix, ranking and cross-event nominations')
+    parser.add_argument('--tagged-frontier',action='store_true',help='limit nominations to the verified tagged sample')
     args=parser.parse_args()
+    if args.tagged_frontier and not args.expand_retrieval:
+        parser.error('--tagged-frontier requires --expand-retrieval')
+    if args.tag_id is not None and args.feed!='latest':
+        parser.error('--tag-id requires --feed latest')
     if args.expand_retrieval and not args.include_retained:
         parser.error('--expand-retrieval requires --include-retained')
     if args.include_retained and not args.verified_frontier:
@@ -55,8 +62,10 @@ def main():
             http=Http(dict(load_config(),retries=1,request_timeout_seconds=10))
             for i in range(args.pages):
                 if i:time.sleep(.5)
+                if ro.get('control','emergency_stop',False):
+                    raise Blocked('emergency_stop')
                 with connection(out/FILE) as db:
-                    page=refresh_page(db,http,cfg,restart=args.restart_cursor and not i)
+                    page=refresh_page(db,http,cfg,restart=args.restart_cursor and not i,feed=args.feed,tag=args.tag_id)
                 print(json.dumps(page),flush=True)
                 if page['exhausted']:break
         if args.study or args.verified_frontier:
@@ -67,7 +76,8 @@ def main():
                     raise Blocked('catalog_needs_saved_live_config')
                 if args.verified_frontier:
                     print(json.dumps(verified_frontier(db,view,run,include_retained=args.include_retained,
-                                                       expand_retrieval=args.expand_retrieval),ensure_ascii=False),flush=True)
+                                                       expand_retrieval=args.expand_retrieval,
+                                                       tagged_sample=args.tagged_frontier),ensure_ascii=False),flush=True)
                 if args.study:
                     print(json.dumps(experiment(db,view,run),ensure_ascii=False),flush=True)
 

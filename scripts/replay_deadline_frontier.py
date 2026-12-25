@@ -14,7 +14,7 @@ from polyarb.store import Store
 from polyarb.util import Blocked, digest, epoch, load_config, utc
 
 
-def replay(data, plan, directory=None, *, expand_retrieval=False):
+def replay(data, plan, directory=None, *, expand_retrieval=False, tagged_sample=False):
     if digest(data)!=plan['catalog_digest'] or len(data['rules'])!=plan['catalog_records']:
         raise ValueError('catalog differs from the preregistered input')
     quota=plan['budget']['placement_slots_per_pass']
@@ -49,8 +49,18 @@ def replay(data, plan, directory=None, *, expand_retrieval=False):
         with connection(directory/FILE) as db:
             for received,markets in relevant.items():
                 save(db,markets,cfg,now,received,'collector_pool')
+            if tagged_sample:
+                markers=[]
+                for mid,tags in data['confirmed_public_tags'].items():
+                    actual={str(tag.get('id')) for tag in data['rules'][mid].get('tags') or []
+                            if isinstance(tag,dict)}
+                    if any(type(tag) is not int or tag<1 or str(tag) not in actual for tag in tags):
+                        raise ValueError('frozen market does not confirm its requested tag')
+                    markers.extend((f'gamma_latest_tag:{tag}',mid,tag) for tag in tags)
+                db.executemany('INSERT INTO latest_members (scope,id,confirmed_tag) VALUES (?,?,?)',markers)
             passes=[verified_frontier(db,view,dict(id='sealed-heldout',config=cfg),limit=quota,
-                                      now=now,include_retained=True,expand_retrieval=expand_retrieval) for _ in range(attempts)]
+                                      now=now,include_retained=True,expand_retrieval=expand_retrieval,
+                                      tagged_sample=tagged_sample) for _ in range(attempts)]
             rows=[]
             for kind,status,body in db.execute('SELECT sector,status,body FROM nominations ORDER BY key'):
                 stored=json.loads(body)
@@ -69,5 +79,8 @@ if __name__=='__main__':
     parser.add_argument('plan',type=Path)
     parser.add_argument('--out',type=Path,help='Keep the replay index in a new directory for Orbit')
     parser.add_argument('--expand-retrieval',action='store_true',help='compare new shortlists without authorizing pricing')
+    parser.add_argument('--tagged-sample',action='store_true',help='use the verified tags stored in the frozen corpus')
     args=parser.parse_args()
-    print(json.dumps(replay(json.loads(args.catalog.read_text()),json.loads(args.plan.read_text()),args.out,expand_retrieval=args.expand_retrieval),indent=2))
+    if args.tagged_sample and not args.expand_retrieval:
+        parser.error('--tagged-sample requires --expand-retrieval')
+    print(json.dumps(replay(json.loads(args.catalog.read_text()),json.loads(args.plan.read_text()),args.out,expand_retrieval=args.expand_retrieval,tagged_sample=args.tagged_sample),indent=2))

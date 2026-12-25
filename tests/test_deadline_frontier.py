@@ -111,3 +111,42 @@ class DeadlineFrontierTests(unittest.TestCase):
         self.assertNotEqual(first[0],lead('Test place in the top 10 by June 30, 2027?',
                                          'A changed source or fallback.')[0])
         self.assertIsNone(lead('Top 5 or at least 40?'))
+
+    def test_confirmed_tag_can_recover_unknown_sector_lead_without_declaring_proof(self):
+        class Fixture:
+            def get(self,url,query):
+                return dict(markets=markets)
+
+        from polyarb.market_catalog import refresh_page
+        markets=[]
+        for i,m in enumerate(self.markets):
+            date=('June 30, 2027','December 31, 2027')[i]
+            markets.append(dict(m,question=f'Will the prototype pass by {date}?',
+                 description=f'This resolves Yes if the specific prototype passes by {date}, 11:59 PM ET.',
+                 events=[{'id':'5501','title':'Prototype milestones'}],tags=[{'id':'1401'}]))
+        markets.sort(key=lambda m:int(m['id']),reverse=True)
+        with connection(self.root/'index') as db:
+            refresh_page(db,Fixture(),self.cfg,now=AT,feed='latest',tag=1401)
+            ordinary=verified_frontier(db,self.view,self.run,now=AT,include_retained=True,expand_retrieval=True)
+            self.assertEqual(ordinary['persisted_event_families'],0)
+            scoped=verified_frontier(db,self.view,self.run,now=AT,include_retained=True,expand_retrieval=True,
+                                     tagged_sample=True)
+            self.assertEqual(scoped['by_status'],{'unreviewed':1})
+            detail=nominations(db,key=nominations(db)['rows'][0]['id'])
+            self.assertEqual(detail['family'],'events:5501')
+            self.assertEqual(detail['official_tags'],[1401])
+            self.assertEqual(detail['status'],'unreviewed')
+            self.assertIsNone(detail['last_request'])
+
+    def test_treasury_thresholds_only_normalize_two_matching_clauses_for_nominations(self):
+        def lead(amount,extra='',condition='less than'):
+            market={
+                'question':f'Will the 2-year Treasury yield dip below {amount}% in 2027?',
+                'description':f'The rate is {condition} {amount}% on a trading date. '
+                              f'This market resolves when the rate is lower than {amount}%. '+extra,
+            }
+            return threshold_nomination(market,expanded=True)
+        self.assertEqual(lead('4.60')[0],lead('4.75')[0])
+        self.assertGreater(lead('4.60')[1],lead('4.75')[1])
+        self.assertIsNone(lead('4.60',condition='not higher than'))
+        self.assertNotEqual(lead('4.60','A different publication cutoff.')[0],lead('4.75')[0])

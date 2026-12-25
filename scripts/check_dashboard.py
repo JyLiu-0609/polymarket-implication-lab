@@ -20,6 +20,7 @@ p.add_argument('--chrome-pipe',action='store_true',help='use the isolated POSIX 
 p.add_argument('--deadline-frontier',action='store_true',help='open a real pending deadline candidate')
 p.add_argument('--cross-event-frontier',action='store_true',help='open a real pending pair across event IDs')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
+p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
@@ -61,7 +62,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification) and not args.url:
+if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -144,6 +145,28 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.latest_listing:
+            ident=json.dumps(args.latest_listing)
+            marker=json.dumps(f'#researchResults [data-record="{args.latest_listing}"]')
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#latestCatalogView')")
+            evaluate("document.querySelector('#latestCatalogView').click()")
+            until("document.querySelector('#researchFilters').elements.feed.value==='latest'")
+            evaluate(f"document.querySelector('#researchFilters').elements.q.value={ident};"
+                     "document.querySelector('#researchFilters').requestSubmit()")
+            until(f"!!document.querySelector({marker})")
+            assert '本次最大编号样本' in evaluate("document.querySelector('#researchResults').textContent")
+            evaluate(f"document.querySelector({marker}).click()")
+            until("!!document.querySelector('#benchSetA')")
+            detail=evaluate("document.querySelector('#researchResults').textContent")
+            assert '事件 ID' in detail and args.latest_listing in detail
+            assert evaluate("!!document.querySelector('#researchResults details pre')"),detail
+            screenshot('latest-market',False)
+            evaluate("document.querySelector('#benchSetA').click()")
+            until(f"document.querySelector('#benchA')?.value==={ident}")
+            assert not errors,errors
+            print('PASS: actual newest-ID sample, current market details, and Workbench selection.',args.latest_listing)
+            raise SystemExit(0)
         if args.frontier_archive:
             evaluate("document.querySelector('#coverageLedger').click()")
             until("!!document.querySelector('#verifiedFrontierView')")

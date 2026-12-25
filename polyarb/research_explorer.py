@@ -15,13 +15,18 @@ def filters(status, category, search, page):
         raise Blocked('invalid_research_filters')
 
 
-def market_list(db, *, search='', category='', status='', page=0, market_id=None):
+def market_list(db, *, search='', category='', status='', page=0, market_id=None, feed='retained'):
     filters(status,category,search,page)
+    if feed not in ('retained','latest'):
+        raise Blocked('invalid_research_filters')
+    clause='1=1'
+    if feed=='latest':
+        clause='id IN (SELECT id FROM latest_members)' if exists(db,'latest_members') else '0=1'
     if market_id is not None:
-        row=db.execute('SELECT * FROM markets WHERE id=?',(market_id,)).fetchone()
+        row=db.execute('SELECT * FROM markets WHERE id=? AND '+clause,(market_id,)).fetchone()
         if not row:raise Blocked('market_not_retained')
         return {**market_row(row),'rules':market_body(unpack(row))}
-    where=['1=1']
+    where=[clause]
     args=[]
     if category:
         where.append('category=?');args.append(category)
@@ -34,9 +39,10 @@ def market_list(db, *, search='', category='', status='', page=0, market_id=None
         args.extend((escape_like(search),search,escape_like(' '+search+' ')))
     where=' AND '.join('('+x+')' for x in where)
     total=db.execute('SELECT count(*) FROM markets WHERE '+where,args).fetchone()[0]
+    ordering='CAST(id AS INTEGER) DESC' if feed=='latest' else 'seen DESC,id'
     rows=[market_row(row) for row in db.execute('SELECT * FROM markets WHERE '+where+
-         ' ORDER BY seen DESC,id LIMIT 20 OFFSET ?',(*args,page*20))]
-    return dict(total=total,page=page,size=20,rows=rows,scope='metadata_index',
+         ' ORDER BY '+ordering+' LIMIT 20 OFFSET ?',(*args,page*20))]
+    return dict(total=total,page=page,size=20,rows=rows,scope='newest_id_sample' if feed=='latest' else 'metadata_index',
                 categories=[r[0] for r in db.execute('SELECT DISTINCT category FROM markets ORDER BY category')])
 
 
@@ -119,7 +125,7 @@ def nominations(db, *, search='', category='', status='', page=0, key=None):
         return dict(id=key,a=item['markets'][0],b=item['markets'][1],review=item['review'],
                     family=c['family'],retrieval=c['retrieval'],status=row['status'],
                     reason=item['review'].get('reason'),last_review=item['as_of'],
-                    last_request=None,scope='offline_nominations')
+                    last_request=None,scope='offline_nominations',official_tags=c.get('official_tags',[]))
     where=' WHERE 1=1'
     args=[]
     if category:
@@ -144,16 +150,24 @@ def overview(index, db, run, daily):
     counts=defaultdict(dict)
     for category,status,n in index.execute('SELECT category,status,count(*) FROM markets GROUP BY category,status'):
         counts[category][status]=n
-    gamma=get(index,'gamma')
-    if gamma:
-        gamma={k:v for k,v in gamma.items() if k not in ('next_cursor','cursor_trace')}
+    def checkpoint(name):
+        fields=get(index,name)
+        return {k:v for k,v in fields.items() if k not in ('next_cursor','cursor_trace')} if fields else None
+    gamma=checkpoint('gamma')
+    latest_scopes=[]
+    if exists(index,'latest_members'):
+        for key, in index.execute("SELECT key FROM checkpoint WHERE key='gamma_latest' OR key GLOB 'gamma_latest_tag:*' ORDER BY key"):
+            state=checkpoint(key)
+            state['retained_this_cycle']=index.execute(
+                'SELECT count(*) FROM markets JOIN latest_members USING(id) WHERE scope=?',(key,)).fetchone()[0]
+            latest_scopes.append(state)
     queue=dict(db.execute('SELECT status,count(*) FROM discovery_queue GROUP BY status')) if exists(db,'discovery_queue') else None
     def count(table):
         return db.execute('SELECT count(*) FROM '+table).fetchone()[0] if exists(db,table) else None
     ai={k:daily.get(k) for k in ('codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
     return dict(at=utc(),ai=ai,historical_seen=count('discovery_seen'),rolling_retained=count('discovery_pool'),
                 catalog_rows=index.execute('SELECT count(*) FROM markets').fetchone()[0],
-                gamma=gamma,sync=get(index,'sync'),verified_frontier=get(index,'verified_frontier'),
+                gamma=gamma,gamma_latest=latest_scopes,sync=get(index,'sync'),verified_frontier=get(index,'verified_frontier'),
                 market_reasons=dict(counts),queue=queue,daily=daily,
                 quote_witness=run.get('latest_valid_pair_at') if run else None,
                 run={k:run.get(k) for k in ('id','finished_at','catalog_count','eligible_count','excluded','coverage',

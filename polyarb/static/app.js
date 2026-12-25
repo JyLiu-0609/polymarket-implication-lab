@@ -917,6 +917,7 @@ function researchRecord(body, result, type, back, picker) {
     if(!picker)body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
   }else{
     body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
+      ${result.official_tags?.length?`<p>已核对的 Polymarket 标签 ${result.official_tags.map(tag=>'#'+esc(tag)).join('、')}</p>`:''}
       <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(({retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核',shared_rule_deadline_candidate:'同事件的早截止与晚截止，方向待审核',shared_rule_cross_event_deadline_candidate:'两个事件 ID 的规则接近，须核对观察区间及方向'})[result.reason]||result.reason||'未记录')} · ${stamp(result.last_review)}</p>
       <p>取价 ${result.last_request?'最后记录 '+stamp(result.last_request.at)+' · '+esc(result.last_request.stage||'状态未知'):
         result.scope==='offline_nominations'?'离线探索未请求盘口':'未留存请求记录'}。该记录不足以确认现在可成交。</p>
@@ -939,12 +940,15 @@ function openResearchExplorer(type,market='',picker=null,source='collector'){
       <label>领域 <select name="category"><option value="">全部</option></select></label>
       <label>状态 <select name="status"><option value="">全部</option>
          ${statuses.map(x=>`<option value="${x}">${esc(explorerStatus[x]||x)}</option>`).join('')}</select></label>
+      ${isMarket?`<label>目录范围 <select name="feed"><option value="retained">全部留存</option>
+        <option value="latest">本次最大编号样本</option></select></label>`:''}
       ${isMarket||market?'':`<label>来源 <select name="source"><option value="collector">已归档队列</option><option value="offline">独立探索提名</option></select></label>`}
       <button type="submit">查询</button>
     </form><div id="researchResults" aria-live="polite"></div>`);
   const body=$('#researchResults'),form=$('#researchFilters');
   if(picker)$('#benchBackFromCatalog').onclick=picker.back;
   if(form.elements.source)form.elements.source.value=source;
+  if(form.elements.feed&&source==='latest')form.elements.feed.value='latest';
   async function load(){
     const current=++sequence;
     const query=new URLSearchParams(new FormData(form));
@@ -965,7 +969,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector'){
       const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button></td>
         <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}</td>
         <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
-      body.innerHTML=`<p>${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
+      body.innerHTML=`<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
         ${lines?'<div class="tablewrap"><table><thead><tr><th>记录</th><th>领域</th><th>状态</th><th>'+
           (isMarket?'看到时间':'发现方式')+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>没有匹配的记录。</p>'}
         <div class="actions"><button id="researchPrev" ${page===0?'disabled':''}>上一页</button>
@@ -1000,7 +1004,7 @@ async function openCoverageLedger(){
   const body=$('#researchLedger');
   try{
     const d=await api('/api/research/overview?mode=live');
-    const r=d.run, gamma=d.gamma, day=d.daily, ex=d.experiment, front=d.verified_frontier;
+    const r=d.run, gamma=d.gamma, latest=d.gamma_latest, day=d.daily, ex=d.experiment, front=d.verified_frontier;
     const marketRows=Object.entries(d.market_reasons).map(([key,counts])=>[key,{count:Object.values(counts).reduce((a,b)=>a+b,0),eligible:counts.eligible||0}]);
     const dayRows=Object.entries(day?.by_topic||{}).map(([key,counts])=>[key,{...counts,first:counts.first||0,priced:counts.priced||0}]);
     body.innerHTML=`<div class="compact-stats">${statTiles([['全市场开放',gamma?.exhausted&&!gamma.evicted_this_cycle?displayCount(gamma.retained_this_cycle)+'（游标遍历）':'未知'],
@@ -1008,6 +1012,11 @@ async function openCoverageLedger(){
       ['本轮目录',displayCount(r?.catalog_count)],['本轮合格',displayCount(r?.eligible_count)]])}</div>
       <p>读取 ${stamp(d.at)} · 目录同步 ${stamp(d.sync?.as_of)} · 正常轮次 ${stamp(r?.finished_at)}。历史见过 ID 无开放状态保证。独立索引保留旧记录和来源。</p>
       <p>官方 Gamma 开放目录读取 ${displayCount(gamma?.cycle_pages)} 页，当前遍历保留 ${displayCount(gamma?.retained_this_cycle)} 个去重 ID。${gamma?.exhausted?'游标已结束。':'游标尚未结束。'}</p>
+      ${latest?.length?`<h3>最大编号样本</h3>
+        ${latest.map(batch=>`<p>${batch.tag_id==null?'全市场':'Polymarket 标签 #'+esc(batch.tag_id)} ·
+          ${displayCount(batch.cycle_pages)} 页 · 读取 ${displayCount(batch.rows_this_cycle)} 份 · 保留 ${displayCount(batch.retained_this_cycle)} 份 ·
+          读取时本地未收录 ${displayCount(batch.new_to_index_this_cycle)} 份 · ${stamp(batch.as_of)}</p>`).join('')}
+        <button id="latestCatalogView" class="link">查看本次最大编号样本</button>`:''}
       <h3>目录领域 · 入库筛查</h3>${coverageTable(marketRows,[['目录合约','count'],['合格','eligible']])}
       <details><summary>按领域展开目录排除原因</summary>
       ${Object.entries(d.market_reasons).map(([key,reasons])=>`<h4>${esc(labelTopic(key))}</h4><dl class="fact-list">${excludedList(Object.fromEntries(Object.entries(reasons).filter(([status])=>status!=='eligible')))||'无已记录限制'}</dl>`).join('')}</details>
@@ -1027,6 +1036,8 @@ async function openCoverageLedger(){
         <button id="verifiedFrontierView" class="link">查看已保存的离线提名</button>`:''}
       ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。各组均未请求盘口，新组合可定价性未知。</p>
       ${coverageTable(Object.entries(ex.arms).map(([key,row])=>[researchNames[key]||key,{...row,proven:row.by_verdict.proven||0}]),[['候选事件组','event_groups'],['条件证明','proven'],['可安排取价','planned_requests'],['计划首次','planned_first']])}`:''}`;
+    const sample=body.querySelector('#latestCatalogView');
+    if(sample)sample.onclick=()=>openResearchExplorer('markets','',null,'latest');
     const saved=body.querySelector('#verifiedFrontierView');
     if(saved)saved.onclick=()=>openResearchExplorer('candidates','',null,'offline');
   }catch(error){
