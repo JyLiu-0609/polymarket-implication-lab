@@ -4,7 +4,7 @@ import time
 import uuid
 from collections import Counter
 from .util import Blocked,ROOT,dec,digest,utc,epoch,atomic_json
-from .markets import MarketClient,token,tradable,rule_hash
+from .markets import eligibility, MarketClient,token,rule_hash
 from .audit import Reviewer,discover
 from .logic import deterministic_review
 from .scopes import revalidate
@@ -33,14 +33,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False,de
         eligible=[];excluded=Counter()
         for m in catalog['markets']:
             try:
-                tradable(m,now)
-                if dec(m.get('liquidityNum',m.get('liquidity',0)))<dec(cfg['min_liquidity']):
-                    raise Blocked('below_liquidity_filter')
-                if dec(m.get('volume24hr',0))<dec(cfg['min_volume_24h']):
-                    raise Blocked('below_volume_filter')
-                text=(m.get('question','')+' '+' '.join(e.get('title','') for e in m.get('events',[]))).lower()
-                if cfg['topics'] and not any(t.lower() in text for t in cfg['topics']):
-                    raise Blocked('outside_topic_filter')
+                eligibility(m,now,cfg)
                 eligible.append(m)
             except Blocked as e:
                 excluded[str(e)]+=1

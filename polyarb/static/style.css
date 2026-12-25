@@ -281,3 +281,10 @@ main { padding-top:22px; }
   .terminal-meta>div+div { margin-top:0; }
   .compact-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+.read-status:empty { display: none; }
+.read-status { color: var(--blue, #1767c7); margin-bottom: 0; }
+#coverageFunnel { display: block; margin: .4rem 0; }
+#coverageBody h4 { margin: 1.25rem 0 .5rem; }
+.funnel-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+#funnelSector { margin: .25rem .5rem; }

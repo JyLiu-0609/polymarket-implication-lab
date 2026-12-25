@@ -68,6 +68,17 @@ def tradable(m, now):
     if m.get('endDate') is None or epoch(m['endDate']) <= now:
         raise Blocked('market_expired_or_unknown_end')
 
+def eligibility(market, now, config):
+    tradable(market,now)
+    if dec(market.get('liquidityNum',market.get('liquidity',0)))<dec(config['min_liquidity']):
+        raise Blocked('below_liquidity_filter')
+    if dec(market.get('volume24hr',0))<dec(config['min_volume_24h']):
+        raise Blocked('below_volume_filter')
+    text=(market.get('question','')+' '+' '.join(e.get('title','') for e in market.get('events',[]))).lower()
+    if config['topics'] and not any(t.lower() in text for t in config['topics']):
+        raise Blocked('outside_topic_filter')
+
+
 class MarketClient:
     def __init__(self, http, store, cfg):
         self.http, self.store, self.cfg = http, store, cfg

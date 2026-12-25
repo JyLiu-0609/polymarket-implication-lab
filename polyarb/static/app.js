@@ -9,8 +9,7 @@ let mode = new URLSearchParams(location.search).get("mode") === "demo" ? "demo" 
   detail = null,
   filter = "",
   discoveryFilter = "unreviewed",
-  discoveryOffset = 0,
-  refreshing = false;
+  discoveryOffset = 0;
 const $ = (s) => document.querySelector(s),
   esc = (x) =>
     String(x ?? "").replace(
@@ -55,108 +54,105 @@ function toast(t) {
   $("#toast").style.display = "block";
   setTimeout(() => ($("#toast").style.display = "none"), 6000);
 }
-async function api(path, opts) {
-  const r = await fetch(path, opts);
-  const x = await r.json();
-  if (!r.ok) {
-    const err=Error(x.error || String(r.status));
-    err.status=r.status;
-    throw err;
+async function api(path, opts={}) {
+  const clock=new AbortController();
+  const timer=setTimeout(()=>clock.abort(),12000);
+  try {
+    const r=await fetch(path,{...opts,signal:clock.signal});
+    let data;
+    try { data=await r.json(); }
+    catch(error) {
+      if(clock.signal.aborted)throw error;
+      if(r.ok)throw Error('invalid_research_response');
+    }
+    if(!r.ok){
+      const error=Error(data?.error||'HTTP '+r.status);
+      error.status=r.status;
+      throw error;
+    }
+    return data;
+  } catch(error) {
+    if(clock.signal.aborted)throw Error('read_timeout');
+    throw error;
+  } finally {
+    clearTimeout(timer);
   }
-  return x;
 }
-let dailyCache=null, dailyError=null, dailyRequestedAt=0, dailyPending=false;
+let dailyCache=null, dailyError=null, dailyFetchedAt=0, dailyPending=false;
+let activeRead=null, readError=null;
 async function refreshDaily(force) {
-  // The whole-day ledger can be slow. Keep the latest scan useful while it loads.
-  if (dailyPending || (!force && Date.now()-dailyRequestedAt<45000)) return;
+  if(dailyPending || (!force && Date.now()-dailyFetchedAt<45000))return;
   dailyPending=true;
-  dailyRequestedAt=Date.now();
   try {
     dailyCache=await api('/api/discovery/daily?mode=live');
+    dailyFetchedAt=Date.now();
     dailyError=null;
-  } catch (error) {
+  } catch(error) {
     dailyError=error.message;
   } finally {
     dailyPending=false;
-    if (state?.mode==='live' && mode==='live') {
+    if(state?.mode==='live'&&mode==='live'){
       state.daily=dailyCache;
       state.dailyError=dailyError;
-      if (!$('#sheet').open) render();
+      if(!$('#sheet').open)render();
     }
   }
 }
-async function refresh(manual=false) {
-  if (refreshing || $('#sheet').open) {
-    if (manual) toast('已有读数请求，请稍候。');
-    return;
+function readFeedback(){
+  const output=$('#sourceReadStatus');
+  if(!output)return;
+  output.textContent=activeRead?.mode===mode&&activeRead.manual?'正在读取研究库…':
+    readError?'读取失败 · '+actionMessage(readError)+' · 可重试':
+    state?.manualReceipt?'已刷新 · '+stamp(state.manualReceipt):'';
+}
+function refresh(manual=false) {
+  if(activeRead?.mode===mode){
+    if(manual===true){activeRead.manual=true;readFeedback();}
+    return activeRead.promise;
   }
-  const requestedMode=mode;
-  refreshing = true;
+  if($('#sheet').open)return;
+  const request={mode,manual:manual===true};
+  activeRead=request;
+  readFeedback();
+  request.promise=readState(request);
+  return request.promise;
+}
+async function readState(request) {
   try {
-    const requested=requestedMode;
-    if (!state) {
+    if(!state){
       $('#notice').hidden=false;
       $('#notice').textContent='正在连接研究服务…';
     }
-    if (requested==='live') void refreshDaily(manual);
-    const next=await api("/api/state?mode="+requested);
-    next.daily=requested==='live'?dailyCache:null;
-    next.dailyError=requested==='live'?dailyError:null;
-    if(requested!==mode)return;
-    const changed = state?.run?.id !== next.run?.id;
-    if (state?.forward?.cohort_id !== next.forward?.cohort_id) {
-      pairSelected = null;
-      pairDetail = null;
+    const previous=state?.mode===request.mode?state:null;
+    const revision=previous?.deployment?.observer&&previous.revision;
+    const next=await api('/api/state?mode='+request.mode+(revision?'&revision='+encodeURIComponent(revision):''));
+    if(activeRead!==request||request.mode!==mode)return;
+    const current=next.unchanged?{...previous,...next}:next;
+    const changed=previous?.run?.id!==current.run?.id;
+    if(previous?.forward?.cohort_id!==current.forward?.cohort_id){
+      pairSelected=null;pairDetail=null;
     }
-    const unchanged =
-      state &&
-      !changed &&
-      JSON.stringify([
-        state.daily,state.dailyError,state.source?.stale,state.scout, state.progress,
-        state.forward,
-        state.deployment,
-        state.trades,
-        state.accounts,
-        state.last_failure,
-        state.ai_connection,
-        state.discovery_live,
-      ]) ===
-        JSON.stringify([
-          next.daily,next.dailyError,next.source?.stale,next.scout, next.progress,
-          next.forward,
-          next.deployment,
-          next.trades,
-          next.accounts,
-          next.last_failure,
-          next.ai_connection,
-          next.discovery_live,
-        ]);
-    state = next;
-    if (manual) toast('已从研究库重新读取 · '+stamp(next.source?.last_success||next.run?.finished_at));
-    if (unchanged) {
-      if($('#readAt'))$('#readAt').textContent=stamp(next.server_now);
-      return;
+    if(changed&&!$('#sheet').open){selected=null;detail=null;}
+    current.daily=request.mode==='live'?dailyCache:null;
+    current.dailyError=request.mode==='live'?dailyError:null;
+    current.clientReadAt=new Date().toISOString();
+    current.manualReceipt=request.manual?current.clientReadAt:previous?.manualReceipt;
+    state=current;
+    readError=null;
+    if(request.mode==='live')void refreshDaily(request.manual);
+    if(!$('#sheet').open)render();
+    if(!selected&&tab==='research'&&archiveTab==='opportunities'){
+      const best=rows()[0];
+      if(best)void choose(best.id);
     }
-    if (changed) {
-      selected = null;
-      detail = null;
-    }
-    render();
-    if (!selected && tab === "research" && archiveTab === "opportunities") {
-      const best = rows()[0];
-      if (best) await choose(best.id);
-    }
-  } catch (e) {
-    const status=$('#decision .status');
-    if(status) status.innerHTML='<i class="warn"></i>连接中断 · 保留上次结果';
-    if(state?.scout)state.scout.stage='disconnected';
+  } catch(error) {
+    if(activeRead!==request||request.mode!==mode)return;
+    readError=error;
     $('#notice').hidden=false;
-    $('#notice').textContent='研究服务暂不可用 · '+actionMessage(e);
-    if(!state) $('#workspace').innerHTML=emptyPanel('连接失败','刷新浏览器后重试。');
-    if(manual) toast($('#notice').textContent);
+    $('#notice').textContent='读取研究库失败 · '+actionMessage(error)+(state?' · 保留上次结果':'');
+    if(!state)$('#workspace').innerHTML=emptyPanel('连接失败','会自动重试，也可以刷新浏览器。');
   } finally {
-    refreshing = false;
-    if (!state && mode !== requestedMode) refresh();
+    if(activeRead===request){activeRead=null;readFeedback();}
   }
 }
 function rows() {
@@ -379,6 +375,7 @@ function runMetrics(r, daily) {
     '<div><dt>已记录的排除原因</dt><dd>未知</dd></div>';
   return `<div class="research-grid">
     <section class="panel padded"><h3>今日市场覆盖</h3><small>${esc(daily?.date||'台北日期未知')} · 有逐对明细的完成轮次</small>
+      <button class="link" id="coverageFunnel">查看研究漏斗 ${right}</button>
       <div class="compact-stats">${statTiles([
         ['新见合约',displayCount(hasDaily ? daily.new_markets : null)],
         ['首次取价事件组',displayCount(hasDaily ? daily.new_groups : null)],
@@ -401,10 +398,12 @@ function home() {
   const active=worker.enabled===true, busy=state.progress?.running===true, isExternal=state.deployment?.observer===true;
   const lastFailure=state.last_failure;
   const latest=src.last_success||r?.finished_at;
+  const freshStage=src.progress_recent===true&&state.progress?.running===true;
   const issue=worker.error||r?.catalog_errors?.[0]||
     (lastFailure && (!latest || Date.parse(lastFailure.at)>=Date.parse(latest)) ? lastFailure.error : null);
   const label=demo?'合成演示':state.emergency_stop?'紧急停止':isExternal
-    ? (src.watch_requested===true?'独立采集器已配置运行':src.watch_requested===false?'独立采集器已配置暂停':'采集开关未知')
+    ? (src.watch_requested===false?'监测开关暂停':freshStage?'近期记录 · '+(state.progress.stage==='catalog'?'采集目录':'核验盘口'):
+      src.stale===true?'未见近期成功轮次':src.stale===false?'近期有成功轮次':'采集状态未知')
     : busy?'单次扫描中':worker.pausing?'暂停中':active?'持续扫描已启用':actions.watch?'持续扫描已暂停':'采集状态未知';
   const headline=demo?'演示工作区':!r?'等待已保存的扫描':positive.length?'有达标报价快照':valid.length?'已核对报价，未发现达标组合':'当前快照的有效报价不足';
   const summary=demo?'合约、盘口和成交为合成样本。':!r?'数据源尚未提供可展示的已完成轮次。':
@@ -418,11 +417,14 @@ function home() {
     '<button class="link" id="activity">运行详情 '+right+'</button>';
   $('#decision').innerHTML=`<div class="terminal panel">
     <div class="terminal-body"><div class="status"><i class="${src.stale||issue?'warn':active||busy?'on':''}"></i>${label}${!demo&&src.stale?' · 数据已超过 5 分钟':''}</div>
-    <h1>${headline}</h1><p>${summary}</p><div class="actions">${button}</div>${demo?'':`<p class="smallcopy">${policy}</p>`}</div>
-    <dl class="terminal-meta"><div><dt>最近成功扫描 · 台北</dt><dd>${latest?esc(stamp(latest)):'未知'}</dd></div>
-    <div><dt>最近有效盘口 · 台北</dt><dd>${r?.latest_valid_pair_at?esc(stamp(r.latest_valid_pair_at)):'未知'}</dd></div>
+    <h1>${headline}</h1><p>${summary}</p><div class="actions">${button}</div><p id="sourceReadStatus" class="smallcopy read-status" role="status"></p>${demo?'':`<p class="smallcopy">${policy}</p>`}</div>
+    <dl class="terminal-meta"><div><dt>最近成功扫描 · 台北</dt><dd data-run="${esc(r?.id||'')}">${stamp(src.snapshot_at||r?.finished_at)}</dd></div>
+    <div><dt>目录采集 · 台北</dt><dd>${stamp(src.catalog_at||r?.catalog_at)}</dd></div>
+    <div><dt>结果发布时间 · 台北</dt><dd>${src.published_at?stamp(src.published_at):'未留存'}</dd></div>
+    <div><dt>本轮有效盘口 · 台北</dt><dd>${stamp(r?.latest_valid_pair_at)}</dd></div>
+    <div><dt>数据新鲜度</dt><dd>${demo?'固定演示':src.age_seconds==null?'未知':esc(duration(src.age_seconds))+(src.stale?' · 超过 5 分钟':'')}</dd></div>
     <div><dt>数据源</dt><dd>${demo?'独立演示库':isExternal?'广域采集库 · 只读':'本机研究库'}</dd></div>
-    <div><dt>本次读数 · 台北</dt><dd id="readAt">${state.server_now?esc(stamp(state.server_now)):'未知'}</dd></div></dl></div>`;
+    <div><dt>页面读取 · 台北</dt><dd id="readAt">${stamp(state.clientReadAt)}</dd></div></dl></div>`;
   const today=!demo && state.daily?.rounds>0;
   $('#metrics').innerHTML=statTiles(demo?[
     ['示例合约',displayCount(r?.catalog_count)],['跨市场组合',displayCount(r?results.length:null)],
@@ -435,6 +437,7 @@ function home() {
     $('#metrics').insertAdjacentHTML('afterbegin',`<button id="dailyReport"><b>每日记录</b><span>趋势与历史日期 ${right}</span></button>`);
     $('#dailyReport').onclick=()=>showDay(state.daily);
   }
+  readFeedback();
   if($('#refreshSource'))$('#refreshSource').onclick=()=>refresh(true);
   if($('#watch'))$('#watch').onclick=()=>watch(!active);
   if($('#scan'))$('#scan').onclick=scanOnce;
@@ -447,6 +450,7 @@ function home() {
     $('#workspace').insertAdjacentHTML('beforeend',`<button id="bridgeReport"><b>AI 与确定性方法</b><span>${displayCount(wide?b.screened_events:b.events)} 个事件 · ${displayCount(wide?b.missed:b.nominated)} 条${wide?'额外':''}提名 ${right}</span></button>`);
     $('#bridgeReport').onclick=()=>showBridges(state.daily,wide);
   }
+  if($('#coverageFunnel'))$('#coverageFunnel').onclick=openCoverage;
   if(issue&&!demo) {
     const stampText=state.last_failure?.at ? stamp(state.last_failure.at)+' · ' : '';
     $('#workspace').insertAdjacentHTML('afterbegin',`<p class="notice">已记录异常 · ${esc(stampText+issue)}</p>`);
@@ -533,12 +537,77 @@ async function openCase(c){
     renderDetail();
   }catch(e){if(sequence===caseRequest&&section===tab&&context===mode)toast(detailError(e));}
 }
+const funnelNames={...names,sports:'体育',politics:'政治与民调',technology:'科技',business:'商业',
+  unknown:'未分类',cross_domain:'跨领域',baseline:'同合约基准'};
+const gateNames={not_yes_no_market:'结果类型不支持',below_liquidity_filter:'低于流动性门槛',
+  negative_risk_or_unknown_unsupported:'负风险结构或状态未知',market_expired_or_unknown_end:'到期或未知',
+  not_accepting_orders:'不接受订单',outside_topic_filter:'不在配置主题范围',below_volume_filter:'低于成交量门槛'};
+function excludedList(counts){
+  return Object.entries(counts||{}).sort((a,b)=>b[1]-a[1])
+    .map(([reason,value])=>`<div><dt>${esc(gateNames[reason]||reason)}</dt><dd>${displayCount(value)}</dd></div>`).join('');
+}
+function coverageTable(rows,columns){
+  if(!rows.length)return '<p>无该领域的可用记录。</p>';
+  return `<div class="tablewrap"><table><thead><tr><th>领域</th>${columns.map(([label])=>'<th>'+label+'</th>').join('')}</tr></thead><tbody>
+    ${rows.map(([key,row])=>`<tr><td>${esc(funnelNames[key]||key)}</td>${columns.map(([,field])=>'<td>'+displayCount(row[field])+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+async function openCoverage(){
+  sheet('<h2>研究漏斗</h2><div id="coverageBody">正在读取目录与研究记录…</div>');
+  const body=$('#coverageBody');
+  try{
+    const data=await api('/api/discovery/coverage?mode=live');
+    const d=data.catalog, scan=data.scan, diary=state?.daily, c=data.comparison;
+    const requested=diary?.price_stages?.requests ?? diary?.attempts;
+    const share=requested&&diary?.repeats!=null?(100*diary.repeats/requested).toFixed(1)+'%':'未知';
+    const cross=Object.entries(scan?.by_topic||{}).filter(([key])=>key!=='baseline').map(([,row])=>row);
+    const stages=[['目录合约',scan?.catalog],['符合条件',scan?.eligible],['候选事件组代理',scan?.candidate_groups],
+      ...[['跨市场候选方向','candidates'],['已证明方向','proven'],['可定价','priced'],['达标','qualified']]
+        .map(([label,field])=>[label,scan?cross.reduce((n,row)=>n+row[field],0):null])];
+    const keys=Array.from(new Set([...Object.keys(d?.by_topic||{}),...Object.keys(scan?.by_topic||{})]));
+    body.innerHTML=`<div class="compact-stats funnel-stages">${statTiles(stages.map(([key,v])=>[key,displayCount(v)]))}</div>
+      <p>轮次 ${esc(scan?.run||'未知')} · ${stamp(scan?.at)}。合约、事件组与候选方向的计数单位不同。事件组是公开 ID 代理，经济独立性未知。</p>
+      <details><summary>查看该轮合约排除原因</summary><dl class="fact-list">${excludedList(scan?.excluded)||'<div><dt>记录未知</dt></div>'}</dl></details>
+      <h3>按领域核对</h3><label for="funnelSector">领域筛选</label> <select id="funnelSector"><option value="">全部领域</option>
+       ${keys.map(key=>`<option value="${esc(key)}">${esc(funnelNames[key]||key)}</option>`).join('')}</select>
+      <div id="funnelTables"></div>
+      <h3>今日请求分配</h3>
+      <p>${displayCount(diary?.repeats)} 次回访 / ${displayCount(requested)} 次尝试（${share}）；首次 ${displayCount(diary?.first)} 对，
+        ${displayCount(diary?.first_priced)} 对可定价，${displayCount(diary?.new_groups)} 个新事件组代理。分母为有逐对记录的完成轮次。</p>
+      <p>过旧 ${displayCount(diary?.blocked_requests?.stale_book)} · 两腿不同步 ${displayCount(diary?.blocked_requests?.asynchronous_books)} ·
+        可定价请求 ${displayCount(diary?.valid_requests)} · 达标无向组合 ${displayCount(diary?.positive)}。</p>
+      <h4>同轮、等请求量对照</h4>
+      ${c?.matched_requests_per_arm?`<p>在同时含首次和回访的 ${c.matched_rounds} 轮，按保留顺序每组取 ${c.matched_requests_per_arm} 次。
+      首次 ${c.arms.first.priced} 次可定价、覆盖 ${c.arms.first.groups} 个事件组代理；回访 ${c.arms.revisit.priced} 次可定价、覆盖 ${c.arms.revisit.groups} 个。
+      达标 ${c.arms.first.qualified} / ${c.arms.revisit.qualified}。</p>`:'<p>无同轮匹配请求，结果未知。</p>'}
+      <p class="smallcopy muted">这是已发生请求的对照。未选组合的盘口不可见，改配额度的效果未知。</p>`;
+    function filterRows(rows,key,sort){
+      return Object.entries(rows||{}).filter(([k])=>!key||k===key).sort((a,b)=>b[1][sort]-a[1][sort]);
+    }
+    function renderSector(key){
+      const catalog=filterRows(d?.by_topic,key,'markets');
+      body.querySelector('#funnelTables').innerHTML=`<h4>当前保留目录 · ${stamp(data.as_of)}</h4>
+        <p class="smallcopy muted">用该轮条件复核近期抓到的目录。目录和已完成轮次分开统计。领域由体育类型与标题线索推断，未知保留，事件 ID 可跨领域重复。</p>
+        ${coverageTable(catalog,[['合约','markets'],['合格','eligible'],['事件 ID','events'],['合格事件 ID','eligible_events']])}
+        ${key&&catalog[0]&&Object.keys(catalog[0][1].excluded).length?`<details><summary>该领域排除原因</summary><dl class="fact-list">${excludedList(catalog[0][1].excluded)}</dl></details>`:''}
+        <h4>选中轮次的候选</h4><p class="smallcopy muted">依据冻结的证明类别、规则及标题，领域与目录代理可能不同。</p>
+        ${coverageTable(filterRows(scan?.by_topic,key,'candidates'),[['方向','candidates'],['已证明','proven'],['已取价','requested'],['可定价','priced'],['达标','qualified']])}`;
+    }
+    const select=body.querySelector('#funnelSector');
+    select.onchange=()=>renderSector(select.value);
+    renderSector('');
+  }catch(error){
+    body.textContent='研究漏斗暂不可用 · '+actionMessage(error)+'。关闭后可重试。';
+  }
+}
+
+
 async function activity(){
   const w=state.scout||{}, s=w.stream||state.run?.stream_observation;
   const saved=state.progress;
+  const mark=state.source?.progress_at;
   const info=state.deployment?.observer?'从原采集器持有的 SQLite 研究库读取，未启动额外采集器。':'本机服务的扫描状态。';
   sheet(`<h2>运行详情</h2><p>${info}</p><small>接口 ${displayCount(state.deployment?.api_version)} · 代码 ${esc(state.deployment?.code_id?.slice(0,12)||'未知')}</small>
-    <dl class="fact-list"><div><dt>已记录的运行阶段</dt><dd>${esc(saved?.stage || (saved?.running===false?'空闲':'未知'))}</dd></div>
+    <dl class="fact-list"><div><dt>已记录的运行阶段</dt><dd>${esc(saved?.stage || (saved?.running===false?'空闲':'未知'))} · ${stamp(mark)}${state.source?.progress_recent===false?' · 旧标记':''}</dd></div>
     <div><dt>最近录得异常</dt><dd>${state.last_failure?.at?esc(stamp(state.last_failure.at))+' · ':''}${esc(state.last_failure?.error || '无可用异常记录')}</dd></div></dl>
   <div id="day">正在读取过去 24 小时的记录…</div>
   <dl class="fact-list"><div><dt>最近完成</dt><dd>${esc(stamp(state.run?.finished_at))}</dd></div>
@@ -578,6 +647,9 @@ async function watch(enabled){
 }
 
 function actionMessage(error) {
+  if(error.name==="TypeError")return "网络连接中断";
+  if(error.message==='read_timeout')return '连接超时';
+  if(error.message==='invalid_research_response')return '研究接口响应无法读取';
   const labels={collector_owned_elsewhere:'由原采集器管理。此面板只能读取已保存数据。',
     dashboard_is_read_only:'此服务为只读，扫描控制不可用。',
     pause_watch_before_manual_scan:'先暂停持续扫描，才能启动单次扫描。',
@@ -606,9 +678,10 @@ function render() {
   $("#demoMode").classList.toggle("active", mode === "demo");
   $("#liveMode").classList.toggle("active", mode === "live");
   const demo=mode==='demo', landing=tab==='discovery', study=['overview','relations'].includes(tab);
-  $('#notice').hidden=!demo && !state.dailyError;
+  $('#notice').hidden=!demo && !state.dailyError && !readError;
   $('#notice').textContent=demo?'演示模式 · 全部行情与成交均为合成示例':
-    state.dailyError?'研究日报暂不可用 · '+actionMessage(Error(state.dailyError)):'';
+    readError?'读取研究库失败 · '+actionMessage(readError)+' · 保留上次结果':
+    state.dailyError?'日报读取失败 · '+actionMessage(Error(state.dailyError))+' · 保留上次可用汇总':'';
   $('#metrics').hidden=!landing;
   $('#tools').hidden=landing||tab==='portfolio';
   document.querySelectorAll('[data-tab]').forEach(b=>{
@@ -784,6 +857,8 @@ function switchMode(nextMode) {
   mode = nextMode;
   history.replaceState(null, '', '?mode=' + mode);
   state = null;
+  readError = null;
+  activeRead = null;
   selected = null;
   detail = null;
   listFilter = "all";
@@ -834,8 +909,9 @@ $("#export").onclick = async () => {
     toast(e.message);
   }
 };
-window.addEventListener("DOMContentLoaded",refresh);
-setInterval(refresh, 15000);
+window.addEventListener("DOMContentLoaded",()=>refresh());
+setInterval(()=>{if(!document.hidden)refresh();},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 
 function duration(seconds) {
   const x = Math.max(0, Math.floor(n(seconds)));

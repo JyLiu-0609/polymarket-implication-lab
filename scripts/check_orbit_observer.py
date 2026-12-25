@@ -65,7 +65,11 @@ def serve_check(root):
             digest = hashlib.sha256(writer.path.read_bytes()).hexdigest()
             code, state = request('/api/state?mode=live')
             assert code==200 and state['run']['id']=='record-one'
-            assert state['deployment']['api_version']==2 and state['deployment']['observer']
+            compact_url='/api/state?mode=live&revision='+state.get('revision','missing')
+            code, compact=request(compact_url)
+            assert code==200 and compact.get('unchanged') is True and 'run' not in compact
+            assert compact['source']['run_id']=='record-one'
+            assert state['deployment']['api_version']==3 and state['deployment']['observer']
             assert state['scout'] is None and state['source']['watch_requested'] is True
             assert state['actions']==dict(scan=False,watch=False,reason='collector_owned_elsewhere',refresh=True)
             for action in ('scan','watch','stop'):
@@ -77,8 +81,13 @@ def serve_check(root):
             assert hashlib.sha256(writer.path.read_bytes()).hexdigest()==digest
             assert writer.get('control','watch') is True and writer.get('control','emergency_stop') is None
             assert not (source/'demo').exists() and not (source/'scan.lock').exists()
+            # A legacy collector can update the stored run after streaming without moving the pointer.
+            writer.put('run','record-one',{**state['run'],'valid_quotes':2})
+            assert request(compact_url)[1]['run']['valid_quotes']==2
             publish('record-two')
-            assert request('/api/state?mode=live')[1]['run']['id']=='record-two'
+            assert request(compact_url)[1]['run']['id']=='record-two'
+            assert request('/api/discovery/coverage?mode=live')[1]['catalog'] is None
+            assert request('/api/discovery/coverage?mode=demo')[0]==422
             detail_url='/api/detail?mode=live&run=record-one&id=first-pair'
             status,detail=request(detail_url)
             assert status==200 and detail['run_id']=='record-one' and detail['a']['id']=='a'

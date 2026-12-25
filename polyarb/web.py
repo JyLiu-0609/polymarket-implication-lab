@@ -51,7 +51,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
     control_lock = threading.Lock()
 
     def dashboard_run(store, mode, run_id=None):
-        run = latest(store,run_id=run_id)
+        return validate_run(latest(store,run_id=run_id),mode)
+
+    def validate_run(run,mode):
         expected = 'SYNTHETIC_DEMO' if mode=='demo' else 'LIVE_PUBLIC_DATA_PAPER_ONLY'
         if run and run.get('mode')!=expected:
             raise Blocked('dashboard_data_mode_mismatch')
@@ -102,7 +104,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             return report(Store.readonly(directory) if read_only else Store(directory))
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
-                    'observer':observer,'authenticated':bool(expected_auth),'api_version':2,'code_id':build}
+                    'observer':observer,'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
                 value=json.loads(path.read_text())
@@ -118,37 +120,68 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                 if parsed.path.startswith('/api/'):
                     store,r,mode=self.context(q,parsed.path not in (
                         '/api/state','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
-                        '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail',
+                        '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail','/api/discovery/coverage',
                         '/api/forward','/api/forward/detail','/api/evidence'),
                         retained=parsed.path in ('/api/detail','/api/quote'))
                     if parsed.path=='/api/state':
                         from .audit import Reviewer
                         from .discovery import report as discovery_report
                         with store.snapshot() as view:
-                            r=dashboard_run(view,mode)
-                            progress = view.get('status','scan')
-                            last_run_at = (r.get('published_at') or r.get('finished_at')) if r else None
-                            scan_age = max(0, time.time()-epoch(last_run_at)) if last_run_at else None
-                            control_reason = ('collector_owned_elsewhere' if observer else 'dashboard_is_read_only'
-                                              if read_only else None)
-                            self.send(200,{'run':r,'mode':mode,'server_now':utc(),'progress':progress,
-                                'ai_connection':Reviewer(None,store,cfg,allow_live=mode=='live' and not read_only).status(),
-                                'actions':{'scan':mode=='live' and not read_only,'watch':mode=='live' and not read_only,
-                                           'reason':control_reason,'refresh':True},
-                                'source':{'kind':'synthetic_demo' if mode=='demo' else 'collector_database'
-                                                  if observer else 'local_database',
-                                          'last_success':last_run_at,'snapshot_at':r.get('finished_at') if r else None,
-                                          'age_seconds':scan_age,
-                                          'stale':scan_age>300 if scan_age is not None and mode=='live' else None,
-                                          'watch_requested':view.get('control','watch') if mode=='live' else None},
-                                'discovery_live':discovery_report(view) if r and r.get('discovery') and mode=='live' else None,
-                                'forward':self.forward_summary(mode),'last_failure':view.get('status','last_failure'),'trades':view.trades(),'accounts':view.accounts(),
-                                'timeline':view.timeline(r['id']) if r else [],'emergency_stop':view.get('control','emergency_stop',False),
-                                'deployment':self.deployment_info(),
-                                'scout':scout.snapshot() if mode=='live' and scout else None,
-                                'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_public_market_observations'})
+                            with view.connect() as db:
+                                row=db.execute("SELECT body,updated FROM objects WHERE kind='latest' AND key='run'").fetchone()
+                                pointer=json.loads(row['body']) if row else None
+                                rid=pointer['id'] if pointer else ''
+                                observed=db.execute("""SELECT updated FROM objects WHERE kind='run' AND key=?
+                                    UNION ALL SELECT updated FROM scout_cache WHERE kind='run' AND key=?
+                                    LIMIT 1""",(rid,rid)).fetchone()
+                                token_time=observed['updated'] if observed else 0
+                                revision=f"{rid}:{token_time}:{row['updated'] if row else 0}"
+                                marker=db.execute("SELECT body,updated FROM objects WHERE kind='status' AND key='scan'").fetchone()
+                            requested_revision=q.get('revision',[None])[0]
+                            unchanged=observer and requested_revision==revision
+                            if unchanged:
+                                r=validate_run(view.get('run',pointer['id']),mode) if pointer else None
+                            else:
+                                r=dashboard_run(view,mode)
+                            progress=json.loads(marker['body']) if marker else None
+                            published=r.get('published_at') if r else None
+                            completed=r.get('finished_at') if r else None
+                            now=time.time()
+                            scan_age=max(0,now-epoch(published or completed)) if published or completed else None
+                            control_reason=('collector_owned_elsewhere' if observer else 'dashboard_is_read_only'
+                                            if read_only else None)
+                            payload=dict(mode=mode,revision=revision,unchanged=unchanged,server_now=utc(now),progress=progress,
+                                source={'kind':'synthetic_demo' if mode=='demo' else 'collector_database'
+                                               if observer else 'local_database',
+                                        'last_success':published or completed,'snapshot_at':completed,
+                                        'published_at':published,'catalog_at':r.get('catalog_at') if r else None,
+                                        'run_id':r.get('id') if r else None,'age_seconds':scan_age,
+                                        'stale':scan_age>300 if scan_age is not None and mode=='live' else None,
+                                        'progress_at':utc(marker['updated']) if marker else None,
+                                        'progress_recent':0<=now-marker['updated']<=300 if marker and mode=='live' else None,
+                                        'watch_requested':view.get('control','watch') if mode=='live' else None},
+                                last_failure=view.get('status','last_failure'),
+                                emergency_stop=view.get('control','emergency_stop',False),
+                                scout=scout.snapshot() if mode=='live' and scout else None)
+                            if not unchanged:
+                                payload.update(run=r,
+                                    ai_connection=Reviewer(None,store,cfg,allow_live=mode=='live' and not read_only).status(),
+                                    actions={'scan':mode=='live' and not read_only,'watch':mode=='live' and not read_only,
+                                             'reason':control_reason,'refresh':True},
+                                    discovery_live=(r['discovery'] if observer else discovery_report(view))
+                                        if r and r.get('discovery') and mode=='live' else None,
+                                    forward=self.forward_summary(mode),trades=view.trades(),accounts=view.accounts(),
+                                    timeline=view.timeline(r['id']) if r else [],deployment=self.deployment_info(),
+                                    data_status='fixed_synthetic_replay' if mode=='demo' else 'stored_public_market_observations')
+                        self.send(200,payload)
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/discovery/coverage':
+                        if mode!='live':
+                            raise Blocked('coverage_requires_live_source')
+                        from .coverage import report
+                        with store.snapshot() as view:
+                            self.send(200,report(view,dashboard_run(view,mode)))
                     elif parsed.path=='/api/discovery/daily':
                         from .survey import report as daily
                         from .breadth import report as comparison
