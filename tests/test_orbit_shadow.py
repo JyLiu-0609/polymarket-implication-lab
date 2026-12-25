@@ -215,12 +215,15 @@ class ShadowRenewalTests(unittest.TestCase):
     def test_full_virtual_window_renews_both_arms_and_audit_replays_versions(self):
         from hashlib import sha256
         from copy import deepcopy
+        from decimal import Decimal
         from polyarb.continuous import DepthState, Tape
         from polyarb.markets import rule_hash
+        from polyarb.trial_rule_approval import proposal_id
         from polyarb.util import Blocked, digest, utc
+        from polyarb.workbench import sample
         from scripts import observe_orbit_shadow as observer
         from scripts.check_orbit_shadow import audit
-        from test_workbench import WorkbenchTests
+        from test_workbench import TestClient, WorkbenchTests
 
         fixture=WorkbenchTests()
         fixture.setUp()
@@ -290,17 +293,30 @@ class ShadowRenewalTests(unittest.TestCase):
             def stop(self):
                 self.tape.close()
 
+        with patch('polyarb.certificates.utc',return_value=utc(fixture.now)):
+            receipt=sample('100','101',Decimal(20),fixture.cfg,
+                TestClient(*markets.values(),{}),clock=lambda:fixture.now,rules_only=True)
+        rule_pins=[rule_hash(m) for m in markets.values()]
+        approval=dict(schema='orbit-independent-rule-review/1',decision='approve',
+                      pair=['100','101'],rules=rule_pins,proposal=proposal_id(receipt['review']),
+                      reviewed_at=utc(fixture.now-1),review_candidate='1'*40,evidence='synthetic fixture')
+        approval_id=digest(approval)
         plan=dict(self.plan,cases=[dict(self.plan['cases'][0],pair=['100','101'],
-            rules=[rule_hash(m) for m in markets.values()])],
+            rules=rule_pins,business_review=approval_id)],registered_at=utc(fixture.now),
             implementation_sha256=sha256(Path(observer.__file__).read_bytes()).hexdigest(),
             config_digest=digest(observer.renewal_config(fixture.cfg)))
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'long-observation'
             with (patch.object(observer,'time',clock),patch.object(observer,'MarketClient',Client),
                   patch.object(observer,'Collector',Collector),
+                  patch.object(observer,'curated_reviews',return_value={approval_id:approval}),
                   patch('polyarb.certificates.utc',side_effect=lambda:utc(clock.time()))):
                 run(plan,path,lambda:False,fixture.cfg)
-            result=audit(path,depth_attribution=True)
+            approval_source=Path(tmp)/'synthetic-registry.json'
+            approval_source.write_text(json.dumps(dict(approvals=[approval])))
+            with self.assertRaisesRegex(Blocked,'independent_rule_approval_missing'):
+                audit(path)
+            result=audit(path,depth_attribution=True,approval_source=approval_source)
             self.assertEqual(result['pair_intervals'],60)
             self.assertEqual((result['renewal_gap_slots'],result['renewal_waves']),(9,9))
             self.assertEqual(result['missing_pair_intervals'],0)
@@ -311,7 +327,7 @@ class ShadowRenewalTests(unittest.TestCase):
             before=config_file.read_text()
             config_file.write_text(json.dumps(dict(json.loads(before),max_book_skew_seconds=999)))
             with self.assertRaisesRegex(ValueError,'configuration differs'):
-                audit(path)
+                audit(path,approval_source=approval_source)
             config_file.write_text(before)
             ledger=path/'decisions.ndjson'
             rows=[json.loads(x) for x in ledger.read_text().splitlines()]
@@ -323,12 +339,12 @@ class ShadowRenewalTests(unittest.TestCase):
             activation=archived.get('shadow','activation:12')
             archived.put('shadow','activation:12',dict(activation,finished_at=fixture.now+1000))
             with self.assertRaisesRegex(ValueError,'renewal admission differs'):
-                audit(path)
+                audit(path,approval_source=approval_source)
             archived.put('shadow','activation:12',activation)
             rows[13]['rule_context']='setup'
             ledger.write_text(''.join(json.dumps(row)+'\n' for row in rows))
             with self.assertRaisesRegex(ValueError,'wrong renewal'):
-                audit(path)
+                audit(path,approval_source=approval_source)
 
 
     @patch('polyarb.http.Http.request',return_value={'public':True})
@@ -347,3 +363,18 @@ class ShadowRenewalTests(unittest.TestCase):
         with self.assertRaisesRegex(Blocked,'renewal_request_budget_exhausted'):
             client.request('https://example.invalid/public')
         self.assertEqual(request.call_count,1)
+
+
+    @patch('scripts.observe_orbit_shadow.MarketClient',side_effect=AssertionError('admission must precede requests'))
+    def test_live_candidate_requires_curated_review_before_creating_store_or_client(self,client):
+        from polyarb.util import Blocked
+        plan=dict(self.plan,registered_at='2026-12-26T00:00:00Z')
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)/'unapproved'
+            short={k:v for k,v in plan.items() if k!='renew_every_slots'}
+            short['seconds']=60
+            for candidate in (plan,short):
+                with self.assertRaisesRegex(Blocked,'independent_rule_approval_missing'):
+                    run(candidate,folder,lambda:False,{},require_live_review=True)
+                self.assertFalse(folder.exists())
+            client.assert_not_called()

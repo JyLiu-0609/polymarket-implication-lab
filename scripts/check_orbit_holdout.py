@@ -15,6 +15,7 @@ from polyarb.expanded import predicate
 from polyarb.logic import deterministic_review
 from polyarb.markets import eligibility, rule_hash
 from polyarb.thresholds import observation
+from polyarb.trial_rule_approval import proposal_id
 from polyarb.store import Store
 from polyarb.workbench import History
 from scripts.summarize_quote_transports import fixed_control, frozen_rows
@@ -175,16 +176,19 @@ def review_candidates(cases, rules, cutoff, reports, metadata, quoted, *, reserv
             history='no_evidence_of_prior_quote_in_supplied_sources'
         review=row.get('review') or {}
         status=review.get('status','rule_evidence_missing')
+        try:
+            proposal=proposal_id(review)
+        except Blocked:
+            proposal=None
         candidates.append(dict(name=case['name'],topic=case['topic'],pair=pair,
             events=sorted(ids),declared_equivalent_events=sorted(anchors),
             study=row['id'],rule_versions=[rule_hash(m) for m in markets],rule_checked_at=row['finished_at'],
             rule_status=status,rule_reason=row.get('reason') or review.get('reason'),
-            history=history,independent_review='pending',eligible_for_pricing_trial=False))
+            history=history,proposal=proposal,rule_evaluator_version=row.get('code_id'),
+            independent_review='pending',eligible_for_pricing_trial=False))
     counts=Counter(row['history'] for row in candidates)
     counts['history_clear_pending_review']=sum(row['history']=='no_evidence_of_prior_quote_in_supplied_sources'
-        and row['rule_status'] in ('needs_review','proven')
-        and row['rule_reason'] not in ('no_current_independent_proof','clarification_requires_manual_reaudit',
-                                       'market_metadata_unavailable') for row in candidates)
+        and row['proposal'] is not None for row in candidates)
     counts['eligible_for_pricing_trial']=0
     return dict(as_of=utc(as_of),declared_family_mapping='operator supplied; requires independent review',
         candidates=candidates,counts=dict(counts),history_sources=coverage,

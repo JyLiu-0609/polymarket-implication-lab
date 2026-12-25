@@ -691,5 +691,23 @@
     "evidence": [
       "docs/acceptance/orbit-cross-market-renewal-2026-12-26.md"
     ]
+  },
+  {
+    "id": "orbit-independent-rule-admission",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "edbd3d825dda2dfe6bbc16cf2279b398218dece6",
+    "stage": "live_admission_guard_and_browser_recheck_verified_independent_verdicts_pending",
+    "goal": "Bind independent review and fresh rule evidence to the exact direction admitted for a new cross-market experiment.",
+    "acceptance": [
+      "Produce reproducible proposal fingerprints from captured current rules and referenced documents.",
+      "Reject an unapproved live plan before requests and stop promotion when the current proposal changes.",
+      "Recompute admitted proofs on renewal and during archived evidence verification with the trusted review registry."
+    ],
+    "next_action": "Obtain genuinely independent decisions for the six fingerprinted subjects through the authorized reviewer workflow. Record verified approval evidence before registering a new prospective matched trial. Keep the existing 09:00 Harness and 10:15 Orbit schedules within their separate scopes.",
+    "evidence": [
+      "docs/acceptance/orbit-independent-admission-2026-12-26.md",
+      "docs/acceptance/orbit-independent-admission-2026-12-26.json"
+    ]
   }
 ]

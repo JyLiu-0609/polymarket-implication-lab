@@ -299,7 +299,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
             if args.workbench_rules_only:
                 assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
-                if not (args.workbench_treasury or args.workbench_deadline):
+                if not (args.workbench_treasury or args.workbench_deadline or args.workbench_document
+                        or args.workbench_fed or args.workbench_benchmark):
                     assert '本次未请求盘口' in outcome,outcome
             if args.workbench_treasury:
                 assert ('独立复审' if args.workbench_treasury=='forward' else '反向关系') in outcome,outcome

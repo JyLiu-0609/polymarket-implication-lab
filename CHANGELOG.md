@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- New live cross-market trials require a curated independent review tied to the exact current rule proposal, using the same evaluator as Workbench.
 - Cross-market shadow trials support longer fixed windows with scheduled rule and quote-constraint renewal, per-decision provenance and explicit renewal gaps.
 
 ## 2026-12-25

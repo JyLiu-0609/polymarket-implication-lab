@@ -24,6 +24,8 @@ from polyarb.markets import MarketClient, token, tradable
 from polyarb.pricing import Book
 from polyarb.store import Store
 from polyarb.stream import available
+from polyarb.rule_documents import PDF_URL, fetch_document
+from polyarb.trial_rule_approval import approve_trial_proof, assess, curated_reviews, trial_approvals
 from polyarb.util import Blocked, atomic_json, dec, digest, dumps, epoch, load_config, utc
 
 POLL_SECONDS = .1
@@ -155,7 +157,7 @@ def summarize(plan, rows):
             'totals':totals,'pairs':markets}
 
 
-def setup(plan, cfg, client, store, *, receipt_key='setup'):
+def setup(plan, cfg, client, store, *, receipt_key='setup', approvals=None, stopped=lambda:False):
     admission={}
     def refresh(pair):
         try:
@@ -183,12 +185,28 @@ def setup(plan, cfg, client, store, *, receipt_key='setup'):
                 if {str(e['id']) for e in (m.get('events') or [])}!={case['event']}:
                     raise Blocked('frozen_event_mismatch')
             proof=deterministic_review(a,b,now)
+            document=None
+            if approvals is not None:
+                def attachment():
+                    client.http.reserve()
+                    try:
+                        body=fetch_document()
+                    except Blocked as error:
+                        store.event('connection','rule_document_error',dict(url=PDF_URL,error=str(error)))
+                        raise
+                    store.event('connection','rule_document',dict(url=PDF_URL))
+                    return body
+                proposed,document=assess(a,b,now,cfg,proof,clock=time.time,
+                                         load_document=attachment,stopped=stopped)
+                proof=approve_trial_proof(proposed,a,b,proposed['certificate']['as_of'],approvals[key])
             if proof['status']!='proven':
                 raise Blocked('no_current_independent_proof')
             tids=(token(a,'no'),token(b,'yes'))
             if len(set(tids))!=2:
                 raise Blocked('shadow_tokens_not_distinct')
             candidates[key]=dict(markets=(a,b),proof=proof,tokens=tids)
+            if document is not None:
+                candidates[key]['rule_document']=document
         except Blocked as error:
             admission[key]=str(error)
     tokens=list(dict.fromkeys(t for c in candidates.values() for t in c['tokens']))
@@ -216,7 +234,8 @@ def setup(plan, cfg, client, store, *, receipt_key='setup'):
         except Blocked as error:
             admission[key]=str(error)
     store.put('shadow',receipt_key,dict(markets=markets,admission=admission,http_errors=errors,
-              cases={k:dict(proof=c['proof'],constraints=[r['snapshot_id'] for r in c['constraints'].values()])
+              cases={k:dict(proof=c['proof'],constraints=[r['snapshot_id'] for r in c['constraints'].values()],
+                            **({'rule_document':c['rule_document']} if 'rule_document' in c else {}))
                      for k,c in live.items()}))
     return live,admission
 
@@ -229,13 +248,16 @@ class ResearchHttp(Http):
         super().__init__(cfg,store)
         self.stop,self.remaining,self.lock=stop,limit,Lock()
 
-    def request(self,*args,**kwargs):
+    def reserve(self):
         with self.lock:
             if self.stop():
                 raise Blocked('emergency_stop')
             if self.remaining<=0:
                 raise Blocked('renewal_request_budget_exhausted')
             self.remaining-=1
+
+    def request(self,*args,**kwargs):
+        self.reserve()
         return super().request(*args,**kwargs)
 
 
@@ -249,7 +271,8 @@ def renewed_inputs(initial, refreshed, admission, retired, deadline, finished):
     """Select one on-time version of each pair's full inputs for both arms."""
     live,reasons={},{}
     incompatible={'rules_changed_before_quote','clarification_requires_manual_reaudit',
-                  'frozen_event_mismatch','shadow_tokens_not_distinct','invalid_rest_constraints_identity'}
+                  'frozen_event_mismatch','shadow_tokens_not_distinct','invalid_rest_constraints_identity',
+                  'independent_rule_proposal_changed','rule_document_changed'}
     for key,original in initial.items():
         candidate=refreshed.get(key)
         reason=admission.get(key,'market_metadata_unavailable')
@@ -282,11 +305,12 @@ def renewal_config(cfg):
     return dict(cfg,request_timeout_seconds=min(4,cfg.get('request_timeout_seconds',4)),retries=0)
 
 
-def run(plan, directory, stop, cfg):
+def run(plan, directory, stop, cfg, *, require_live_review=False):
     cadence=plan.get('renew_every_slots')
-    if cadence:
-        if cadence*plan['interval']+15>cfg['catalog_ttl_seconds']:
-            raise ValueError('renewal cadence leaves insufficient metadata freshness margin')
+    approvals=trial_approvals(plan,curated_reviews()) if cadence or require_live_review else None
+    if cadence and cadence*plan['interval']+15>cfg['catalog_ttl_seconds']:
+        raise ValueError('renewal cadence leaves insufficient metadata freshness margin')
+    if approvals is not None:
         cfg=renewal_config(cfg)
         if plan.get('config_digest')!=digest(cfg):
             raise ValueError('the preregistered study configuration differs')
@@ -297,6 +321,8 @@ def run(plan, directory, stop, cfg):
     atomic_json(directory/'plan.json',plan)
     atomic_json(directory/'config.json',cfg)
     store=Store(directory)
+    if approvals is not None:
+        store.put('shadow','trial_approvals',approvals)
     collector=None
     rows=[]
     outcome='interrupted'
@@ -311,8 +337,8 @@ def run(plan, directory, stop, cfg):
         if reason:=stopping():
             outcome=reason
             return
-        http=(ResearchHttp(cfg,store,stop,4*len(plan['cases'])+1) if cadence else Http(cfg,store))
-        live,admission=setup(plan,cfg,MarketClient(http,store,cfg),store)
+        http=(ResearchHttp(cfg,store,stop,5*len(plan['cases'])+1) if approvals is not None else Http(cfg,store))
+        live,admission=setup(plan,cfg,MarketClient(http,store,cfg),store,approvals=approvals,stopped=stop)
         if reason:=stopping():
             outcome=reason
             return
@@ -357,9 +383,9 @@ def run(plan, directory, stop, cfg):
                     refreshed,reasons={},{}
                     if attempted:
                         renewal_waves+=1
-                        http=ResearchHttp(cfg,store,stop,4*len(case_group)+1)
+                        http=ResearchHttp(cfg,store,stop,5*len(case_group)+1)
                         refreshed,reasons=setup(dict(plan,cases=case_group),cfg,MarketClient(http,store,cfg),
-                                                store,receipt_key=context)
+                                                store,receipt_key=context,approvals=approvals,stopped=stop)
                     if reason:=stopping():
                         outcome=reason
                         return
@@ -468,24 +494,26 @@ def main():
     if args.directory.resolve().is_relative_to(source):
         parser.error('study output must be outside the original collector store')
     plan=load_plan(args.plan)
-    if plan.get('renew_every_slots'):
-        if plan.get('implementation_sha256')!=sha256(Path(__file__).read_bytes()).hexdigest():
-            parser.error('the renewed plan must pin the exact runner implementation')
-        try:
-            registered=epoch(plan.get('registered_at'))
-        except Blocked:
-            parser.error('the renewed plan must include a preregistration time')
-        if registered>time.time():
-            parser.error('the renewed plan must be registered before the observation')
+    if plan.get('implementation_sha256')!=sha256(Path(__file__).read_bytes()).hexdigest():
+        parser.error('the live plan must pin the exact runner implementation')
+    try:
+        registered=epoch(plan.get('registered_at'))
+    except Blocked:
+        parser.error('the live plan must include a preregistration time')
+    if registered>time.time():
+        parser.error('the live plan must be registered before the observation')
     control=Store.readonly(source)
     cfg={**load_config(),'book_transport':'rest','forward_tape_limit_bytes':32*1024*1024}
     def stop():
         if control.get('control','emergency_stop',False):
             return 'emergency_stop'
-        if plan.get('renew_every_slots') and not control.get('control','watch',False):
+        if not control.get('control','watch',False):
             return 'watch_paused'
         return None
-    run(plan,args.directory,stop,cfg)
+    try:
+        run(plan,args.directory,stop,cfg,require_live_review=True)
+    except Blocked as error:
+        parser.error(str(error))
     print((args.directory/'summary.json').read_text())
 
 

@@ -4,6 +4,7 @@ Offline developer check. It verifies recorded decisions, not missing feed events
 first trigger optimality, or an independent approval.
 """
 import argparse
+import base64
 from collections import defaultdict
 from math import isfinite
 import gzip
@@ -16,8 +17,11 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from polyarb.continuous import DepthState
 from polyarb.depth_observation import DepthObservation
 from polyarb.markets import rule_hash, token
+from polyarb.logic import deterministic_review
 from polyarb.pricing import Book, fresh
 from polyarb.store import Store
+from polyarb.rule_documents import MAX_BYTES
+from polyarb.trial_rule_approval import approve_trial_proof, assess, curated_reviews, trial_approvals
 from polyarb.util import Blocked, digest, epoch
 from scripts.observe_orbit_shadow import check, eligible_signal, load_plan, renewed_inputs, summarize
 
@@ -105,7 +109,7 @@ def require_slots(plan,rows,outcome,allow_partial):
 
 
 
-def runtimes(plan,receipt,store,continued_at=None):
+def runtimes(plan,receipt,store,continued_at=None,*,approvals=None,cfg=None):
     pairs={}
     for case in plan['cases']:
         pair=':'.join(case['pair'])
@@ -116,6 +120,19 @@ def runtimes(plan,receipt,store,continued_at=None):
             require(rule_hash(m)==rule and {str(e['id']) for e in m['events']}=={case['event']},
                     'market rules or event changed')
         pins=receipt['cases'][pair]
+        if approvals is not None:
+            a,b=markets
+            when=pins['proof']['certificate']['as_of']
+            document=pins.get('rule_document')
+            def attachment():
+                encoded=(document or {}).get('pdf_base64','')
+                require(0<len(encoded)<=4*((MAX_BYTES+2)//3),'missing or oversized archived rule document')
+                return base64.b64decode(encoded,validate=True)
+            proposed,rebuilt=assess(a,b,when,cfg,deterministic_review(a,b,when),
+                                    clock=lambda:when,load_document=attachment,stopped=lambda:False)
+            require(document==rebuilt and approve_trial_proof(proposed,a,b,when,approvals[pair])==pins['proof'],
+                    'approved rule proof differs from its archived inputs')
+            require(when<=continued_at,'approved rule proof is from the future')
         tokens=tuple(token(m,side) for m,side in zip(markets,('no','yes')))
         require(len(pins['constraints'])==len(tokens)==2,'missing constraint version')
         legs={t:{**evidence(store,ref),'snapshot_id':ref} for t,ref in zip(tokens,pins['constraints'])}
@@ -126,13 +143,13 @@ def runtimes(plan,receipt,store,continued_at=None):
     return pairs
 
 
-def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=None):
+def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=None,approval_source=None):
     plan=load_plan(directory/'plan.json')
     runner=runner_source or Path(__file__).with_name('observe_orbit_shadow.py')
     require(sha256(runner.read_bytes()).hexdigest()==plan['implementation_sha256'],'runner differs from frozen plan')
     cfg=json.loads((directory/'config.json').read_text())
-    if plan.get('renew_every_slots'):
-        require(plan.get('config_digest')==digest(cfg),'configuration differs from renewed plan')
+    if 'config_digest' in plan:
+        require(plan['config_digest']==digest(cfg),'configuration differs from frozen plan')
     summary=json.loads((directory/'summary.json').read_text())
     window=json.loads((directory/'window.json').read_text())
     require((window['planned_seconds'],window['interval_seconds'])==(plan['seconds'],plan['interval']),
@@ -142,14 +159,21 @@ def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=
     planned=require_slots(plan,rows,summary['outcome'],allow_partial)
     store=Store.readonly(directory)
     setup=store.get('shadow','setup')
-    initial=runtimes(plan,setup,store,start)
+    cadence=plan.get('renew_every_slots')
+    approvals=None
+    archived=store.get('shadow','trial_approvals')
+    if cadence or 'config_digest' in plan or archived is not None:
+        require(plan.get('config_digest')==digest(cfg),'configuration differs from frozen plan')
+        require(isinstance(archived,dict),'missing frozen independent rule approvals')
+        approvals=trial_approvals(plan,curated_reviews(approval_source))
+        require(approvals==archived,'unbound archived approval')
+    initial=runtimes(plan,setup,store,start,approvals=approvals,cfg=cfg)
     pairs=initial
     constraints={t:r for runtime in initial.values() for t,r in runtime['constraints'].items()}
     versions={r['snapshot_id']:r for r in constraints.values()}
     admission=setup['admission']
     context='setup'
     retired=set()
-    cadence=plan.get('renew_every_slots')
     runtime_slots={}
     renewal_gaps=renewal_waves=0
     last_slot=None
@@ -176,7 +200,7 @@ def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=
             if attempted:
                 renewal_waves+=1
                 require(receipt is not None,'missing renewal inputs')
-                refreshed=runtimes(plan,receipt,store,finished)
+                refreshed=runtimes(plan,receipt,store,finished,approvals=approvals,cfg=cfg)
                 reasons=receipt['admission']
             else:
                 require(receipt is None,'unattempted renewal has input evidence')
@@ -232,7 +256,7 @@ def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=
                 'renewal counts differ from ledger')
     trace=ReceiptAudit(start,plan['interval'],rows,initial,cfg,
                        runtime_slots=runtime_slots if cadence else None) if depth_attribution else None
-    frames=reconcile_tape(directory,pending,constraints,trace,constraint_versions=versions if cadence else None)
+    frames=reconcile_tape(directory,pending,constraints,trace,constraint_versions=versions if approvals is not None else None)
     result=dict(outcome=summary['outcome'],planned_pair_intervals=planned,
                 pair_intervals=len(rows),missing_pair_intervals=planned-len(rows),
                 decisions_recomputed_from_books=checked,
@@ -308,9 +332,11 @@ class EvidenceReader:
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path)
+    parser.add_argument('--approval-source',type=Path,help='trusted registry extracted from a historical reviewed release')
     parser.add_argument('--runner-source',type=Path,help='archived runner source pinned by a historical plan')
     parser.add_argument('--allow-partial',action='store_true',help='audit only the interrupted prefix')
     parser.add_argument('--depth-attribution',action='store_true',
                         help='attribute timing checks to received depth frames in completed windows')
     args=parser.parse_args()
-    print(json.dumps(audit(args.directory,args.allow_partial,depth_attribution=args.depth_attribution,runner_source=args.runner_source),indent=2))
+    print(json.dumps(audit(args.directory,args.allow_partial,depth_attribution=args.depth_attribution,runner_source=args.runner_source,
+                           approval_source=args.approval_source),indent=2))

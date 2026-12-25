@@ -15,8 +15,8 @@ from .markets import MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
 from .workbench_metadata import WorkbenchMetadataHttp
 from .workbench_watch import replay_push, verify_saved_push
-from .rule_documents import (DOCUMENT_CASES, DOCUMENT_REVIEWERS, document_review, fetch_document,
-                             require_market_pins, verify_saved_document)
+from .rule_documents import DOCUMENT_REVIEWERS, fetch_document, verify_saved_document
+from .trial_rule_approval import assess
 from .util import Blocked, dec, digest, dumps, epoch, utc
 
 
@@ -117,31 +117,14 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
         for market in (a, b):
             tradable(market, reviewed_at)
             require_checked(market, reviewed_at, cfg)
-        pair_ids=frozenset((a_id,b_id))
-        document_case=DOCUMENT_CASES.get(pair_ids)
-        if document_case:
-            require_market_pins(document_case,a,b)
-            if stopped():
-                raise Blocked('emergency_stop')
-            body=fetch_document()
-            if stopped():
-                raise Blocked('emergency_stop')
-            row['rule_document'],row['review']=document_review(document_case,a,b,body,clock(),cfg,row['review'])
-            raise Blocked(row['review']['reason'])
-        deadline_case=manual_deadlines.INDEX.get(pair_ids)
-        if deadline_case:
-            row['review']=manual_deadlines.evaluate(deadline_case,a,b,reviewed_at,cfg,row['review'])
-            raise Blocked(row['review']['reason'])
-        if pair_ids==fed_rate_rules.PAIR:
-            row['review']=fed_rate_rules.evaluate(a,b,reviewed_at,cfg,row['review'])
-            raise Blocked(row['review']['reason'])
-        if pair_ids==treasury_rules.PAIR:
-            row['review']=treasury_rules.evaluate(a,b,reviewed_at,cfg,row['review'])
-            raise Blocked(row['review']['reason'])
-        benchmark=benchmark_rules.INDEX.get(pair_ids)
-        if benchmark:
-            row['review']=benchmark_rules.evaluate(benchmark,a,b,reviewed_at,cfg,row['review'])
-            raise Blocked(row['review']['reason'])
+        base=row['review']
+        review,document=assess(a,b,reviewed_at,cfg,base,clock=clock,
+                               load_document=fetch_document,stopped=stopped)
+        if review is not base:
+            row['review']=review
+            if document:
+                row['rule_document']=document
+            raise Blocked(review['reason'])
         if row['review']['status'] != 'proven':
             raise Blocked('no_current_independent_proof')
         if rules_only:
