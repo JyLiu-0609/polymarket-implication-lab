@@ -1,0 +1,165 @@
+"""Read-only explorer queries over the metadata index and preserved collector queue."""
+from collections import defaultdict
+import json
+
+from .market_catalog import get, market_body, unpack
+from .util import Blocked, utc
+
+
+def escape_like(value):
+    return '%'+value.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%'
+
+
+def filters(status, category, search, page):
+    if len(search)>100 or len(status)>64 or len(category)>64 or not 0<=page<=5000:
+        raise Blocked('invalid_research_filters')
+
+
+def market_list(db, *, search='', category='', status='', page=0, market_id=None):
+    filters(status,category,search,page)
+    if market_id is not None:
+        row=db.execute('SELECT * FROM markets WHERE id=?',(market_id,)).fetchone()
+        if not row:raise Blocked('market_not_retained')
+        return {**market_row(row),'rules':market_body(unpack(row))}
+    where=['1=1']
+    args=[]
+    if category:
+        where.append('category=?');args.append(category)
+    if status=='excluded':
+        where.append("status!='eligible'")
+    elif status=='eligible':
+        where.append("status='eligible'")
+    if search:
+        where.append("title LIKE ? ESCAPE '\\' OR id=? OR (' '||ids||' ') LIKE ? ESCAPE '\\'")
+        args.extend((escape_like(search),search,escape_like(' '+search+' ')))
+    where=' AND '.join('('+x+')' for x in where)
+    total=db.execute('SELECT count(*) FROM markets WHERE '+where,args).fetchone()[0]
+    rows=[market_row(row) for row in db.execute('SELECT * FROM markets WHERE '+where+
+         ' ORDER BY seen DESC,id LIMIT 20 OFFSET ?',(*args,page*20))]
+    return dict(total=total,page=page,size=20,rows=rows,scope='metadata_index',
+                categories=[r[0] for r in db.execute('SELECT DISTINCT category FROM markets ORDER BY category')])
+
+
+def market_row(row):
+    body=unpack(row)
+    return dict(id=row['id'],title=row['title'],events=row['ids'].split(),category=row['category'],
+                status=row['status'],origin=row['source'],seen=utc(row['seen']),
+                end=body.get('endDate'),market_updated=body.get('updatedAt'),
+                liquidity=body.get('liquidityNum',body.get('liquidity')),
+                active=body.get('active'),closed=body.get('closed'),neg_risk=body.get('negRisk'))
+
+
+def exists(db, table):
+    return bool(db.execute("SELECT 1 FROM sqlite_schema WHERE name=?",(table,)).fetchone())
+
+
+# Explicitly a stored proof family, not the inferred market category. A review
+# without a family must remain unknown rather than inferred from its title.
+FAMILY="coalesce(nullif(json_extract(q.body,'$.review.measurement.family'),''),'unknown')"
+JOIN=""" FROM discovery_queue q
+ LEFT JOIN discovery_rules ra ON ra.hash=json_extract(q.body,'$.rule_hash_a')
+ LEFT JOIN discovery_rules rb ON rb.hash=json_extract(q.body,'$.rule_hash_b') """
+
+
+def candidate_list(db, *, search='', category='', status='', page=0, market_id=None, key=None):
+    filters(status,category,search,page)
+    if not exists(db,'discovery_queue'):
+        return dict(total=None,rows=[],categories=[],page=page,size=20,scope='collector_queue_unavailable')
+    title_a="coalesce(json_extract(ra.body,'$.question'),q.a)"
+    title_b="coalesce(json_extract(rb.body,'$.question'),q.b)"
+    if key is not None:
+        row=db.execute("SELECT q.*,ra.body AS ra,rb.body AS rb"+JOIN+"WHERE q.key=?",(key,)).fetchone()
+        if not row:raise Blocked('discovery_candidate_not_found')
+        c=json.loads(row['body'])
+        last=db.execute("SELECT body FROM objects WHERE kind='discovery_quote' AND key=?",(key,)).fetchone()
+        request=json.loads(last[0]) if last else None
+        if request and isinstance(request.get('at'),(int,float)):
+            request['at']=utc(request['at'])
+        return dict(id=key,a=json.loads(row['ra']) if row['ra'] else None,
+                    b=json.loads(row['rb']) if row['rb'] else None,review=c.get('review'),
+                    family=row['family'],retrieval=row['kind'],status=row['status'],reason=row['reason'],
+                    last_review=utc(row['last_review']) if row['last_review'] else None,
+                    last_request=request,
+                    scope='collector_queue_snapshot')
+    conditions=['1=1'];args=[]
+    if status=='quote_pending':
+        conditions.append("q.status='proven' AND NOT EXISTS (SELECT 1 FROM objects o WHERE o.kind='discovery_quote' AND o.key=q.key)")
+    elif status:
+        conditions.append('q.status=?');args.append(status)
+    if category:
+        conditions.append(FAMILY+'=?');args.append(category)
+    if market_id:
+        conditions.append('(q.a=? OR q.b=?)');args.extend((market_id,market_id))
+    if search:
+        conditions.append(f"({title_a} LIKE ? ESCAPE '\\' OR {title_b} LIKE ? ESCAPE '\\' OR q.a=? OR q.b=?)")
+        args.extend((escape_like(search),escape_like(search),search,search))
+    where=' WHERE '+' AND '.join(conditions)
+    source=JOIN if search else ' FROM discovery_queue q'
+    total=db.execute('SELECT count(*)'+source+where,args).fetchone()[0]
+    categories=[r[0] for r in db.execute('SELECT DISTINCT '+FAMILY+' FROM discovery_queue q ORDER BY 1')]
+    fields=f"q.key AS id,{title_a} AS question_a,{title_b} AS question_b,q.status,q.kind,{FAMILY} AS category"
+    bounds=' ORDER BY q.last_review DESC,q.key LIMIT 20 OFFSET ?'
+    if search:
+        sql='SELECT '+fields+JOIN+where+bounds
+    else:
+        # For unfiltered pages, only join large frozen rule bodies for the 20 selected rows.
+        sql='WITH page AS (SELECT q.*'+source+where+bounds+') SELECT '+fields+JOIN.replace(
+            'discovery_queue q','page q')+' ORDER BY q.last_review DESC,q.key'
+    rows=[dict(r) for r in db.execute(sql,(*args,page*20))]
+    return dict(total=total,rows=rows,page=page,size=20,categories=categories,scope='collector_queue')
+
+
+def nominations(db, *, search='', category='', status='', page=0, key=None):
+    filters(status,category,search,page)
+    if key is not None:
+        row=db.execute('SELECT * FROM nominations WHERE key=?',(key,)).fetchone()
+        if not row:raise Blocked('discovery_candidate_not_found')
+        item=json.loads(row['body'])
+        c=item['candidate']
+        return dict(id=key,a=item['markets'][0],b=item['markets'][1],review=item['review'],
+                    family=c['family'],retrieval=c['retrieval'],status=row['status'],
+                    reason=item['review'].get('reason'),last_review=item['as_of'],
+                    last_request=None,scope='offline_nominations')
+    where=' WHERE 1=1'
+    args=[]
+    if category:
+        where+=' AND sector=?';args.append(category)
+    if status:
+        where+=' AND status=?';args.append('proven' if status=='quote_pending' else status)
+    if search:
+        where+=(""" AND (json_extract(body,'$.markets[0].question') LIKE ? ESCAPE '\\'
+            OR json_extract(body,'$.markets[1].question') LIKE ? ESCAPE '\\')""")
+        args.extend([escape_like(search)]*2)
+    total=db.execute('SELECT count(*) FROM nominations'+where,args).fetchone()[0]
+    rows=[]
+    for row in db.execute('SELECT * FROM nominations'+where+' ORDER BY at DESC,key LIMIT 20 OFFSET ?',(*args,page*20)):
+        item=json.loads(row['body'])
+        rows.append(dict(id=row['key'],question_a=item['markets'][0]['question'],question_b=item['markets'][1]['question'],
+                         category=row['sector'],status=row['status'],kind=item['candidate']['retrieval']))
+    return dict(total=total,rows=rows,page=page,size=20,scope='offline_nominations',
+                categories=[r[0] for r in db.execute('SELECT DISTINCT sector FROM nominations ORDER BY sector')])
+
+
+def overview(index, db, run, daily):
+    counts=defaultdict(dict)
+    for category,status,n in index.execute('SELECT category,status,count(*) FROM markets GROUP BY category,status'):
+        counts[category][status]=n
+    gamma=get(index,'gamma')
+    if gamma:
+        gamma={k:v for k,v in gamma.items() if k not in ('next_cursor','cursor_trace')}
+    queue=dict(db.execute('SELECT status,count(*) FROM discovery_queue GROUP BY status')) if exists(db,'discovery_queue') else None
+    def count(table):
+        return db.execute('SELECT count(*) FROM '+table).fetchone()[0] if exists(db,table) else None
+    ai={k:daily.get(k) for k in ('codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
+    return dict(at=utc(),ai=ai,historical_seen=count('discovery_seen'),rolling_retained=count('discovery_pool'),
+                catalog_rows=index.execute('SELECT count(*) FROM markets').fetchone()[0],
+                gamma=gamma,sync=get(index,'sync'),market_reasons=dict(counts),queue=queue,daily=daily,
+                quote_witness=run.get('latest_valid_pair_at') if run else None,
+                run={k:run.get(k) for k in ('id','finished_at','catalog_count','eligible_count','excluded','coverage',
+                      'quote_attempts','valid_quotes','positive_snapshot_quotes','quote_reasons','review_counts')}
+                     if run else None,
+                limits={k:run.get('config',{}).get(k) for k in ('max_markets','page_size','catalog_ttl_seconds',
+                  'discovery_pool_limit','discovery_pool_ttl_seconds','discovery_queue_limit','candidate_limit',
+                  'max_book_pairs','revisit_limit','revisit_seconds','min_liquidity','max_book_age_seconds',
+                  'max_book_skew_seconds','model_call_limit')} if run else None,
+                experiment=get(index,'last_experiment'))

@@ -469,6 +469,12 @@ function home() {
     $('#bridgeReport').onclick=()=>showBridges(state.daily,wide);
   }
   if($('#coverageFunnel'))$('#coverageFunnel').onclick=openCoverage;
+  if(isExternal&&!demo&&$('#coverageFunnel')){
+    $('#coverageFunnel').insertAdjacentHTML('afterend','<div class="actions explorer-launch"><button class="link" id="marketExplorer">市场目录</button><button class="link" id="candidateExplorer">候选档案</button><button class="link" id="coverageLedger">目录与覆盖</button></div>');
+    $('#marketExplorer').onclick=()=>openResearchExplorer('markets');
+    $('#candidateExplorer').onclick=()=>openResearchExplorer('candidates');
+    $('#coverageLedger').onclick=openCoverageLedger;
+  }
   if(issue&&!demo) {
     const stampText=state.last_failure?.at ? stamp(state.last_failure.at)+' · ' : '';
     $('#workspace').insertAdjacentHTML('afterbegin',`<p class="notice">已记录异常 · ${esc(stampText+issue)}</p>`);
@@ -621,6 +627,132 @@ function eventExplorer(target, category, run) {
   eventLoad();
 }
 
+const explorerStatus={...statusLabels,unreviewed:'待审核',eligible:'入库时合格',excluded:'入库时未入选',unknown:'未知',quote_pending:'已证明 · 无取价记录'};
+const researchNames={existing_retrieval:'既有检索',event_first:'事件优先',core_plus_exploration:'混合探索'};
+const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
+function researchRecord(body, result, type, back) {
+  function rules(m){
+    return m?`<details open><summary>${esc(m.question||m.id)} · ${esc(m.id)}</summary>
+      <p>规则来源 ${esc(m.resolutionSource||'未留存')} · 抓取 ${stamp(m._fetched_at)} · 截止 ${stamp(m.endDate)}</p>
+      <pre class="rule">${esc(m.description||'没有留存完整规则。')}</pre></details>`:'<p>冻结规则不可用。</p>';
+  }
+  const returnButton='<button class="link" id="researchBack">返回列表</button>';
+  if(type==='markets'){
+    body.innerHTML=returnButton+`<h3>${esc(result.title)}</h3>
+      <p>市场 ID ${esc(result.id)} · 事件 ID ${esc(result.events.join('、')||'未知')} · ${esc(labelTopic(result.category))}</p>
+      <p>${esc(explorerStatus[result.status]||gateNames[result.status]||result.status)} · 流动性 ${displayCount(result.liquidity)} ·
+        活跃 ${result.active==null?'未知':result.active?'是':'否'} · 关闭 ${result.closed==null?'未知':result.closed?'是':'否'} ·
+        Negative Risk ${result.neg_risk==null?'未知':result.neg_risk?'是':'否'}</p>
+      <p>目录观察 ${stamp(result.seen)} · 上游更新 ${stamp(result.market_updated)} · 来源 ${esc(result.origin)}</p>`
+      +'<button id="researchRelated" class="link">查找该合约的已记录候选</button>'+rules(result.rules);
+    body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
+  }else{
+    body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval)} · ${esc(result.family)}</p>
+      <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(result.reason||'未记录')} · ${stamp(result.last_review)}</p>
+      <p>取价 ${result.last_request?'最后记录 '+stamp(result.last_request.at)+' · '+esc(result.last_request.stage||'状态未知'):
+        result.scope==='offline_nominations'?'离线探索未请求盘口':'未留存请求记录'}。该记录不足以确认现在可成交。</p>
+      ${result.review?`<details><summary>冻结审查依据与反例</summary><pre class="rule">${esc(JSON.stringify(result.review,null,2))}</pre></details>`:''}
+      ${rules(result.a)}${rules(result.b)}`;
+  }
+  body.querySelector('#researchBack').onclick=back;
+}
+function openResearchExplorer(type,market=''){
+  const isMarket=type==='markets';
+  const title=isMarket?'市场目录':'候选档案';
+  const statuses=isMarket?['eligible','excluded']:['unreviewed','proven','quote_pending','rejected','needs_review','needs_evidence','needs_human_review'];
+  let page=0,sequence=0;
+  sheet(`<h2>${title}</h2><p>${isMarket?'独立元数据索引。筛查结论以入库时点为准。':
+    market?'按市场 ID '+esc(market)+' 查找已归档候选。':'可查询采集器保存的规则队列及独立离线提名。领域筛选以记录中的证明类别为准。'}</p>
+    <form id="researchFilters" class="explorer-filters">
+      <label>搜索 <input name="q" maxlength="100" placeholder="合约标题或 ID"></label>
+      <label>领域 <select name="category"><option value="">全部</option></select></label>
+      <label>状态 <select name="status"><option value="">全部</option>
+         ${statuses.map(x=>`<option value="${x}">${esc(explorerStatus[x]||x)}</option>`).join('')}</select></label>
+      ${isMarket||market?'':`<label>来源 <select name="source"><option value="collector">已归档队列</option><option value="offline">独立探索提名</option></select></label>`}
+      <button type="submit">查询</button>
+    </form><div id="researchResults" aria-live="polite"></div>`);
+  const body=$('#researchResults'),form=$('#researchFilters');
+  async function load(){
+    const current=++sequence;
+    const query=new URLSearchParams(new FormData(form));
+    query.set('mode','live');query.set('page',String(page));
+    if(market)query.set('market',market);
+    const url='/api/research/'+type+'?'+query;
+    body.textContent='正在读取…';
+    try{
+      const result=await api(url);
+      if(current!==sequence)return;
+      const filter=form.elements.category, previous=filter.value;
+      filter.innerHTML='<option value="">全部</option>'+result.categories.map(key=>`<option value="${esc(key)}">${esc(labelTopic(key))}</option>`).join('');
+      filter.value=result.categories.includes(previous)?previous:'';
+      if(result.total==null){
+        body.textContent='来源未提供可查询的候选队列。';
+        return;
+      }
+      const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button></td>
+        <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}</td>
+        <td>${esc(isMarket?stamp(row.seen):row.kind)}</td></tr>`).join('');
+      body.innerHTML=`<p>${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
+        ${lines?'<div class="tablewrap"><table><thead><tr><th>记录</th><th>领域</th><th>状态</th><th>'+
+          (isMarket?'看到时间':'发现方式')+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>没有匹配的记录。</p>'}
+        <div class="actions"><button id="researchPrev" ${page===0?'disabled':''}>上一页</button>
+        <button id="researchNext" ${(page+1)*result.size>=result.total?'disabled':''}>下一页</button></div>`;
+      body.querySelector('#researchPrev').onclick=()=>{page--;load();};
+      body.querySelector('#researchNext').onclick=()=>{page++;load();};
+      body.querySelectorAll('[data-record]').forEach(b=>b.onclick=async()=>{
+        const token=++sequence;
+        body.textContent='正在读取原始证据…';
+        try{
+          const detail=await api(url+'&id='+encodeURIComponent(b.dataset.record));
+          if(token===sequence)researchRecord(body,detail,type,load);
+        }catch(error){
+          if(token!==sequence)return;
+          body.innerHTML='<button class="link" id="researchBack">返回列表</button><p>'+esc(actionMessage(error))+'</p>';
+          body.querySelector('#researchBack').onclick=load;
+        }
+      });
+    }catch(error){
+      if(current===sequence)body.textContent=error.message==='market_index_not_ready'?'目录尚未同步。':'读取失败 · '+actionMessage(error);
+    }
+  }
+  form.onsubmit=event=>{event.preventDefault();page=0;load();};
+  form.querySelectorAll('select').forEach(select=>select.onchange=()=>{
+    if(select.name==='source')form.elements.category.value='';
+    page=0;load();
+  });
+  load();
+}
+async function openCoverageLedger(){
+  sheet('<h2>目录与研究覆盖</h2><div id="researchLedger">正在读取…</div>');
+  const body=$('#researchLedger');
+  try{
+    const d=await api('/api/research/overview?mode=live');
+    const r=d.run, gamma=d.gamma, day=d.daily, ex=d.experiment;
+    const marketRows=Object.entries(d.market_reasons).map(([key,counts])=>[key,{count:Object.values(counts).reduce((a,b)=>a+b,0),eligible:counts.eligible||0}]);
+    const dayRows=Object.entries(day?.by_topic||{}).map(([key,counts])=>[key,{...counts,first:counts.first||0,priced:counts.priced||0}]);
+    body.innerHTML=`<div class="compact-stats">${statTiles([['全市场开放',gamma?.exhausted&&!gamma.evicted_this_cycle?displayCount(gamma.retained_this_cycle)+'（游标遍历）':'未知'],
+      ['历史见过 ID',displayCount(d.historical_seen)],['滚动保留',displayCount(d.rolling_retained)],['独立索引',displayCount(d.catalog_rows)],
+      ['本轮目录',displayCount(r?.catalog_count)],['本轮合格',displayCount(r?.eligible_count)]])}</div>
+      <p>读取 ${stamp(d.at)} · 目录同步 ${stamp(d.sync?.as_of)} · 正常轮次 ${stamp(r?.finished_at)}。历史见过 ID 无开放状态保证。独立索引保留旧记录和来源。</p>
+      <p>官方 Gamma 开放目录读取 ${displayCount(gamma?.cycle_pages)} 页，当前遍历保留 ${displayCount(gamma?.retained_this_cycle)} 个去重 ID。${gamma?.exhausted?'游标已结束。':'游标尚未结束。'}</p>
+      <h3>目录领域 · 入库筛查</h3>${coverageTable(marketRows,[['目录合约','count'],['合格','eligible']])}
+      <details><summary>按领域展开目录排除原因</summary>
+      ${Object.entries(d.market_reasons).map(([key,reasons])=>`<h4>${esc(labelTopic(key))}</h4><dl class="fact-list">${excludedList(Object.fromEntries(Object.entries(reasons).filter(([status])=>status!=='eligible')))||'无已记录限制'}</dl>`).join('')}</details>
+      <h3>最近保存轮次</h3><p>检索方向 ${displayCount(r?.coverage?.semantic_pairs_retrieved)} · 审核上限 ${displayCount(d.limits?.candidate_limit)} · 实际审核 ${displayCount(r?.coverage?.semantic_pairs_reviewed)} ·
+        条件证明 ${displayCount(r?.review_counts?.proven)} · 取价 ${displayCount(r?.quote_attempts)} · 有效 ${displayCount(r?.valid_quotes)} · 达标 ${displayCount(r?.positive_snapshot_quotes)}。</p>
+      <p>目录容量 ${displayCount(d.limits?.discovery_pool_limit)} · 目录新鲜限制 ${displayCount(d.limits?.catalog_ttl_seconds)} 秒 ·
+        回访额度 ${displayCount(d.limits?.revisit_limit)} · 盘口年龄限制 ${displayCount(d.limits?.max_book_age_seconds)} 秒。</p>
+      <details><summary>本轮合约与报价排除</summary><dl class="fact-list">${excludedList(r?.excluded)}${excludedList(r?.quote_reasons)}</dl></details>
+      <h3>已归档候选状态</h3><dl class="fact-list">${Object.entries(d.queue||{}).map(([status,count])=>`<div><dt>${esc(explorerStatus[status]||status)}</dt><dd>${displayCount(count)}</dd></div>`).join('')}</dl>
+      <h3>模型辅助发现</h3><p>当天保留的模型调用 ${displayCount(d.ai?.codex_calls)} 次、提名 ${displayCount(d.ai?.codex_nominated)} 条、审查回执 ${displayCount(d.ai?.codex_reviews)} 条。提名需经过独立证明，离线对照未调用模型。</p>
+      <h3>首次取价与有效报价领域</h3><p>${esc(day?.date||'未知日期')} · 已保存逐对明细 · ${displayCount(day?.attempts)} 次请求，其中回访 ${displayCount(day?.repeats)}。</p>
+      ${coverageTable(dayRows,[['日内去重组合','unique'],['首次取价组合','first'],['有效报价组合','priced']])}
+      ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。各组均未请求盘口，新组合可定价性未知。</p>
+      ${coverageTable(Object.entries(ex.arms).map(([key,row])=>[researchNames[key]||key,{...row,proven:row.by_verdict.proven||0}]),[['候选事件组','event_groups'],['条件证明','proven'],['可安排取价','planned_requests'],['计划首次','planned_first']])}`:''}`;
+  }catch(error){
+    body.textContent=error.message==='market_index_not_ready'?'目录尚未同步。':'无法读取覆盖 · '+actionMessage(error);
+  }
+}
 async function openCoverage(){
   sheet('<h2>研究漏斗</h2><div id="coverageBody">正在读取目录与研究记录…</div>');
   const body=$('#coverageBody');

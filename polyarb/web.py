@@ -121,6 +121,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                     store,r,mode=self.context(q,parsed.path not in (
                         '/api/state','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
                         '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail','/api/discovery/coverage',
+                        '/api/research/markets','/api/research/candidates','/api/research/overview',
                         '/api/forward','/api/forward/detail','/api/evidence'),
                         retained=parsed.path in ('/api/detail','/api/quote','/api/discovery/events'))
                     if parsed.path=='/api/state':
@@ -176,6 +177,33 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         self.send(200,payload)
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path in ('/api/research/markets','/api/research/candidates','/api/research/overview'):
+                        # The source store stays query-only. The separately owned market index
+                        # also opens read-only and must already have been built by the operator.
+                        if mode!='live' or not observer:
+                            raise Blocked('research_explorer_requires_live_observer')
+                        from .market_catalog import FILE, connection as catalog_connection
+                        from .research_explorer import candidate_list, market_list, nominations, overview
+                        def param(key,default=''):
+                            return q.get(key,[default])[0]
+                        query=dict(search=param('q'),category=param('category'),status=param('status'),page=int(param('page','0')))
+                        with store.snapshot() as view,view.connect() as db:
+                            if parsed.path=='/api/research/candidates' and param('source')!='offline':
+                                result=candidate_list(db,**query,market_id=param('market') or None,key=param('id') or None)
+                            else:
+                                with catalog_connection(storage/FILE,readonly=True) as index:
+                                    if parsed.path=='/api/research/candidates':
+                                        result=nominations(index,**query,key=param('id') or None)
+                                    elif parsed.path=='/api/research/markets':
+                                        result=market_list(index,**query,market_id=param('id') or None)
+                                    else:
+                                        from .survey import report
+                                        day=report(store,activity=True)
+                                        daily={k:day.get(k) for k in ('date','rounds','new_markets','first','first_priced',
+                                              'new_groups','attempts','repeats','valid_requests','positive','by_topic','blocked_requests',
+                                              'codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
+                                        result=overview(index,db,dashboard_run(view,mode),daily)
+                        self.send(200,result)
                     elif parsed.path=='/api/discovery/events':
                         if mode!='live':
                             raise Blocked('coverage_requires_live_source')
