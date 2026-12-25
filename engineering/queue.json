@@ -656,5 +656,23 @@
       "docs/acceptance/orbit-creation-window-2026-12-25.md",
       "docs/acceptance/orbit-creation-window-2026-12-25.json"
     ]
+  },
+  {
+    "id": "orbit-cross-market-fresh-family-admission",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "6fd01416b1fa4986d5728cac46c0f1051223017a",
+    "stage": "six_candidates_prepared_four_current_rule_rechecks_independent_review_pending",
+    "goal": "Produce a new-family cohort ready for independent review without reusing observed economic facts or authorizing pending claims.",
+    "acceptance": [
+      "Bind each lead to saved live rule receipts and current rule versions. Record prior attempts separately from rules-only studies.",
+      "Use supplied collector, Workbench, prior trials and same-market controls. Preserve unresolved mappings and declared family overlap.",
+      "Require an independent rule decision and a new time-of-admission check before a prospective cross-market trial."
+    ],
+    "next_action": "Review the six named rule versions independently in the existing authorized window. Start with the four fresh checks across business, economy, politics and technology. On approval recertify current rules and preregister a matched one-check-per-slot prospective test.",
+    "evidence": [
+      "docs/acceptance/orbit-cross-market-review-cohort-2026-12-25.md",
+      "docs/acceptance/orbit-cross-market-review-cohort-2026-12-25.json"
+    ]
   }
 ]

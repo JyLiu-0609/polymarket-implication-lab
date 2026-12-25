@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- The holdout preflight now incorporates actual Workbench quote attempts and fixed single-market control history before preparing cross-market candidates for independent review.
 - The Workbench shows explicit market-creation windows and directional counterexamples for a pinned political deadline pair.
 - The Workbench saves rule-only reviews on current public metadata. It records Treasury threshold counterexamples, Artemis III deadline ambiguity and clock interruptions in fixed transport controls.
 - Orbit Workbench can check public market rules, sample both buy books, display strict conditional pricing, and reopen local evidence. It runs in an opt-in, loopback-only observer.

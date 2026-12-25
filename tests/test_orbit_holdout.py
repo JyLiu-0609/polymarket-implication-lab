@@ -69,3 +69,78 @@ class HoldoutReadinessTests(unittest.TestCase):
         receipt['received_at']='2027-01-01T00:00:00Z'
         with self.assertRaisesRegex(ValueError,'after the candidate cutoff'):
             readiness(data,digest(data),[plan],**args)
+
+    def test_saved_workbench_uses_quote_attempt_not_rule_only_or_saved_fill(self):
+        from scripts.check_orbit_holdout import workbench_observations
+
+        t='2026-12-25T10:00:00Z'
+        actual=dict(id='1'*32,a='12',b='12',started_at=t,finished_at=t,decided_at=t,
+                    records=[None,None],reason='book_unavailable',source='live_public_market_metadata_and_books',
+                    markets={'12':{'id':'12','events':[{'id':'99'}]}})
+        rules=dict(actual,id='2'*32,a='12',b='13',records=[],rules_only=True,
+                   source='live_public_market_metadata',decided_at=None)
+        report,archive=workbench_observations([actual,rules],1798196400)
+        self.assertEqual(report['strata'],[dict(pair=['12','12'],stats={'observations':1})])
+        self.assertEqual(archive,[dict(received_at=t,markets=actual['markets'])])
+        self.assertEqual(workbench_observations([actual],1798100000),({'strata':[]},[]))
+
+    def test_control_exposure_excludes_sibling_under_explicit_anchor(self):
+        from scripts.check_orbit_holdout import review_candidates
+
+        now='2026-12-25T15:48:00Z'
+        source=dict(strata=[dict(pair=['81','81'],stats={'observations':30})])
+        rows=[dict(received_at='2026-12-25T15:15:00Z',markets={
+            '81':dict(id='81',events=[{'id':'51'}])})]
+        a=dict(id='71',events=[{'id':'50'}])
+        b=dict(id='72',events=[{'id':'50'}])
+        receipt=dict(id='a'*32,a='71',b='72',finished_at='2026-12-25T15:40:00Z',
+            review=dict(status='needs_review',reason='common_deadline'),markets={'71':a,'72':b})
+        case=dict(name='one common subject',topic='economy',pair=['71','72'],
+                 equivalent_events=['50','51'],study=receipt['id'])
+        result=review_candidates([(case,receipt)],{},now,
+            [('native_control',source)],[('native_control',rows)],set())
+        self.assertEqual(result['candidates'][0]['history'],'prior_same_market_control')
+        self.assertFalse(result['candidates'][0]['eligible_for_pricing_trial'])
+        self.assertEqual(result['counts']['history_clear_pending_review'],0)
+
+    def test_unresolved_quote_history_prevents_novelty_claim(self):
+        from scripts.check_orbit_holdout import review_candidates
+
+        receipt=dict(id='a'*32,a='71',b='72',finished_at='2026-12-25T15:40:00Z',
+            review=dict(status='needs_review',reason='common_deadline'),markets={
+             mid:dict(id=mid,events=[{'id':'50'}]) for mid in ('71','72')})
+        case=dict(name='one common subject',topic='economy',pair=['71','72'],
+                 equivalent_events=['50'],study=receipt['id'])
+        result=review_candidates([(case,receipt)],{},'2026-12-25T15:48:00Z',
+            [('unmapped',dict(strata=[dict(pair=['81','82'],stats={'observations':1})]))],[],set())
+        self.assertEqual(result['candidates'][0]['history'],'incomplete_history_mapping')
+        self.assertEqual(result['counts']['history_clear_pending_review'],0)
+
+    def test_overlapping_economic_anchors_are_rejected_even_with_distinct_pairs(self):
+        from scripts.check_orbit_holdout import review_candidates
+
+        cases=[]
+        for n,(a,b) in enumerate((('71','72'),('73','74')),1):
+            markets={mid:dict(id=mid,events=[{'id':str(n)}]) for mid in (a,b)}
+            receipt=dict(id=str(n)*32,a=a,b=b,finished_at='2026-12-25T15:40:00Z',markets=markets)
+            cases.append((dict(name=str(n),topic='economy',pair=[a,b],
+                               equivalent_events=['1','2'],study=receipt['id']),receipt))
+        with self.assertRaisesRegex(ValueError,'repeats a declared event family'):
+            review_candidates(cases,{},'2026-12-25T15:48:00Z',[],[],set())
+
+    def test_declared_history_stays_fixed_when_another_preview_is_created(self):
+        from tempfile import TemporaryDirectory
+        from scripts.check_orbit_holdout import scoped_histories
+
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            a=root/'known'/'workbench.sqlite3'
+            b=root/'new'/'workbench.sqlite3'
+            for path in (a,b):
+                path.parent.mkdir()
+                path.touch()
+            declared='known/workbench.sqlite3'
+            self.assertEqual(scoped_histories(root,[declared]),{declared:a})
+            for keys in ([declared,declared],['../workbench.sqlite3'],['missing/workbench.sqlite3']):
+                with self.assertRaises(ValueError):
+                    scoped_histories(root,keys)
