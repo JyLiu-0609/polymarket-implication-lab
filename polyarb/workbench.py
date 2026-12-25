@@ -10,10 +10,12 @@ import uuid
 from .certificates import checked_market, require_checked
 from .http import Http
 from .ledger import code_version
+from . import manual_deadlines
 from .logic import deterministic_review
 from .markets import MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
-from .rule_documents import PINS as DOCUMENT_MARKETS, document_review, fetch_document, require_market_pins, verify_saved_document
+from .rule_documents import (DOCUMENT_CASES, DOCUMENT_REVIEWERS, document_review, fetch_document,
+                             require_market_pins, verify_saved_document)
 from .util import Blocked, dec, digest, dumps, utc
 
 
@@ -94,14 +96,20 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
         for market in (a, b):
             tradable(market, reviewed_at)
             require_checked(market, reviewed_at, cfg)
-        if {a_id,b_id}==DOCUMENT_MARKETS.keys():
-            require_market_pins(a,b)
+        pair_ids=frozenset((a_id,b_id))
+        document_case=DOCUMENT_CASES.get(pair_ids)
+        if document_case:
+            require_market_pins(document_case,a,b)
             if stopped():
                 raise Blocked('emergency_stop')
             body=fetch_document()
             if stopped():
                 raise Blocked('emergency_stop')
-            row['rule_document'],row['review']=document_review(a,b,body,clock(),cfg,row['review'])
+            row['rule_document'],row['review']=document_review(document_case,a,b,body,clock(),cfg,row['review'])
+            raise Blocked(row['review']['reason'])
+        deadline_case=manual_deadlines.INDEX.get(pair_ids)
+        if deadline_case:
+            row['review']=manual_deadlines.evaluate(deadline_case,a,b,reviewed_at,cfg,row['review'])
             raise Blocked(row['review']['reason'])
         if row['review']['status'] != 'proven':
             raise Blocked('no_current_independent_proof')
@@ -183,6 +191,8 @@ class History:
             result=json.loads(row[0])
             if 'rule_document' in result:
                 verify_saved_document(result)
-            elif (result.get('review') or {}).get('reviewer')=='anduril-document-rule-v1':
+            elif (result.get('review') or {}).get('reviewer') in DOCUMENT_REVIEWERS:
                 raise Blocked('rule_document_history_mismatch')
+            if (result.get('review') or {}).get('reviewer')==manual_deadlines.REVIEWER:
+                manual_deadlines.verify_saved(result)
             return result

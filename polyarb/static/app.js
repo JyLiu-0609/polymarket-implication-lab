@@ -646,6 +646,13 @@ const workbenchError={...statusLabels,
   rule_document_format:'官方规则文件格式或大小异常',
   rule_document_changed:'官方规则 PDF 已变化，需要重新核查',
   rule_document_history_mismatch:'历史规则文件与保存的研究结论不一致',
+  manual_deadline_review_pending:'共同事件起点和两条截止条件已核对，待独立复审后取价',
+  manual_deadline_start_unresolved:'合同观察起点仍需证据，未请求盘口',
+  manual_deadline_reverse_direction:'反向关系不成立，未请求盘口',
+  manual_deadline_market_changed:'合约规则或事件版本已变化，需要重新核查',
+  manual_deadline_start_outside_window:'共同事件起点无法覆盖合约观察窗口',
+  manual_deadline_witness_outside_window:'反例日期与截止条件不一致',
+  manual_deadline_history_mismatch:'历史记录与保存的规则推演不一致',
   stale_book:'交易所盘口时间过旧',
   same_condition_complement:'同一二元合约的互补结果',
   asynchronous_books:'两腿盘口时间不同步',
@@ -718,6 +725,7 @@ function openWorkbench(a=benchA,b=benchB){
     const documentRule=row.rule_document;
     const proof=row.review?.certificate?.measurement;
     const easternDeadline=value=>typeof value==='string'?esc(value.slice(0,16).replace('T',' ')):'—';
+    const deadlineRule=row.review?.reviewer==='manual-deadline-v1'?proof:null;
     const offeringPDF='https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf';
     const displayed=q||best;
     const price=(x)=>`<tr><td>${esc(x.quantity)}</td><td>${money(x.spend)}</td><td>${money(n(x.a?.fees)+n(x.b?.fees))}</td>
@@ -735,6 +743,13 @@ function openWorkbench(a=benchA,b=benchB){
         ${row.initial_quote?` · 初次 ${esc(workbenchReason(row.initial_quote.reason))} ${stamp(row.initial_quote.decided_at)}`:''}</p>`:''}
       ${row.review?`<p>规则判断 ${pill(row.review.status)} · ${esc(workbenchReason(row.review.reason))}</p>
         <details><summary>证明依据、假设与反例</summary><pre class="rule">${esc(JSON.stringify(row.review,null,2))}</pre></details>`:''}
+      ${deadlineRule?`<details id="benchDeadlineWindow"><summary>共同事件与两个截止日期</summary>
+        <p>${esc(deadlineRule.criterion)}</p>
+        <dl class="fact-list">
+          <div><dt>共同最早生效时点（美东）</dt><dd>${deadlineRule.eligible_from?easternDeadline(deadlineRule.eligible_from):'待核实'}</dd></div>
+          <div><dt>A 截止（美东）</dt><dd>${easternDeadline(deadlineRule.cutoff_a)}</dd></div>
+          <div><dt>B 截止（美东）</dt><dd>${easternDeadline(deadlineRule.cutoff_b)}</dd></div>
+        </dl><p>核查来源 ${esc(deadlineRule.source)}</p></details>`:''}
       ${documentRule&&proof?`<details id="benchRuleDocument"><summary>官方 IPO 规则 PDF</summary>
         <p>${documentRule.url===offeringPDF?`<a href="${offeringPDF}" target="_blank" rel="noopener noreferrer">打开官方原文</a>`:'官方原文'}
           · 读取 ${stamp(documentRule.observed_at)}</p>

@@ -1,0 +1,109 @@
+"""Pinned deadline reasoning for the local Workbench, pending independent review."""
+from dataclasses import dataclass
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from .certificates import bind, require_checked
+from .logic import deterministic_review
+from .markets import tradable
+from .scopes import Leg
+from .util import Blocked, epoch, utc
+
+
+REVIEWER = 'manual-deadline-v1'
+
+
+@dataclass(frozen=True)
+class DeadlineCase:
+    early: Leg
+    late: Leg
+    criterion: str
+    source: str
+    eligible_from: str | None
+    reverse_at: str
+    counterexample_event: str
+
+
+_CASES = (
+    DeadlineCase(
+        Leg('7836558','1566311','3946be2b44024ff1c3817eb01676e0dac018406d8cab56db15beb2b07148c9c9',
+            '2027-04-01T03:59:00Z'),
+        Leg('7836559','1566311','7dedc284f6100253c0676e099cabe92718f2b76c8c087c55c1d235a3e4fa7854',
+            '2027-07-01T03:59:00Z'),
+        'A confirmation vote by the 120th U.S. Senate on a qualifying Article III federal nominee.',
+        'https://www.senate.gov/reference/resources/pdf/termofasenator.pdf',
+        '2027-01-03T12:00:00-05:00','2027-05-01T12:00:00-04:00',
+        'The first qualifying Senate confirmation vote takes place on May 1, 2027.'),
+    DeadlineCase(
+        Leg('7892366','1579999','281757239657d0cf48a3f7f97ca3089ab287f274eca778ea66a17a7e8d9795d7',
+            '2028-01-01T04:59:00Z'),
+        Leg('7892367','1579999','89e9ae5458befcd306a8219b702a13bef5feb69ae451d5c47548f89441741a74',
+            '2029-01-01T04:59:00Z'),
+        'Royal Assent to an Act that meets the full second-chamber replacement conditions.',
+        'https://www.parliament.uk/about/how/laws/passage-bill/commons/coms-royal-assent/',
+        None,'2028-06-01T12:00:00-04:00',
+        'The first qualifying replacement Act receives Royal Assent on June 1, 2028.'),
+    DeadlineCase(
+        Leg('3231229','774075','765340be93e3666df4301d75a5953791ce25462572e6fc62deba7bbae2103a6c',
+            '2027-01-01T04:59:00Z'),
+        Leg('3231230','774075','640b57c4df9bf1530c85819868e3544d42b154a2e164a6f272568b0f02a3ffd3',
+            '2027-04-01T03:59:00Z'),
+        'Bloomberg completes a qualifying first public offering, subject to the acquisition exception.',
+        'https://polymarket.com/event/bloomberg-ipo-byptptpt-20260729141424613',None,'2027-02-01T12:00:00-05:00',
+        'Bloomberg remains independent and completes its first qualifying IPO on February 1, 2027.'),
+)
+INDEX = {frozenset((case.early.market,case.late.market)):case for case in _CASES}
+
+
+def evaluate(case, a, b, at, cfg, base):
+    at=epoch(utc(at))
+    forward = a['id']==case.early.market
+    early,late=(a,b) if forward else (b,a)
+    if (not case.early.matches(early) or not case.late.matches(late)
+            or early['conditionId']==late['conditionId'] or early['description']!=late['description']
+            or any(m.get(key) is not None for m in (a,b)
+                   for key in ('missingDataPolicy','voidPolicy','cancellationPolicy'))):
+        raise Blocked('manual_deadline_market_changed')
+    for market in (a,b):
+        tradable(market,at)
+        require_checked(market,at,cfg)
+    early_end,late_end=(epoch(m['endDate']) for m in (early,late))
+    if not early_end<epoch(case.reverse_at)<=late_end:
+        raise Blocked('manual_deadline_witness_outside_window')
+    common_start=case.eligible_from
+    if common_start and not (max(epoch(m[k]) for m in (a,b) for k in ('createdAt','startDate'))
+                             <=epoch(common_start)<=early_end):
+        raise Blocked('manual_deadline_start_outside_window')
+    if not forward:
+        status,reason='rejected','manual_deadline_reverse_direction'
+        witness=case.counterexample_event+' The late market is YES and the early one is NO. NO(late) + YES(early) pays 0.'
+    elif not common_start:
+        status,reason='needs_evidence','manual_deadline_start_unresolved'
+        witness='An otherwise qualifying early event might predate the later market’s applicable start.'
+    else:
+        status,reason='needs_review','manual_deadline_review_pending'
+        witness='Any common qualifying act by the early cutoff also occurs by the later cutoff.'
+    eastern=ZoneInfo('America/New_York')
+    cutoff_a,cutoff_b=(datetime.fromtimestamp(epoch(m['endDate']),eastern).isoformat() for m in (a,b))
+    measurement=dict(event=case.early.event,criterion=case.criterion,source=case.source,
+        eligible_from=common_start,cutoff_a=cutoff_a,cutoff_b=cutoff_b,
+        start_a=a['startDate'],start_b=b['startDate'],
+        created_a=a['createdAt'],created_b=b['createdAt'],reverse_witness=case.reverse_at,
+        review_status='independent_business_review_pending')
+    review={**base,'reviewer':REVIEWER,'status':status,'reason':reason,
+            'measurement':measurement,'counterexample_attempt':witness}
+    return bind(review,a,b,known_at=at)
+
+
+def verify_saved(row):
+    try:
+        a,b=(row['markets'][row[key]] for key in ('a','b'))
+        at=row['review']['certificate']['as_of']
+        if not epoch(row['started_at'])<=at<=epoch(row['finished_at']):
+            raise ValueError('decision time outside research window')
+        review=evaluate(INDEX[frozenset((a['id'],b['id']))],a,b,at,row['config'],deterministic_review(a,b,at))
+        if (review!=row['review'] or review['reason']!=row['reason'] or row['status']!='blocked'
+                or row['records'] or row['result'] is not None or row['requested'] is not None):
+            raise ValueError('saved deadline decision mismatch')
+    except (AttributeError,KeyError,TypeError,ValueError,OverflowError) as exc:
+        raise Blocked('manual_deadline_history_mismatch') from exc

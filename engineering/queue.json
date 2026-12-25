@@ -490,9 +490,9 @@
     "id": "orbit-retained-deadline-discovery",
     "branch": "codex/orbit-heldout",
     "priority": 1,
-    "stage": "two_real_catalog_waves_browser_verified_independent_review_pending",
+    "stage": "manual_proof_screen_and_holdout_gate_verified_independent_review_pending",
     "goal": "Increase genuinely new event coverage and expose rule-research leads using the same metadata budget.",
-    "next_action": "Independently review the nomination and dedupe behavior. Determine which political, business and energy leads have provable timing predicates and genuinely distinct economics. Screen the UK legislative pair, separate the IPO definitions and verify any needed original CME history before reserving a fresh pricing cohort.",
+    "next_action": "Independently review the Senate bounds and Stripe attachment handling with separate candidate SHA binding. Keep the unresolved UK and Bloomberg starts out of pricing. After a genuinely new event passes review, freeze an intact forward comparison under the unchanged quote gates.",
     "acceptance": [
       "Use real point-in-time catalog retention and the same nomination cap. Record displaced results and keep unverified leads out of pricing.",
       "Show the complete two rules, real source scope and pending status in the Orbit archive.",
@@ -502,7 +502,9 @@
       "docs/acceptance/orbit-deadline-frontier-2026-12-25.md",
       "docs/acceptance/orbit-deadline-frontier-result-2026-12-25.json",
       "docs/acceptance/orbit-deadline-frontier-plan-2026-12-25.json",
-      "docs/acceptance/orbit-deadline-frontier-followup-2026-12-25.json"
+      "docs/acceptance/orbit-deadline-frontier-followup-2026-12-25.json",
+      "docs/acceptance/orbit-pending-deadlines-2026-12-25.md",
+      "docs/acceptance/orbit-pending-rules-holdout-2026-12-25.json"
     ]
   }
 ]

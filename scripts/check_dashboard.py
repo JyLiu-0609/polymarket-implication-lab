@@ -19,6 +19,8 @@ p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshot
 p.add_argument('--deadline-frontier',action='store_true',help='open a real pending deadline candidate')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
+p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','reverse'),
+               help='verify a saved Workbench temporal-rule decision')
 p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
 p.add_argument('--workbench-sync',action='store_true',help='enable bounded public synchronized retake')
 p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
@@ -31,6 +33,8 @@ if args.pending_frontier and not args.frontier_archive:
     p.error('--pending-frontier requires --frontier-archive')
 if args.market_search and not args.workbench_catalog:
     p.error('--market-search requires --workbench-catalog')
+if args.workbench_deadline and not args.workbench_pair:
+    p.error('--workbench-deadline requires --workbench-pair')
 if args.workbench_document and not args.workbench_pair:
     p.error('--workbench-document requires --workbench-pair')
 if args.workbench_sync and not args.workbench_pair:
@@ -191,6 +195,17 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 document_details=evaluate("document.querySelector('#benchRuleDocument').textContent")
                 assert '美东' in document_details
                 assert '2027-07-04 23:59' in document_details and '2028-01-04 23:59' in document_details
+            if args.workbench_deadline:
+                assert evaluate("!!document.querySelector('#benchDeadlineWindow')"),outcome
+                evaluate("document.querySelector('#benchDeadlineWindow').open=true")
+                deadline_view=evaluate("document.querySelector('#benchDeadlineWindow').textContent")
+                states={'shared-start':'共同事件起点','unresolved-start':'观察起点仍需证据','reverse':'反向关系'}
+                assert states[args.workbench_deadline] in outcome,outcome
+                assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
+                if args.workbench_deadline=='shared-start':
+                    assert '2027-01-03 12:00' in deadline_view
+                if args.workbench_deadline=='unresolved-start':
+                    assert '待核实' in deadline_view
             screenshot('workbench-live',False)
             until("!!document.querySelector('[data-study]')")
             study=evaluate("document.querySelector('[data-study]').dataset.study")
@@ -208,6 +223,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             if args.workbench_document:
                 assert evaluate("document.querySelector('#benchRuleDocument code').textContent")==attachment_hash
                 evaluate("document.querySelector('#benchRuleDocument').open=true")
+            if args.workbench_deadline:
+                assert evaluate("document.querySelector('#benchDeadlineWindow').textContent")==deadline_view
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
             screenshot('workbench-mobile',False)
