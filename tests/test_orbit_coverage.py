@@ -3,7 +3,7 @@ import tempfile
 import time
 import unittest
 
-from polyarb.coverage import compare_requests, report
+from polyarb.coverage import browse_events, compare_requests, report
 from polyarb.discovery import init
 from polyarb.store import Store
 from polyarb.util import load_config, utc
@@ -16,7 +16,7 @@ class OrbitCoverage(unittest.TestCase):
             init(writer)
             now=time.time()
             market=dict(id='a',question='Will inflation rise?',conditionId='condition',
-                        description='Complete rules.',active=True,closed=False,events=[{'id':'event1'}],
+                        description='Complete rules.',active=True,closed=False,events=[{'id':'731','title':'Inflation'}],
                         clobTokenIds=['yes','no'],outcomes=['Yes','No'],acceptingOrders=True,
                         negRisk=False,endDate=utc(now+900),liquidityNum=500)
             entries=[market,dict(market,id='b',question='Will inflation fall?'),
@@ -27,11 +27,21 @@ class OrbitCoverage(unittest.TestCase):
                     [(m['id'],json.dumps(m),now-900 if m['id']=='stale' else now) for m in entries])
             cfg=dict(load_config(),background=True)
             run=dict(id='frozen',config=cfg,catalog_count=40,eligible_count=11,candidates=[
-                dict(a='a',b='b',family='events:event1',question_a=market['question'],
+                dict(id='proof',a='a',b='b',family='events:731',question_a=market['question'],
                      review={'status':'proven','measurement':{'family':'rates'}},
                      status='quote_blocked',first_quote=True)])
             with Store.readonly(tmp).snapshot() as view:
                 data=report(view,run)
+                listing=browse_events(view,run,'rates','inflation')
+                self.assertEqual(listing['total'],1)
+                self.assertEqual(listing['events'][0]['candidates'],1)
+                self.assertEqual(listing['events'][0]['markets'],2)
+                self.assertNotIn('contracts',listing['events'][0])
+                detail=browse_events(view,run,'rates',event_id='731')['events'][0]
+                self.assertEqual(len(detail['contracts']),2)
+                self.assertEqual(detail['relations'][0]['id'],'proof')
+                self.assertFalse(detail['relations'][0]['priced'])
+                self.assertEqual(browse_events(view,run,'technology','inflation')['total'],0)
             self.assertEqual(data['scan']['catalog'],40)
             self.assertEqual(data['scan']['candidate_groups'],1)
             self.assertEqual(data['scan']['by_topic']['rates']['priced'],0)

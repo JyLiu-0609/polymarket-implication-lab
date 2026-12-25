@@ -55,14 +55,22 @@ function toast(t) {
   setTimeout(() => ($("#toast").style.display = "none"), 6000);
 }
 async function api(path, opts={}) {
-  const clock=new AbortController();
-  const timer=setTimeout(()=>clock.abort(),12000);
-  try {
-    const r=await fetch(path,{...opts,signal:clock.signal});
+  const {signal, ...options}=opts;
+  const transport=new AbortController();
+  let timer, cancel;
+  const deadline=new Promise((resolve,reject)=>{
+    const stop=(reason)=>{
+      reject(Error(reason));
+      transport.abort();
+    };
+    cancel=()=>stop('read_cancelled');
+    timer=setTimeout(()=>stop('read_timeout'),12000);
+  });
+  async function response() {
+    const r=await fetch(path,{...options,signal:transport.signal});
     let data;
     try { data=await r.json(); }
-    catch(error) {
-      if(clock.signal.aborted)throw error;
+    catch {
       if(r.ok)throw Error('invalid_research_response');
     }
     if(!r.ok){
@@ -71,30 +79,40 @@ async function api(path, opts={}) {
       throw error;
     }
     return data;
-  } catch(error) {
-    if(clock.signal.aborted)throw Error('read_timeout');
-    throw error;
+  }
+  try {
+    if(signal?.aborted){cancel();return await deadline;}
+    signal?.addEventListener('abort',cancel,{once:true});
+    // Bound both the headers and the body, even if a transport ignores abort.
+    return await Promise.race([response(),deadline]);
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort',cancel);
   }
 }
-let dailyCache=null, dailyError=null, dailyFetchedAt=0, dailyPending=false;
+let dailyCache=null, dailyError=null, dailyFetchedAt=0, dailyRead=null;
 let activeRead=null, readError=null;
 async function refreshDaily(force) {
-  if(dailyPending || (!force && Date.now()-dailyFetchedAt<45000))return;
-  dailyPending=true;
+  if(mode!=='live'||dailyRead||(!force&&Date.now()-dailyFetchedAt<45000))return;
+  const request=new AbortController();
+  dailyRead=request;
   try {
-    dailyCache=await api('/api/discovery/daily?mode=live');
+    const data=await api('/api/discovery/daily?mode=live',{signal:request.signal});
+    if(dailyRead!==request)return;
+    dailyCache=data;
     dailyFetchedAt=Date.now();
     dailyError=null;
   } catch(error) {
+    if(dailyRead!==request)return;
     dailyError=error.message;
   } finally {
-    dailyPending=false;
-    if(state?.mode==='live'&&mode==='live'){
-      state.daily=dailyCache;
-      state.dailyError=dailyError;
-      if(!$('#sheet').open)render();
+    if(dailyRead===request){
+      dailyRead=null;
+      if(state?.mode==='live'&&mode==='live'){
+        state.daily=dailyCache;
+        state.dailyError=dailyError;
+        if(!$('#sheet').open)render();
+      }
     }
   }
 }
@@ -110,8 +128,7 @@ function refresh(manual=false) {
     if(manual===true){activeRead.manual=true;readFeedback();}
     return activeRead.promise;
   }
-  if($('#sheet').open)return;
-  const request={mode,manual:manual===true};
+  const request={mode,manual:manual===true,controller:new AbortController()};
   activeRead=request;
   readFeedback();
   request.promise=readState(request);
@@ -125,7 +142,8 @@ async function readState(request) {
     }
     const previous=state?.mode===request.mode?state:null;
     const revision=previous?.deployment?.observer&&previous.revision;
-    const next=await api('/api/state?mode='+request.mode+(revision?'&revision='+encodeURIComponent(revision):''));
+    const next=await api('/api/state?mode='+request.mode+(revision?'&revision='+encodeURIComponent(revision):''),
+      {signal:request.controller.signal});
     if(activeRead!==request||request.mode!==mode)return;
     const current=next.unchanged?{...previous,...next}:next;
     const changed=previous?.run?.id!==current.run?.id;
@@ -141,7 +159,7 @@ async function readState(request) {
     readError=null;
     if(request.mode==='live')void refreshDaily(request.manual);
     if(!$('#sheet').open)render();
-    if(!selected&&tab==='research'&&archiveTab==='opportunities'){
+    if(!$('#sheet').open&&!selected&&tab==='research'&&archiveTab==='opportunities'){
       const best=rows()[0];
       if(best)void choose(best.id);
     }
@@ -551,6 +569,58 @@ function coverageTable(rows,columns){
   return `<div class="tablewrap"><table><thead><tr><th>领域</th>${columns.map(([label])=>'<th>'+label+'</th>').join('')}</tr></thead><tbody>
     ${rows.map(([key,row])=>`<tr><td>${esc(funnelNames[key]||key)}</td>${columns.map(([,field])=>'<td>'+displayCount(row[field])+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+function eventExplorer(target, category, run) {
+  target.innerHTML=`<div class="sectionhead"><h4>查找目录事件</h4><small>最多显示 20 组</small></div>
+    <form class="actions" id="eventFind"><label for="eventSearch">事件标题或 ID</label>
+    <input id="eventSearch" maxlength="100" placeholder="输入关键词"><button type="submit">查找</button></form>
+    <div id="eventResults" aria-live="polite"></div>`;
+  const results=target.querySelector('#eventResults');
+  const base='/api/discovery/events?mode=live&sector='+encodeURIComponent(category)+'&run='+encodeURIComponent(run);
+  let generation=0;
+  async function eventLoad(search='',id='') {
+    const request=++generation;
+    results.textContent='正在读取目录事件…';
+    try {
+      const data=await api(base+(id?'&event='+encodeURIComponent(id):'&q='+encodeURIComponent(search)));
+      if(request!==generation)return;
+      if(id){
+        const item=data.events[0];
+        results.innerHTML=`<p class="smallcopy">目录读取 ${stamp(data.as_of)} · 对照轮次 ${esc(data.run)} · ${stamp(data.run_at)}</p>
+          <button class="link" id="eventBack">返回事件列表</button><h4>${esc(item.title)}</h4>
+          <p>公开事件 ID ${esc(item.id)} · ${item.eligible} / ${item.markets} 份合格 · ${item.candidates} 个关联候选 · ${item.proven} 个已证明 · ${item.priced} 个可定价</p>
+          <p class="smallcopy muted">按市场 ID 关联。规则以当前留存时点为准，候选来自冻结轮次。未保存候选时，证据不足以判断是否存在逻辑关系。</p>
+          <h4>市场规则</h4>${item.contracts.map(m=>`<details><summary>${esc(m.title)} · ${m.excluded?'受限':'合格'}</summary>
+            <p>合约 ${esc(m.id)} · 抓取 ${stamp(m.listed_at)} · 来源 ${esc(m.source||'未留存')}${m.excluded?' · '+esc(gateNames[m.excluded]||m.excluded):''}</p>
+            <pre class="rule">${esc(m.rules||'未留存规则。')}</pre></details>`).join('')}
+          ${item.markets>item.contracts.length?'<p>只显示前 40 份留存市场。</p>':''}
+          <h4>关联候选</h4>${item.relations.length?item.relations.map(c=>`<details><summary>${esc(c.question_a||c.a)} → ${esc(c.question_b||c.b)}</summary>
+            <p>${esc(statusLabels[c.status]||c.status)} · ${esc(c.reason||'未保留原因')} · ${c.priced?'保存报价 '+money(c.net_floor):esc(c.quote_error?reasonText(c.quote_error)[0]:'该候选无可定价证据')}</p></details>`).join(''):
+            '<p>这一冻结轮次没有保留该事件的跨市场候选。</p>'}
+          ${item.candidates>item.relations.length?'<p>只显示前 30 个关联候选。</p>':''}`;
+        results.querySelector('#eventBack').onclick=()=>eventLoad(search);
+      }else{
+        results.innerHTML=`<p>找到 ${data.total} 个公开事件 ID · 无事件 ID 的领域合约 ${data.missing_event_ids} 份。合格且本轮无已证明方向的事件优先显示。</p>
+           ${data.events.length?`<ul class="event-results">${data.events.map(e=>`<li><button type="button" class="link" data-event-id="${esc(e.id)}">${esc(e.title)} ${right}</button>
+             <small>合格 ${e.eligible} / ${e.markets} · 证明 ${e.proven} / ${e.candidates} · 可定价 ${e.priced}</small></li>`).join('')}</ul>`:'<p>当前目录没有匹配的事件记录。</p>'}`;
+        results.querySelectorAll('[data-event-id]').forEach(b=>b.onclick=()=>eventLoad(search,b.dataset.eventId));
+      }
+    }catch(error){
+      if(request===generation){
+        const messages={
+          catalog_event_not_retained:'事件已超出当前目录留存范围。',
+          snapshot_no_longer_retained:'冻结轮次已轮转，重新打开研究漏斗可查看最新轮次。',
+        };
+        results.textContent=messages[error.message]||'读取失败 · '+actionMessage(error);
+      }
+    }
+  }
+  target.querySelector('#eventFind').onsubmit=(event)=>{
+    event.preventDefault();
+    eventLoad(target.querySelector('#eventSearch').value.trim());
+  };
+  eventLoad();
+}
+
 async function openCoverage(){
   sheet('<h2>研究漏斗</h2><div id="coverageBody">正在读取目录与研究记录…</div>');
   const body=$('#coverageBody');
@@ -590,7 +660,10 @@ async function openCoverage(){
         ${coverageTable(catalog,[['合约','markets'],['合格','eligible'],['事件 ID','events'],['合格事件 ID','eligible_events']])}
         ${key&&catalog[0]&&Object.keys(catalog[0][1].excluded).length?`<details><summary>该领域排除原因</summary><dl class="fact-list">${excludedList(catalog[0][1].excluded)}</dl></details>`:''}
         <h4>选中轮次的候选</h4><p class="smallcopy muted">依据冻结的证明类别、规则及标题，领域与目录代理可能不同。</p>
-        ${coverageTable(filterRows(scan?.by_topic,key,'candidates'),[['方向','candidates'],['已证明','proven'],['已取价','requested'],['可定价','priced'],['达标','qualified']])}`;
+        ${coverageTable(filterRows(scan?.by_topic,key,'candidates'),[['方向','candidates'],['已证明','proven'],['已取价','requested'],['可定价','priced'],['达标','qualified']])}
+        ${key&&catalog.length&&scan?.run?'<div id="eventExplorer"></div>':''}`;
+      const explorer=body.querySelector('#eventExplorer');
+      if(explorer)eventExplorer(explorer,key,scan.run);
     }
     const select=body.querySelector('#funnelSector');
     select.onchange=()=>renderSector(select.value);
@@ -851,14 +924,22 @@ document.querySelectorAll("[data-tab]").forEach(
     }),
 );
 $("#closeSheet").onclick = () => $("#sheet").close();
-$("#sheet").onclose = () => { if($("#sheet").open)return; $("#sheetBody").replaceChildren(); if(tab==='discovery')detail=null;refresh(); };
+$("#sheet").onclose = () => {
+  if($("#sheet").open)return;
+  $("#sheetBody").replaceChildren();
+  if(tab==='discovery')detail=null;
+  render();
+  refresh();
+};
 function switchMode(nextMode) {
   if (mode === nextMode) return;
   mode = nextMode;
   history.replaceState(null, '', '?mode=' + mode);
   state = null;
   readError = null;
-  activeRead = null;
+  activeRead?.controller.abort();
+  dailyRead?.abort();
+  activeRead = dailyRead = null;
   selected = null;
   detail = null;
   listFilter = "all";

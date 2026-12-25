@@ -288,3 +288,9 @@ main { padding-top:22px; }
 #coverageBody h4 { margin: 1.25rem 0 .5rem; }
 .funnel-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
 #funnelSector { margin: .25rem .5rem; }
+
+.event-results { list-style: none; padding: 0; }
+.event-results li { padding: .55rem 0; border-bottom: 1px solid #e8edf5; }
+.event-results small { display: block; }
+#eventExplorer { margin-top: 1.2rem; }
+#eventFind { flex-wrap: wrap; }

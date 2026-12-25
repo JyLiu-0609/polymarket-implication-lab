@@ -88,6 +88,11 @@ def serve_check(root):
             assert request(compact_url)[1]['run']['id']=='record-two'
             assert request('/api/discovery/coverage?mode=live')[1]['catalog'] is None
             assert request('/api/discovery/coverage?mode=demo')[0]==422
+            route='/api/discovery/events?mode=live&sector=technology'
+            assert request(route)==(422,dict(error='no_run'))
+            assert request(route+'&run=record-absent')==(422,dict(error='snapshot_no_longer_retained'))
+            assert request(route.replace('mode=live','mode=demo'))==(422,dict(error='coverage_requires_live_source'))
+
             detail_url='/api/detail?mode=live&run=record-one&id=first-pair'
             status,detail=request(detail_url)
             assert status==200 and detail['run_id']=='record-one' and detail['a']['id']=='a'

@@ -7,65 +7,84 @@ const requests = [];
 const nodes = new Map();
 const timers = new Set();
 function node(id) {
-  if (!nodes.has(id)) nodes.set(id, {textContent: "", open: false, style: {}});
+  if (!nodes.has(id)) nodes.set(id, {textContent:"", open:false, style:{},
+    classList:{toggle(){}}, replaceChildren(){}, close(){this.open=false;}});
   return nodes.get(id);
 }
 const sandbox = vm.createContext({
   URLSearchParams, AbortController,
   setTimeout(fn){timers.add(fn);return fn;}, clearTimeout(fn){timers.delete(fn);},
-  setInterval: () => 0,
-  window: {addEventListener() {}},
-  document: {querySelector: node, querySelectorAll: () => [], addEventListener() {}},
-  location: {search: "?mode=live"},
-  fetch(url, {signal} = {}) {
-    return new Promise((resolve, reject) => requests.push({
-      url, signal,
-      send(body) { resolve({ok: true, json: async () => body}); },
-      fail() { reject(TypeError("offline")); }
+  setInterval:()=>0, window:{addEventListener(){}}, history:{replaceState(){}},
+  document:{querySelector:node, querySelectorAll:()=>[], addEventListener(){}},
+  location:{search:"?mode=live"},
+  fetch(url,{signal}={}) {
+    // The mock ignores abort to establish that the UI itself releases a read.
+    return new Promise((resolve,reject)=>requests.push({url,signal,
+      send(body){resolve({ok:true,json:async()=>body});},
+      holdBody(){resolve({ok:true,json:()=>new Promise(()=>{})});},
+      fail(){reject(TypeError("offline"));}
     }));
   }
 });
-vm.runInContext(fs.readFileSync(process.argv[2] || "polyarb/static/app.js", "utf8"), sandbox);
-const evalInApp = (code) => vm.runInContext(code, sandbox);
-evalInApp("render = typeof readFeedback === 'function' ? readFeedback : () => {}; refreshDaily = async () => {}");
-(async () => {
-  const automatic = evalInApp("refresh()");
-  const manual = evalInApp("refresh(true)");
-  assert.equal(automatic, manual, "manual action must join the in-flight polling request");
-  assert.equal(requests.length, 1);
-  assert.equal(node("#sourceReadStatus").textContent, "正在读取研究库…");
-  requests[0].send({mode:"live", revision:"one", deployment:{observer:true}, run:{id:"run-one"}});
-  await manual;
-  assert.match(node("#sourceReadStatus").textContent, /^已刷新/);
+vm.runInContext(fs.readFileSync(process.argv[2]||"polyarb/static/app.js","utf8"),sandbox);
+const app=(code)=>vm.runInContext(code,sandbox);
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+app("render=typeof readFeedback==='function'?readFeedback:()=>{}");
+const banner=node("#sourceReadStatus");
 
-  const failed = evalInApp("refresh(true)");
-  assert.match(requests[1].url, /revision=one/);
-  requests[1].fail();
-  await failed;
-  assert.match(node("#sourceReadStatus").textContent, /读取失败/);
-  const recovery = evalInApp("refresh()");
-  requests[2].send({mode:"live", unchanged:true, revision:"one", source:{stale:true}});
-  await recovery;
-  assert.equal(evalInApp("state.run.id"), "run-one");
-  assert.equal(evalInApp("state.source.stale"), true);
-  assert.equal(evalInApp("readError"), null);
+(async()=>{
+  const first=app("refresh()");
+  assert.equal(first,app("refresh(true)"),"manual click must join automatic polling");
+  assert.equal(requests.length,1);
+  requests[0].send({mode:"live",revision:"one",deployment:{observer:true},run:{id:"run-one"}});
+  await first;
+  assert.match(banner.textContent,/^已刷新/);
+  requests[1].send({rounds:1});
+  await tick();
 
-  const hanging = evalInApp("refresh(true)");
-  assert.ok(requests[3].signal);
-  // Simulate the abort event triggering the same network rejection as fetch.
-  requests[3].signal.addEventListener("abort",()=>requests[3].fail());
-  assert.equal(timers.size,1);
-  Array.from(timers)[0]();
-  await hanging;
-  assert.match(node("#sourceReadStatus").textContent, /连接超时/);
+  const stuck=app("refresh(true)");
+  assert.match(requests[2].url,/revision=one/);
+  const [deadline]=timers;
+  deadline();
+  await tick();
+  assert.match(banner.textContent,/连接超时/,"uncooperative fetch must release the UI at the deadline");
+  await stuck;
+  assert.equal(app("state.run.id"),"run-one");
+  const retry=app("refresh(true)");
+  requests[3].send({mode:"live",unchanged:true,revision:"one",source:{stale:true}});
+  await retry;
+  assert.equal(app("state.source.stale"),true);
+  assert.equal(app("readError"),null);
+  assert.match(banner.textContent,/^已刷新/);
+  requests[4].holdBody();
+  await tick();
+  for(const timer of [...timers])timer();
+  await tick();
+  assert.equal(app("dailyError"),"read_timeout");
+  assert.equal(app("state.daily.rounds"),1);
+  app("refreshDaily(true)");
+  requests[5].send({rounds:2});
+  await tick();
+  assert.equal(app("state.daily.rounds"),2);
+  assert.equal(app("dailyError"),null);
 
-  const oldMode = evalInApp("refresh()");
-  evalInApp("mode = 'demo'; state = null; activeRead = null");
-  const newMode = evalInApp("refresh()");
-  requests[5].send({mode:"demo", run:{id:"demo"}});
-  await newMode;
-  requests[4].send({mode:"live", run:{id:"discard"}});
-  await oldMode;
-  assert.equal(evalInApp("state.run.id"), "demo");
-  console.log("PASS: shared reads, retry recovery and source mode isolation.");
-})().catch(error => { console.error(error); process.exitCode=1; });
+  node("#sheet").open=true;
+  const open=app("refresh()");
+  assert.ok(open,"an open evidence dialog must not suppress a source read");
+  requests[6].fail();
+  await open;
+  assert.match(banner.textContent,/读取失败/);
+  const live=app("refresh()");
+  app("refreshDaily(true)");
+  app("switchMode('demo')");
+  assert.ok(requests[7].signal.aborted&&requests[8].signal.aborted);
+  requests[9].send({mode:"demo",run:{id:"demo"}});
+  await live;
+  await tick();
+  requests[7].send({mode:"live",run:{id:"discard"}});
+  requests[8].send({rounds:99});
+  await tick();
+  assert.equal(app("state.run.id"),"demo");
+  assert.equal(app("dailyCache.rounds"),2);
+  console.log("PASS: overlapping reads, uncooperative fetch, hanging daily body, network recovery, open details and mode isolation.");
+})().catch(error=>{console.error(error);process.exitCode=1;});

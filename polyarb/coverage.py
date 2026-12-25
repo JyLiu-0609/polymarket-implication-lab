@@ -98,24 +98,22 @@ def report(view, run):
     with view.connect() as db:
         if not db.execute("SELECT 1 FROM sqlite_schema WHERE name='discovery_pool'").fetchone():
             return data
-        oldest=now-config['catalog_ttl_seconds'] if config.get('background') else 0
-        rows=db.execute('SELECT body FROM discovery_pool WHERE seen>=? AND seen<=? ORDER BY id',(oldest,now))
-        for row in rows:
-            m=json.loads(row[0])
-            kind=buckets[sector(m)]
-            ids=events(m)
-            all_events.update(ids)
-            kind['markets']+=1
-            kind['events'].update(ids)
-            kind['missing']+=not ids
-            try:
-                eligibility(m,now,config)
-            except Blocked as error:
-                kind['excluded'][str(error)]+=1
-            else:
-                kind['eligible']+=1
-                eligible_events.update(ids)
-                kind['eligible_events'].update(ids)
+    oldest=now-config['catalog_ttl_seconds'] if config.get('background') else 0
+    for m in catalog_items(view,config,now):
+        kind=buckets[sector(m)]
+        ids=events(m)
+        all_events.update(ids)
+        kind['markets']+=1
+        kind['events'].update(ids)
+        kind['missing']+=not ids
+        try:
+            eligibility(m,now,config)
+        except Blocked as error:
+            kind['excluded'][str(error)]+=1
+        else:
+            kind['eligible']+=1
+            eligible_events.update(ids)
+            kind['eligible_events'].update(ids)
     with view.connect() as db:
         rows=db.execute("""SELECT body FROM objects WHERE kind='scout_round'
             AND json_extract(body,'$.survey.day')=? ORDER BY updated,key""",(day(now),))
@@ -129,3 +127,87 @@ def report(view, run):
                   for key,row in sorted(buckets.items())},
     )
     return data
+
+
+def catalog_items(view, config, now):
+    oldest=now-config['catalog_ttl_seconds'] if config.get('background') else 0
+    with view.connect() as db:
+        rows=db.execute('SELECT body FROM discovery_pool WHERE seen>=? AND seen<=? ORDER BY id',(oldest,now))
+        yield from (json.loads(row[0]) for row in rows)
+
+
+def browse_events(view, run, category, search='', event_id=None):
+    """Join recent catalog events to a separately identified frozen round by market ID."""
+    if category not in {'sports','unknown',*(key for key,_ in TITLE_TOPICS)}:
+        raise Blocked('unrecognized_catalog_sector')
+    if len(search)>100 or (event_id is not None and not re.fullmatch(r'[0-9]{1,40}',event_id)):
+        raise Blocked('invalid_event_filter')
+    now=time.time()
+    config=run.get('config') if run else None
+    if not config:
+        raise Blocked('no_run')
+    with view.connect() as db:
+        if not db.execute("SELECT 1 FROM sqlite_schema WHERE name='discovery_pool'").fetchone():
+            raise Blocked('catalog_pool_unavailable')
+    groups={}
+    missing=0
+    for market in catalog_items(view,config,now):
+        if sector(market)!=category:
+            continue
+        ids=events(market)
+        if not ids:
+            missing+=1
+        title=market.get('question') or ''
+        for e in market.get('events') or []:
+            if e.get('id') is None:
+                continue
+            key=str(e['id'])
+            event_title=e.get('title') or title
+            if event_id is not None and key!=event_id:
+                continue
+            if search and search.casefold() not in (event_title+' '+title+' '+key).casefold():
+                continue
+            group=groups.setdefault(key,dict(id=key,title=event_title,markets={}))
+            mid=str(market['id'])
+            if mid in group['markets']:
+                continue
+            error=None
+            try:
+                eligibility(market,now,config)
+            except Blocked as reason:
+                error=str(reason)
+            item=dict(id=mid,title=title,listed_at=market.get('_fetched_at'),end=market.get('endDate'),excluded=error)
+            if event_id is not None:
+                item.update(rules=market.get('description'),source=market.get('resolutionSource'))
+            group['markets'][mid]=item
+    if event_id is not None and event_id not in groups:
+        raise Blocked('catalog_event_not_retained')
+
+    by_market=defaultdict(list)
+    for c in run['candidates']:
+        if c['a']==c['b']:
+            continue
+        for mid in (str(c['a']),str(c['b'])):
+            by_market[mid].append(c)
+    ranked=[]
+    for group in groups.values():
+        markets=group.pop('markets')
+        saved={c['id']:c for mid in markets for c in by_market.get(mid,())}
+        group.update(markets=len(markets),eligible=sum(item['excluded'] is None for item in markets.values()),
+            candidates=len(saved),proven=sum(c['review']['status']=='proven' for c in saved.values()),
+            priced=sum(bool(c.get('curve')) for c in saved.values()))
+        if event_id is not None:
+            group['contracts']=list(markets.values())[:40]
+            group['relations']=[]
+            for c in list(saved.values())[:30]:
+                q=(c.get('curve') or {}).get('best') or {}
+                group['relations'].append(dict(id=c['id'],a=c['a'],b=c['b'],
+                    question_a=c.get('question_a'),question_b=c.get('question_b'),status=c['review']['status'],
+                    reason=c['review'].get('reason'),quote_error=c.get('quote_error'),
+                    priced=bool(c.get('curve')),net_floor=q.get('net_floor')))
+        ranked.append(group)
+    # Show eligible event IDs lacking recorded proofs first. This is a research
+    # triage view and deliberately makes no claims about economic independence.
+    ranked.sort(key=lambda row:(not row['eligible'],bool(row['proven']),-row['eligible'],row['id']))
+    return dict(as_of=utc(now),run=run['id'],run_at=run.get('finished_at'),
+                total=len(ranked),missing_event_ids=missing,events=ranked[:20])

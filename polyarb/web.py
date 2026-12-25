@@ -122,7 +122,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         '/api/state','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
                         '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail','/api/discovery/coverage',
                         '/api/forward','/api/forward/detail','/api/evidence'),
-                        retained=parsed.path in ('/api/detail','/api/quote'))
+                        retained=parsed.path in ('/api/detail','/api/quote','/api/discovery/events'))
                     if parsed.path=='/api/state':
                         from .audit import Reviewer
                         from .discovery import report as discovery_report
@@ -176,6 +176,13 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         self.send(200,payload)
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/discovery/events':
+                        if mode!='live':
+                            raise Blocked('coverage_requires_live_source')
+                        from .coverage import browse_events
+                        with store.snapshot() as view:
+                            self.send(200,browse_events(view,dashboard_run(view,mode,r['id']) if r else None,
+                                q.get('sector',[''])[0],q.get('q',[''])[0],q.get('event',[None])[0]))
                     elif parsed.path=='/api/discovery/coverage':
                         if mode!='live':
                             raise Blocked('coverage_requires_live_source')
