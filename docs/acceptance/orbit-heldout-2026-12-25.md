@@ -51,3 +51,39 @@ python -B -m unittest discover -s tests -q
 The arithmetic check uses a separate depth reader with the same account permissions. It verifies selected quantities against observed asks and original receipt pointers. It reuses recorded fees and does not independently certify fee schedules, sequence recovery, selection correctness or feasible execution. The first implementation assumed timestamps were uniformly strings and encountered changes for unsubscribed companion tokens. Both failed attempts are retained. The corrected reader accepts native timestamps, filters to subscribed tokens and rejects missing base snapshots. These additional checks are not a Reviewer decision.
 
 The source suite ran 365 tests without failures or skips. The previous review of the Harness remains blocking. No user-authorized release or independent business signoff is implied. The next question is which legs genuinely had no simultaneous fresh state and which event signals represented a new price or meaningful size change. Report the retrospective upper bound separately from any feasible policy.
+
+## H3 and Orbit V1 checkpoint
+
+The H3 cohort was frozen at 10:50:30.400696 UTC before the acquisition began at 10:50:30.503602 UTC. It selected one new event representative each in U.S. unemployment, NVIDIA revenue guidance and WTI crude oil. All were absent from the quoted-family history in the bound development snapshot. The planned sample was 15 decisions per pair over 300 s at 20 s cadence. Actual elapsed was 300.856 s including closeout. All 45 decisions were within both window clocks. There were 39 logged public HTTP attempts. No model calls were used. The rule templates were explicitly developed using these families, so the H3 study is a transport and timing comparison on previously unquoted families rather than a blind test of semantic generalization.
+
+All three directions initially returned needs_review in both directions. On the complete frozen rules for all 11 related markets, the candidate established 15 stricter-to-weaker directions and rejected 15 reverses. The three templates are bound to full rule text and source, the exact event ID, the listed numeric cutoff metadata, compatible exception policies and binary token identity. The fixed clock, declared data source, strict-versus-inclusive thresholds, reporting selection, and common fallback were verified for each rule. The archive keeps one representative per event family and does not count a family twice on rerun.
+
+| H3 event | Within-window REST and WS priceable, each / 15 | Paired periodic → event, out of 13 | Timing and economic outcome |
+| --- | ---: | ---: | --- |
+| U.S. unemployment | 0 each | 0 → 0 | Two observed synchronized intervals led to a pricing check. The minimum cash requirement and budget were incompatible. |
+| NVIDIA Q1 FY2028 guidance | 4 each | 4 → 11 | Seven gains, no losses. The 11 strictly priceable event checks shared the same 15.63-unit size, −$2.8134 gross floor and −$2.91155 net floor. |
+| WTI December 28 close | 0 each | 0 → 0 | No synchronized frame observed. A was stale at some point in all 13 observed intervals despite 28 observed ask-ladder changes. |
+
+H3 processed 441 depth frames and attempted 13 event-triggered strict quote checks within 39 predeclared, matched intervals. The earlier independent arithmetic reader recomputed the 11 qualifying-for-pricing records from their original depth references. No results satisfied the return threshold. There is no evidence for a market-wide lift or realized return. The measured improvement is within the matched archive, and timing blockers can overlap. The diagnostics count observed synchronized states, never infer uninterrupted availability between frames, and distinguish a changed ask ladder from changed feasible economics.
+
+H1 had 0/13 observed synchronized intervals for inflation and 0/13 for the Israeli government role. H2 AMD had zero synchronized intervals and both legs stale at observed frames in all 13 intervals. H2 SpaceX had 10/13 synchronized intervals, with 73 ask-ladder changes in 266 relevant updates. H3 NVIDIA had 184 changed ask ladders in 362 relevant updates, but only one observed economic state among its selected quotes.
+
+The incremental frontier ran twice against a separate metadata index and the existing collector's read-only quoted-family history. The first pass used six genuinely refreshed Gamma records and archived three unquoted proved event families: one each in rates, business and energy. The same-input pass archived zero additional records. The finalized reader exposed all three as retained. A fresh run consumes no model or book requests. Continued breadth depends on fresh input coverage and review of further rule families.
+
+Chrome reproduced the old preview's missing search-from-workbench action. The committed preview supports searching A and B by title, preserving the first selection and share quantity, opening the index's frozen rules, sending a real public book request, showing its actual status, reopening its saved result and reading the frontier archive end to end. The real WTI check returned a stale book. A second real workbench run on the previous version of the candidate offered a reproducible asynchronous result on the Anthropic pair. Neither outcome was hidden and neither started a collector or placed an order.
+
+The candidate ran 369 Python tests and the frontend refresh checks successfully. The follow-on browser checks used fresh local sessions. The H3 rule and UI candidate was frozen at `5f3598aaf37cea6829629111d756e77764bb80e7` for independent review. Run the normal browser path with:
+
+```sh
+python scripts/check_dashboard.py --url http://127.0.0.1:8769 \
+  --workbench-pair 8023027 8023028 --workbench-catalog \
+  --market-search 'WTI) closes above' 'WTI) closes above' --frontier-archive
+python scripts/summarize_quote_transports.py local/heldout/H3 \
+  --heldout --timing-replay --depth-diagnostics
+```
+
+The first command requires an observer enabled for the workbench and an index retaining the demonstrated markets and frontier. The second requires the closed local H3 archive. Only the three minimum examples needed by the offline rule test are checked into the repository. Raw experiment data, browser history and private run databases stay local.
+
+### Resume
+
+The autonomous review route still requires the existing budget and acceptance gates. The next business question is whether a trigger policy based on an observable synchronized relevant-leg update can reproduce gains on unseen, separately frozen event families without dropping periodic endpoint quotes. Predeclare family split and equal price-check budget, include weak-liquidity families and compare distinct feasible price/size changes. Only consider a deployment change after independent review, representative forward evidence, and separate authorization.

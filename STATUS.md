@@ -1,3 +1,11 @@
+# Orbit V1 工作检查点 · 2026-12-25 台北
+
+业务分支 `codex/orbit-heldout`，实现候选 `5f3598a`。[本机预览 8769](http://127.0.0.1:8769/?mode=live) 已启用。可按标题分别选择市场 A、B，跨两次搜索保留已选合约与份额，从目录查规则，再查真实行情并回看证据。浏览器实测 WTI 规则通过、盘口陈旧，拒绝原因保留。覆盖页可打开真实离线候选档案。
+
+一次无新增取价请求的增量发现实际保存利率、商业、能源各一个此前未取价的事件家族，重复执行新增为 0。预登记 H3 的 45 次定时检查每臂有效 4 次；同档案匹配的 39 个区间由 4 增至 11，新增 7 次的来源均为 NVIDIA 一组、经济结果相同，0 达标。WTI 未发现同步盘口，失业率两次同步也受最低订单和资金约束。细节见 [H3 和 V1 验收记录](docs/acceptance/orbit-heldout-2026-12-25.md)。
+
+代码复验通过，独立业务复审待执行。下一步是固定真正未见事件家族，验证触发策略的有效收益增量、净漏失和重复经济状态。保留原预算与规定的 12 月 26 日 09:00（台北）Harness 单次续跑。白天自动运行及采集器改动等待各自验收。
+
 # Orbit · 2026-12-25 18:44 Taipei · local pilot, review pending
 
 [Evidence and replay](docs/acceptance/orbit-heldout-2026-12-25.md) · [Persistent queue](engineering/queue.json). Isolated branch codex/orbit-heldout from Draft #29 at 6450e63. H1 pricing rose from 1/39 to 4/39 in paired replay. H2 on previously unquoted IDs went from 5/26 to 10/26. All H2 gains were concentrated in one event. No qualifying result. Separate trigger count from economically distinct changes and measure freshness overlap under unchanged criteria. Retain the existing Harness block and require independent review of candidate 7249c59. No deployment or automatic reassignment of model budget.

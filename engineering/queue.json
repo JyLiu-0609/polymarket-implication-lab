@@ -78,6 +78,40 @@
     ]
   },
   {
+    "id": "orbit-v1-workbench-and-frontier-review",
+    "baseline": "6450e630b44086fd8ed6e5dea902d4ed9cbe32f2",
+    "candidate": "5f3598aaf37cea6829629111d756e77764bb80e7",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "stage": "live_browser_and_h3_measured_independent_review_pending",
+    "goal": "Review end-to-end workbench selection, bounded novel case staging and matched H3 evidence in an independent context.",
+    "acceptance": [
+      "Re-run actual catalog selection by title, both-leg rule validation, persisted history, mobile layout, and stale rejection without collector writes.",
+      "Verify three real proof families, exact textual and listed-threshold binds, fixed-window denominators, missed intervals and economic duplicate attribution.",
+      "Verify the frontier preserves the strict quoted-family history, rejects unknown history, caps checks, and skips existing family nominations.",
+      "Do not infer a production or broad market lift. Freeze new event families and an equal price-check budget before any additional policy experiment."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-heldout-2026-12-25.md"
+    ],
+    "reproduce": [
+      [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      [
+        "python",
+        "scripts/check_orbit_observer.py"
+      ]
+    ],
+    "next_action": "Use the existing independently metered role to review this frozen branch when the approved review route becomes available. For business validation then freeze a fresh holdout with inactive comparison legs and measure actual distinct economics under unchanged gates."
+  },
+  {
     "id": "orbit-live-workbench-review",
     "baseline": "259e85509aba0e397b25bf76699944e675e9582a",
     "candidate": "53256a1b0ac58a56b2becc5041e7ed8991b00b10",
