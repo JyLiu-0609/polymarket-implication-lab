@@ -1,0 +1,231 @@
+{
+  "cross_market": {
+    "study": "W2",
+    "planned": 6,
+    "received": 6,
+    "frozen_rules": 6,
+    "observed_stages": {
+      "retake_watch_timeout": 6
+    },
+    "quote_outcomes": {
+      "stale_book": 3,
+      "asynchronous_books": 3
+    },
+    "paired": 0,
+    "push_priceable": 0,
+    "rest_priceable": 0,
+    "rows": [
+      {
+        "round": 1,
+        "anchor": "Unrelated impeachment vs specific article control",
+        "pair": [
+          "7709431",
+          "1643703"
+        ],
+        "requested_at": "2026-12-25T13:22:43.439811+00:00",
+        "id": "0ab8fbf034364115a994ec834c047e2f",
+        "rule_pins": true,
+        "status": "stale_book",
+        "stage": "retake_watch_timeout",
+        "last_gate": "stale_book",
+        "frames": 2,
+        "compare_at": null,
+        "rest_decided_at": "2026-12-25T13:22:47.282421+00:00",
+        "rest_initial_failure": "stale_book",
+        "push": null,
+        "push_best": null,
+        "saved_comparison_requested": true,
+        "initial_exchange_age_seconds": [
+          90.167,
+          1.178
+        ],
+        "initial_exchange_skew_seconds": 88.989
+      },
+      {
+        "round": 1,
+        "anchor": "Previously observed Werwulf Tomatometer control",
+        "pair": [
+          "7298990",
+          "7298986"
+        ],
+        "requested_at": "2026-12-25T13:23:01.543844+00:00",
+        "id": "888c5f3bcdb547179c00e899bb65c805",
+        "rule_pins": true,
+        "status": "asynchronous_books",
+        "stage": "retake_watch_timeout",
+        "last_gate": "asynchronous_books",
+        "frames": 1,
+        "compare_at": null,
+        "rest_decided_at": "2026-12-25T13:23:05.244567+00:00",
+        "rest_initial_failure": "asynchronous_books",
+        "push": null,
+        "push_best": null,
+        "saved_comparison_requested": true,
+        "initial_exchange_age_seconds": [
+          14.776,
+          3.162
+        ],
+        "initial_exchange_skew_seconds": 11.614
+      },
+      {
+        "round": 1,
+        "anchor": "Previously observed Anthropic earnings guidance control",
+        "pair": [
+          "7715957",
+          "7715956"
+        ],
+        "requested_at": "2026-12-25T13:23:19.458018+00:00",
+        "id": "939d96403ae74de6941d3bcef0cf094d",
+        "rule_pins": true,
+        "status": "asynchronous_books",
+        "stage": "retake_watch_timeout",
+        "last_gate": "asynchronous_books",
+        "frames": 1,
+        "compare_at": null,
+        "rest_decided_at": "2026-12-25T13:23:23.762992+00:00",
+        "rest_initial_failure": "asynchronous_books",
+        "push": null,
+        "push_best": null,
+        "saved_comparison_requested": true,
+        "initial_exchange_age_seconds": [
+          2.22,
+          9.302
+        ],
+        "initial_exchange_skew_seconds": 7.082
+      },
+      {
+        "round": 2,
+        "anchor": "Unrelated impeachment vs specific article control",
+        "pair": [
+          "7709431",
+          "1643703"
+        ],
+        "requested_at": "2026-12-25T13:23:37.979494+00:00",
+        "id": "9dc901e6f8d34782a0ea8e0d37ae8ab9",
+        "rule_pins": true,
+        "status": "stale_book",
+        "stage": "retake_watch_timeout",
+        "last_gate": "stale_book",
+        "frames": 1,
+        "compare_at": null,
+        "rest_decided_at": "2026-12-25T13:23:41.784779+00:00",
+        "rest_initial_failure": "stale_book",
+        "push": null,
+        "push_best": null,
+        "saved_comparison_requested": true,
+        "initial_exchange_age_seconds": [
+          144.67,
+          46.744
+        ],
+        "initial_exchange_skew_seconds": 97.926
+      },
+      {
+        "round": 2,
+        "anchor": "Previously observed Werwulf Tomatometer control",
+        "pair": [
+          "7298990",
+          "7298986"
+        ],
+        "requested_at": "2026-12-25T13:23:55.999470+00:00",
+        "id": "3c24375fecb64028aed25158b6ab01a7",
+        "rule_pins": true,
+        "status": "stale_book",
+        "stage": "retake_watch_timeout",
+        "last_gate": "stale_book",
+        "frames": 1,
+        "compare_at": null,
+        "rest_decided_at": "2026-12-25T13:23:59.789565+00:00",
+        "rest_initial_failure": "stale_book",
+        "push": null,
+        "push_best": null,
+        "saved_comparison_requested": true,
+        "initial_exchange_age_seconds": [
+          7.789,
+          37.691
+        ],
+        "initial_exchange_skew_seconds": 29.902
+      },
+      {
+        "round": 2,
+        "anchor": "Previously observed Anthropic earnings guidance control",
+        "pair": [
+          "7715957",
+          "7715956"
+        ],
+        "requested_at": "2026-12-25T13:24:14.012307+00:00",
+        "id": "631b678993814b7eaa2a4894e9000675",
+        "rule_pins": true,
+        "status": "asynchronous_books",
+        "stage": "retake_watch_timeout",
+        "last_gate": "asynchronous_books",
+        "frames": 1,
+        "compare_at": null,
+        "rest_decided_at": "2026-12-25T13:24:17.669138+00:00",
+        "rest_initial_failure": "asynchronous_books",
+        "push": null,
+        "push_best": null,
+        "saved_comparison_requested": true,
+        "initial_exchange_age_seconds": [
+          0.145,
+          19.968
+        ],
+        "initial_exchange_skew_seconds": 19.823
+      }
+    ],
+    "wall_seconds": 102.44
+  },
+  "same_condition_control": {
+    "plan": {
+      "study": "W2 technical control",
+      "registered_at": "2026-12-25T13:24:17.490196+00:00",
+      "market": "7905910",
+      "title": "Will the price of Bitcoin be above $48,000 on December 25?",
+      "rule": "52b517de906417bd193cab45469c1195e47272e8cc95d4304aae91e236fc8eee",
+      "eligible_markets": 1786,
+      "volume_24h": "115896.341098",
+      "selection": "Highest recorded 24-hour volume among currently eligible binary markets in the read-only rolling collector pool, with the existing supported fee check. No recent book or trade receipts consulted. One bounded WS first-signal check and one follow-up REST batch. Separate same-condition transport check, excluded from W2 cross-contract counts."
+    },
+    "signal": {
+      "status": "synchronized_signal",
+      "frames": 1,
+      "observed_at": "2026-12-25T13:24:47.038906+00:00",
+      "exchange_at": [
+        "2026-12-25T13:24:46.526000+00:00",
+        "2026-12-25T13:24:46.526000+00:00"
+      ],
+      "received_at": [
+        "2026-12-25T13:24:47.038906+00:00",
+        "2026-12-25T13:24:47.038906+00:00"
+      ]
+    },
+    "rest_attempts": 2,
+    "rest_ages": [
+      0.407,
+      0.407
+    ],
+    "rest_seconds_after_push": 0.974,
+    "push_best": {
+      "quantity": "55.43",
+      "spend": "55.97277",
+      "conditional_payout_floor": "55.43",
+      "net_floor": "-0.83992"
+    },
+    "push_decision": "no_positive_size",
+    "rest_best": {
+      "quantity": "56.18",
+      "spend": "56.66116",
+      "conditional_payout_floor": "56.18",
+      "net_floor": "-0.78206"
+    },
+    "rest_decision": "no_positive_size",
+    "raw_frame_recalculation": "matched"
+  },
+  "browser_control": {
+    "study_id": "9e97a851ef1a4edd896d534894cf9d1b",
+    "comparison_option_sent": true,
+    "outcome": "market_metadata_unavailable",
+    "upstream_error": "Gamma transport timeout",
+    "reopened_after_refresh": true,
+    "subsequent_chrome_debug_attach_failures_before_market_request": 3
+  }
+}

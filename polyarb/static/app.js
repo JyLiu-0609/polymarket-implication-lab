@@ -646,6 +646,10 @@ const workbenchError={...statusLabels,
   rule_document_format:'官方规则文件格式或大小异常',
   rule_document_changed:'官方规则 PDF 已变化，需要重新核查',
   rule_document_history_mismatch:'历史规则文件与保存的研究结论不一致',
+  push_study_trace_limit:'推送证据超过记录上限，无法独立复算',
+  push_study_sequence_unknown:'推送增量缺少可核验的连续序号',
+  push_study_evidence_invalid:'推送证据无法核对',
+  push_study_history_mismatch:'历史推送记录与定价计算不一致',
   manual_deadline_review_pending:'共同事件起点和两条截止条件已核对，待独立复审后取价',
   manual_deadline_start_unresolved:'合同观察起点仍需证据，未请求盘口',
   manual_deadline_reverse_direction:'反向关系不成立，未请求盘口',
@@ -687,6 +691,7 @@ function openWorkbench(a=benchA,b=benchB){
     '<label>配对份额<input id="benchQuantity" inputmode="decimal" required></label>'+
     '<button type="submit" id="benchSubmit">核查规则并取价</button></form>'+
     '<p><label><input type="checkbox" id="benchSynchronize"> 盘口陈旧或不同步时，等待至多 8 秒再尝试复取</label></p>'+
+    '<p><label><input type="checkbox" id="benchPushStudy"> 对比同步推送与 REST 复取的定价证据</label></p>'+
     '<p id="benchStatus" role="status"></p><div id="benchResult"></div><div id="benchHistory"></div>');
   const aField=$('#benchA'),bField=$('#benchB'),quantityField=$('#benchQuantity');
   aField.value=benchA;bField.value=benchB;quantityField.value=benchQuantity;
@@ -699,6 +704,9 @@ function openWorkbench(a=benchA,b=benchB){
   }
   for(const input of [aField,bField,quantityField])input.oninput=saveDraft;
   saveDraft();
+  const pushOption=$('#benchPushStudy'),synchronizeOption=$('#benchSynchronize');
+  pushOption.onchange=()=>{if(pushOption.checked)synchronizeOption.checked=true;};
+  synchronizeOption.onchange=()=>{if(!synchronizeOption.checked)pushOption.checked=false;};
   const form=$('#benchForm'),status=$('#benchStatus'),result=$('#benchResult'),list=$('#benchHistory');
   let pending=false;
   const visible=()=>mode==='live'&&form.isConnected&&$('#sheet').open;
@@ -725,6 +733,7 @@ function openWorkbench(a=benchA,b=benchB){
     const documentRule=row.rule_document;
     const proof=row.review?.certificate?.measurement;
     const easternDeadline=value=>typeof value==='string'?esc(value.slice(0,16).replace('T',' ')):'—';
+    const push=row.push_study;
     const deadlineRule=row.review?.reviewer==='manual-deadline-v1'?proof:null;
     const offeringPDF='https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf';
     const displayed=q||best;
@@ -741,6 +750,10 @@ function openWorkbench(a=benchA,b=benchB){
       <p id="benchOutcome">${esc(workbenchReason(row.reason||row.status))}</p>
       ${row.retake?`<p>同步复取 · ${esc(workbenchReason(row.retake.status))}
         ${row.initial_quote?` · 初次 ${esc(workbenchReason(row.initial_quote.reason))} ${stamp(row.initial_quote.decided_at)}`:''}</p>`:''}
+      ${row.push_comparison_requested||push?`<details open id="benchPushResult"><summary>同步推送与 REST 对照</summary>
+        <p>推送观察 ${esc(workbenchReason(push?.decision||row.retake?.push_study_gate||row.retake?.status||row.reason))}
+          ${push?.best?` · ${esc(push.best.quantity)} 份，条件净下界 ${money(push.best.net_floor)}`:''}</p>
+        <p>${row.retake?.status==='synchronized_signal'?'REST 复取':'首次 REST'} ${esc(workbenchReason(row.reason||row.status))}。推送结果用于研究。</p></details>`:''}
       ${row.review?`<p>规则判断 ${pill(row.review.status)} · ${esc(workbenchReason(row.review.reason))}</p>
         <details><summary>证明依据、假设与反例</summary><pre class="rule">${esc(JSON.stringify(row.review,null,2))}</pre></details>`:''}
       ${deadlineRule?`<details id="benchDeadlineWindow"><summary>共同事件与两个截止日期</summary>
@@ -775,7 +788,7 @@ function openWorkbench(a=benchA,b=benchB){
         <details><summary>逐腿费用与最低订单</summary><dl class="fact-list">${displayed.conditions.map((c,i)=>
           `<div><dt>${i?'B 是':'A 否'}</dt><dd>费用 ${money((i?displayed.b:displayed.a).fees)} · 最低 ${esc(c.minimum_shares)} 份及 ${money(c.minimum_cash)}
             · 价格档距 ${esc(c.tick)} · 费用来源 ${esc(c.source)}</dd></div>`).join('')}</dl></details>`:''}
-      <details><summary>完整证据及参数 · ${esc(row.id)}</summary><pre class="rule">${esc(JSON.stringify(row,(key,value)=>key==='pdf_base64'?undefined:value,2))}</pre></details>`;
+      <details><summary>完整证据及参数 · ${esc(row.id)}</summary><pre class="rule">${esc(JSON.stringify(row,(key,value)=>['pdf_base64','trace'].includes(key)?undefined:value,2))}</pre></details>`;
   }
   async function history(){
     try{
@@ -801,7 +814,7 @@ function openWorkbench(a=benchA,b=benchB){
     event.preventDefault();
     if(pending)return;
     saveDraft();
-    const quantity=benchQuantity,synchronize=$('#benchSynchronize').checked;
+    const quantity=benchQuantity,synchronize=synchronizeOption.checked,compare_push=pushOption.checked;
     pending=true;
     const button=$('#benchSubmit');
     button.disabled=true;
@@ -811,7 +824,7 @@ function openWorkbench(a=benchA,b=benchB){
     try{
       const row=await api('/api/research/workbench',{method:'POST',timeoutMs:synchronize?40000:25000,
         headers:{'Content-Type':'application/json','X-Lab-Action':'1'},
-        body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity,synchronize})});
+        body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity,synchronize,compare_push})});
       if(visible()){status.textContent='结果已保存。';show(row,false);await history();}
     }catch(error){if(visible())status.textContent=workbenchReason(error.message);}
     finally{

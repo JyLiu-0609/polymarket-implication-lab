@@ -356,10 +356,14 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         self.send(403,{'error':'workbench_requires_live_local_observer'});return
                     a,b,quantity=inputs(body,cfg)
                     synchronize=body.get('synchronize',False)
-                    if type(synchronize) is not bool:
+                    compare_push=body.get('compare_push',False)
+                    if type(synchronize) is not bool or type(compare_push) is not bool or compare_push and not synchronize:
                         raise Blocked('invalid_workbench_sync')
+                    watch=None
                     if synchronize:
+                        from functools import partial
                         from .workbench_watch import watch_public_pair
+                        watch=partial(watch_public_pair,retain_trace=compare_push)
                     if not workbench_lock.acquire(blocking=False):
                         self.send(409,{'error':'workbench_request_in_progress'});return
                     try:
@@ -370,7 +374,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             self.send(409,{'error':'emergency_stop'});return
                         workbench_last=now
                         result=sample(a,b,quantity,cfg,public_client(cfg),
-                                      watch=watch_public_pair if synchronize else None,
+                                      watch=watch,compare_push=compare_push,
                                       stopped=lambda:live.get('control','emergency_stop',False))
                         workbench_history.save(result)
                     finally:

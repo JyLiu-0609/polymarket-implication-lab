@@ -14,6 +14,7 @@ from . import manual_deadlines
 from .logic import deterministic_review
 from .markets import MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
+from .workbench_watch import replay_push, verify_saved_push
 from .rule_documents import (DOCUMENT_CASES, DOCUMENT_REVIEWERS, document_review, fetch_document,
                              require_market_pins, verify_saved_document)
 from .util import Blocked, dec, digest, dumps, utc
@@ -74,11 +75,13 @@ def book_pair(row, sides, tokens, books, errors, now):
     return parsed
 
 
-def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, stopped=lambda:False):
+def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, stopped=lambda:False, compare_push=False):
     row = dict(id=uuid.uuid4().hex, a=a_id, b=b_id, quantity=quantity, started_at=utc(clock()),
                source='live_public_market_metadata_and_books', code_id=code_version(),
                config={key:cfg[key] for key in PRICING_CONFIG},
                markets={}, metadata_errors={}, records=[], timing=[], result=None, requested=None)
+    if compare_push:
+        row['push_comparison_requested']=True
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = {mid: pool.submit(checked_market, client, mid) for mid in dict.fromkeys((a_id, b_id))}
         for mid, future in futures.items():
@@ -140,6 +143,9 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
                     raise
                 if stopped():
                     raise Blocked('emergency_stop') from failure
+                trace=row['retake'].pop('push_trace',None)
+                if trace is not None:
+                    row['push_study']=replay_push(sides,books,row['retake'],trace,cfg,quantity)
                 refreshed,errors=client.books(tokens,fallback=False)
                 now=clock()
                 for key in ('exchange_skew_seconds','receipt_skew_seconds'):
@@ -167,7 +173,11 @@ class History:
 
     def save(self, row):
         raw = dumps(row)
-        if len(raw.encode()) > 512*1024:
+        if len(raw.encode())>512*1024 and 'push_study' in row:
+            row.pop('push_study')
+            row['retake']['push_study_gate']='push_study_trace_limit'
+            raw=dumps(row)
+        if len(raw.encode())>512*1024:
             raise Blocked('workbench_evidence_too_large')
         with closing(sqlite3.connect(self.path, timeout=3)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS samples (seq INTEGER PRIMARY KEY, id TEXT UNIQUE, summary TEXT, body TEXT)')
@@ -193,6 +203,8 @@ class History:
                 verify_saved_document(result)
             elif (result.get('review') or {}).get('reviewer') in DOCUMENT_REVIEWERS:
                 raise Blocked('rule_document_history_mismatch')
+            if 'push_study' in result:
+                verify_saved_push(result)
             if (result.get('review') or {}).get('reviewer')==manual_deadlines.REVIEWER:
                 manual_deadlines.verify_saved(result)
             return result

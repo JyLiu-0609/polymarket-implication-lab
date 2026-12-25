@@ -506,5 +506,23 @@
       "docs/acceptance/orbit-pending-deadlines-2026-12-25.md",
       "docs/acceptance/orbit-pending-rules-holdout-2026-12-25.json"
     ]
+  },
+  {
+    "id": "orbit-push-rest-W2",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "stage": "local_replay_and_technical_control_passed_independent_review_pending",
+    "goal": "Test whether the same verified synchronization cue can provide a research price before a normal REST confirmation.",
+    "next_action": "Independently challenge numbered sequence provenance, bounded recording and proof freshness. Continue with previously unobserved reviewed economic families when an intact matched window is available. Treat the six W2 visits as missing paired observations and the separately priced control as same-condition only.",
+    "acceptance": [
+      "Keep the original freshness, skew, market constraints, costs, STOP and role limits.",
+      "One bounded cue per attempt. Record both source clocks, preserve unavailable evidence and reconstruct a saved study from its original frames.",
+      "Report rule changes, source rejections, regular quote results and separate study outcomes. Do not substitute a same-condition control for new cross-contract evidence."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-push-workbench-W2-2026-12-25.md",
+      "docs/acceptance/orbit-push-workbench-W2-plan.json",
+      "docs/acceptance/orbit-push-workbench-W2-result.json"
+    ]
   }
 ]

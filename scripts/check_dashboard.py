@@ -22,6 +22,7 @@ p.add_argument('--frontier-archive',action='store_true',help='verify the actual 
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
 p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
+p.add_argument('--workbench-push-study',action='store_true',help='compare captured push evidence and REST in Workbench')
 p.add_argument('--workbench-sync',action='store_true',help='enable bounded public synchronized retake')
 p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
 p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
@@ -37,6 +38,8 @@ if args.workbench_deadline and not args.workbench_pair:
     p.error('--workbench-deadline requires --workbench-pair')
 if args.workbench_document and not args.workbench_pair:
     p.error('--workbench-document requires --workbench-pair')
+if args.workbench_push_study and not args.workbench_pair:
+    p.error('--workbench-push-study requires --workbench-pair')
 if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
@@ -177,10 +180,13 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelector('#benchQuantity').value==='12'")
             else:
                 evaluate(f"document.querySelector('#benchA').value={a};document.querySelector('#benchB').value={b}")
-            if args.workbench_sync:
+            if args.workbench_push_study:
+                evaluate("document.querySelector('#benchPushStudy').click()")
+                assert evaluate("document.querySelector('#benchSynchronize').checked")
+            elif args.workbench_sync:
                 evaluate("document.querySelector('#benchSynchronize').click()")
             evaluate("document.querySelector('#benchSubmit').click()")
-            until("!!document.querySelector('#benchOutcome')",checks=410 if args.workbench_sync else 265)
+            until("!!document.querySelector('#benchOutcome')",checks=410 if args.workbench_sync or args.workbench_push_study else 265)
             if args.workbench_sync:
                 assert '同步复取' in evaluate("document.querySelector('#benchResult').textContent")
             assert '结果已保存' in evaluate("document.querySelector('#benchStatus').textContent")
@@ -206,6 +212,9 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert '2027-01-03 12:00' in deadline_view
                 if args.workbench_deadline=='unresolved-start':
                     assert '待核实' in deadline_view
+            if args.workbench_push_study:
+                prefix=evaluate("document.querySelector('#benchPushResult').textContent")
+                assert '推送观察' in prefix and 'REST' in prefix
             screenshot('workbench-live',False)
             until("!!document.querySelector('[data-study]')")
             study=evaluate("document.querySelector('[data-study]').dataset.study")
@@ -225,6 +234,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('#benchRuleDocument').open=true")
             if args.workbench_deadline:
                 assert evaluate("document.querySelector('#benchDeadlineWindow').textContent")==deadline_view
+            if args.workbench_push_study:
+                assert evaluate("document.querySelector('#benchPushResult').textContent")==prefix
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
             screenshot('workbench-mobile',False)
