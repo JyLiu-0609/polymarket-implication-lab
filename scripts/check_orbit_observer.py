@@ -65,7 +65,11 @@ def serve_check(root):
             digest = hashlib.sha256(writer.path.read_bytes()).hexdigest()
             code, state = request('/api/state?mode=live')
             assert code==200 and state['run']['id']=='record-one'
-            assert state['deployment']['api_version']==2 and state['deployment']['observer']
+            compact_url='/api/state?mode=live&revision='+state.get('revision','missing')
+            code, compact=request(compact_url)
+            assert code==200 and compact.get('unchanged') is True and 'run' not in compact
+            assert compact['source']['run_id']=='record-one'
+            assert state['deployment']['api_version']==3 and state['deployment']['observer']
             assert state['scout'] is None and state['source']['watch_requested'] is True
             assert state['actions']==dict(scan=False,watch=False,reason='collector_owned_elsewhere',refresh=True)
             for action in ('scan','watch','stop'):
@@ -77,8 +81,18 @@ def serve_check(root):
             assert hashlib.sha256(writer.path.read_bytes()).hexdigest()==digest
             assert writer.get('control','watch') is True and writer.get('control','emergency_stop') is None
             assert not (source/'demo').exists() and not (source/'scan.lock').exists()
+            # A legacy collector can update the stored run after streaming without moving the pointer.
+            writer.put('run','record-one',{**state['run'],'valid_quotes':2})
+            assert request(compact_url)[1]['run']['valid_quotes']==2
             publish('record-two')
-            assert request('/api/state?mode=live')[1]['run']['id']=='record-two'
+            assert request(compact_url)[1]['run']['id']=='record-two'
+            assert request('/api/discovery/coverage?mode=live')[1]['catalog'] is None
+            assert request('/api/discovery/coverage?mode=demo')[0]==422
+            route='/api/discovery/events?mode=live&sector=technology'
+            assert request(route)==(422,dict(error='no_run'))
+            assert request(route+'&run=record-absent')==(422,dict(error='snapshot_no_longer_retained'))
+            assert request(route.replace('mode=live','mode=demo'))==(422,dict(error='coverage_requires_live_source'))
+
             detail_url='/api/detail?mode=live&run=record-one&id=first-pair'
             status,detail=request(detail_url)
             assert status==200 and detail['run_id']=='record-one' and detail['a']['id']=='a'
@@ -92,7 +106,26 @@ def serve_check(root):
             writer.put('run','wrong-mode',dict(id='wrong-mode',mode='SYNTHETIC_DEMO',candidates=[]))
             writer.put('latest','run',dict(id='wrong-mode'))
             assert request('/api/state?mode=live')==(422,dict(error='dashboard_data_mode_mismatch'))
-            print('PASS: active collector mirror reads revisions, refuses controls, and separates demo storage.')
+            writer.put('run','record-two',{**writer.get('run','record-two'),
+                                         'finished_at':utc(time.time()-600)})
+            writer.put('latest','run',dict(id='record-two'))
+            aged=request('/api/state?mode=live')[1]
+            assert aged['source']['stale'] is True and aged['source']['age_seconds']>=600
+            assert aged['source']['published_at'] is None and aged['source']['progress_recent'] is None
+            with writer.connect() as db:
+                db.execute("DELETE FROM objects WHERE kind='latest' AND key='run'")
+            empty=request('/api/state?mode=live')[1]
+            assert empty['run'] is None and empty['source']['stale'] is None
+            assert request('/api/discovery/coverage?mode=live')[1]['scan'] is None
+            # Remove only the temporary fixture, and verify failure and recovery across reads.
+            backup=writer.path.with_suffix('.fixture')
+            writer.path.rename(backup)
+            try:
+                assert request('/api/state?mode=live')==(503,dict(error='research_database_unavailable'))
+            finally:
+                backup.rename(writer.path)
+            assert request('/api/state?mode=live')[0]==200
+            print('PASS: revision and controls, demo isolation, stale/empty evidence, database error and recovery.')
         finally:
             process.terminate()
             try:

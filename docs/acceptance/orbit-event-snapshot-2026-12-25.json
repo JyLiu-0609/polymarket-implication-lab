@@ -1,0 +1,236 @@
+{
+  "cover": {
+    "as_of": "2026-12-25T08:16:24.114180+00:00",
+    "catalog": {
+      "oldest": "2026-12-25T08:11:24.114180+00:00",
+      "markets": 2310,
+      "eligible": 166,
+      "events": 854,
+      "eligible_events": 73,
+      "by_topic": {
+        "business": {
+          "markets": 46,
+          "eligible": 2,
+          "events": 6,
+          "eligible_events": 1,
+          "excluded": {
+            "not_accepting_orders": 7,
+            "below_liquidity_filter": 37
+          },
+          "missing": 0
+        },
+        "crypto": {
+          "markets": 206,
+          "eligible": 64,
+          "events": 141,
+          "eligible_events": 21,
+          "excluded": {
+            "not_yes_no_market": 115,
+            "negative_risk_or_unknown_unsupported": 5,
+            "below_liquidity_filter": 22
+          },
+          "missing": 0
+        },
+        "energy": {
+          "markets": 20,
+          "eligible": 0,
+          "events": 2,
+          "eligible_events": 0,
+          "excluded": {
+            "below_liquidity_filter": 20
+          },
+          "missing": 0
+        },
+        "entertainment": {
+          "markets": 2,
+          "eligible": 2,
+          "events": 2,
+          "eligible_events": 2,
+          "excluded": {},
+          "missing": 0
+        },
+        "geopolitics": {
+          "markets": 3,
+          "eligible": 2,
+          "events": 3,
+          "eligible_events": 2,
+          "excluded": {
+            "not_accepting_orders": 1
+          },
+          "missing": 0
+        },
+        "politics": {
+          "markets": 5,
+          "eligible": 4,
+          "events": 4,
+          "eligible_events": 3,
+          "excluded": {
+            "negative_risk_or_unknown_unsupported": 1
+          },
+          "missing": 0
+        },
+        "sports": {
+          "markets": 976,
+          "eligible": 40,
+          "events": 427,
+          "eligible_events": 13,
+          "excluded": {
+            "negative_risk_or_unknown_unsupported": 74,
+            "not_yes_no_market": 625,
+            "market_expired_or_unknown_end": 77,
+            "below_liquidity_filter": 160
+          },
+          "missing": 0
+        },
+        "technology": {
+          "markets": 5,
+          "eligible": 0,
+          "events": 2,
+          "eligible_events": 0,
+          "excluded": {
+            "not_accepting_orders": 2,
+            "below_liquidity_filter": 3
+          },
+          "missing": 0
+        },
+        "unknown": {
+          "markets": 1047,
+          "eligible": 52,
+          "events": 267,
+          "eligible_events": 31,
+          "excluded": {
+            "not_accepting_orders": 5,
+            "expected_array": 44,
+            "negative_risk_or_unknown_unsupported": 225,
+            "below_liquidity_filter": 681,
+            "market_expired_or_unknown_end": 7,
+            "not_yes_no_market": 33
+          },
+          "missing": 0
+        }
+      }
+    },
+    "scan": {
+      "run": "live-ec1bc21948fc",
+      "at": "2026-12-25T08:15:45.629118+00:00",
+      "catalog": 3241,
+      "eligible": 202,
+      "excluded": {
+        "not_accepting_orders": 15,
+        "below_liquidity_filter": 1296,
+        "not_yes_no_market": 1015,
+        "negative_risk_or_unknown_unsupported": 584,
+        "market_expired_or_unknown_end": 85,
+        "expected_array": 44
+      },
+      "by_topic": {
+        "crypto": {
+          "candidates": 42,
+          "proven": 38,
+          "requested": 9,
+          "priced": 1,
+          "qualified": 0
+        },
+        "sports": {
+          "candidates": 54,
+          "proven": 54,
+          "requested": 1,
+          "priced": 0,
+          "qualified": 0
+        },
+        "stocks": {
+          "candidates": 4,
+          "proven": 4,
+          "requested": 1,
+          "priced": 0,
+          "qualified": 0
+        },
+        "rates": {
+          "candidates": 4,
+          "proven": 2,
+          "requested": 1,
+          "priced": 0,
+          "qualified": 0
+        },
+        "unknown": {
+          "candidates": 53,
+          "proven": 0,
+          "requested": 0,
+          "priced": 0,
+          "qualified": 0
+        },
+        "technology": {
+          "candidates": 17,
+          "proven": 0,
+          "requested": 0,
+          "priced": 0,
+          "qualified": 0
+        }
+      },
+      "candidate_groups": 64,
+      "retained_market_count": 139
+    },
+    "comparison": {
+      "matched_requests_per_arm": 36,
+      "matched_rounds": 20,
+      "arms": {
+        "first": {
+          "priced": 9,
+          "qualified": 0,
+          "groups": 16,
+          "unknown_group": 0
+        },
+        "revisit": {
+          "priced": 5,
+          "qualified": 0,
+          "groups": 28,
+          "unknown_group": 0
+        }
+      }
+    }
+  },
+  "trace_read_at": "2026-12-25T08:16:26.388530+00:00",
+  "trace_run": "live-ec1bc21948fc",
+  "tech_trace": {
+    "id": "1614684",
+    "title": "What will SpaceX (SPCX) hit in January 2027?",
+    "markets": 3,
+    "eligible": 0,
+    "candidates": 0,
+    "proven": 0,
+    "priced": 0
+  },
+  "browser_followup": {
+    "run": "live-dc06d038def2",
+    "round_finished_at_taipei": "2026-12-25T16:17:46+08:00",
+    "catalog": 3251,
+    "eligible": 207,
+    "candidate_directions": 157,
+    "proved": 89,
+    "priced_after_follow": 3,
+    "qualified": 0,
+    "events": [
+      {
+        "event_id": "1614684",
+        "title": "What will SpaceX (SPCX) hit in January 2027?",
+        "retained_contracts": 8,
+        "eligible": 0,
+        "linked_candidates": 0,
+        "proved": 0,
+        "priced": 0,
+        "opened_contract": "8031268",
+        "opened_contract_reason": "outside_catalog_freshness_window"
+      },
+      {
+        "event_id": "1543127",
+        "title": "Packers vs. Bears",
+        "retained_contracts": 6,
+        "eligible": 4,
+        "linked_candidates": 1,
+        "proved": 1,
+        "priced": 0,
+        "recorded_quote_reason": "stale_book"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "product": "38dd9c5e7b2ae1e32ec663e807338b93d5254b9e",
+  "workday": "8652eb71dae89e8e04a2b1421040abe3a1858623",
+  "merge_tree_exit": 0,
+  "isolated_candidate": "c8c33739a68de8fa266f6115aac69aad271a0105",
+  "business_queue": [
+    "integrity",
+    "orbit-sprint-funnel-review",
+    "orbit-cross-sector-offline",
+    "orbit-product-review",
+    "core-quote-review",
+    "diagnostics",
+    "core-quote-paired-preflight"
+  ],
+  "workday_queue": [
+    "integrity",
+    "diagnostics"
+  ],
+  "selected_by_actual_engine": "integrity",
+  "historical_stage": "proposal",
+  "real_claim_exists": false,
+  "activation_exit": 1,
+  "activation_reason": "daytime policy pending acceptance",
+  "selection_fixture": {
+    "phase": "claimed_held",
+    "recorded": "orbit-sprint-funnel-review",
+    "role_started": false,
+    "acceptance": false
+  },
+  "combined_test_exit": 0,
+  "combined_tests": "----------------------------------------------------------------------\nRan 363 tests in 23.338s\n\nOK",
+  "isolated_tree": "0314954fa6b498069210bcc03e82fbae0f43c01f"
+}
