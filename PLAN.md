@@ -1,3 +1,7 @@
+# Orbit · next local research check
+
+[Evidence and replay](docs/acceptance/orbit-heldout-2026-12-25.md) · [Persistent queue](engineering/queue.json). Isolated branch codex/orbit-heldout from Draft #29 at 6450e63. H1 pricing rose from 1/39 to 4/39 in paired replay. H2 on previously unquoted IDs went from 5/26 to 10/26. All H2 gains were concentrated in one event. No qualifying result. Separate trigger count from economically distinct changes and measure freshness overlap under unchanged criteria. Retain the existing Harness block and require independent review of candidate 7249c59. No deployment or automatic reassignment of model budget.
+
 # 工程升级路线 · 已批准
 
 2026-12-23 | 基线 `a275149` | 依据 [工程审查](docs/ENGINEERING_REVIEW_2026-12-23.md) 与 [研究规格](SPEC.md)

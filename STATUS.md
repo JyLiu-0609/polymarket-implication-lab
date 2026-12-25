@@ -1,3 +1,7 @@
+# Orbit · 2026-12-25 18:44 Taipei · local pilot, review pending
+
+[Evidence and replay](docs/acceptance/orbit-heldout-2026-12-25.md) · [Persistent queue](engineering/queue.json). Isolated branch codex/orbit-heldout from Draft #29 at 6450e63. H1 pricing rose from 1/39 to 4/39 in paired replay. H2 on previously unquoted IDs went from 5/26 to 10/26. All H2 gains were concentrated in one event. No qualifying result. Separate trigger count from economically distinct changes and measure freshness overlap under unchanged criteria. Retain the existing Harness block and require independent review of candidate 7249c59. No deployment or automatic reassignment of model budget.
+
 # Orbit 手动实时报价与对照 · 2026-12-25 台北
 
 当前业务分支 `codex/orbit-live-workbench`，产品候选 `a499eab`，回放候选 `53256a1`。本机 [Orbit 8768](http://127.0.0.1:8768/?mode=live) 已从独立工作树启动。总览的「双腿研究台」支持公开市场 ID、方向校验、真实卖盘取价、费用与份额调整、拒绝原因及可重开的本机历史。政治案例真实浏览器中 10 组含费成本 $15.7324、最低正常支付 $10，反向规则拒绝且未请求盘口。跟踪、持仓和交易流程不由工作台启动。

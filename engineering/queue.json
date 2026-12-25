@@ -375,5 +375,41 @@
       "docs/acceptance/quote-windows-2026-12-24.json",
       "docs/acceptance/BC-study.md"
     ]
+  },
+  {
+    "branch": "codex/orbit-heldout",
+    "baseline": "6450e630b44086fd8ed6e5dea902d4ed9cbe32f2",
+    "candidate": "7249c59d35cb18ad2ffabce2e2bee90be04f40f1",
+    "evidence": [
+      "docs/acceptance/orbit-heldout-2026-12-25.md"
+    ],
+    "id": "orbit-holdout-review",
+    "priority": 0,
+    "stage": "local_experiment_independent_review_pending",
+    "goal": "Review H1 and H2 separately. Preserve PR29 and Harness blocks. Do not enable live dispatch.",
+    "next_action": "When the independent review route and budget permit, review the pinned candidate in isolation. No self-approval or unmetered model calls.",
+    "acceptance": [
+      "Challenge one-sided void, mixed metrics, revisions and event drift. Replay all pinned lower and upper lines.",
+      "Check genuine two-leg asks against public receipts and earlier constraints. Recompute both gains and losses and identify changed economic states.",
+      "Reject retrospective selection, contamination by controls and any claim that additional samples are independent opportunities."
+    ]
+  },
+  {
+    "branch": "codex/orbit-heldout",
+    "baseline": "6450e630b44086fd8ed6e5dea902d4ed9cbe32f2",
+    "candidate": "7249c59d35cb18ad2ffabce2e2bee90be04f40f1",
+    "evidence": [
+      "docs/acceptance/orbit-heldout-2026-12-25.md"
+    ],
+    "id": "orbit-holdout-refresh-frontier",
+    "priority": 1,
+    "stage": "ready_offline_only",
+    "goal": "Identify which stale or asynchronous markets could benefit from scheduling rather than remaining unobservable.",
+    "next_action": "From local/heldout/H1 and H2, attribute the failing leg per interval and enumerate fresh-overlap intervals directly from depth tape. Count economic quote changes separately. No new collection. Record backpressure, gaps, skipped checks and a counterexample. Append the next eligible offline item before closing.",
+    "acceptance": [
+      "Use only received evidence at each instant. Keep missing inputs unknown. No crossing reconnects or refreshes. Preserve original denominators and policy.",
+      "Compare first-trigger, periodic and an explicitly retrospective opportunity bound. Do not present an oracle bound as an implementable strategy.",
+      "Preserve STOP, existing budgets and the independent review gate. No changes to the original store, dispatcher, model calls, production or release."
+    ]
   }
 ]
