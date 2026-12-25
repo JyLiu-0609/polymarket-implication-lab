@@ -44,7 +44,7 @@ def main():
     ids = sorted({mid for pair in pairs for mid in pair})
     started_wall, started = time.time(), time.monotonic()
     data = {'mode': 'LIVE_PUBLIC_DATA', 'started': utc(started_wall), 'planned_seconds': args.seconds,
-            'interval_seconds': args.interval, 'pairs': pairs, 'rounds': 0}
+            'interval_seconds': args.interval, 'pairs': pairs, 'rounds': 0, 'config': cfg}
     atomic_json(args.directory/'summary.json', data)
     counts = {key: Counter() for key in ('rest', 'websocket')}
     accessible = Counter()
@@ -54,7 +54,9 @@ def main():
     def current(mid):
         try:
             market = checked_market(client, mid)
-            require_checked(market, time.time(), cfg)
+            now=time.time()
+            require_checked(market, now, cfg)
+            tradable(market, now)
             return market
         except Blocked as error:
             return str(error)
