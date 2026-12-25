@@ -452,7 +452,7 @@
     "id": "orbit-live-single-check-shadow",
     "branch": "codex/orbit-heldout",
     "priority": 1,
-    "stage": "ready_bounded_shadow_implementation",
+    "stage": "interrupted_prefix_recomputed_review_pending",
     "baseline": "d153e6c28911f5be1a793c9da829a5cb1486d9cf",
     "goal": "Compare a warm public stream and one-check scheduling prospectively in an isolated research process.",
     "acceptance": [
@@ -461,9 +461,12 @@
       "Keep unavailable confirmation, missed periods, no overlap, repeated economics, subscription overhead and time cutoffs separate.",
       "Keep the collector and account read-only. Make no production, release or independent approval claim."
     ],
-    "next_action": "Implement the live shadow scheduling control on a new store and replay a synthetic lost-endpoint counterexample before a predeclared online run.",
+    "next_action": "Preserve S1 as interrupted. Isolate and preregister a new comparison of never-quoted economic anchors after read-only host preflight and any applicable budget checks. Do not extend S1. Freeze quote inputs with unchanged gates and independently review the candidate SHA.",
     "evidence": [
-      "docs/acceptance/orbit-heldout-2026-12-25.md"
+      "docs/acceptance/orbit-heldout-2026-12-25.md",
+      "docs/acceptance/orbit-v1-shadow-S1.md",
+      "docs/acceptance/orbit-v1-shadow-S1-plan.json",
+      "docs/acceptance/orbit-v1-shadow-S1-result.json"
     ]
   }
 ]
