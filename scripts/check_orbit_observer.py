@@ -101,7 +101,26 @@ def serve_check(root):
             writer.put('run','wrong-mode',dict(id='wrong-mode',mode='SYNTHETIC_DEMO',candidates=[]))
             writer.put('latest','run',dict(id='wrong-mode'))
             assert request('/api/state?mode=live')==(422,dict(error='dashboard_data_mode_mismatch'))
-            print('PASS: active collector mirror reads revisions, refuses controls, and separates demo storage.')
+            writer.put('run','record-two',{**writer.get('run','record-two'),
+                                         'finished_at':utc(time.time()-600)})
+            writer.put('latest','run',dict(id='record-two'))
+            aged=request('/api/state?mode=live')[1]
+            assert aged['source']['stale'] is True and aged['source']['age_seconds']>=600
+            assert aged['source']['published_at'] is None and aged['source']['progress_recent'] is None
+            with writer.connect() as db:
+                db.execute("DELETE FROM objects WHERE kind='latest' AND key='run'")
+            empty=request('/api/state?mode=live')[1]
+            assert empty['run'] is None and empty['source']['stale'] is None
+            assert request('/api/discovery/coverage?mode=live')[1]['scan'] is None
+            # Remove only the temporary fixture, and verify failure and recovery across reads.
+            backup=writer.path.with_suffix('.fixture')
+            writer.path.rename(backup)
+            try:
+                assert request('/api/state?mode=live')==(503,dict(error='research_database_unavailable'))
+            finally:
+                backup.rename(writer.path)
+            assert request('/api/state?mode=live')[0]==200
+            print('PASS: revision and controls, demo isolation, stale/empty evidence, database error and recovery.')
         finally:
             process.terminate()
             try:

@@ -1,0 +1,482 @@
+{
+  "daily": {
+    "date": "2026-12-25",
+    "rounds": 70,
+    "new_markets": 7860,
+    "new_groups": 2,
+    "attempts": 869,
+    "first": 29,
+    "repeats": 840,
+    "priced": 131,
+    "first_priced": 6,
+    "valid_requests": 131,
+    "positive": 0,
+    "start": "2026-12-24T17:05:47.207291+00:00",
+    "end": "2026-12-25T07:54:41.871331+00:00",
+    "blocked_requests": {
+      "stale_book": 586,
+      "asynchronous_books": 121,
+      "no_feasible_size:below_minimum_cash": 9,
+      "no_feasible_size:below_minimum_cash,over_budget": 18,
+      "no_feasible_size:": 1,
+      "empty_ask_book": 3
+    },
+    "by_topic": {
+      "stocks": {
+        "unique": 111,
+        "priced": 15
+      },
+      "entertainment": {
+        "unique": 24,
+        "priced": 2,
+        "first": 4
+      },
+      "sports": {
+        "unique": 392,
+        "priced": 75
+      },
+      "crypto": {
+        "unique": 207,
+        "first": 25,
+        "priced": 31
+      },
+      "rates": {
+        "unique": 62,
+        "priced": 2
+      },
+      "politics": {
+        "unique": 5
+      },
+      "earnings": {
+        "unique": 11,
+        "priced": 6
+      },
+      "equities": {
+        "unique": 5
+      },
+      "energy": {
+        "unique": 2
+      },
+      "consumer": {
+        "unique": 4
+      }
+    },
+    "last_index": {
+      "indexed_predicate_groups": 78,
+      "possible_directions": 2770,
+      "unrequested_at_start": 0,
+      "refresh_ids": 0
+    },
+    "price_stages": {
+      "requests": 869,
+      "priority_requests": 280,
+      "rotation_requests": 560,
+      "rounds": 70,
+      "no_stream_interval": 6,
+      "early_retry": 0,
+      "priced": 131,
+      "rotation_priced": 101,
+      "first_requests": 29,
+      "first_priced": 6,
+      "priority_priced": 24
+    },
+    "distinct_pairs": 823
+  },
+  "coverage": {
+    "as_of": "2026-12-25T07:55:52.437960+00:00",
+    "catalog": {
+      "oldest": "2026-12-25T07:50:52.437960+00:00",
+      "markets": 2446,
+      "eligible": 176,
+      "events": 906,
+      "eligible_events": 73,
+      "by_topic": {
+        "business": {
+          "markets": 12,
+          "eligible": 6,
+          "events": 5,
+          "eligible_events": 2,
+          "excluded": {
+            "below_liquidity_filter": 5,
+            "not_yes_no_market": 1
+          },
+          "missing": 0
+        },
+        "crypto": {
+          "markets": 85,
+          "eligible": 25,
+          "events": 70,
+          "eligible_events": 11,
+          "excluded": {
+            "below_liquidity_filter": 4,
+            "negative_risk_or_unknown_unsupported": 1,
+            "not_yes_no_market": 55
+          },
+          "missing": 0
+        },
+        "energy": {
+          "markets": 15,
+          "eligible": 15,
+          "events": 5,
+          "eligible_events": 5,
+          "excluded": {},
+          "missing": 0
+        },
+        "geopolitics": {
+          "markets": 2,
+          "eligible": 1,
+          "events": 2,
+          "eligible_events": 1,
+          "excluded": {
+            "not_accepting_orders": 1
+          },
+          "missing": 0
+        },
+        "politics": {
+          "markets": 2,
+          "eligible": 1,
+          "events": 2,
+          "eligible_events": 1,
+          "excluded": {
+            "negative_risk_or_unknown_unsupported": 1
+          },
+          "missing": 0
+        },
+        "rates": {
+          "markets": 1,
+          "eligible": 1,
+          "events": 1,
+          "eligible_events": 1,
+          "excluded": {},
+          "missing": 0
+        },
+        "sports": {
+          "markets": 1102,
+          "eligible": 37,
+          "events": 473,
+          "eligible_events": 13,
+          "excluded": {
+            "negative_risk_or_unknown_unsupported": 266,
+            "not_yes_no_market": 683,
+            "below_liquidity_filter": 116
+          },
+          "missing": 0
+        },
+        "technology": {
+          "markets": 21,
+          "eligible": 16,
+          "events": 9,
+          "eligible_events": 7,
+          "excluded": {
+            "not_accepting_orders": 2,
+            "below_liquidity_filter": 3
+          },
+          "missing": 0
+        },
+        "unknown": {
+          "markets": 1206,
+          "eligible": 74,
+          "events": 339,
+          "eligible_events": 32,
+          "excluded": {
+            "not_accepting_orders": 4,
+            "below_liquidity_filter": 235,
+            "negative_risk_or_unknown_unsupported": 853,
+            "market_expired_or_unknown_end": 1,
+            "not_yes_no_market": 39
+          },
+          "missing": 0
+        }
+      }
+    },
+    "scan": {
+      "run": "live-0f0ff03ed158",
+      "at": "2026-12-25T07:54:41.871331+00:00",
+      "catalog": 3290,
+      "eligible": 229,
+      "excluded": {
+        "not_accepting_orders": 7,
+        "below_liquidity_filter": 463,
+        "negative_risk_or_unknown_unsupported": 1501,
+        "not_yes_no_market": 1087,
+        "market_expired_or_unknown_end": 3
+      },
+      "by_topic": {
+        "sports": {
+          "candidates": 88,
+          "proven": 88,
+          "requested": 10,
+          "priced": 3,
+          "qualified": 0
+        },
+        "stocks": {
+          "candidates": 3,
+          "proven": 3,
+          "requested": 1,
+          "priced": 0,
+          "qualified": 0
+        },
+        "crypto": {
+          "candidates": 39,
+          "proven": 27,
+          "requested": 0,
+          "priced": 0,
+          "qualified": 0
+        },
+        "entertainment": {
+          "candidates": 1,
+          "proven": 1,
+          "requested": 1,
+          "priced": 0,
+          "qualified": 0
+        },
+        "unknown": {
+          "candidates": 37,
+          "proven": 0,
+          "requested": 0,
+          "priced": 0,
+          "qualified": 0
+        },
+        "technology": {
+          "candidates": 4,
+          "proven": 0,
+          "requested": 0,
+          "priced": 0,
+          "qualified": 0
+        },
+        "energy": {
+          "candidates": 9,
+          "proven": 0,
+          "requested": 0,
+          "priced": 0,
+          "qualified": 0
+        }
+      },
+      "candidate_groups": 62,
+      "retained_market_count": 161
+    },
+    "comparison": {
+      "matched_requests_per_arm": 29,
+      "matched_rounds": 15,
+      "arms": {
+        "first": {
+          "priced": 6,
+          "qualified": 0,
+          "groups": 15,
+          "unknown_group": 0
+        },
+        "revisit": {
+          "priced": 3,
+          "qualified": 0,
+          "groups": 22,
+          "unknown_group": 0
+        }
+      }
+    }
+  },
+  "daily_response": [
+    6840,
+    0.4363
+  ],
+  "coverage_response": [
+    2928,
+    3.3311
+  ],
+  "cycles": [
+    {
+      "read_at": "2026-12-25T07:55:55.783706+00:00",
+      "run": "live-0f0ff03ed158",
+      "snapshot": "2026-12-25T07:54:41.871331+00:00",
+      "pointer_before": "live-0f0ff03ed158",
+      "pointer_after": "live-0f0ff03ed158",
+      "matches": true,
+      "size": 826847,
+      "seconds": 0.0961,
+      "unchanged": false
+    },
+    {
+      "read_at": "2026-12-25T07:56:07.874872+00:00",
+      "run": "live-0f0ff03ed158",
+      "snapshot": "2026-12-25T07:54:41.871331+00:00",
+      "pointer_before": "live-0f0ff03ed158",
+      "pointer_after": "live-0f0ff03ed158",
+      "matches": true,
+      "size": 1140,
+      "seconds": 0.0147,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:56:19.909794+00:00",
+      "run": "live-0f0ff03ed158",
+      "snapshot": "2026-12-25T07:54:41.871331+00:00",
+      "pointer_before": "live-0f0ff03ed158",
+      "pointer_after": "live-0f0ff03ed158",
+      "matches": true,
+      "size": 1140,
+      "seconds": 0.0285,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:56:31.934507+00:00",
+      "run": "live-0f0ff03ed158",
+      "snapshot": "2026-12-25T07:54:41.871331+00:00",
+      "pointer_before": "live-0f0ff03ed158",
+      "pointer_after": "live-0f0ff03ed158",
+      "matches": true,
+      "size": 1141,
+      "seconds": 0.0116,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:56:43.961512+00:00",
+      "run": "live-0f0ff03ed158",
+      "snapshot": "2026-12-25T07:54:41.871331+00:00",
+      "pointer_before": "live-0f0ff03ed158",
+      "pointer_after": "live-0f0ff03ed158",
+      "matches": true,
+      "size": 1097,
+      "seconds": 0.02,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:56:56.061102+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 915921,
+      "seconds": 0.197,
+      "unchanged": false
+    },
+    {
+      "read_at": "2026-12-25T07:57:08.221377+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 1107,
+      "seconds": 0.0383,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:57:20.244170+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 1107,
+      "seconds": 0.0158,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:57:32.273567+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 1106,
+      "seconds": 0.0176,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:57:44.318402+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 1107,
+      "seconds": 0.037,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:57:56.749575+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 937778,
+      "seconds": 0.4668,
+      "unchanged": false
+    },
+    {
+      "read_at": "2026-12-25T07:58:09.040276+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 1138,
+      "seconds": 0.0235,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:58:21.081402+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 1139,
+      "seconds": 0.03,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:58:33.132912+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 1140,
+      "seconds": 0.0364,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:58:45.184799+00:00",
+      "run": "live-e83e159343c9",
+      "snapshot": "2026-12-25T07:56:46.519912+00:00",
+      "pointer_before": "live-e83e159343c9",
+      "pointer_after": "live-e83e159343c9",
+      "matches": true,
+      "size": 1096,
+      "seconds": 0.0278,
+      "unchanged": true
+    },
+    {
+      "read_at": "2026-12-25T07:58:57.235910+00:00",
+      "run": "live-a10e8a161d8c",
+      "snapshot": "2026-12-25T07:58:54.718285+00:00",
+      "pointer_before": "live-a10e8a161d8c",
+      "pointer_after": "live-a10e8a161d8c",
+      "matches": true,
+      "size": 710007,
+      "seconds": 0.1377,
+      "unchanged": false
+    }
+  ],
+  "baseline_read": {
+    "source": "existing Orbit browser and localhost state endpoint",
+    "full_state_bytes": 940624,
+    "full_state_seconds": 5.57,
+    "daily_seconds": 0.35,
+    "browser_outcome": "manual click dropped during an active read"
+  },
+  "browser_cycles": [
+    {
+      "run": "live-e83e159343c9",
+      "completed": "2026-12-25T15:56:46+08:00",
+      "read_at": "2026-12-25T15:58:40+08:00"
+    },
+    {
+      "run": "live-a10e8a161d8c",
+      "completed": "2026-12-25T15:58:54+08:00",
+      "read_at": "2026-12-25T15:58:54+08:00"
+    }
+  ]
+}
