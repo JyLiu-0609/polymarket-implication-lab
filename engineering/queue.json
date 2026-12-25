@@ -764,5 +764,23 @@
       "docs/acceptance/orbit-decision-delay-2026-12-26.md",
       "docs/acceptance/orbit-decision-delay-2026-12-26.json"
     ]
+  },
+  {
+    "id": "orbit-prospective-latest-depth",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "60836425d0247b74a61f6a40fd1c89ea9bbf89ae",
+    "stage": "virtual_and_retained_real_evidence_verified_independent_admission_pending",
+    "goal": "Measure real decision-time priceability under the same one-check budget and quote limits.",
+    "acceptance": [
+      "Bind the current runner and pricing code, registered settings and independent rule approval.",
+      "Preserve both original cue and price book references, actual timing and interrupted intervals.",
+      "Recompute all price checks and distinguish virtual test evidence from prospective public observations."
+    ],
+    "next_action": "Obtain independent decisions for the pinned business rule proposals. Register the admitted cases and run a new 30-minute paired observation with trigger_capture=latest_after_gate. Keep the current catalog and data source read-only.",
+    "evidence": [
+      "docs/acceptance/orbit-prospective-recapture-2026-12-26.md",
+      "docs/acceptance/orbit-prospective-recapture-2026-12-26.json"
+    ]
   }
 ]

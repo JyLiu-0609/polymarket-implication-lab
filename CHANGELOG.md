@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- Added a preregistered prospective rule-gated re-capture mode with actual timing measurements and separately auditable cue and pricing snapshots.
+
 - Replayed the effect of decision delay on sealed public order-book archives and added an Orbit view that separates cross-market observations from same-market controls.
 
 - Workbench reads both markets' official clarifications in one paginated request sequence and keeps the exact per-market proof and shared transport receipts.

@@ -16,6 +16,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from polyarb.continuous import DepthState
 from polyarb.depth_observation import DepthObservation
+from polyarb.ledger import code_version
 from polyarb.markets import rule_hash, token
 from polyarb.logic import deterministic_review
 from polyarb.pricing import Book, fresh
@@ -23,7 +24,9 @@ from polyarb.store import Store
 from polyarb.rule_documents import MAX_BYTES
 from polyarb.trial_rule_approval import approve_trial_proof, assess, curated_reviews, trial_approvals
 from polyarb.util import Blocked, digest, epoch
-from scripts.observe_orbit_shadow import check, eligible_signal, load_plan, renewed_inputs, summarize
+from scripts.observe_orbit_shadow import (
+    MAX_ENDPOINT_LAG, check, eligible_signal, load_plan, renewed_inputs, summarize, use_recapture,
+)
 
 
 def require(condition, reason):
@@ -143,6 +146,48 @@ def runtimes(plan,receipt,store,continued_at=None,*,approvals=None,cfg=None):
     return pairs
 
 
+def measured_observation(result, legs, store, runtime, opening, closing, cfg, pending):
+    measurement=result.get('observation')
+    require(isinstance(measurement,dict),'missing decision observation')
+    clocks=[measurement.get(key) for key in ('capture_started_at','captured_at',
+                                              'pricing_started_at','pricing_finished_at')]
+    require(all(type(t) in (int,float) and isfinite(t) for t in clocks),'invalid observation clock')
+    began,captured,priced,finished=clocks
+    when=result['checked_at']
+    require(opening<=began<=captured<=when<=priced<=finished and captured<closing,
+            'observation outside its slot or clocks out of order')
+    require(all(record['received_at']<=captured for record in legs.values()),
+            'book arrived after its recorded capture')
+    if result['source']=='trigger':
+        require(priced==when and priced<closing,'trigger measured after its registered deadline')
+    for field,wall_seconds in (('capture_ms',captured-began),('pricing_ms',finished-priced)):
+        measured=measurement.get(field)
+        require(type(measured) in (int,float) and isfinite(measured) and measured>=0
+                and abs(measured/1000-wall_seconds)<=MAX_ENDPOINT_LAG,'invalid measured duration')
+    if result['source']=='scheduled':
+        require('signal' not in measurement,'scheduled decision has a trigger receipt')
+        return None
+    cue=measurement.get('signal')
+    require(isinstance(cue,dict),'missing trigger signal')
+    captured_signal=cue.get('captured_at')
+    duration=cue.get('to_recapture_ms')
+    require(type(captured_signal) in (int,float) and isfinite(captured_signal)
+            and opening<=captured_signal<=began and type(duration) in (int,float)
+            and isfinite(duration) and duration>=0
+            and abs(duration/1000-(captured-captured_signal))<=MAX_ENDPOINT_LAG,'invalid signal-to-capture clock')
+    pins=cue.get('books')
+    require(isinstance(pins,list) and len(pins)==2,'missing signal book pair')
+    seen={r['raw']['asset_id']:r for r in (evidence(store,ref) for ref in pins)}
+    require(set(seen)==runtime['constraints'].keys()
+            and eligible_signal(seen,runtime['constraints'],opening,captured_signal,cfg),
+            'recorded trigger signal was not eligible')
+    replacement=sum(legs[tid]['tape_ref']!=r['tape_ref'] for tid,r in seen.items()) if legs else None
+    require(cue.get('replaced_legs')==replacement,'recapture differs from replacement evidence')
+    for ref,record in zip(pins,seen.values()):
+        pending[ref_key(record['tape_ref'])][ref]=record
+    return seen
+
+
 def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=None,approval_source=None):
     plan=load_plan(directory/'plan.json')
     runner=runner_source or Path(__file__).with_name('observe_orbit_shadow.py')
@@ -160,9 +205,12 @@ def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=
     store=Store.readonly(directory)
     setup=store.get('shadow','setup')
     cadence=plan.get('renew_every_slots')
+    recapture=use_recapture(plan)
+    if recapture:
+        require(plan.get('pricing_code_id')==code_version(),'pricing code differs from the registered candidate')
     approvals=None
     archived=store.get('shadow','trial_approvals')
-    if cadence or 'config_digest' in plan or archived is not None:
+    if cadence or recapture or 'config_digest' in plan or archived is not None:
         require(plan.get('config_digest')==digest(cfg),'configuration differs from frozen plan')
         require(isinstance(archived,dict),'missing frozen independent rule approvals')
         approvals=trial_approvals(plan,curated_reviews(approval_source))
@@ -240,13 +288,19 @@ def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=
             legs={record['raw']['asset_id']:record for record in (evidence(store,r) for r in snapshots)}
             require(not snapshots or len(snapshots)==2 and set(legs)==set(runtime['constraints']),
                     'wrong book pair')
-            if result['source']=='trigger':
-                require(eligible_signal(legs,runtime['constraints'],closing-plan['interval'],when,cfg),
-                        'recorded trigger is not eligible')
+            signal=None
+            if recapture:
+                signal=measured_observation(result,legs,store,runtime,closing-plan['interval'],closing,cfg,pending)
+            else:
+                require('observation' not in result,'trial did not register capture measurement')
+                if result['source']=='trigger':
+                    require(eligible_signal(legs,runtime['constraints'],closing-plan['interval'],when,cfg),
+                            'recorded trigger is not eligible')
             for reference,record in zip(snapshots,legs.values()):
                 pending[ref_key(record['tape_ref'])][reference]=record
-            actual=check(pair,runtime,{'records':legs},when,cfg,EvidenceReader(store),result['source'])
-            require(digest(actual)==digest(result),'decision differs from recomputation')
+            actual=check(pair,runtime,{'records':legs},when,cfg,EvidenceReader(store),result['source'],signal=signal)
+            comparable={k:v for k,v in result.items() if k!='observation'}
+            require(digest(actual)==digest(comparable),'decision differs from recomputation')
             checked+=bool(snapshots)
             no_book+=not snapshots
     recalculated=summarize(plan,rows)
@@ -264,6 +318,8 @@ def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=
                 totals=recalculated['totals'])
     if cadence:
         result.update(renewal_gap_slots=renewal_gaps,renewal_waves=renewal_waves)
+    if recapture:
+        result['timing']=recalculated['timing']
     if trace is not None:
         result['depth_attribution']=trace.report()
     return result

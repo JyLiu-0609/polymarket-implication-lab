@@ -45,6 +45,53 @@ class ShadowPolicyTests(unittest.TestCase):
             with self.subTest(left=left,right=right,now=now):
                 self.assertEqual(eligible_signal({'a':left,'b':right},('a','b'),opened,now,self.cfg),expected)
 
+    def test_recapture_cannot_reprice_a_different_stream_connection(self):
+        from scripts.observe_orbit_shadow import check
+        from unittest.mock import Mock
+
+        original={'a':dict(received_at=101,connection_session='old'),
+                  'b':dict(received_at=101,connection_session='old')}
+        fresh={key:dict(received_at=102,connection_session='new',origin='live',tape_ref={'seq':2})
+               for key in original}
+        runtime=dict(markets=[{},{}],constraints=dict.fromkeys(original),proof={})
+        with (patch('scripts.observe_orbit_shadow.require_checked'),
+              patch('scripts.observe_orbit_shadow.tradable'),
+              patch('scripts.observe_orbit_shadow.check_binding'),
+              patch('scripts.observe_orbit_shadow.observe') as price):
+            result=check('12:15',runtime,{'records':fresh},102,self.cfg,Mock(),'trigger',signal=original)
+        self.assertEqual(result['status'],'trigger_session_changed')
+        self.assertTrue(result['attempted'])
+        price.assert_not_called()
+        self.assertEqual(decisions({'status':'no_positive_size'},result)['policy'],result)
+
+    def test_trigger_validates_age_at_actual_pricing_start_and_keeps_endpoint(self):
+        from scripts.observe_orbit_shadow import measured_check
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        frame=dict(records={},at=102.,elapsed=2.,capture_started_at=101.999,capture_ms=1.)
+        clock=SimpleNamespace(time=lambda:104.,monotonic=lambda:4.)
+        with (patch('scripts.observe_orbit_shadow.time',clock),
+              patch('scripts.observe_orbit_shadow.check',return_value={'status':'stale_book'}) as price):
+            row=measured_check('12:15',{},frame,102.,self.cfg,Mock(),'trigger',105.)
+            self.assertEqual(price.call_args.args[3],104.)
+            self.assertEqual(row['observation']['pricing_started_at'],104.)
+            self.assertIsNone(measured_check('12:15',{},frame,102.,self.cfg,Mock(),'trigger',104.))
+            self.assertEqual(price.call_count,1)
+            from polyarb.util import Blocked
+            clock.time=lambda:101.
+            with self.assertRaisesRegex(Blocked,'clock_discontinuity'):
+                measured_check('12:15',{},frame,102.,self.cfg,Mock(),'trigger',105.)
+            self.assertEqual(price.call_count,1)
+
+    def test_registered_recapture_mode_rejects_unrecognized_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file=Path(tmp)/'plan.json'
+            for mode in ('same_frame',None,1):
+                file.write_text(json.dumps(dict(self.plan,trigger_capture=mode)))
+                with self.assertRaisesRegex(ValueError,'trigger capture'):
+                    load_plan(file)
+
     def test_repeating_token_or_family_fails_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             file=Path(tmp)/'plan.json'
@@ -212,7 +259,13 @@ class ShadowRenewalTests(unittest.TestCase):
         self.assertEqual(live,{})
         self.assertEqual(reasons[self.key],'renewal_terms_changed')
 
+    def test_live_recapture_uses_new_books_and_audits_the_observation(self):
+        self.virtual_window(recapture=True)
+
     def test_full_virtual_window_renews_both_arms_and_audit_replays_versions(self):
+        self.virtual_window(recapture=False)
+
+    def virtual_window(self, *, recapture):
         from hashlib import sha256
         from copy import deepcopy
         from decimal import Decimal
@@ -273,6 +326,8 @@ class ShadowRenewalTests(unittest.TestCase):
                 self.status=dict(state='connected')
                 self.fatal=None
                 self.last=-1
+                self.latest_capture=None
+                self.replaced=False
             def start(self):
                 self.state.reset('test-connection')
                 self.tape.append(dict(kind='subscription',at=utc(clock.time()),
@@ -282,10 +337,16 @@ class ShadowRenewalTests(unittest.TestCase):
                 pass
             def capture(self,constraints,now):
                 bucket=int(clock.monotonic()//15)
-                if bucket>self.last:
+                replacing=recapture and not self.replaced and now==self.latest_capture and clock.monotonic()>=8
+                self.latest_capture=now
+                if bucket>self.last or replacing:
                     self.last=bucket
                     events=[dict(rec['raw'],event_type='book',timestamp=int(now*1000))
                             for rec in fixture.books.values()]
+                    if replacing:
+                        self.replaced=True
+                        clock.sleep(.020)
+                        events[0]['asks']=[dict(price='0.21',size='25')]
                     ref=self.tape.append(dict(kind='events',received_at=now,
                                              connection_session='test-connection',events=events))
                     self.state.ingest(events,now,ref)
@@ -305,6 +366,9 @@ class ShadowRenewalTests(unittest.TestCase):
             rules=rule_pins,business_review=approval_id)],registered_at=utc(fixture.now),
             implementation_sha256=sha256(Path(observer.__file__).read_bytes()).hexdigest(),
             config_digest=digest(observer.renewal_config(fixture.cfg)))
+        if recapture:
+            from polyarb.ledger import code_version
+            plan.update(trigger_capture='latest_after_gate',pricing_code_id=code_version())
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'long-observation'
             with (patch.object(observer,'time',clock),patch.object(observer,'MarketClient',Client),
@@ -334,6 +398,38 @@ class ShadowRenewalTests(unittest.TestCase):
             self.assertTrue(all(not rows[i]['decisions']['policy']['attempted'] for i in range(6,12)))
             self.assertTrue(rows[13]['decisions']['policy']['attempted'])
             self.assertTrue(rows[59]['decisions']['scheduled']['attempted'])
+            if recapture:
+                triggered=[r['decisions']['policy'] for r in rows if r['decisions']['policy']['source']=='trigger']
+                first=triggered[0]
+                measured=first['observation']
+                self.assertNotEqual(first['book_snapshots'],measured['signal']['books'])
+                self.assertAlmostEqual(measured['capture_ms'],20,places=2)
+                self.assertAlmostEqual(measured['signal']['to_recapture_ms'],20,places=2)
+                self.assertGreater(result['timing']['policy']['replaced_legs'],0)
+                self.assertEqual(result['timing']['scheduled']['measured'],46)
+                self.assertGreater(result['timing']['policy']['trigger_measured'],0)
+                self.assertNotIn('signal',rows[59]['decisions']['scheduled']['observation'])
+                pinned=path/'plan.json'
+                original_plan=pinned.read_text()
+                pinned.write_text(json.dumps(dict(plan,pricing_code_id='changed')))
+                with self.assertRaisesRegex(ValueError,'pricing code differs'):
+                    audit(path,approval_source=approval_source)
+                pinned.write_text(original_plan)
+                duration=measured['signal']['to_recapture_ms']
+                measured['signal']['to_recapture_ms']=-1
+                ledger.write_text(''.join(json.dumps(row)+'\n' for row in rows))
+                with self.assertRaisesRegex(ValueError,'invalid signal-to-capture clock'):
+                    audit(path,approval_source=approval_source)
+                measured['signal']['to_recapture_ms']=duration
+                measured['signal']['books']=list(first['book_snapshots'])
+                ledger.write_text(''.join(json.dumps(row)+'\n' for row in rows))
+                with self.assertRaisesRegex(ValueError,'replacement evidence'):
+                    audit(path,approval_source=approval_source)
+                measured['signal']['books'][0]='9'*64
+                ledger.write_text(''.join(json.dumps(row)+'\n' for row in rows))
+                with self.assertRaisesRegex(ValueError,'book evidence missing or changed'):
+                    audit(path,approval_source=approval_source)
+                return
             from polyarb.store import Store
             archived=Store(path)
             activation=archived.get('shadow','activation:12')
@@ -376,5 +472,9 @@ class ShadowRenewalTests(unittest.TestCase):
             for candidate in (plan,short):
                 with self.assertRaisesRegex(Blocked,'independent_rule_approval_missing'):
                     run(candidate,folder,lambda:False,{},require_live_review=True)
+                self.assertFalse(folder.exists())
+            for current in (short,plan):
+                with self.assertRaisesRegex(Blocked,'independent_rule_approval_missing'):
+                    run(dict(current,trigger_capture='latest_after_gate'),folder,lambda:False,{})
                 self.assertFalse(folder.exists())
             client.assert_not_called()
