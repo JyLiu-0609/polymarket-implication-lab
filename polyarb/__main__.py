@@ -4,7 +4,7 @@ import json
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from .util import Blocked,ROOT,load_env,load_config,dumps,utc
+from .util import Blocked,ROOT,RESOURCES,load_env,load_config,dumps,utc
 from .store import Store
 from .http import Http
 from .pipeline import scan,latest,export
@@ -18,6 +18,8 @@ def scan_lock(store):
         except BlockingIOError as e:
             raise Blocked('another_scan_is_running') from e
         try:
+            from .ledger import recover_locked
+            recover_locked(store)
             yield
         finally:
             fcntl.flock(f,fcntl.LOCK_UN)
@@ -25,14 +27,16 @@ def scan_lock(store):
 
 def run_scan(store,cfg,**kwargs):
     with scan_lock(store):
-        result=scan(store,Http(cfg,store),cfg,**kwargs)
+        result=scan(store,Http(cfg,store),cfg,defer_publication=True,**kwargs)
         if result.get('discovery') and cfg.get('discovery_stream_seconds',0):
-            # The snapshot run is already durable. Keep later observations
-            # separate from the scan clock, paper accounts and snapshot counts.
+            from .ledger import transition
+            transition(store,result['attempt'],result['id'],'following')
             from .follow import follow
             report=follow(store,result,cfg)
             store.put('discovery_stream',result['id'],report)
             result={**result,'stream_observation':report}
+        from .ledger import publish
+        publish(store,result)
         return result
 
 
@@ -49,6 +53,11 @@ def main():
     p.add_argument('--config',help='JSON overrides for config.json')
     p.add_argument('--data-dir',default='runtime',help='private local SQLite/evidence directory')
     sub=p.add_subparsers(dest='command',required=True)
+    q=sub.add_parser('worker',help='bounded local paper-only measurement on a new empty directory')
+    q.add_argument('action',choices=['run','report','pause'])
+    q.add_argument('--seconds',type=int,default=86400)
+    q.add_argument('--period',type=int,default=300)
+    q.add_argument('--window',type=int,default=60)
     sub.add_parser('demo',help='fixed synthetic end-to-end paper cycle')
     for cmd in ('scan','run'):
         q=sub.add_parser(cmd)
@@ -63,13 +72,20 @@ def main():
     q=f.add_parser('prepare');q.add_argument('--pairs',type=int,default=15)
     q=f.add_parser('run');q.add_argument('--hours',type=float,default=72);q.add_argument('--interval',type=float,default=10);q.add_argument('--observe-only',action='store_true')
     f.add_parser('status');f.add_parser('stop')
-    q=f.add_parser('replay');q.add_argument('--capture',default=str(ROOT/'data'/'forward_validation_capture.json'))
+    q=f.add_parser('replay');q.add_argument('--capture',default=str(RESOURCES/'forward_validation_capture.json'))
     q=f.add_parser('inspect');q.add_argument('--pair',required=True);q.add_argument('--tick',type=int)
     q=sub.add_parser('serve');q.add_argument('--port',type=int,default=8765);q.add_argument('--host',default='127.0.0.1');q.add_argument('--read-only',action='store_true')
     q.add_argument('--watch',action='store_true',help='start local continuous discovery unless paused in this data directory')
-    q=sub.add_parser('export');q.add_argument('--out',default='runtime/export.json');q.add_argument('--demo',action='store_true')
+    q=sub.add_parser('export');q.add_argument('--run-id');q.add_argument('--out',default='runtime/export.json');q.add_argument('--demo',action='store_true')
     sub.add_parser('history',help='verify exact BTC extra window using Binance 1m candles')
     sub.add_parser('status')
+    q=sub.add_parser('verify-export',help='offline proof, price and cash verification')
+    q.add_argument('file',type=Path)
+    q=sub.add_parser('paper-settle',help='public read-only outcome check for one simulated trade')
+    q.add_argument('trade_id')
+    q=sub.add_parser('backup-db',help='copy SQLite to a new directory, excluding external files')
+    q.add_argument('destination', type=Path)
+    sub.add_parser('journal',help='read-only attempt and request history')
     sub.add_parser('replay-live',help='recalculate published real captures at their saved times; not a live quote')
     q=sub.add_parser('discovery',help='inspect rotating catalog and rule-versioned cross-market queue')
     d=q.add_subparsers(dest='discovery_action',required=True)
@@ -102,15 +118,53 @@ def main():
     d.add_parser('recheck',help='archive and withdraw outdated duplicate certificates; no model calls')
     q=d.add_parser('queue');q.add_argument('--status');q.add_argument('--offset',type=int,default=0);q.add_argument('--limit',type=int,default=20)
     q=d.add_parser('inspect');q.add_argument('--key',required=True)
-    q=d.add_parser('replay');q.add_argument('--capture',default=str(ROOT/'data'/'broad_discovery_capture.json'))
+    q=d.add_parser('replay');q.add_argument('--capture',default=str(RESOURCES/'broad_discovery_capture.json'))
     q=d.add_parser('review');q.add_argument('--key',required=True,help='review saved complete rules; model opinions cannot authorize trading')
     q=sub.add_parser('model',help='show live model connection status without credentials')
     q.add_argument('model_action',choices=['status'])
     q=sub.add_parser('stop');q.add_argument('--resume',action='store_true',help='clear paper emergency stop')
     args=p.parse_args();cfg=load_config(args.config)
+    if args.command=='worker':
+        from .worker import run as measure, report as read_measurement
+        try:
+            if args.action=='run':
+                result=measure(args.data_dir,cfg,args.seconds,args.period,args.window)
+            else:
+                result=read_measurement(args.data_dir)
+                if args.action=='pause':
+                    Store(args.data_dir).put('control','watch',False)
+                    result['pause_requested']=True
+            print(dumps(result,indent=2))
+        except (OSError,ValueError) as exc:
+            p.exit(2,'Blocked: '+str(exc)+'\n')
+        return
+    if args.command=='verify-export':
+        from .evidence import verify
+        try:
+            print(dumps(verify(json.loads(args.file.read_text())),indent=2))
+        except (OSError,ValueError) as exc:
+            p.exit(2,'Blocked: '+str(exc)+'\n')
+        return
+    if args.command=='backup-db':
+        from .ledger import backup
+        try:
+            print(dumps(backup(args.data_dir,args.destination)))
+        except (OSError,ValueError) as exc:
+            p.exit(2,'Blocked: '+str(exc)+'\n')
+        return
+    if args.command=='journal':
+        from .ledger import audit
+        print(dumps(audit(Store.readonly(args.data_dir)),indent=2))
+        return
     store=Store(Path(args.data_dir)/'demo' if args.command=='demo' or getattr(args,'demo',False) else args.data_dir)
     try:
-        if args.command=='model':
+        if args.command=='paper-settle':
+            from .markets import MarketClient
+            from .settlement import settle
+            with scan_lock(store):
+                result=settle(store,MarketClient(Http(cfg,store),store,cfg),args.trade_id)
+            print(dumps(result['settlement'],indent=2))
+        elif args.command=='model':
             from .audit import Reviewer
             print(dumps(Reviewer(Http(cfg,store),store,cfg).status(),indent=2))
         elif args.command=='discovery':
@@ -225,7 +279,7 @@ def main():
             from .web import serve
             serve(args.data_dir,cfg,args.port,args.host,args.read_only,args.watch)
         elif args.command=='export':
-            print(export(store,args.out))
+            print(export(store,args.out,args.run_id))
         elif args.command=='history':
             from .history import collect
             from .markets import MarketClient

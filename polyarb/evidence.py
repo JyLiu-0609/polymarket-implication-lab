@@ -1,0 +1,179 @@
+"""Read one SQLite snapshot. Verify content addresses before export and reprice offline."""
+import json
+from .ledger import code_version
+from .logic import deterministic_review
+from .markets import rule_hash
+from .pricing import Book, quote, size_curve
+from .util import Blocked, digest, atomic_json, utc, dec
+
+FORMAT = 'implication-evidence-v1'
+
+
+def fetch(store, kind, key):
+    value = store.get(kind, key)
+    if not value or digest(value) != key:
+        raise Blocked(f'missing_or_changed_evidence:{kind}:{key}')
+    return value
+
+
+def collect(view, run_id=None):
+    run_id = run_id or (view.get('latest','run') or {}).get('id')
+    r = view.get('run',run_id)
+    if not r:
+        raise Blocked('no_run_to_export')
+    if r.get('publication') != 'final':
+        raise Blocked('legacy_or_unpublished_run_has_no_manifest')
+    final = view.get('round_transition', r['attempt']+'/completed')
+    if not final or final['sha256'] != digest(r):
+        raise Blocked('changed_run_evidence')
+    markets = view.get('run_markets',run_id)
+    if digest(markets) != r.get('markets_id'):
+        raise Blocked('changed_markets_evidence')
+    ids, meta, histories = set(), set(), set()
+    trades = view.trades()
+    with view.connect() as db:
+        plans = [json.loads(row[0]) for row in db.execute(
+            "SELECT body FROM objects WHERE kind='plan' ORDER BY key")]
+    by_id = {p['id']:p for p in plans}
+    for t in trades:
+        if digest(t['plan']) != digest(by_id.get(t['plan']['id'])):
+            raise Blocked('missing_plan_evidence')
+        ids.update(t.get(k) for k in ('execution_snapshot_a','execution_snapshot_b'))
+    for c in r['candidates']:
+        for field in ('book_ids','constraint_ids','decision_books'):
+            ids.update(c.get(field,[]))
+        meta.update(c.get('decision_metadata',[]))
+        histories.add(c['review'].get('history_id'))
+    for p in plans:
+        ref = view.get('plan_digest',p['id'])
+        if ref != digest(p):
+            raise Blocked('missing_or_changed_plan_evidence')
+        ids.update([p['snapshot_a'],p['snapshot_b'],*p.get('constraint_ids',[])])
+        meta.update(p.get('metadata_snapshot_'+k) for k in 'ab')
+        histories.add(p['review'].get('history_id'))
+    runs = {run_id, *(p['run'] for p in plans)}
+    events = {rid:view.timeline(rid) for rid in sorted(runs)}
+    for timeline in events.values():
+        for event in timeline:
+            if event['stage']=='execution_metadata':
+                meta.add(event['body']['market_ref'])
+    books = {}
+    while ids:
+        ref = ids.pop()
+        if ref and ref not in books:
+            books[ref] = fetch(view,'book',ref)
+            ids.add(books[ref].get('constraints_source_snapshot'))
+    revisions, terminals = {}, {}
+    for trade in trades:
+        key=(trade.get('settlement') or {}).get('revision')
+        while key:
+            revision=view.get('settlement_revision',key)
+            if (not revision or digest({k:v for k,v in revision.items() if k!='revision'})!=key
+                    or revision['trade_id']!=trade['id'] or key in revisions):
+                raise Blocked('invalid_settlement_evidence')
+            revisions[key]=revision
+            ref=revision['evidence_id']
+            terminals[ref]=fetch(view,'public_terminal',ref)
+            key=revision['prior']
+    bundle = dict(settlement_revisions=revisions,terminal_evidence=terminals,schema=FORMAT,run=r,markets=markets,plans=plans,trades=trades,accounts=view.accounts(),
+                  books=books,timeline=events[run_id],plan_timelines=events,exported_at=utc(),
+                  execution_metadata={ref:fetch(view,'market',ref) for ref in sorted(meta-{None})},
+                  histories={ref:view.get('history_record',ref) for ref in sorted(histories-{None})},
+                  data_notice='Local research evidence including simulated accounts. Keep private.')
+    bundle['manifest'] = digest(bundle)
+    return bundle
+
+
+def verify(bundle):
+    try:
+        return _verify(bundle)
+    except Blocked:
+        raise
+    except (IndexError, KeyError, TypeError, ValueError, AttributeError) as exc:
+        raise Blocked('invalid_evidence_structure') from exc
+
+
+def _verify(bundle):
+    if bundle.get('schema') != FORMAT:
+        raise Blocked('incompatible_evidence_schema')
+    if bundle.get('manifest') != digest({k:v for k,v in bundle.items() if k!='manifest'}):
+        raise Blocked('changed_evidence_manifest')
+    r = bundle['run']
+    if digest(bundle['markets'])!=r['markets_id']:
+        raise Blocked('changed_market_evidence')
+    if r['code_id'] != code_version() or digest(r['config']) != r['config_id']:
+        raise Blocked('incompatible_code_or_configuration')
+    books, meta = bundle['books'], bundle['execution_metadata']
+    if any(digest(v)!=k for index in (books,meta) for k,v in index.items()):
+        raise Blocked('changed_evidence_reference')
+    def parse(ref, m, side):
+        return Book.parse(dict(books[ref],snapshot_id=ref),m,side)
+    def check_proof(review, a, b):
+        cert = review['certificate']
+        if digest(cert)!=review['certificate_id'] or [rule_hash(a),rule_hash(b)] != [
+                review['rule_hash_a'],review['rule_hash_b']]:
+            raise Blocked('changed_certificate_evidence')
+        history = None
+        if review.get('history_id'):
+            history = bundle['histories'][review['history_id']]
+            if not history or not history['verified_local_raw']:
+                raise Blocked('missing_history_evidence')
+            original = dict(history,verified_local_raw=False)
+            if original.pop('id')!=digest(original):
+                raise Blocked('changed_history_evidence')
+        proof = deterministic_review(a,b,cert['as_of'],history)
+        if proof['status']!='proven' or proof['certificate_id']!=review['certificate_id']:
+            raise Blocked('proof_does_not_reproduce')
+    checked = blocked = 0
+    for c in r['candidates']:
+        if not c.get('decision_books'):
+            if c.get('curve'):
+                raise Blocked('missing_decision_evidence')
+            continue
+        a,b = (meta[k] for k in c['decision_metadata'])
+        check_proof(c['review'],a,b)
+        x,y = c['decision_books']
+        try:
+            curve = size_curve(a,b,parse(x,a,'no'),parse(y,b,'yes'),c['decision_at'],r['config'])
+        except Blocked as exc:
+            if c.get('curve') or str(exc)!=c.get('quote_error'):
+                raise Blocked('block_does_not_reproduce') from exc
+            blocked += 1
+            continue
+        if digest(curve)!=digest(c.get('curve')) or curve['decision']!=c['status']:
+            raise Blocked('curve_does_not_reproduce')
+        checked += 1
+    for p in bundle['plans']:
+        if p.get('code_id')!=code_version():
+            raise Blocked('incompatible_plan_version')
+        a,b = (meta[p['metadata_snapshot_'+k]] for k in 'ab')
+        check_proof(p['review'],a,b)
+        q = quote(a,b,parse(p['snapshot_a'],a,'no'),parse(p['snapshot_b'],b,'yes'),
+                  p['quantity'],p['decision_at'],p['config'])
+        if digest(q)!=digest(p['quote']):
+            raise Blocked('plan_amount_does_not_reproduce')
+    for t in bundle['trades']:
+        for name in ('execution_snapshot_a','execution_snapshot_b'):
+            if t.get(name) and t[name] not in books:
+                raise Blocked('missing_execution_evidence')
+        cash = sum(dec(fill['shares'])*dec(fill['price'])+dec(fill['fee'])
+                   for side in ('fills_a','fills_b') for fill in t[side]['fills'])
+        if cash!=dec(t['cash_spent']):
+            raise Blocked('fill_cash_does_not_reconcile')
+    for row in bundle['accounts']:
+        balance=dec(row['initial'])
+        for t in bundle['trades']:
+            if t['account']==row['id']:
+                balance+=dec((t.get('settlement') or {}).get('payout',0))-dec(t['cash_spent'])
+        if balance!=dec(row['cash']):
+            raise Blocked('account_balance_mismatch')
+    return dict(run=r['id'],verified_curves=checked,replayed_blocks=blocked,
+                plans=len(bundle['plans']),cash_checks=len(bundle['trades']),manifest=bundle['manifest'])
+
+
+def export(store, path, run_id=None):
+    with store.snapshot() as view:
+        bundle = collect(view,run_id)
+    verify(bundle)
+    atomic_json(path,bundle)
+    return path

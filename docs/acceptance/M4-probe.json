@@ -1,0 +1,28 @@
+{
+  "as_of": "2026-12-22T17:09:45.216526+00:00",
+  "scheduled": 120.0,
+  "elapsed": 120.0,
+  "runtime": 119.92694058397319,
+  "requested": 60,
+  "verified": 56.22916913032532,
+  "priceable": 0,
+  "ticks_rechecked": 30,
+  "evicted_rounds": 0,
+  "complete_rounds": 1,
+  "totals": {
+    "first": 3,
+    "repeat": 0,
+    "first_groups": 1,
+    "valid": 0,
+    "positive": 0,
+    "trades": 0
+  },
+  "initial_blocked": {
+    "stale_book": 3
+  },
+  "observations": {
+    "waiting_for_depth": 3,
+    "stale_book": 87
+  },
+  "issues": []
+}

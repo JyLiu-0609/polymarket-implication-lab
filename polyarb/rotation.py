@@ -3,7 +3,8 @@ from collections import defaultdict, deque
 import json
 import time
 import zlib
-from .util import Blocked, dec, epoch
+from .util import Blocked, dec, epoch, digest
+from .ledger import append
 
 
 def identity(c):
@@ -44,6 +45,11 @@ def mark_requested(store, batch, run):
                 continue
             key=identity(c)
             group=c.get('family')
+            receipt=digest([run,key])
+            prior=db.execute("SELECT body FROM objects WHERE kind='request_receipt' AND key=?",(receipt,)).fetchone()
+            if prior:
+                c.update(first_quote=False,first_group=False,repeat_of=receipt)
+                continue
             if group and group!='unclassified':
                 c['first_group']=bool(db.execute('INSERT OR IGNORE INTO quoted_groups VALUES(?,?)',
                                                   (group,run)).rowcount)
@@ -51,6 +57,9 @@ def mark_requested(store, batch, run):
             c['first_quote']=bool(cur.rowcount)
             if not c['first_quote']:
                 db.execute('UPDATE quoted_pairs SET last_at=? WHERE lo=? AND hi=?',(time.time(),*key))
+            append(db,'request_receipt',receipt,dict(run=run,pair=list(key),family=group,at=time.time(),
+                 first_quote=c['first_quote'],first_group=bool(c.get('first_group')),candidate=c.get('id'),
+                 review_id=c.get('review',{}).get('certificate_id')))
             if c.get('queue_key'):
                 db.execute('INSERT OR REPLACE INTO objects VALUES(?,?,?,?)',
                     ('discovery_quote',c['queue_key'],json.dumps({'at':time.time(),'run':run,'stage':'requested'}),time.time()))

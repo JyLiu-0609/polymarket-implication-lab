@@ -9,10 +9,11 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from .util import Blocked, atomic_json, dec, digest, dumps, epoch, utc
-from .markets import MarketClient, GAMMA, rule_hash, token, tradable
+from .certificates import checked_market, recertify, stop_reason, verify_execution_market
+from .markets import MarketClient, rule_hash, token, tradable
 from .logic import deterministic_review, parse_event
 from .pricing import Book, size_curve
-from .paper import make_plan, execute, mark
+from .paper import make_plan, execute, mark, feasible_quote
 from .store import Store
 from .http import Http
 from .health import audit_coverage,coverage_interval,stream_status
@@ -23,25 +24,7 @@ SEEDS=[str(n) for n in range(701486,701497)]
 def refresh(client, ids):
     """Fetch each clarification page, fail closed on incompleteness or ambiguity."""
     def one(mid):
-        m=client.refresh(mid);rows=[];offset=0;seen=set()
-        while True:
-            page=client.http.get(GAMMA+'/market-clarifications',{'market_id':mid,'limit':100,'offset':offset})
-            if not isinstance(page,list):
-                raise Blocked('clarification_envelope_unknown')
-            if any(str(x.get('marketId'))!=str(mid) for x in page):
-                raise Blocked('clarification_filter_mismatch')
-            key=digest(page)
-            if page and key in seen:
-                raise Blocked('clarification_pagination_not_advancing')
-            seen.add(key);rows.extend(page)
-            if len(page)<100:
-                break
-            offset+=100
-            if offset>=10000:
-                raise Blocked('clarification_pagination_limit')
-        m['clarifications']=sorted(rows,key=lambda x:str(x.get('id')))
-        m['_clarifications_checked_at']=utc()
-        return str(mid),m
+        return str(mid), checked_market(client, mid, fixed=True)
     with ThreadPoolExecutor(max_workers=client.cfg['workers']) as pool:
         return dict(pool.map(one,ids))
 
@@ -172,22 +155,33 @@ def paper_cycle(store,client,collector,cohort,markets,rows,cfg,session):
             for r in (ra,rb):
                 r['snapshot_id']=store.evidence('book',r)
             ba,bb=Book.parse(ra,a,'no'),Book.parse(rb,b,'yes')
-            curve=size_curve(a,b,ba,bb,now,{**cfg,'max_shares':cfg['max_unhedged_shares']})
-            quote=curve['best']
-            plan=make_plan(session,c,c['review'],quote['quantity'],a,b,ba,bb,quote,cfg)
-            store.put('plan',plan['id'],plan)
-            for m in current.values():
-                store.evidence('market',m)
+            quote,limits=feasible_quote(store,a,b,ba,bb,now,cfg)
+            proof=recertify(store,c['review'],a,b,now,cfg)
+            plan=make_plan(session,c,proof,quote['quantity'],a,b,ba,bb,quote,cfg)
+            from .ledger import code_version, save_plan
+            plan.update(allocation=limits,metadata_snapshot_a=store.evidence('market',a),metadata_snapshot_b=store.evidence('market',b),
+                        code_id=code_version(),decision_at=now,config=cfg)
+            save_plan(store,plan)
             time.sleep(cfg['execution_delay_seconds'])
+            verify_execution_market(store,client,a,plan,'a',fixed=True)
             first=collector.capture(collector.constraints)[token(a,'no')];t1=time.time()
+            first_stop=stop_reason(store,cfg)
             first['snapshot_id']=store.evidence('book',first)
             time.sleep(cfg['execution_delay_seconds'])
-            second=collector.capture(collector.constraints).get(token(b,'yes'),{});t2=time.time()
+            second={}
+            try:
+                verify_execution_market(store,client,b,plan,'b',fixed=True)
+                second=collector.capture(collector.constraints).get(token(b,'yes'),{})
+                second_stop=stop_reason(store,cfg)
+            except (Blocked,OSError,KeyError,TypeError) as exc:
+                second_stop=str(exc)
+            t2=time.time()
+            stops=(first_stop,second_stop)
             if second:
                 second['snapshot_id']=store.evidence('book',second)
             for scenario in ('conservative','lenient'):
                 try:
-                    execute(store,plan,scenario,a,b,first,second,t1,t2,cfg)
+                    execute(store,plan,scenario,a,b,first,second,t1,t2,cfg,leg_errors=stops)
                 except Blocked as e:
                     store.event(session,'paper_blocked',{'pair':c['id'],'scenario':scenario,'reason':str(e)})
         except (Blocked,KeyError) as e:

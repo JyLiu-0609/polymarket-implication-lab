@@ -1,0 +1,187 @@
+{
+  "as_of": "2026-12-23T01:13:42.883639+08:00",
+  "worker": {
+    "plan": {
+      "start": 1797959216.6401138,
+      "end": 1798045616.6401138,
+      "period": 300,
+      "window": 60,
+      "slots": 288,
+      "scheduled_seconds": 86400,
+      "requested_seconds": 17280,
+      "minimum_coverage": 0.9,
+      "maximum_gap": 900,
+      "code_id": "e5fd9782cdab51f399666d83d65eb02c03ed45c6b3aea64b6036cca7f4129319",
+      "config_id": "78680e556fc05fb73cbc36bff752094747f4d873032022d8ab9485ff4a7fe88a",
+      "storage_limit": 1073741824
+    },
+    "result": {
+      "scheduled_wall_seconds": 86400,
+      "elapsed_wall_seconds": 406.14812326431274,
+      "actual_runtime_seconds": 406.0382967995247,
+      "runtime_method": "monotonic heartbeat lower bound excluding gaps over 12s",
+      "requested_observation_seconds": 17280,
+      "verified_observation_seconds": 112.53910207748413,
+      "priceable_seconds": 0,
+      "coverage_of_request": 0.006512679518372924,
+      "coverage_of_full_wall": 0.0013025359036745849,
+      "coverage_of_elapsed": 0.2770888147235043,
+      "complete_rounds": 2,
+      "missing_slots": [],
+      "gaps_over_15_minutes": [],
+      "seconds_since_new_group": 8.577890157699585,
+      "diagnostics": {},
+      "counts": {
+        "first_groups": 3,
+        "first": 15,
+        "repeat": 0,
+        "valid": 0,
+        "positive": 0,
+        "trades": 0,
+        "rate_limits": 0,
+        "model_calls": 0,
+        "unnumbered_updates": 0,
+        "reconnects": 0
+      },
+      "observations": {
+        "waiting_for_depth": 15,
+        "stale_book": 427,
+        "no_feasible_size:below_minimum_cash,over_budget": 4,
+        "no_feasible_size:below_minimum_cash": 4
+      },
+      "last_valid_pair_at": null,
+      "uncredited_by_completed_slot": [
+        {
+          "slot": 0,
+          "missing_seconds": 3.7947030067443848,
+          "state": "completed"
+        },
+        {
+          "slot": 1,
+          "missing_seconds": 3.6661949157714844,
+          "state": "completed"
+        }
+      ],
+      "max_remaining_coverage": 0.9995682350739284,
+      "worker_alive": true,
+      "state": "running",
+      "heartbeat_age_seconds": 0.10808706283569336,
+      "ready": true,
+      "last_book_success": {
+        "at": "2026-12-22T17:12:33.699076+00:00",
+        "tokens": 4,
+        "latest_exchange_at": "1797959190098"
+      },
+      "clock_anomalies": 0,
+      "data_bytes": 15400205,
+      "last_run": "live-e8d11243d8b9",
+      "meets_duration_and_coverage": false,
+      "accepted": false,
+      "review_required": true
+    }
+  },
+  "rounds": [
+    {
+      "id": "live-d017263995e5",
+      "catalog": 411,
+      "eligible": 18,
+      "candidates": 14,
+      "first": 3,
+      "first_groups": 1,
+      "repeat": 0,
+      "review_counts": {
+        "needs_evidence": 3,
+        "needs_review": 2,
+        "needs_human_review": 2,
+        "proven": 3,
+        "rejected": 4
+      },
+      "excluded": {
+        "not_accepting_orders": 5,
+        "negative_risk_or_unknown_unsupported": 286,
+        "market_expired_or_unknown_end": 1,
+        "not_yes_no_market": 101
+      },
+      "decision": {
+        "needs_evidence": 3,
+        "needs_review": 2,
+        "needs_human_review": 2,
+        "stale_book": 3,
+        "rejected": 4
+      },
+      "verified": 0,
+      "blocks": 3,
+      "valid": 0,
+      "trades": 0,
+      "priceable_seconds": 0,
+      "covered_seconds": 56.205
+    },
+    {
+      "id": "live-e8d11243d8b9",
+      "catalog": 409,
+      "eligible": 92,
+      "candidates": 160,
+      "first": 12,
+      "first_groups": 2,
+      "repeat": 0,
+      "review_counts": {
+        "proven": 119,
+        "needs_review": 32,
+        "needs_human_review": 2,
+        "needs_evidence": 7
+      },
+      "excluded": {
+        "not_accepting_orders": 5,
+        "negative_risk_or_unknown_unsupported": 163,
+        "not_yes_no_market": 147,
+        "below_liquidity_filter": 2
+      },
+      "decision": {
+        "not_sampled_in_this_round": 107,
+        "stale_book": 12,
+        "needs_review": 32,
+        "needs_human_review": 2,
+        "needs_evidence": 7
+      },
+      "verified": 0,
+      "blocks": 12,
+      "valid": 0,
+      "trades": 0,
+      "priceable_seconds": 0,
+      "covered_seconds": 56.334
+    }
+  ],
+  "independent": {
+    "as_of": "2026-12-22T17:13:42.817453+00:00",
+    "scheduled": 86400,
+    "elapsed": 406.17733907699585,
+    "runtime": 406.0382967995247,
+    "requested": 17280,
+    "verified": 112.53910207748413,
+    "priceable": 0,
+    "ticks_rechecked": 60,
+    "evicted_rounds": 0,
+    "complete_rounds": 2,
+    "totals": {
+      "first": 15,
+      "repeat": 0,
+      "first_groups": 3,
+      "valid": 0,
+      "positive": 0,
+      "trades": 0
+    },
+    "initial_blocked": {
+      "stale_book": 15
+    },
+    "observations": {
+      "waiting_for_depth": 15,
+      "stale_book": 427,
+      "no_feasible_size:below_minimum_cash,over_budget": 4,
+      "no_feasible_size:below_minimum_cash": 4
+    },
+    "issues": []
+  },
+  "first_requests": 15,
+  "interrupted": 0,
+  "day_revision": "5c0b04e370594e4eddac7cde8a61d689b4b302d4fa922183fa2a375cb623aea2"
+}

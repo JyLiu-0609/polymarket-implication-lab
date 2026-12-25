@@ -4,10 +4,37 @@ import json
 import time
 from decimal import Decimal
 from .util import Blocked, dec, digest, dumps, utc
-from .markets import rule_hash
+from .markets import rule_hash, tradable
+from .certificates import check_binding, require_checked, stop_reason
 from .pricing import Book, Fee, fresh, sweep
 from .logic import payoff
 from .scopes import revalidate
+
+
+def allocation(store,origin,cfg,now):
+    """One common plan feasible in both simulated accounts. Recheck at posting."""
+    cash=dec(cfg['budget_per_trade'])
+    peak=min(dec(cfg['max_shares']),dec(cfg['max_unhedged_shares']))
+    with store.snapshot() as view:
+        balances={r['id']:r for r in view.accounts()}
+        for scenario in ('conservative','lenient'):
+            account=origin+':'+scenario
+            row=balances.get(account)
+            free=dec(row['available_cash']) if row else dec(cfg['paper_capital'])
+            exposure=sum(dec(t['unhedged_shares']) for t in view.trades(account))
+            cash=min(cash,free)
+            peak=min(peak,dec(cfg['max_unhedged_shares'])-exposure)
+    if cash<=0 or peak<=0:
+        raise Blocked('no_remaining_paper_capacity')
+    return dict(as_of=now,available_budget=cash,available_peak=peak,
+                policy='common plan under both accounts')
+
+
+def feasible_quote(store,a,b,ba,bb,now,cfg):
+    from .pricing import size_curve
+    limits=allocation(store,ba.origin,cfg,now)
+    limited=dict(cfg,budget_per_trade=limits['available_budget'],max_shares=limits['available_peak'])
+    return size_curve(a,b,ba,bb,now,limited)['best'],limits
 
 
 def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
@@ -16,6 +43,7 @@ def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
         raise Blocked('unproven_or_changed_rules')
     if quote.get('minimum_policy','both_share_and_cash')!='both_share_and_cash':
         raise Blocked('sensitivity_quote_not_eligible_for_paper')
+    check_binding(review,a,b)
     if dec(q)>dec(cfg['max_unhedged_shares']):
         raise Blocked('sequential_first_leg_exposure_cap')
     if not diagnostic and quote['net_floor']<dec(cfg['min_net_profit']):
@@ -29,7 +57,7 @@ def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
     return plan
 
 
-def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_second,cfg):
+def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_second,cfg,*,leg_errors=None):
     account=first_record['origin']+':'+scenario
     trade_id=digest([plan['id'],scenario])
     # Rule and fee metadata must have been freshly re-read by the caller.
@@ -38,23 +66,47 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
     revalidate(plan.get('review',{}),a,b)
     if scenario not in ('conservative','lenient'):
         raise Blocked('unknown_paper_scenario')
-    if store.get('control','emergency_stop',False):
-        raise Blocked('emergency_stop')
+    check_binding(plan['review'],a,b)
+    first_error=stop_reason(store,cfg) if leg_errors is None else leg_errors[0]
+    if first_error:
+        raise Blocked(first_error)
+    for m in (a,b):
+        tradable(m,now_first)
+        if first_record['origin']=='live' and a['id']!=b['id']:
+            require_checked(m,now_first,cfg)
     fraction=dec(cfg['conservative_depth_fraction']) if scenario=='conservative' else dec(1)
     q=dec(plan['quantity']);fa,fb=Fee.market(a),Fee.market(b)
     if q>dec(cfg['max_unhedged_shares']):
         raise Blocked('sequential_first_leg_exposure_cap')
     ba=Book.parse(first_record,a,'no')
     fresh([ba],now_first,cfg)
-    x=sweep(ba,q,fa,fraction=fraction,limit=dec(plan['limit_a']),partial=True,step=dec(cfg['quantity_step']))
+    if dec(plan['limit_a'])%ba.tick:
+        raise Blocked('changed_tick')
+    if q*dec(plan['limit_a'])<ba.minimum_cash:
+        raise Blocked('below_minimum_cash')
+    x=sweep(ba,q,fa,fraction=fraction,limit=dec(plan['limit_a']),partial=True,submitted=True,step=dec(cfg['quantity_step']))
     y={'filled':dec(0),'unfilled':q,'notional':dec(0),'fees':dec(0),'fills':[],'vwap':None}
     second_error=None
     if x['filled']:
         try:
+            stop=stop_reason(store,cfg) if leg_errors is None else leg_errors[1]
+            if stop:
+                raise Blocked(stop)
+            if second_record and second_record.get('origin')!=first_record['origin']:
+                raise Blocked('mixed_execution_origins')
+            if now_second < now_first:
+                raise Blocked('reversed_leg_times')
+            tradable(b,now_second)
+            if first_record['origin']=='live' and a['id']!=b['id']:
+                require_checked(b,now_second,cfg)
             bb=Book.parse(second_record,b,'yes');fresh([bb],now_second,cfg)
-            y=sweep(bb,x['filled'],fb,fraction=fraction,limit=dec(plan['limit_b']),partial=True,step=dec(cfg['quantity_step']))
+            if dec(plan['limit_b'])%bb.tick:
+                raise Blocked('changed_tick')
+            if x['filled']*dec(plan['limit_b'])<bb.minimum_cash:
+                raise Blocked('below_minimum_cash')
+            y=sweep(bb,x['filled'],fb,fraction=fraction,limit=dec(plan['limit_b']),partial=True,submitted=True,step=dec(cfg['quantity_step']))
         except (Blocked,KeyError,TypeError) as e:
-            second_error=str(e)
+            second_error='market_expired' if str(e)=='market_expired_or_unknown_end' and b.get('endDate') else str(e)
     cash_cost=x['notional']+y['notional']+x['fees']+y['fees']
     table=payoff(x['filled'],y['filled'])
     floor=min(r['payout'] for r in table if r['admissible'])
@@ -67,6 +119,7 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
            'execution_snapshot_a':first_record['snapshot_id'],'execution_snapshot_b':second_record.get('snapshot_id'),
            'execution_at_a':utc(now_first),'execution_at_b':utc(now_second),'latency_between_legs_seconds':now_second-now_first,
            'assumptions':{'depth_fraction':fraction,'limit_price_enforced':True,'execution':'sequential IOC; cancel remainder; no invented hedge',
+                          'partial_policy':'validate order quantity and limit notional before IOC, keep smaller fills',
                           'fee_rounding':'ceil per price level to 0.0001','buffer_is_reserve_not_realized_expense':True},
            'mark_value':None,'mark_pnl':None,'mark_at':None}
     with store.connect() as db:
@@ -78,7 +131,7 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
         cash=dec(row['cash']) if row else dec(cfg['paper_capital'])
         prior=[json.loads(r[0]) for r in db.execute('SELECT body FROM trades WHERE account=?',(account,))]
         existing_exposure=sum(dec(t['unhedged_shares']) for t in prior)
-        reserved=sum(dec(t['plan']['quote']['buffer']) for t in prior if t['status'] not in ('settled_demo','canceled_unfilled'))
+        reserved=sum(dec(t['plan']['quote']['buffer']) for t in prior if t['status'] not in ('settled_demo','settled_public','canceled_unfilled'))
         if existing_exposure+exposure>dec(cfg['max_unhedged_shares']):
             raise Blocked('portfolio_unhedged_limit')
         if existing_exposure+x['filled']>dec(cfg['max_unhedged_shares']):
@@ -104,7 +157,8 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
 
 
 def mark(store,trade,a,b,records,now,cfg):
-    if trade['status']=='settled_demo':
+    if trade['status'] in ('settled_demo','settled_public','settlement_hold'):
+
         return trade
     ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
     fresh([ba,bb],now,cfg)

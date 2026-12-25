@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-12-22T16:58:27.037769+00:00",
+  "id": "7461787",
+  "condition": "0x7cd0796b43a167a04a6e96f2b30e94c406107faab513147e9b9f56383828d341",
+  "status": "resolved",
+  "closed_at": "2026-11-30 00:11:15.610794+00",
+  "outcomes": "[\"Yes\", \"No\"]",
+  "prices": "[\"1\", \"0\"]",
+  "clob_winners": [
+    {
+      "label": "Yes",
+      "winner": true
+    },
+    {
+      "label": "No",
+      "winner": false
+    }
+  ],
+  "gamma_sha256": "8014b4c5c8897628a26f0ac79a6691d5ed81929fa7e0b0de7e352f0290de1ec9",
+  "clob_sha256": "f2b6df46502f20ee796d0a68cdb4a81369b57eb6b35ebb4b9ea5dbdb11b0903a",
+  "clarifications": 0,
+  "note": "Terminal identity check only. No entry, fill or P&L claim."
+}

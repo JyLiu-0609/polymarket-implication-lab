@@ -5,7 +5,7 @@ from collections import Counter
 from .continuous import Collector
 from .forward import directory_bytes
 from .health import coverage_interval
-from .logic import deterministic_review
+from .certificates import recertify, check_binding
 from .markets import rule_hash, token, tradable
 from .pricing import Book, fresh, size_curve
 from .stream import available
@@ -15,9 +15,10 @@ from .util import Blocked, digest, epoch, utc
 def admit(candidate, markets, store, now, cfg):
     """Recheck both versions. Recover minimums from the exact REST records."""
     a, b = (markets[candidate[leg]] for leg in 'ab')
-    if (candidate['review']['status'] != 'proven' or a['id'] == b['id']
-            or deterministic_review(a, b, now)['status'] != 'proven'):
+    if a['id'] == b['id']:
         raise Blocked('no_current_independent_proof')
+    check_binding(candidate['review'], a, b)
+    recertify(store, candidate['review'], a, b, now, cfg)
     refs = candidate.get('constraint_ids') or []
     if len(refs) != 2:
         raise Blocked('missing_constraint_sources')
@@ -67,6 +68,7 @@ def observe(pair, records, now, cfg, curves=None, sources=None):
         row['refs'] = [r['tape_ref'] for r in (ra, rb)]
         row['constraints'] = [r['constraints_source_snapshot'] for r in (ra, rb)]
         ba, bb = Book.parse(ra, a, 'no'), Book.parse(rb, b, 'yes')
+        row.update(age_a=now-ba.exchange,age_b=now-bb.exchange,skew=abs(ba.exchange-bb.exchange))
         fresh((ba, bb), now, cfg)
         row['synchronized'] = True
         curve = size_curve(a, b, ba, bb, now, cfg)
@@ -108,7 +110,8 @@ def recover(store, result, markets, records, curves, tick, now, sources=None):
         ids=[store.evidence('book',r) for r in (ra,rb)]
         c.setdefault('initial_quote', {k:c[k] for k in ('status','quote_error','book_ids','quote_sample_received_at','curve') if k in c})
         c.pop('quote_error',None)
-        c.update(status=curve['decision'],curve=curve,book_ids=ids,
+        c.update(decision_books=ids,decision_at=now,decision_metadata=[store.evidence('market',m) for m in (a,b)],
+                 status=curve['decision'],curve=curve,book_ids=ids,
                  quote_sample_received_at=max(ra['received_at'],rb['received_at']),
                  stream_tick=tick,stream_checked_at=utc(now))
         store.event(result['id'],'stream_repriced',dict(candidate=c['id'],tick=tick,books=ids,
@@ -150,7 +153,8 @@ def follow(store, result, cfg, *, paper=False):
     active=bool(paper and cfg.get('background') and result.get('mode')=='LIVE_PUBLIC_DATA_PAPER_ONLY')
     report = {'run': run, 'requested_seconds': cfg['discovery_stream_seconds'],
               'observation_only': not active, 'admitted': len(pairs), 'tokens': len(constraints),
-              'skipped': dict(skipped), 'ticks': 0, 'covered_seconds': 0.0}
+              'skipped': dict(skipped), 'ticks': 0, 'covered_seconds': 0.0, 'priceable_seconds': 0.0,
+              'verified_intervals': [], 'priceable_intervals': []}
     if not pairs or not available():
         return {**report, 'state': 'no_eligible_pairs' if not pairs else 'websocket_unavailable'}
     limit = cfg['discovery_storage_limit_bytes']
@@ -201,7 +205,15 @@ def follow(store, result, cfg, *, paper=False):
             tick = {'at': now, 'session': run, 'stream': stream}
             curves={}
             rows = [observe(p, records, now, cfg, curves, sources[p[0]]) for p in pairs]
-            covered, _ = coverage_interval(previous, tick, interval)
+            tick['priced']=[r['id'] for r in rows if 'best' in r]
+            covered, gap = coverage_interval(previous, tick, interval)
+            tick['gap']=gap
+            if covered:
+                window=[previous['at'],now]
+                report['verified_intervals'].append(window)
+                if set(previous['priced']).intersection(tick['priced']):
+                    report['priceable_seconds']+=covered
+                    report['priceable_intervals'].append(window)
             report['covered_seconds'] += covered
             report['ticks'] += 1
             previous = tick
@@ -237,7 +249,8 @@ def follow(store, result, cfg, *, paper=False):
         report['state'] = 'no_verified_interval'
     if active:
         summarize(result,report)
-    report.update(finished_at=utc(), covered_seconds=round(report['covered_seconds'], 3),
+    report.update(unnumbered_updates=getattr(collector.state,'unnumbered',0),
+                  finished_at=utc(), covered_seconds=round(report['covered_seconds'], 3),
                   frames=collector.status['frames'], reconnects=collector.status['reconnects'],
                   last_error=collector.status.get('last_error'), observations=dict(counts),
                   synchronized_pairs=len(synchronized), valid_pairs=len(valid), positive_pairs=len(positive))

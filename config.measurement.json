@@ -1,0 +1,16 @@
+{
+  "max_markets": 300,
+  "page_size": 100,
+  "candidate_limit": 160,
+  "max_book_pairs": 12,
+  "control_quote_limit": 0,
+  "model_call_limit": 0,
+  "workers": 3,
+  "request_timeout_seconds": 8,
+  "retries": 1,
+  "cross_discovery": true,
+  "event_search": false,
+  "catalog_mode": "sweep",
+  "discovery_stream_seconds": 60,
+  "discovery_storage_limit_bytes": 1073741824
+}
