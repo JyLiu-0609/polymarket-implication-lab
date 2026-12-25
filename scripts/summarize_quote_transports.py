@@ -80,7 +80,7 @@ def prior_constraints(directory):
     return result
 
 
-def event_result(depth, now, left, right, cfg, constraints):
+def event_result(depth, now, left, right, cfg, constraints, *, evidence=None):
     bound={}
     oldest=now
     try:
@@ -99,7 +99,16 @@ def event_result(depth, now, left, right, cfg, constraints):
             bound[tid]=record
         if deterministic_review(left,right,now)['status']!='proven':
             raise Blocked('no_current_independent_proof')
-        return observe(('event',left,right,oldest),depth.capture(bound),now,cfg,sources=bound)['status']
+        result=observe(('event',left,right,oldest),depth.capture(bound),now,cfg,sources=bound)
+        if evidence is not None:
+            evidence.update(checked_at=now,refs=result.get('refs'),constraints=result.get('constraints'))
+            best=result.get('best')
+            if best:
+                for name in ('quantity','gross_floor','spend','buffer','net_floor','common_depth','skew_seconds'):
+                    evidence[name]=str(best[name])
+                for leg in ('a','b'):
+                    evidence[leg]={k:str(best[leg][k]) for k in ('notional','fees')}
+        return result['status']
     except Blocked as error:
         return str(error)
 
@@ -187,6 +196,7 @@ def event_timing(directory, report, rows, cfg, *, heldout=False):
     tape.sort(key=lambda row:(timestamp(row),row['tape_session'],row['seq']))
 
     hits={}
+    receipts=[]
     depth=None
     active=None
     processed=0
@@ -200,7 +210,7 @@ def event_timing(directory, report, rows, cfg, *, heldout=False):
         elif item['kind']=='events' and depth and active==item['connection_session']:
             now=timestamp(item)
             try:
-                depth.ingest(item['events'],now,None)
+                depth.ingest(item['events'],now,dict(tape_session=item['tape_session'],seq=item['seq']))
             except (Blocked,KeyError,ValueError):
                 depth=None
                 continue
@@ -219,7 +229,12 @@ def event_timing(directory, report, rows, cfg, *, heldout=False):
                 if heldout and not any(depth.receipts.get(tid)==now for tid in ids):
                     continue
                 if key not in hits and synchronized_times(depth,ids,now,cfg):
-                    hits[key]=event_result(depth,now,left,right,cfg,constraints)
+                    receipt=dict(pair=[a,b],index=i,decision_end=moments[i],
+                                 observed_at=now,connection=active,trigger=item['seq'],
+                                 rule_hashes=[enrolled[a],enrolled[b]])
+                    hits[key]=event_result(depth,now,left,right,cfg,constraints,evidence=receipt)
+                    if heldout:
+                        receipts.append(dict(receipt,status=hits[key]))
 
     periodic=set()
     for row in rows:
@@ -228,7 +243,9 @@ def event_timing(directory, report, rows, cfg, *, heldout=False):
         if i in eligible and ws['status'] in PRICED:
             periodic.add((i,*row['pair']))
     event_priced={key for key,status in hits.items() if status in PRICED}
-    return {'scope':'offline replay of retained public depth events and prior REST constraints',
+    for row in receipts:
+        row['periodic_priced']=(row['index'],*row['pair']) in periodic
+    return {'event_receipts': receipts, 'scope':'offline replay of retained public depth events and prior REST constraints',
             'eligible_pair_intervals':len(eligible)*len(report['pairs']),
             'by_pair':paired_detail(report['pairs'],eligible,periodic,hits),
             'depth_frames_checked':processed,'event_quote_attempts':len(hits),'event_outcomes':dict(Counter(hits.values())),

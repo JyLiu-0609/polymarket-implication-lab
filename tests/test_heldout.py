@@ -44,3 +44,23 @@ class HeldOut(unittest.TestCase):
                            dict(clarifications=['changed']),dict(negRisk=True),
                            dict(voidPolicy='changed'),dict(sportsMarketType='totals')]:
                 self.assertIsNone(filing(dict(a,**change)))
+
+    def test_respect_both_clocks_and_budget(self):
+        late=[dict(x,elapsed_seconds=60) for x in self.rows[2:]]
+        self.assertEqual(frozen_rows(self.design,self.rows[:2]+late),self.rows[:2])
+        with self.assertRaises(ValueError):
+            frozen_rows(self.design,list(reversed(self.rows)))
+        with self.assertRaises(ValueError):
+            frozen_rows(dict(self.design,interval_seconds=60),self.rows)
+
+    def test_raw_ask_partial_sweep_and_insufficient_depth(self):
+        from scripts.check_heldout_depth import cost, D
+        asks={D('0.2'):D('1.019'),D('0.3'):D('2')}
+        self.assertEqual(cost(asks,D('1.5'),D('.01')),D('.349'))
+        with self.assertRaises(ValueError):
+            cost(asks,D('3.02'),D('.01'))
+
+    def test_nomination_refuses_unbound_catalog(self):
+        from scripts.heldout_families import measure
+        with self.assertRaisesRegex(ValueError,'catalog digest'):
+            measure({},'mismatch')
