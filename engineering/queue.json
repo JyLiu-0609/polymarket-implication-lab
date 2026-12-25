@@ -78,6 +78,41 @@
     ]
   },
   {
+    "id": "orbit-live-workbench-review",
+    "baseline": "259e85509aba0e397b25bf76699944e675e9582a",
+    "candidate": "53256a1b0ac58a56b2becc5041e7ed8991b00b10",
+    "branch": "codex/orbit-live-workbench",
+    "priority": 0,
+    "stage": "implemented_browser_and_public_data_review_pending",
+    "goal": "Review the manual public-market research operation and matched transport and event evidence before changing collection.",
+    "acceptance": [
+      "Verify live and demo separation, same-origin loopback action, emergency-stop enforcement and no account or collector writes.",
+      "Reproduce the stale and unsynchronized rejection, same-condition positive test control and fee calculations, and actual browser evidence after reload.",
+      "Bind paired counts to immutable local evidence. Preserve the actual wall interval, HTTP budget, disabled proof and execution claims and unknown cases. Reject any use of post-event metadata or depth constraints.",
+      "Independently review the candidate and select the next held-out replay or study with a frozen market universe, fixed per-arm pricing-check budget and identical proof and economic requirements."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-workbench-2026-12-25.md",
+      "docs/acceptance/orbit-workbench-transport-2026-12-25.json"
+    ],
+    "reproduce": [
+      [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      [
+        "python",
+        "scripts/check_orbit_observer.py"
+      ]
+    ],
+    "next_action": "Run the independent business review in a separate worktree. The legacy dispatcher has no live capability for this ID. Retain the existing Harness schedule and do not activate the daytime budget from this queue."
+  },
+  {
     "id": "orbit-sprint-funnel-review",
     "baseline": "63ce6291f064b53e5c97b310aacf3d1ce411121b",
     "candidate": "38dd9c5e7b2ae1e32ec663e807338b93d5254b9e",
