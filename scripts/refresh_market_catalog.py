@@ -1,0 +1,66 @@
+"""Refresh an isolated Orbit metadata index without using the CLOB or starting a collector."""
+import argparse
+import fcntl
+import json
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from polyarb.catalog_study import experiment
+from polyarb.http import Http
+from polyarb.market_catalog import FILE, connection, refresh_page, sync
+from polyarb.store import Store
+from polyarb.util import Blocked, load_config
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source',type=Path,required=True,help='Read-only existing collector directory')
+    parser.add_argument('--out',type=Path,required=True,help='Separate Orbit dashboard storage directory')
+    parser.add_argument('--sync',action='store_true',help='Import the observed local rolling pool')
+    parser.add_argument('--pages',type=int,choices=range(11),default=0)
+    parser.add_argument('--restart-cursor',action='store_true',help='Start a new Gamma pass if the saved cursor expired')
+    parser.add_argument('--study',action='store_true',help='Run bounded metadata-only nomination comparison')
+    args=parser.parse_args()
+    src=args.source.resolve()
+    out=args.out.resolve()
+    if (not (src/'lab.sqlite3').is_file() or out.is_relative_to(src) or
+            src.is_relative_to(out) or (out/FILE).is_symlink() or (out/'market-catalog.lock').is_symlink()):
+        parser.error('use a distinct output directory and an existing source')
+    out.mkdir(parents=True,exist_ok=True)
+    with (out/'market-catalog.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        ro=Store.readonly(src)
+        with ro.snapshot() as view:
+            pointer=view.get('latest','run',{})
+            run=view.get('run',pointer.get('id',''))
+            if not run or run.get('mode')!='LIVE_PUBLIC_DATA_PAPER_ONLY':
+                raise Blocked('catalog_needs_saved_live_config')
+            cfg=run['config']
+            if args.sync:
+                with connection(out/FILE) as db:
+                    count=sync(db,view,cfg)
+                    print(json.dumps(dict(imported_rows=count,source_run=run['id'])),flush=True)
+        if args.pages:
+            http=Http(dict(load_config(),retries=1,request_timeout_seconds=10))
+            for i in range(args.pages):
+                if i:time.sleep(.5)
+                with connection(out/FILE) as db:
+                    page=refresh_page(db,http,cfg,restart=args.restart_cursor and not i)
+                print(json.dumps(page),flush=True)
+                if page['exhausted']:break
+        if args.study:
+            with ro.snapshot() as view,connection(out/FILE) as db:
+                current=view.get('latest','run',{})
+                run=view.get('run',current.get('id',''))
+                if not run or run.get('mode')!='LIVE_PUBLIC_DATA_PAPER_ONLY':
+                    raise Blocked('catalog_needs_saved_live_config')
+                print(json.dumps(experiment(db,view,run),ensure_ascii=False),flush=True)
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except (Blocked,BlockingIOError) as error:
+        sys.exit(str(error))
