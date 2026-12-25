@@ -144,7 +144,46 @@ def equity(m,match):
                      'December 2026 regular hours. Fixed-rate Pyth, same splits and primary exchange fallback.',start)
 
 
+# H2: fixed public IDs only. Membership is outside the generic non-sports rule hash.
+# The source, metric, unit, precision policy, deadlines and exceptions must stay identical.
+FILING_LINES = {
+    '7360424': ('1461124', '599717ffdcddfa5b7127737a3301ef60046f8b155c93c0764f1841edbd72c82b', '12'),
+    '7360425': ('1461124', '2a3b0011dc0d9ec9545a9fcd47bd6b40cc2018ee8cc7db72fc33ca2483de5fc7', '12.5'),
+    '7360428': ('1461124', 'db3dceae1e6480ca1d021a7d7af3dff57efd425462fc3263897a42e8775c904a', '13.5'),
+    '7360431': ('1461124', '570295fe58efa5a9e7eeede1befbd251852448adc5ceb0fff638126b7e63aea8', '14'),
+    '7401645': ('1469778', 'ae6fcc27106346cb4e7aefce73349e077bbb05d13c45075caf0cd14288e8694c', '2.65'),
+    '7401646': ('1469778', 'c56df659aa7fd4a21240238dad1d1480e2bfd19e4086ab2ac53c61cbcce3f4cb', '2.75'),
+    '7401647': ('1469778', 'a95ca7ff21dcbf1aff5a19e7bd0983b53a143089efef918b41b12ea91b2aec20', '2.85'),
+    '7401648': ('1469778', '35a368c3c7d5b019e7f4775f880057666c76df6269be334c038fc742d4bea02d', '2.95'),
+}
+FILING_METRICS = {
+    '1461124': ('AMD Data Center revenue, USD billions', 'Q4 FY2026', '2027-03-31'),
+    '1469778': ('SpaceX installed nameplate compute, GW', '2026-12-31', '2027-04-30'),
+}
+
+
+def filing(m):
+    from .markets import rule_hash
+    line = FILING_LINES.get(str(m.get('id')))
+    if not line or not safe(m) or m.get('sportsMarketType'):
+        return None
+    event, expected, value = line
+    members = m.get('events')
+    if (not isinstance(members, list) or len(members) != 1
+            or not isinstance(members[0], dict) or str(members[0].get('id')) != event
+            or rule_hash(m) != expected):
+        return None
+    if any(m.get(k) for k in ('cancellationPolicy', 'voidPolicy', 'missingDataPolicy')):
+        return None
+    metric, period, deadline = FILING_METRICS[event]
+    return Predicate('earnings', 'filing:'+event, metric, '>', Decimal(value),
+                     f'{period}, first report, most precise figure, range midpoint. '
+                     f'Missing by {deadline} 23:59 ET resolves No. No revisions.')
+
+
 def predicate(m):
+    if str(m.get('id')) in FILING_LINES:
+        return filing(m)
     if m.get('sportsMarketType') == 'totals':
         return sports(m)
     if not safe(m) or m.get('version') not in ('v1','v2'):

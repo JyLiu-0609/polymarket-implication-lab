@@ -27,3 +27,20 @@ class HeldOut(unittest.TestCase):
         self.assertTrue(rows[1]['control'])
         self.assertFalse(rows[0]['control'])
         self.assertIsNone(paired_detail(self.design['pairs'],[],set(),{})[0]['gained'])
+
+    def test_exact_filing_lines_and_direction(self):
+        from unittest.mock import patch
+        from polyarb.expanded import FILING_LINES, filing, nested
+        def market(mid):
+            return dict(id=mid,events=[dict(id=FILING_LINES[mid][0])],
+                        resolutionMechanism='oracle',negRisk=False)
+        a,b=market('7360425'),market('7360424')
+        self.assertIsNone(filing(a))
+        with patch('polyarb.markets.rule_hash',side_effect=lambda m:FILING_LINES[m['id']][1]):
+            self.assertEqual(nested(a,b)['status'],'proven')
+            self.assertEqual(nested(b,a)['status'],'rejected')
+            self.assertIsNone(nested(a,market('7401645')))
+            for change in [dict(events=[]),dict(events=[dict(id='other')]),
+                           dict(clarifications=['changed']),dict(negRisk=True),
+                           dict(voidPolicy='changed'),dict(sportsMarketType='totals')]:
+                self.assertIsNone(filing(dict(a,**change)))

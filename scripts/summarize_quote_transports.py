@@ -4,6 +4,7 @@ from bisect import bisect_left
 from collections import Counter, defaultdict
 import gzip
 import json
+import math
 from pathlib import Path
 from statistics import median
 import sys
@@ -103,7 +104,55 @@ def event_result(depth, now, left, right, cfg, constraints):
         return str(error)
 
 
-def event_timing(directory, report, rows, cfg):
+def frozen_rows(report, rows):
+    """Keep the predeclared window on both clocks. Reject unequal or repeated checks."""
+    pairs = set(map(tuple,report['pairs']))
+    duration = report['planned_seconds']
+    start = epoch(report['started'])
+    if not pairs or len(pairs) != len(report['pairs']) or duration <= 0:
+        raise ValueError('invalid cohort')
+    seen = defaultdict(set)
+    accepted = []
+    previous = (-1, -1)
+    for row in rows:
+        wall, elapsed = epoch(row['at'])-start, row['elapsed_seconds']
+        if not all(math.isfinite(v) and v >= 0 for v in (wall,elapsed)):
+            raise ValueError('invalid time')
+        if wall < previous[0] or elapsed < previous[1]:
+            raise ValueError('reversed clock')
+        previous = wall, elapsed
+        if max(wall,elapsed) >= duration:
+            continue
+        pair = tuple(row['pair'])
+        key = epoch(row['at'])
+        if pair not in pairs or pair in seen[key]:
+            raise ValueError('duplicate or unenrolled pair')
+        seen[key].add(pair)
+        accepted.append(row)
+    if any(group != pairs for group in seen.values()):
+        raise ValueError('incomplete round')
+    if len(seen) > math.ceil(duration / report['interval_seconds']):
+        raise ValueError('check budget exceeded')
+    return accepted
+
+
+def paired_detail(pairs, eligible, periodic, hits):
+    out = []
+    for a,b in pairs:
+        keys = {(i,a,b) for i in eligible}
+        priced = {k for k in keys if hits.get(k) in PRICED}
+        regular = keys & periodic
+        out.append(dict(pair=[a,b], control=a==b, eligible=len(keys),
+                        periodic=len(regular) if keys else None,
+                        event=len(priced) if keys else None,
+                        gained=len(priced-regular) if keys else None,
+                        lost=len(regular-priced) if keys else None,
+                        untriggered=len(keys-hits.keys()),
+                        event_status=dict(Counter(hits[k] for k in keys if k in hits))))
+    return out
+
+
+def event_timing(directory, report, rows, cfg, *, heldout=False):
     """Max one quote check per pair and adjacent periodic interval."""
     meta=ndjson(directory/'metadata.ndjson')
     samples=sorted({row['at'] for row in rows})
@@ -166,7 +215,10 @@ def event_timing(directory, report, rows, cfg):
                 if (rule_hash(left),rule_hash(right))!=(enrolled[a],enrolled[b]):
                     continue
                 key=(i,a,b)
-                if key not in hits and synchronized_times(depth,(token(left,'no'),token(right,'yes')),now,cfg):
+                ids=(token(left,'no'),token(right,'yes'))
+                if heldout and not any(depth.receipts.get(tid)==now for tid in ids):
+                    continue
+                if key not in hits and synchronized_times(depth,ids,now,cfg):
                     hits[key]=event_result(depth,now,left,right,cfg,constraints)
 
     periodic=set()
@@ -178,6 +230,7 @@ def event_timing(directory, report, rows, cfg):
     event_priced={key for key,status in hits.items() if status in PRICED}
     return {'scope':'offline replay of retained public depth events and prior REST constraints',
             'eligible_pair_intervals':len(eligible)*len(report['pairs']),
+            'by_pair':paired_detail(report['pairs'],eligible,periodic,hits),
             'depth_frames_checked':processed,'event_quote_attempts':len(hits),'event_outcomes':dict(Counter(hits.values())),
             'periodic_strict_quotes':len(periodic),'paired_added_quotes':len(event_priced-periodic),
             'paired_lost_quotes':len(periodic-event_priced)}
@@ -187,12 +240,27 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path)
     parser.add_argument('--timing-replay',action='store_true')
+    parser.add_argument('--heldout',action='store_true',
+                        help='Freeze time and enrollment, split controls, require updates to the pair.')
     args=parser.parse_args()
     report=json.loads((args.directory/'summary.json').read_text())
     if 'ended' not in report:
         parser.error('The source experiment must be closed.')
     rows=ndjson(args.directory/'rounds.ndjson')
-    stats=summarize(rows)
+    if args.heldout:
+        original=len(rows)
+        rows=frozen_rows(report,rows)
+        stats={'records_outside_window':original-len(rows),
+               'scheduled_per_pair':math.ceil(report['planned_seconds']/report['interval_seconds']),
+               'strata':[]}
+        for pair in report['pairs']:
+            cohort=[r for r in rows if r['pair']==pair]
+            stats['strata'].append(dict(pair=pair,control=pair[0]==pair[1],
+                stats=summarize(cohort) if cohort else None,
+                statuses={k:dict(Counter(r['results'][k]['status'] for r in cohort))
+                          for k in ('rest','websocket')}))
+    else:
+        stats=summarize(rows)
     if args.timing_replay:
-        stats['timing_replay']=event_timing(args.directory,report,rows,report['config'] if 'config' in report else load_config())
+        stats['timing_replay']=event_timing(args.directory,report,rows,report['config'] if 'config' in report else load_config(),heldout=args.heldout)
     print(json.dumps(stats,indent=2))
