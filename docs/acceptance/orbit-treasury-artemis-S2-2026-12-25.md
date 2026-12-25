@@ -27,7 +27,7 @@ The trial recorded minute 0 and then stopped on the two-second wall/monotonic di
 | Treasury 5.00% | Both legs aged 22.416 seconds, conditionally priceable. Best recorded net floor −$3.62070. | Waiting for depth at decision time. |
 | Artemis III June | Both legs aged 399.593 seconds. Rejected as stale. | Waiting for depth at decision time. |
 
-The WebSocket connected and received a frame with all four book snapshots 0.821 seconds after the recorded decision. That frame cannot supply the missing simultaneous comparison. Valid pricing improvement, external outage attribution, new cross-market priceability and profitable size remain unestablished. The interruption stays in the denominator and the trial stays closed. [Observed aggregates and study IDs](orbit-treasury-artemis-S2-2026-12-25.json).
+The WebSocket connected and received a frame with all four book snapshots 0.821 seconds after the recorded decision. Offline inspection matched the WebSocket snapshots to the same four market tokens returned by REST. All four exchange timestamps matched exactly. Artemis was already 400.414 seconds old when the push arrived. For this sample, using the initial WebSocket snapshot would not make the exchange timestamp fresher. The delayed frame cannot supply the missing simultaneous comparison. Valid pricing improvement, external outage attribution, new cross-market priceability and profitable size remain unestablished. The interruption stays in the denominator and the trial stays closed. [Observed aggregates and study IDs](orbit-treasury-artemis-S2-2026-12-25.json).
 
 ## Reproduction and checkpoint
 

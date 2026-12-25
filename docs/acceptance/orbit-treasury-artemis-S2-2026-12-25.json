@@ -84,7 +84,35 @@
         "type": "dark_wake",
         "at": "2026-12-25T23:00:09+08:00"
       }
-    ]
+    ],
+    "first_websocket_frame_comparison": {
+      "record_type": "initial_book_snapshots",
+      "arrived_after_recorded_decision_seconds": 0.821,
+      "paired_timestamp_evidence": [
+        {
+          "market": "8029977",
+          "websocket_exchange_age_at_receipt_seconds": [
+            23.237,
+            23.237
+          ],
+          "websocket_minus_rest_exchange_timestamp_seconds": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "market": "7984296",
+          "websocket_exchange_age_at_receipt_seconds": [
+            400.414,
+            400.414
+          ],
+          "websocket_minus_rest_exchange_timestamp_seconds": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
   },
   "browser_plan": {
     "registered_at": "2026-12-25T15:05:21.958418+00:00",
