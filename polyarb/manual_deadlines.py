@@ -23,6 +23,7 @@ class DeadlineCase:
     reverse_at: str
     counterexample_event: str
     text_deadlines: tuple[str,str] | None = None
+    deadline_prefix: str = "and"
 
 
 _CASES = (
@@ -61,6 +62,15 @@ _CASES = (
         'https://arena.ai/leaderboard/chat/text?scoring=raw',None,'2027-06-01T12:00:00-04:00',
         'The first qualifying score of 1530 is displayed on June 1, 2027.',
         ('March 31, 2027','December 31, 2027')),
+    DeadlineCase(
+        Leg('7984296','1602483','10bcfffbcf57ef60e576832c306fa5bccdbd7a29ecb3c56afd8a16a4df75345f',
+            '2027-07-01T03:59:00Z'),
+        Leg('7984297','1602483','699c95cceb49fbfecddb73801ef78f29f55cd56a98c9d393fa2bede0fae8dfbb',
+            '2027-10-01T03:59:00Z'),
+        'The Artemis III rocket successfully launches from its launch pad. NASA video is primary.',
+        'https://www.youtube.com/nasa',None,'2027-08-01T12:00:00-04:00',
+        'The first qualifying Artemis III launch takes place on August 1, 2027.',
+        ('June 30, 2027','September 30, 2027'),deadline_prefix='by'),
 )
 INDEX = {frozenset((case.early.market,case.late.market)):case for case in _CASES}
 
@@ -71,10 +81,10 @@ def rule_texts(case, early, late):
         return descriptions
     normalized=[]
     for body,deadline in zip(descriptions,case.text_deadlines):
-        term=f'and {deadline}, 11:59 PM ET'
+        term=f'{case.deadline_prefix} {deadline}, 11:59 PM ET'
         if body.count(term)!=1:
             raise Blocked('manual_deadline_market_changed')
-        normalized.append(body.replace(term,'and [cutoff], 11:59 PM ET',1))
+        normalized.append(body.replace(term,f'{case.deadline_prefix} [cutoff], 11:59 PM ET',1))
     return normalized
 
 

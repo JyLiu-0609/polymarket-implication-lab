@@ -25,6 +25,8 @@ p.add_argument('--frontier-archive',action='store_true',help='verify the actual 
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
 p.add_argument('--workbench-benchmark',choices=('any','next','reverse'),help='verify the model-selection rule evidence')
+p.add_argument('--workbench-rules-only',action='store_true',help='click the rules-only action and assert no pricing evidence')
+p.add_argument('--workbench-treasury',choices=('forward','reverse'),help='verify the Treasury observation and witness')
 p.add_argument('--workbench-fed',choices=('forward','reverse'),help='verify the Fed rule evidence without pricing')
 p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
 p.add_argument('--workbench-metadata',action='store_true',help='verify recorded Gamma rule reads in the Workbench')
@@ -46,6 +48,8 @@ if args.market_search and not args.workbench_catalog:
     p.error('--market-search requires --workbench-catalog')
 if args.workbench_benchmark and not args.workbench_pair:
     p.error('--workbench-benchmark requires --workbench-pair')
+if (args.workbench_rules_only or args.workbench_treasury) and not args.workbench_pair:
+    p.error('the rules-only and Treasury checks require --workbench-pair')
 if args.workbench_fed and not args.workbench_pair:
     p.error('--workbench-fed requires --workbench-pair')
 if args.workbench_deadline and not args.workbench_pair:
@@ -258,7 +262,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelector('#benchSynchronize').checked")
             elif args.workbench_sync:
                 evaluate("document.querySelector('#benchSynchronize').click()")
-            evaluate("document.querySelector('#benchSubmit').click()")
+            submit_id="#benchRulesOnly" if args.workbench_rules_only else "#benchSubmit"
+            evaluate(f"document.querySelector('{submit_id}').click()")
             until("!!document.querySelector('#benchOutcome')",checks=410 if args.workbench_sync or args.workbench_push_study else 265)
             if args.workbench_sync:
                 assert '同步复取' in evaluate("document.querySelector('#benchResult').textContent")
@@ -284,6 +289,16 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 if args.workbench_benchmark=='next':
                     assert '下一次符合条件' in benchmark_view and '若选中不同模型' in benchmark_view
                 assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
+            if args.workbench_rules_only:
+                assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
+                if not (args.workbench_treasury or args.workbench_deadline):
+                    assert '本次未请求盘口' in outcome,outcome
+            if args.workbench_treasury:
+                assert ('独立复审' if args.workbench_treasury=='forward' else '反向关系') in outcome,outcome
+                evaluate("document.querySelector('#benchTreasuryThreshold').open=true")
+                treasury_view=evaluate("document.querySelector('#benchTreasuryThreshold').textContent")
+                assert '2027-01-01' in treasury_view and '2027-12-31' in treasury_view
+                assert '5.00%' in treasury_view and '4.95%' in treasury_view and '每对支付 0 美元' in treasury_view
             if args.workbench_fed:
                 assert ('独立复审' if args.workbench_fed=='forward' else '反向关系') in outcome,outcome
                 until("!!document.querySelector('#benchFedThreshold')")
@@ -339,6 +354,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelector('#benchBenchmarkSelection').textContent")==benchmark_view
             if args.workbench_fed:
                 assert evaluate("document.querySelector('#benchFedThreshold').textContent")==fed_view
+            if args.workbench_treasury:
+                assert evaluate("document.querySelector('#benchTreasuryThreshold').textContent")==treasury_view
             if args.workbench_deadline:
                 assert evaluate("document.querySelector('#benchDeadlineWindow').textContent")==deadline_view
             if args.workbench_push_study:
@@ -357,7 +374,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until("state?.mode==='demo'")
             assert not evaluate("!!document.querySelector('#openWorkbench')")
             assert not errors,errors
-            action='live rule check' if args.workbench_benchmark or args.workbench_fed or args.workbench_deadline or args.workbench_document else 'public quote attempt'
+            action='live rule check' if args.workbench_benchmark or args.workbench_fed or args.workbench_deadline or args.workbench_document or args.workbench_rules_only else 'public quote attempt'
             print(f'PASS: actual browser {action}, stored evidence reopened after reload, mobile workbench, collector controls disabled.',
                   'Outcome:',outcome,'Study ID:',study,flush=True)
             raise SystemExit(0)

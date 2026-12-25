@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- The Workbench saves rule-only reviews on current public metadata. It records Treasury threshold counterexamples, Artemis III deadline ambiguity and clock interruptions in fixed transport controls.
 - Orbit Workbench can check public market rules, sample both buy books, display strict conditional pricing, and reopen local evidence. It runs in an opt-in, loopback-only observer.
 - Added a matched live REST/WebSocket comparison and a replay of recorded events against earlier verified CLOB constraints. Retained results separate unavailable, stale, asynchronous, priceable and profitable outcomes.
 - Orbit now separates the persistent public catalog, candidate decisions, discovery cohorts and quote outcomes. Earlier product updates connected the read-only source, recovered from hung UI reads and linked events to retained evidence.

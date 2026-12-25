@@ -9,7 +9,7 @@ import uuid
 
 from .certificates import checked_market, require_checked
 from .ledger import code_version
-from . import benchmark_rules, fed_rate_rules, manual_deadlines
+from . import benchmark_rules, fed_rate_rules, manual_deadlines, treasury_rules
 from .logic import deterministic_review
 from .markets import MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
@@ -17,7 +17,7 @@ from .workbench_metadata import WorkbenchMetadataHttp
 from .workbench_watch import replay_push, verify_saved_push
 from .rule_documents import (DOCUMENT_CASES, DOCUMENT_REVIEWERS, document_review, fetch_document,
                              require_market_pins, verify_saved_document)
-from .util import Blocked, dec, digest, dumps, utc
+from .util import Blocked, dec, digest, dumps, epoch, utc
 
 
 PRICING_CONFIG = ('catalog_ttl_seconds', 'max_book_age_seconds', 'max_book_skew_seconds',
@@ -94,11 +94,14 @@ def read_market_rules(client, market_ids, *, batch=True):
     return markets,errors
 
 
-def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, stopped=lambda:False, compare_push=False):
+def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, stopped=lambda:False, compare_push=False, rules_only=False):
     row = dict(id=uuid.uuid4().hex, a=a_id, b=b_id, quantity=quantity, started_at=utc(clock()),
                source='live_public_market_metadata_and_books', code_id=code_version(),
                config={key:cfg[key] for key in PRICING_CONFIG},
                markets={}, metadata_errors={}, records=[], timing=[], result=None, requested=None)
+    if rules_only:
+        row['rules_only']=True
+        row['source']='live_public_market_metadata'
     if compare_push:
         row['push_comparison_requested']=True
     row['markets'],row['metadata_errors']=read_market_rules(client,(a_id,b_id))
@@ -132,12 +135,18 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
         if pair_ids==fed_rate_rules.PAIR:
             row['review']=fed_rate_rules.evaluate(a,b,reviewed_at,cfg,row['review'])
             raise Blocked(row['review']['reason'])
+        if pair_ids==treasury_rules.PAIR:
+            row['review']=treasury_rules.evaluate(a,b,reviewed_at,cfg,row['review'])
+            raise Blocked(row['review']['reason'])
         benchmark=benchmark_rules.INDEX.get(pair_ids)
         if benchmark:
             row['review']=benchmark_rules.evaluate(benchmark,a,b,reviewed_at,cfg,row['review'])
             raise Blocked(row['review']['reason'])
         if row['review']['status'] != 'proven':
             raise Blocked('no_current_independent_proof')
+        if rules_only:
+            row.update(status='rules_reviewed',reason='rule_only_no_book_request',finished_at=utc(clock()))
+            return row
         sides = ((a, 'no'), (b, 'yes'))
         tokens = [token(market, side) for market, side in sides]
         if len(set(tokens)) != 2:
@@ -235,4 +244,28 @@ class History:
                 fed_rate_rules.verify_saved(result)
             elif (result.get('review') or {}).get('reviewer')==benchmark_rules.REVIEWER:
                 benchmark_rules.verify_saved(result)
+            elif (result.get('review') or {}).get('reviewer')==treasury_rules.REVIEWER:
+                treasury_rules.verify_saved(result)
+            if result.get('rules_only') or result.get('status')=='rules_reviewed':
+                verify_rules_only(result)
             return result
+
+
+def verify_rules_only(row):
+    if (row.get('rules_only') is not True or row.get('source')!='live_public_market_metadata'
+            or row.get('records')!=[] or row.get('timing')!=[] or row.get('result') is not None
+            or row.get('requested') is not None or row.get('retake') or row.get('push_comparison_requested')):
+        raise Blocked('workbench_rule_only_history_mismatch')
+    if row.get('status')=='rules_reviewed':
+        try:
+            a,b=(row['markets'][row[key]] for key in ('a','b'))
+            at=row['review']['certificate']['as_of']
+            if (not epoch(row['started_at'])<=at<=epoch(row['finished_at'])
+                    or row['reason']!='rule_only_no_book_request'
+                    or row['review']['status']!='proven' or deterministic_review(a,b,at)!=row['review']):
+                raise ValueError('saved rule-only decision mismatch')
+            for market in (a,b):
+                tradable(market,at)
+                require_checked(market,at,row['config'])
+        except (Blocked,AttributeError,KeyError,TypeError,ValueError,OverflowError) as exc:
+            raise Blocked('workbench_rule_only_history_mismatch') from exc

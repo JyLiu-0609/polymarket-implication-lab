@@ -13,22 +13,72 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from polyarb.certificates import checked_market, require_checked
 from polyarb.continuous import Collector
 from polyarb.http import Http
+from polyarb.ledger import code_version
 from polyarb.logic import deterministic_review
 from polyarb.markets import MarketClient, rule_hash, token, tradable
 from polyarb.pricing import Book, size_curve
 from polyarb.store import Store
 from polyarb.stream import available
-from polyarb.util import Blocked, atomic_json, dumps, load_config, utc
+from polyarb.util import Blocked, atomic_json, dumps, epoch, load_config, utc
 
+
+
+def load_control_plan(path):
+    plan = json.loads(path.read_text())
+    seconds, interval = plan['seconds'], plan['interval']
+    if (type(seconds) is not int or type(interval) is not int
+            or not 60 <= seconds <= 3600 or not 20 <= interval <= 60 or seconds % interval
+            or not 1 <= len(plan['cases']) <= 2 or epoch(plan['registered_at']) > time.time()):
+        raise ValueError('invalid fixed control plan')
+    unique = set()
+    for case in plan['cases']:
+        mid, event, rule = case['market'], case['event'], case['rule']
+        if (not re.fullmatch(r'[1-9][0-9]{0,15}',mid) or not re.fullmatch(r'[1-9][0-9]{0,15}',event)
+                or not re.fullmatch(r'[a-f0-9]{64}',rule) or not case['anchor'].strip()
+                or mid in unique):
+            raise ValueError('control plan needs distinct markets with exact current rule and event pins')
+        unique.add(mid)
+    if len({case['event'] for case in plan['cases']})!=len(unique):
+        raise ValueError('control plan repeats one event')
+    return plan
+
+
+def sample_guard(stopped,started_monotonic,started_wall,now_monotonic,now_wall,seconds):
+    elapsed=now_monotonic-started_monotonic
+    if stopped:
+        return 'emergency_stop'
+    if abs(now_wall-started_wall-elapsed)>2:
+        return 'clock_discontinuity'
+    if elapsed>=seconds:
+        return 'window_closed'
+    return None
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('directory', type=Path)
-    parser.add_argument('--pair', nargs=2, action='append', required=True, metavar=('A','B'))
+    group=parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--pair', nargs=2, action='append', metavar=('A','B'))
+    group.add_argument('--control-plan', type=Path, help='preregister a pinned single-market transport study')
+    parser.add_argument('--stop-source',type=Path,help='read emergency stop from this existing collector')
     parser.add_argument('--seconds', type=int, default=1800)
     parser.add_argument('--interval', type=int, default=20)
     args = parser.parse_args()
-    pairs = [tuple(pair) for pair in args.pair]
+    plan=load_control_plan(args.control_plan) if args.control_plan else None
+    planned={}
+    if plan:
+        if not args.stop_source or not (args.stop_source/'lab.sqlite3').is_file():
+            parser.error('the fixed transport control needs an existing read-only STOP source')
+        args.seconds,args.interval=plan['seconds'],plan['interval']
+        planned={case['market']:case for case in plan['cases']}
+        pairs=[(mid,mid) for mid in planned]
+    else:
+        pairs=[tuple(pair) for pair in args.pair]
+    control=None
+    if args.stop_source:
+        source=args.stop_source.resolve()
+        if not (source/'lab.sqlite3').is_file() or args.directory.resolve().is_relative_to(source):
+            parser.error('the STOP source must exist and remain separate from the stage directory')
+        control=Store.readonly(source)
     if (not 1 <= len(set(pairs)) == len(pairs) <= 4
             or not all(re.fullmatch(r'[1-9][0-9]{0,15}', mid) for pair in pairs for mid in pair)
             or not 20 <= args.interval <= 60 or not 60 <= args.seconds <= 3600):
@@ -39,13 +89,28 @@ def main():
     args.directory.mkdir(exist_ok=False)
     cfg = {**load_config(), 'book_transport': 'rest', 'forward_tape_limit_bytes': 32*1024*1024}
     store = Store(args.directory)
+    if plan:
+        cfg.update(retries=0,request_timeout_seconds=5)
     http = Http(cfg, store)
     client = MarketClient(http, store, cfg)
     ids = sorted({mid for pair in pairs for mid in pair})
     started_wall, started = time.time(), time.monotonic()
     data = {'mode': 'LIVE_PUBLIC_DATA', 'started': utc(started_wall), 'planned_seconds': args.seconds,
             'interval_seconds': args.interval, 'pairs': pairs, 'rounds': 0, 'config': cfg}
+    if plan:
+        atomic_json(args.directory/'plan.json',plan)
+        data.update(study='same_condition_transport_control', planned_rounds=args.seconds//args.interval,
+                    outcome='interrupted',code_id=code_version())
     atomic_json(args.directory/'summary.json', data)
+
+    def stopped():
+        return control is not None and control.get('control','emergency_stop',False)
+
+    def guard():
+        if plan:
+            return sample_guard(stopped(),started,started_wall,time.monotonic(),time.time(),args.seconds)
+        return 'emergency_stop' if stopped() else None
+
     counts = {key: Counter() for key in ('rest', 'websocket')}
     accessible = Counter()
     markets, tokens, collector = {}, [], None
@@ -53,10 +118,15 @@ def main():
     transitions = 0
     def current(mid):
         try:
-            market = checked_market(client, mid)
+            if guard():
+                raise Blocked('control_window_stopped')
+            market=checked_market(client,mid,expected=planned[mid]['rule'] if plan else None)
             now=time.time()
-            require_checked(market, now, cfg)
-            tradable(market, now)
+            require_checked(market,now,cfg)
+            tradable(market,now)
+            if plan and (set(str(e['id']) for e in market.get('events',[]))!={planned[mid]['event']}
+                         or deterministic_review(market,market,now)['reason']!='same_condition_complement'):
+                raise Blocked('control_market_identity_mismatch')
             return market
         except Blocked as error:
             return str(error)
@@ -66,7 +136,12 @@ def main():
               (args.directory/'rounds.ndjson').open('x') as tape,
               (args.directory/'metadata.ndjson').open('x') as meta):
             while time.monotonic()-started < args.seconds:
+                stop_reason=guard()
+                if stop_reason:
+                    data['outcome']=stop_reason
+                    break
                 round_start = time.monotonic()
+                slot=int((round_start-started)//args.interval)
                 if round_start >= next_metadata:
                     markets = dict(zip(ids, pool.map(current, ids)))
                     for mid,m in markets.items():
@@ -77,6 +152,10 @@ def main():
                     eligible_tokens = list(dict.fromkeys(token(markets[mid],side)
                         for pair in pairs for mid,side in zip(pair,('no','yes'))
                         if isinstance(markets[mid],dict)))
+                    stop_reason=guard()
+                    if stop_reason:
+                        data['outcome']=stop_reason
+                        break
                     # A Gamma outage must not tear down an otherwise useful depth
                     # subscription. Pricing still rejects the failed market refresh.
                     new_tokens = list(dict.fromkeys(tokens+eligible_tokens))
@@ -87,7 +166,20 @@ def main():
                         transitions += 1
                         collector = Collector(tokens,args.directory/'websocket', cfg, check_sequences=True).start() if tokens else None
                     next_metadata = time.monotonic() + 180
-                rest, errors = client.books(tokens) if tokens else ({}, {})
+                if plan:
+                    admitted={token(markets[mid],side) for mid,side in
+                              ((mid,side) for mid in ids for side in ('no','yes'))
+                              if isinstance(markets[mid],dict)}
+                    selected=[tid for tid in tokens if tid in admitted]
+                    rest,errors=client.books(selected,fallback=False) if selected else ({},{})
+                else:
+                    rest, errors = client.books(tokens) if tokens else ({}, {})
+                stop_reason=guard()
+                if stop_reason:
+                    data['outcome']=stop_reason
+                    break
+                if plan and int((time.monotonic()-started)//args.interval)!=slot:
+                    continue
                 now=time.time()
                 if collector:
                     collector.recover_if_stale(now)
@@ -99,6 +191,8 @@ def main():
                     row = {'at':utc(now), 'elapsed_seconds':time.monotonic()-started,
                            'pair':pair, 'connection_healthy':status.get('connection_healthy',False),
                            'connection_session':status.get('connection_session'), 'results':{}}
+                    if plan:
+                        row['slot']=slot
                     for name,records in [('rest',rest),('websocket',stream)]:
                         record = {}
                         try:
@@ -139,7 +233,19 @@ def main():
                             subscription_generations=transitions,
                             stream_status={k:status.get(k) for k in ('state','connections','reconnects','frames','last_error','last_depth_at')})
                 atomic_json(args.directory/'summary.json',data)
-                time.sleep(max(0,min(round_start + args.interval,started + args.seconds) - time.monotonic()))
+                wake=started+(slot+1)*args.interval if plan else round_start+args.interval
+                wake=min(wake,started+args.seconds)
+                while (remaining:=wake-time.monotonic())>0:
+                    stop_reason=guard()
+                    if stop_reason:
+                        data['outcome']=stop_reason
+                        break
+                    time.sleep(min(1.,remaining) if control else remaining)
+                if stop_reason:
+                    break
+            else:
+                if plan:
+                    data['outcome']='window_closed'
     finally:
         if collector:
             collector.stop()

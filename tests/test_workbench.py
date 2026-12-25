@@ -33,6 +33,22 @@ class WorkbenchTests(TestCase):
         return sample(a, b, Decimal(quantity), self.cfg, self.client, clock=lambda: self.now, **options)
 
     @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
+    def test_explicit_rules_only_keeps_a_valid_proof_without_requesting_books(self, stamp):
+        row=self.run_sample(rules_only=True)
+        self.assertEqual(row['status'],'rules_reviewed')
+        self.assertEqual(row['reason'],'rule_only_no_book_request')
+        self.assertEqual(row['review']['status'],'proven')
+        self.assertEqual(row['records'],[])
+        self.assertEqual(self.client.book_requests,0)
+        self.history.save(row)
+        self.assertEqual(self.history.read(row['id'])['reason'],row['reason'])
+        row['id']='7'*32
+        row['requested']={'quantity':'20'}
+        self.history.save(row)
+        with self.assertRaisesRegex(Blocked,'workbench_rule_only_history_mismatch'):
+            self.history.read(row['id'])
+
+    @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
     def test_proof_allows_strict_quote_and_reproducible_history(self, stamp):
         row = self.run_sample()
         self.assertEqual(row['status'], 'positive_conditional_quote')

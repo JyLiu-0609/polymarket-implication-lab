@@ -660,6 +660,13 @@ const workbenchError={...statusLabels,
   fed_threshold_reverse_direction:'反向关系不成立，未请求盘口',
   fed_threshold_market_changed:'当前利率合约或完整规则有变化，需要重新核查',
   fed_threshold_history_mismatch:'历史利率判断与保存的规则证据不一致',
+  treasury_threshold_review_pending:'同一份每日收益率的两个门槛已核对，正向待独立复审',
+  treasury_threshold_reverse_direction:'反向关系不成立，未请求盘口',
+  treasury_threshold_market_changed:'当前国债合约或完整规则有变化，需要重新核查',
+  treasury_threshold_history_mismatch:'历史国债规则与保存的研究证据不一致',
+  rule_only_no_book_request:'规则核查完成。本次未请求盘口。',
+  invalid_workbench_rule_only:'只核查规则时无法同时监听盘口',
+  workbench_rule_only_history_mismatch:'这份规则核查记录与保存的证据不一致',
   manual_deadline_review_pending:'共同事件起点和两条截止条件已核对，待独立复审后取价',
   manual_deadline_start_unresolved:'合同观察起点仍需证据，未请求盘口',
   manual_deadline_reverse_direction:'反向关系不成立，未请求盘口',
@@ -700,7 +707,7 @@ function openWorkbench(a=benchA,b=benchB){
     '<p>验证 A ⇒ B，再用两腿的实际卖盘计算买入 A 否、B 是的含费成本。A、B 可填同一个市场 ID 检查 YES + NO 基准。</p>'+
     '<form id="benchForm" class="explorer-filters">'+sideField('A')+sideField('B')+
     '<label>配对份额<input id="benchQuantity" inputmode="decimal" required></label>'+
-    '<button type="submit" id="benchSubmit">核查规则并取价</button></form>'+
+    '<button type="submit" id="benchSubmit">核查规则并取价</button><button type="submit" id="benchRulesOnly" class="link">只核查规则</button></form>'+
     '<p><label><input type="checkbox" id="benchSynchronize"> 盘口陈旧或不同步时，等待至多 8 秒再尝试复取</label></p>'+
     '<p><label><input type="checkbox" id="benchPushStudy"> 对比同步推送与 REST 复取的定价证据</label></p>'+
     '<p id="benchStatus" role="status"></p><div id="benchResult"></div><div id="benchHistory"></div>');
@@ -755,6 +762,7 @@ function openWorkbench(a=benchA,b=benchB){
     const metadataState={ok:'成功',timeout:'超时',connection_closed:'连接中断',temporary_dns:'临时 DNS 错误',
       request_failed:'请求失败',http_403:'访问被拒绝',http_429:'接口限流'};
     const deadlineRule=row.review?.reviewer==='manual-deadline-v1'?proof:null;
+    const treasuryRule=row.review?.reviewer==='treasury-threshold-v1'?proof:null;
     const fedRule=row.review?.reviewer==='fed-threshold-v1'?proof:null;
     const benchmarkRule=row.review?.reviewer==='benchmark-selection-v1'?proof:null;
     const offeringPDF='https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf';
@@ -806,6 +814,13 @@ function openWorkbench(a=benchA,b=benchB){
           <div><dt>共同窗口（美东）</dt><dd>${easternDeadline(fedRule.start)} 至 ${easternDeadline(fedRule.cutoff)}</dd></div>
           <div><dt>市场 A / B</dt><dd>不高于 ${esc(fedRule.level_a)}% / ${esc(fedRule.level_b)}%</dd></div>
           <div><dt>反向反例</dt><dd>最低上限为 ${esc(fedRule.reverse_witness.minimum_upper_bound_pct)}% 时，反向组合每对支付 ${esc(fedRule.reverse_witness.basket_payout)} 美元。</dd></div>
+        </dl></details>`:''}
+      ${treasuryRule?`<details id="benchTreasuryThreshold"><summary>共同收益率口径与两个门槛</summary>
+        <p>美国财政部公布的每日两年期国债平价收益率</p>
+        <dl class="fact-list">
+          <div><dt>观察日期</dt><dd>${esc(treasuryRule.first_date)} 至 ${esc(treasuryRule.last_date)}</dd></div>
+          <div><dt>市场 A / B</dt><dd>至少 ${esc(treasuryRule.level_a)}% / ${esc(treasuryRule.level_b)}%</dd></div>
+          <div><dt>反向反例</dt><dd>最高有效收益率为 ${esc(treasuryRule.reverse_witness.maximum_yield_pct)}% 时，反向组合每对支付 0 美元。</dd></div>
         </dl></details>`:''}
       ${deadlineRule?`<details id="benchDeadlineWindow"><summary>共同事件与两个截止日期</summary>
         <p>${esc(deadlineRule.criterion)}</p>
@@ -865,21 +880,22 @@ function openWorkbench(a=benchA,b=benchB){
     event.preventDefault();
     if(pending)return;
     saveDraft();
-    const quantity=benchQuantity,synchronize=synchronizeOption.checked,compare_push=pushOption.checked;
+    const rules_only=event.submitter?.id==='benchRulesOnly';
+    const quantity=benchQuantity,synchronize=!rules_only&&synchronizeOption.checked,compare_push=!rules_only&&pushOption.checked;
     pending=true;
-    const button=$('#benchSubmit');
-    button.disabled=true;
+    const submitButtons=form.querySelectorAll('button[type=submit]');
+    submitButtons.forEach(button=>button.disabled=true);
     searchButtons.forEach(search=>search.disabled=true);
-    status.textContent=synchronize?'检查结算规则与卖盘。必要时等待同步更新…':'正在核对当前结算规则与公开卖盘…';
+    status.textContent=rules_only?'正在核查当前规则与官方澄清…':synchronize?'检查结算规则与卖盘。必要时等待同步更新…':'正在核对当前结算规则与公开卖盘…';
     result.replaceChildren();
     try{
       const row=await api('/api/research/workbench',{method:'POST',timeoutMs:synchronize?40000:25000,
         headers:{'Content-Type':'application/json','X-Lab-Action':'1'},
-        body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity,synchronize,compare_push})});
+        body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity,synchronize,compare_push,rules_only})});
       if(visible()){status.textContent='结果已保存。';show(row,false);await history();}
     }catch(error){if(visible())status.textContent=workbenchReason(error.message);}
     finally{
-      pending=false;button.disabled=false;
+      pending=false;submitButtons.forEach(button=>button.disabled=false);
       searchButtons.forEach(search=>search.disabled=false);
     }
   };

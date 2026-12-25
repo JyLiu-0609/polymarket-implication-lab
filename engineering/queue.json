@@ -616,5 +616,24 @@
       "docs/acceptance/orbit-latest-tagged-listings-2026-12-25.md",
       "docs/acceptance/orbit-latest-tagged-listings-2026-12-25.json"
     ]
+  },
+  {
+    "id": "orbit-rule-only-and-S2-control",
+    "branch": "codex/orbit-heldout",
+    "baseline": "0dba5d0ca795068c11939251c72a7ea8d353f3c4",
+    "priority": 1,
+    "stage": "live_browser_verified_independent_review_pending_transport_control_interrupted",
+    "goal": "Let researchers check current rule evidence without taking books. Validate fixed-duration pricing separately.",
+    "acceptance": [
+      "Real Chrome selects both markets from the retained index, saves full rules and reopens each conclusion after refresh without a book request.",
+      "Bind the Treasury result to exact daily observation clauses and preserve the creation-time ambiguity in Artemis. Reject both directions with valid zero-payment witnesses where warranted.",
+      "Count all preregistered transport slots and identify cold-start and interruption without interpreting absent data as no opportunity."
+    ],
+    "next_action": "Independently review the candidate SHA and both rule families. Keep Artemis blocked unless the relevant observation interval can be verified. For a new transport run register an independent stable window and retain connection-phase data; admit new cross-market families only with verified history and valid proofs.",
+    "evidence": [
+      "docs/acceptance/orbit-treasury-artemis-S2-2026-12-25.md",
+      "docs/acceptance/orbit-treasury-artemis-S2-2026-12-25.json",
+      "docs/acceptance/orbit-s2-transport-control-plan.json"
+    ]
   }
 ]

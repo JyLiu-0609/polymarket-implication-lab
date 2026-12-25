@@ -355,10 +355,13 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             or body.get('mode')!='live'):
                         self.send(403,{'error':'workbench_requires_live_local_observer'});return
                     a,b,quantity=inputs(body,cfg)
+                    rules_only=body.get('rules_only',False)
                     synchronize=body.get('synchronize',False)
                     compare_push=body.get('compare_push',False)
                     if type(synchronize) is not bool or type(compare_push) is not bool or compare_push and not synchronize:
                         raise Blocked('invalid_workbench_sync')
+                    if type(rules_only) is not bool or rules_only and synchronize:
+                        raise Blocked('invalid_workbench_rule_only')
                     watch=None
                     if synchronize:
                         from functools import partial
@@ -376,7 +379,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         def stopped():
                             return live.get('control','emergency_stop',False)
                         result=sample(a,b,quantity,cfg,public_client(cfg,stopped=stopped),
-                                      watch=watch,compare_push=compare_push,stopped=stopped)
+                                      watch=watch,compare_push=compare_push,stopped=stopped,rules_only=rules_only)
                         workbench_history.save(result)
                     finally:
                         workbench_lock.release()
