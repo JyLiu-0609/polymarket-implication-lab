@@ -80,7 +80,7 @@
   {
     "id": "orbit-v1-workbench-and-frontier-review",
     "baseline": "6450e630b44086fd8ed6e5dea902d4ed9cbe32f2",
-    "candidate": "7dbf734f5e4a577d031f4493771a388f78808ee4",
+    "candidate": "d153e6c28911f5be1a793c9da829a5cb1486d9cf",
     "branch": "codex/orbit-heldout",
     "priority": 0,
     "stage": "live_browser_and_h3_measured_independent_review_pending",
@@ -90,7 +90,8 @@
       "Verify three real proof families, exact textual and listed-threshold binds, fixed-window denominators, missed intervals and economic duplicate attribution.",
       "Verify the frontier preserves the strict quoted-family history, rejects unknown history, caps checks, and skips existing family nominations.",
       "Do not infer a production or broad market lift. Freeze new event families and an equal price-check budget before any additional policy experiment.",
-      "Keep retained-rule and shared-threshold leads pending. Reproduce zero new entries on the repeated run, and confirm no quote decisions were created by any metadata-only pass."
+      "Keep retained-rule and shared-threshold leads pending. Reproduce zero new entries on the repeated run, and confirm no quote decisions were created by any metadata-only pass.",
+      "Verify bounded user opt-in, disabled single-leg fallback, fresh same-source REST confirmation, no retry after a consumed trigger check, explicit timeout and normal history."
     ],
     "evidence": [
       "docs/acceptance/orbit-heldout-2026-12-25.md"
@@ -110,7 +111,7 @@
         "scripts/check_orbit_observer.py"
       ]
     ],
-    "next_action": "Use the existing metered independent review route to review the frozen branch when eligible. Recheck whether the eight pending event IDs represent distinct economic families before selecting the next bounded comparative cohort."
+    "next_action": "Independently verify the pinned workbench, family evidence and H4 timing before a release claim. Keep the existing metered review schedule."
   },
   {
     "id": "orbit-live-workbench-review",
@@ -432,19 +433,37 @@
   {
     "branch": "codex/orbit-heldout",
     "baseline": "6450e630b44086fd8ed6e5dea902d4ed9cbe32f2",
-    "candidate": "7249c59d35cb18ad2ffabce2e2bee90be04f40f1",
+    "candidate": "d153e6c28911f5be1a793c9da829a5cb1486d9cf",
     "evidence": [
       "docs/acceptance/orbit-heldout-2026-12-25.md"
     ],
     "id": "orbit-holdout-refresh-frontier",
     "priority": 1,
-    "stage": "ready_offline_only",
+    "stage": "archived_replay_completed_review_pending",
     "goal": "Identify which stale or asynchronous markets could benefit from scheduling rather than remaining unobservable.",
-    "next_action": "From local/heldout/H1 and H2, attribute the failing leg per interval and enumerate fresh-overlap intervals directly from depth tape. Count economic quote changes separately. No new collection. Record backpressure, gaps, skipped checks and a counterexample. Append the next eligible offline item before closing.",
+    "next_action": "Report the one-check policy, missing overlap and economic repeats as measured. A prospective policy must be evaluated separately.",
     "acceptance": [
       "Use only received evidence at each instant. Keep missing inputs unknown. No crossing reconnects or refreshes. Preserve original denominators and policy.",
       "Compare first-trigger, periodic and an explicitly retrospective opportunity bound. Do not present an oracle bound as an implementable strategy.",
       "Preserve STOP, existing budgets and the independent review gate. No changes to the original store, dispatcher, model calls, production or release."
+    ]
+  },
+  {
+    "id": "orbit-live-single-check-shadow",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "stage": "ready_bounded_shadow_implementation",
+    "baseline": "d153e6c28911f5be1a793c9da829a5cb1486d9cf",
+    "goal": "Compare a warm public stream and one-check scheduling prospectively in an isolated research process.",
+    "acceptance": [
+      "Freeze economic anchors and require currently checked rules before the prospective comparison.",
+      "Each case and fixed window can consume only one check per arm. A rejected event check spends the slot. Endpoint fallback exists only when unused.",
+      "Keep unavailable confirmation, missed periods, no overlap, repeated economics, subscription overhead and time cutoffs separate.",
+      "Keep the collector and account read-only. Make no production, release or independent approval claim."
+    ],
+    "next_action": "Implement the live shadow scheduling control on a new store and replay a synthetic lost-endpoint counterexample before a predeclared online run.",
+    "evidence": [
+      "docs/acceptance/orbit-heldout-2026-12-25.md"
     ]
   }
 ]

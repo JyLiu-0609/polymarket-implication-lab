@@ -96,3 +96,46 @@ A read-only sync imported 10,594 rolling catalog rows from the active collector.
 An opt-in exact-rule threshold nomination pass over the same retained input staged eight unreviewed event IDs, six technology and two business. Several IDs share Anthropic's underlying reporting or ecosystem. Treat the ID count as a catalog proxy and keep economic-event independence open. No additional proof, pricing decision, book request or model call was credited. Running the same pass again staged zero. Older recognized proof patterns, if encountered, enter as refresh-required. Current rule validation, freshness, fees, liquidity, minimum order and payoff gates continue to apply in the workbench.
 
 The follow-on candidate `7dbf734f5e4a577d031f4493771a388f78808ee4` passed all 370 local Python tests. In an isolated Chrome session, the archive opened a retained threshold nomination as pending, then a separate NVIDIA search returned a real asynchronous quote attempt and reopened that result from history. The current candidate and review requirements are pinned in the task queue.
+
+### Economic families and the quote-retake continuation
+
+The eight archived event IDs resolve against six candidate economic anchors. This grouping limits sample leakage. It does not certify statistical independence.
+
+| Candidate anchor | Archived event IDs | Current disposition |
+| --- | --- | --- |
+| Anthropic FY2026 Q4 earnings materials | 1537486, 1525553, 1525554 | One report for guidance and two customer metrics. The frozen guidance cutoffs are monotone. The distinct customer-count definitions remain pending. |
+| Anthropic public frontier API prices | 1073269 | Keep pending. The higher line begins earlier than the lower line. A qualifying price only in the extra interval could violate the proposed implication. |
+| Google Krypton Arena appearance | 1360353 | Monotone score cutoffs for the same qualifying model, leaderboard, measurement time and missing-data fallback. A score between the cutoffs disproves the reverse. |
+| NVIDIA FY2027 Q4 results | 1461006 | Same earnings release used by H3 NVIDIA guidance. Do not count this as a new held-out family. |
+| SpaceX December equity close | 1470407 | Distinct settlement observable from H2 installed compute, with issuer overlap. Keep pending. |
+| Consensys IPO first trading day's market cap | 74055 | Keep pending without a common binding fallback. If the exchange omits the figure, different reliable sources could report estimates on opposite sides of the cutoffs. |
+
+The development checker recognized the Gemini and Anthropic guidance directions on archived full rules and rejected both reverses. Rules bind to exact event membership and listed threshold fields. Current public metadata is still necessary to price. These updates append a revalidation route and leave the eight original nominations in their as-of state. The minimal checked-in rule examples do not include the source database.
+
+The Workbench has an opt-in eight-second synchronization watch. After the first REST attempt fails on age or skew, the public market depth stream supplies a timing signal. A signal consumes at most one additional batched REST request, with individual-token fallback disabled. Both order books used for the final estimator must come from this REST confirmation and pass the original guards. A timeout keeps the original result. Opaque stream failures, a changed tick size or resolution, and an emergency stop do not authorize a retake. The stream needs the optional package and does not supply prices to this feature. See [Polymarket's public market stream](https://docs.polymarket.com/market-data/realtime-data).
+
+W1 froze NVIDIA guidance, WTI closing price and SpaceX installed compute before starting. It made three user-equivalent studies per pair, with the last study complete after 141.72 s. Three of nine were priceable initially, two NVIDIA and one SpaceX. Six attempts entered the watch with a stale or asynchronous pair. All six expired without a qualifying signal. Final coverage stayed 3/9, zero extra batch requests and zero positive results. The real Chrome WTI study showed the stale condition and the timed wait, and reopened the saved history. A synthetic control exercises a successful signal and a valid second REST confirmation. The development pilot does not establish actual gains from an eight-second, newly opened subscription.
+
+A separate replay keeps one price check per eligible interval. It uses the first observed synchronized update of a relevant leg, or the scheduled endpoint when no trigger spent the slot. A rejected triggered price consumes the slot and cannot be retried at the endpoint. H1–H3 preserved their recorded gains without counting the same-condition control. In the earlier mixed-domain archive, the event-only policy gained one quote and lost one. With the scheduled fallback, the same 42 intervals went from four to five priceable outcomes, one gain and zero losses. This replay evaluates the retained evidence. It does not prove that live scheduling with those inputs and latencies would recover every price.
+
+H4 froze the two newly reviewed directions before any H4 data request. The window began at 11:13:13.911 UTC and ran for 300.889 seconds including closeout. It kept all 30 scheduled observations per transport within both clocks, 15 per pair, with 31 public HTTP attempts. Gemini Krypton is new by issuer and settlement observable in this study. Anthropic guidance uses different reporting evidence than H1's revenue measurement while sharing the issuer. This is a prospective transport sample on development-reviewed rules.
+
+| H4 pair | Fixed REST and WebSocket, each / 15 | One-check policy versus periodic on matched intervals | Cause and economics |
+| --- | ---: | ---: | --- |
+| Gemini Krypton Arena score | 2 each | 1 → 2 out of 13 | Three intervals contained an observed synchronized state. B was stale in some frames in six of the ten intervals without an observed qualifying state. The added price at 8.63 shares had a −$1.9849 gross floor. |
+| Anthropic 2027 guidance | 0 each | 0 → 8 out of 13 | All 15 scheduled REST pairs were asynchronous. The eight triggered quotes shared a 22.73-share size and −$1.5911 gross floor. |
+
+Across the 26 matched intervals, periodic got one strictly priceable outcome. The one-check policy got 10, with 9 gains and no losses. It used 9 trigger checks and 17 scheduled endpoint checks. Two outcomes have distinct selected quantities and gross floors among the nine gains; repeated receipts do not create additional opportunities. The second arithmetic reader rebuilt all nine triggered receipts. None were positive. Timing diagnostics use only recorded states, with no assumption of availability between pushes. This research replay supports a prospective online shadow policy using an already-open stream. It does not imply the short, on-demand W1 watch reproduced the gain.
+
+Reproduce the bounded local study and matched replay after starting a Workbench observer:
+
+```sh
+python scripts/measure_workbench_retakes.py local/retake-reproduction --port 8770 \
+  --pair 7590471 7590470 --pair 8023027 8023028 --pair 7401646 7401645
+python scripts/summarize_quote_transports.py local/heldout/H4 \
+  --heldout --timing-replay --depth-diagnostics
+```
+
+The current committed observer also passed the actual browser search and proof of the Gemini case. Its fresh live sample was stale at the time of the UI test and reopened from saved history.
+
+The commands require the optional stream dependency for public live collection and the local H4 evidence for replay. Public raw books remain in the local study folders. The market state and the resulting prices can differ on any rerun. The independent review gate and experiment isolation remain in force.
