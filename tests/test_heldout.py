@@ -1,0 +1,29 @@
+import unittest
+from scripts.summarize_quote_transports import frozen_rows, paired_detail
+
+class HeldOut(unittest.TestCase):
+    def setUp(self):
+        self.design = dict(started='2026-12-25T00:00:00+00:00', planned_seconds=60,
+                           pairs=[['11','12'],['22','22']], interval_seconds=20)
+        self.rows = [dict(at=f'2026-12-25T00:00:{t:02}+00:00', elapsed_seconds=t,
+                          pair=p, results={'websocket':{'status':'no_positive_size'}})
+                     for t in [1,21] for p in self.design['pairs']]
+
+    def test_no_late_request_or_partial_pairing(self):
+        late = dict(self.rows[0], at='2026-12-25T00:01:01+00:00',elapsed_seconds=61)
+        self.assertEqual(frozen_rows(self.design,self.rows+[late]),self.rows)
+        for rows in (self.rows[:-1],self.rows+[self.rows[1]],
+                     self.rows+[dict(self.rows[-1],pair=['11','13'])]):
+            with self.assertRaises(ValueError):
+                frozen_rows(self.design,rows)
+
+    def test_missing_checks_do_not_become_priceable(self):
+        w={(1,'11','12')}
+        events={(1,'22','22'):'no_positive_size'}
+        rows=paired_detail(self.design['pairs'],[1],w,events)
+        self.assertEqual(rows[0]['lost'],1)
+        self.assertEqual(rows[0]['untriggered'],1)
+        self.assertEqual(rows[1]['gained'],1)
+        self.assertTrue(rows[1]['control'])
+        self.assertFalse(rows[0]['control'])
+        self.assertIsNone(paired_detail(self.design['pairs'],[],set(),{})[0]['gained'])
