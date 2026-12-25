@@ -580,5 +580,23 @@
       "docs/acceptance/orbit-expanded-frontier-plan-2026-12-25.json",
       "docs/acceptance/orbit-expanded-frontier-result-2026-12-25.json"
     ]
+  },
+  {
+    "id": "orbit-benchmark-selection-and-prior-observation-inventory",
+    "branch": "codex/orbit-heldout",
+    "baseline": "cefa0dd0881928d25462cb96d46c117ee2d41072",
+    "priority": 1,
+    "stage": "real_browser_and_strict_historical_admission_reproduced_independent_review_pending",
+    "goal": "Make rule quantifiers and previously observed economic events explicit before a prospective pricing comparison.",
+    "acceptance": [
+      "Keep the next-model selector separate from the existence of any qualifying result. Current clarifications, rule changes and unresolved selection block order-book admission.",
+      "Map prior observed strata to both current and archived event metadata. A report without linkable history cannot supply strict holdout admission.",
+      "Browser verifies stored actual outcomes and the holdout audit excludes previously priced H3 NVIDIA on the same fixed catalog."
+    ],
+    "next_action": "Independently challenge the pinned Fed and HLE forward claims and the distinction between selected and existential outcomes. Select previously unquoted, source-backed economic families and re-run strict historical coverage before the uninterrupted prospective comparison.",
+    "evidence": [
+      "docs/acceptance/orbit-selection-admission-2026-12-25.md",
+      "docs/acceptance/orbit-selection-admission-2026-12-25.json"
+    ]
   }
 ]

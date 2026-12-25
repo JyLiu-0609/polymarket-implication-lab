@@ -23,3 +23,49 @@ class HoldoutReadinessTests(unittest.TestCase):
         self.assertEqual(checked['books_requested'],0)
         with self.assertRaisesRegex(ValueError,'frozen input'):
             readiness(data,'0'*64,[prior])
+
+    def report_fixture(self):
+        root=Path(__file__).resolve().parents[1]
+        base=json.loads((root/'data/v1_rule_cases.json').read_text())['markets'][0]
+        high=dict(base,id='8000001',question='Will US unemployment reach at least 5.5% in 2026?',
+                  groupItemTitle='5.5%')
+        previous=dict(base,id='80',question='A different cutoff from the same event.')
+        data=dict(at=1798190000.,prev=[],excluded=[],rules={m['id']:m for m in (base,high,previous)})
+        plan=dict(study='control',cases=[dict(event='1500',pair=['12','13'])])
+        report=dict(strata=[dict(pair=['80','80'],stats={'observations':15})])
+        return data,plan,report
+
+    def test_older_result_excludes_a_sibling_even_when_not_in_collector_or_s1(self):
+        data,plan,report=self.report_fixture()
+        before=readiness(data,digest(data),[plan])
+        self.assertEqual(before['counts']['eligible_to_consider_for_freeze'],1)
+        checked=readiness(data,digest(data),[plan],prior_reports=[('earlier observations',report)])
+        self.assertEqual(checked['counts']['in_prior_study'],1)
+        self.assertEqual(checked['counts']['eligible_to_consider_for_freeze'],0)
+        self.assertEqual(checked['prior_report_coverage']['events'],['138976'])
+
+    def test_zero_observations_do_not_create_a_quote_and_unknowns_fail_the_strict_check(self):
+        data,plan,report=self.report_fixture()
+        report['strata'][0]['stats']['observations']=0
+        out=readiness(data,digest(data),[plan],prior_reports=[('earlier observations',report)])
+        self.assertEqual(out['counts']['eligible_to_consider_for_freeze'],1)
+        report['strata']=[dict(pair=['91','92'],stats={'observations':2})]
+        out=readiness(data,digest(data),[plan],prior_reports=[('earlier observations',report)])
+        self.assertEqual(out['prior_report_coverage']['unmapped_market_ids'],['91','92'])
+        with self.assertRaisesRegex(ValueError,'unmapped'):
+            readiness(data,digest(data),[plan],prior_reports=[('earlier observations',report)],strict_history=True)
+
+    def test_archived_market_evidence_reconciles_eviction_and_checks_timestamps(self):
+        data,plan,report=self.report_fixture()
+        report['strata']=[dict(pair=['91','92'],stats={'observations':2})]
+        fields=dict(events=[{'id':'138976'}])
+        receipt=dict(received_at='2026-12-25T07:00:00Z',
+                     markets={'91':dict(fields,id='91'),'92':dict(fields,id='92')})
+        archives=[('study/metadata.ndjson',[receipt])]
+        args=dict(prior_reports=[('earlier observations',report)],prior_metadata=archives,strict_history=True)
+        out=readiness(data,digest(data),[plan],**args)
+        self.assertEqual(out['counts']['in_prior_study'],1)
+        self.assertEqual(out['prior_report_coverage']['unmapped_market_ids'],[])
+        receipt['received_at']='2027-01-01T00:00:00Z'
+        with self.assertRaisesRegex(ValueError,'after the candidate cutoff'):
+            readiness(data,digest(data),[plan],**args)

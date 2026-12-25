@@ -23,6 +23,7 @@ p.add_argument('--pending-frontier',action='store_true',help='expect a pending, 
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
+p.add_argument('--workbench-benchmark',choices=('any','next','reverse'),help='verify the model-selection rule evidence')
 p.add_argument('--workbench-fed',choices=('forward','reverse'),help='verify the Fed rule evidence without pricing')
 p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
 p.add_argument('--workbench-metadata',action='store_true',help='verify recorded Gamma rule reads in the Workbench')
@@ -31,7 +32,9 @@ p.add_argument('--workbench-depth',action='store_true',help='verify per-leg live
 p.add_argument('--workbench-sync',action='store_true',help='enable bounded public synchronized retake')
 p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
 p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
-p.add_argument('--workbench-saved-price',metavar='STUDY',help='verify the saved pricing table without requesting new books')
+saved=p.add_mutually_exclusive_group()
+saved.add_argument('--workbench-saved-clarification',metavar='STUDY',help='reopen current clarification evidence without another quote request')
+saved.add_argument('--workbench-saved-price',metavar='STUDY',help='verify the saved pricing table without requesting new books')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
 if (args.deadline_frontier or args.cross_event_frontier) and not args.frontier_archive:
@@ -40,6 +43,8 @@ if args.pending_frontier and not args.frontier_archive:
     p.error('--pending-frontier requires --frontier-archive')
 if args.market_search and not args.workbench_catalog:
     p.error('--market-search requires --workbench-catalog')
+if args.workbench_benchmark and not args.workbench_pair:
+    p.error('--workbench-benchmark requires --workbench-pair')
 if args.workbench_fed and not args.workbench_pair:
     p.error('--workbench-fed requires --workbench-pair')
 if args.workbench_deadline and not args.workbench_pair:
@@ -56,7 +61,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price) and not args.url:
+if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -177,21 +182,29 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('frontier-archived-evidence',False)
             evaluate("document.querySelector('#closeSheet').click()")
             print('PASS: browser coverage → actual offline frontier → frozen rules and quote boundary.',flush=True)
-        if args.workbench_saved_price:
-            selector=json.dumps(f'[data-study="{args.workbench_saved_price}"]')
+        if args.workbench_saved_price or args.workbench_saved_clarification:
+            saved_id=args.workbench_saved_price or args.workbench_saved_clarification
+            selector=json.dumps(f'[data-study="{saved_id}"]')
             for _ in range(2):
                 evaluate("document.querySelector('#openWorkbench').click()")
                 until(f"!!document.querySelector({selector})")
                 evaluate(f"document.querySelector({selector}).click()")
                 until("document.querySelector('#benchResult h3')?.textContent==='历史研究记录'")
-                headers=evaluate("[...document.querySelectorAll('#benchResult table th')].map(x=>x.textContent)")
-                assert {'份额','含费成本','其中费用','最低支付','净下界'}.issubset(headers),headers
-                assert '卖盘证据' in evaluate("document.querySelector('#benchResult').textContent")
-                screenshot('workbench-saved-price',False)
+                if args.workbench_saved_price:
+                    headers=evaluate("[...document.querySelectorAll('#benchResult table th')].map(x=>x.textContent)")
+                    assert {'份额','含费成本','其中费用','最低支付','净下界'}.issubset(headers),headers
+                    assert '卖盘证据' in evaluate("document.querySelector('#benchResult').textContent")
+                    screenshot('workbench-saved-price',False)
+                else:
+                    assert evaluate("document.querySelector('#benchClarificationGate')?.open")
+                    assert evaluate("!!document.querySelector('#benchClarificationGate pre')")
+                    assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
+                    screenshot('workbench-saved-clarification',False)
                 command('Page.navigate',{'url':url})
                 until("!!document.querySelector('#openWorkbench')")
             assert not errors,errors
-            print('PASS: saved real-priced study, costs and depth, reopened after reload.',args.workbench_saved_price)
+            scope='price, costs and depth' if args.workbench_saved_price else 'market clarifications'
+            print(f'PASS: saved {scope}, reopened after reload.',saved_id)
             raise SystemExit(0)
         if args.workbench_pair:
             assert evaluate('state.actions.workbench && !state.actions.scan && !state.actions.watch')
@@ -238,6 +251,16 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 document_details=evaluate("document.querySelector('#benchRuleDocument').textContent")
                 assert '美东' in document_details
                 assert '2027-07-04 23:59' in document_details and '2028-01-04 23:59' in document_details
+            if args.workbench_benchmark:
+                expected={'any':'独立复审','next':'不同模型','reverse':'反向关系'}
+                assert expected[args.workbench_benchmark] in outcome,outcome
+                until("!!document.querySelector('#benchBenchmarkSelection')")
+                evaluate("document.querySelector('#benchBenchmarkSelection').open=true")
+                benchmark_view=evaluate("document.querySelector('#benchBenchmarkSelection').textContent")
+                assert '每对支付 0 美元' in benchmark_view
+                if args.workbench_benchmark=='next':
+                    assert '下一次符合条件' in benchmark_view and '若选中不同模型' in benchmark_view
+                assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
             if args.workbench_fed:
                 assert ('独立复审' if args.workbench_fed=='forward' else '反向关系') in outcome,outcome
                 until("!!document.querySelector('#benchFedThreshold')")
@@ -289,6 +312,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             if args.workbench_document:
                 assert evaluate("document.querySelector('#benchRuleDocument code').textContent")==attachment_hash
                 evaluate("document.querySelector('#benchRuleDocument').open=true")
+            if args.workbench_benchmark:
+                assert evaluate("document.querySelector('#benchBenchmarkSelection').textContent")==benchmark_view
             if args.workbench_fed:
                 assert evaluate("document.querySelector('#benchFedThreshold').textContent")==fed_view
             if args.workbench_deadline:
@@ -309,7 +334,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until("state?.mode==='demo'")
             assert not evaluate("!!document.querySelector('#openWorkbench')")
             assert not errors,errors
-            action='live rule check' if args.workbench_fed or args.workbench_deadline or args.workbench_document else 'public quote attempt'
+            action='live rule check' if args.workbench_benchmark or args.workbench_fed or args.workbench_deadline or args.workbench_document else 'public quote attempt'
             print(f'PASS: actual browser {action}, stored evidence reopened after reload, mobile workbench, collector controls disabled.',
                   'Outcome:',outcome,'Study ID:',study,flush=True)
             raise SystemExit(0)

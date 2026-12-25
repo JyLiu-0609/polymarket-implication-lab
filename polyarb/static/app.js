@@ -650,6 +650,12 @@ const workbenchError={...statusLabels,
   push_study_sequence_unknown:'推送增量缺少可核验的连续序号',
   push_study_evidence_invalid:'推送证据无法核对',
   push_study_history_mismatch:'历史推送记录与定价计算不一致',
+  benchmark_threshold_review_pending:'任何合资格结果均适用，正向待独立复审',
+  benchmark_shared_selection_unresolved:'两份规则可能选中不同模型，无法确认蕴含',
+  benchmark_start_unresolved:'模型结果的观察起点缺证，未请求盘口',
+  benchmark_reverse_direction:'反向关系不成立，未请求盘口',
+  benchmark_market_changed:'当前基准规则或市场版本发生变化，需要重新核查',
+  benchmark_history_mismatch:'历史模型判断与保留的规则证据不一致',
   fed_threshold_review_pending:'同一观察窗口的利率门槛已核对，待独立复审后取价',
   fed_threshold_reverse_direction:'反向关系不成立，未请求盘口',
   fed_threshold_market_changed:'当前利率合约或完整规则有变化，需要重新核查',
@@ -734,6 +740,10 @@ function openWorkbench(a=benchA,b=benchB){
         ${m.clarifications||m.additionalContext?`<pre class="rule">${esc(JSON.stringify(m.clarifications||m.additionalContext,null,2))}</pre>`:''}</details>`:
         `<p>${side} · ${esc(id)} · ${esc(workbenchReason(row.metadata_errors[id]))}</p>`;
     };
+    const clarifications=row.reason==='clarification_requires_manual_reaudit'?[row.a,row.b].map(id=>{
+      const m=row.markets[id];
+      return {id,items:Array.isArray(m?.clarifications)?m.clarifications:[],context:m?.additionalContext};
+    }):[];
     const q=row.requested, best=row.result?.best;
     const documentRule=row.rule_document;
     const proof=row.review?.certificate?.measurement;
@@ -746,6 +756,7 @@ function openWorkbench(a=benchA,b=benchB){
       request_failed:'请求失败',http_403:'访问被拒绝',http_429:'接口限流'};
     const deadlineRule=row.review?.reviewer==='manual-deadline-v1'?proof:null;
     const fedRule=row.review?.reviewer==='fed-threshold-v1'?proof:null;
+    const benchmarkRule=row.review?.reviewer==='benchmark-selection-v1'?proof:null;
     const offeringPDF='https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf';
     const displayed=q||best;
     const price=(x)=>`<tr><td>${esc(x.quantity)}</td><td>${money(x.spend)}</td><td>${money(n(x.a?.fees)+n(x.b?.fees))}</td>
@@ -774,8 +785,21 @@ function openWorkbench(a=benchA,b=benchB){
       ${metadataReads.length?`<details id="benchMetadataReads"><summary>规则来源 · Gamma${recovery?` · ${recovery.state==='ok'?'已恢复':'重试仍未通过'}`:''}</summary>
         ${metadataReads.map(entry=>`<p>${esc(metadataStage[entry.stage]||entry.stage)} · ${esc(entry.market_ids.join(' / '))}
           · ${entry.attempt===2?'重试':'首次读取'} · ${esc(metadataState[entry.state]||entry.state)}</p>`).join('')}</details>`:''}
+      ${clarifications.length?`<details open id="benchClarificationGate"><summary>需要复核的官方澄清</summary>
+        ${clarifications.map((leg,i)=>`<div class="bench-clarification"><h4>${i?'B':'A'} · ${esc(leg.id)}</h4>
+          ${leg.items.map(item=>`<p>澄清 ${esc(item.id)} · ${stamp(item.createdAt)}</p>
+            <pre class="rule">${esc(item.content||'上游未提供文本')}</pre>`).join('')||
+            (leg.context?`<pre class="rule">${esc(typeof leg.context==='string'?leg.context:JSON.stringify(leg.context))}</pre>`:'<p>该腿没有单独的澄清记录。</p>')}</div>`).join('')}</details>`:''}
       ${row.review?`<p>规则判断 ${pill(row.review.status)} · ${esc(workbenchReason(row.review.reason))}</p>
         <details><summary>证明依据、假设与反例</summary><pre class="rule">${esc(JSON.stringify(row.review,null,2))}</pre></details>`:''}
+      ${benchmarkRule?`<details id="benchBenchmarkSelection"><summary>评测对象与门槛</summary>
+        <dl class="fact-list">
+          <div><dt>选择口径</dt><dd>${benchmarkRule.selection==='any'?'任何合资格的模型':'下一次符合条件的模型'}</dd></div>
+          <div><dt>市场 A / B</dt><dd>${benchmarkRule.operator==='>='?'准确率至少':'排名进入前'} ${esc(benchmarkRule.level_a)} / ${esc(benchmarkRule.level_b)}${benchmarkRule.operator==='>='?'%':' 名'}</dd></div>
+          <div><dt>严格合约起点 − 宽松合约起点</dt><dd>创建 ${esc(benchmarkRule.opening_offsets_seconds.createdAt)} 秒 · 开放 ${esc(benchmarkRule.opening_offsets_seconds.startDate)} 秒</dd></div>
+          <div><dt>同一模型时的反向反例</dt><dd>数值 ${esc(benchmarkRule.same_model_witness.value)} · 每对支付 0 美元</dd></div>
+          ${benchmarkRule.split_witness?`<div><dt>若选中不同模型</dt><dd>严格合约的结果 ${esc(benchmarkRule.split_witness.strict_value)}、宽松合约的结果 ${esc(benchmarkRule.split_witness.broad_value)} 时，正向组合也可支付 0 美元。</dd></div>`:''}
+        </dl><p>规则指定来源 ${esc(benchmarkRule.source)}</p></details>`:''}
       ${fedRule?`<details id="benchFedThreshold"><summary>共同利率口径与两个门槛</summary>
         <p>联邦基金目标区间的有效上限 · <a href="https://www.federalreserve.gov/monetarypolicy/openmarket.htm" target="_blank" rel="noopener noreferrer">美联储原始来源</a></p>
         <dl class="fact-list">
