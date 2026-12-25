@@ -258,3 +258,5 @@ python scripts/refresh_market_catalog.py --source runtime/broad-discovery-202612
 ```
 
 The frontier uses current catalog entries, a bounded rule-check budget and prior quoted event records. It retains one rule-proved representative per newly archived event family and lists it under the offline nominations. The workbench can then attempt current pricing. The command does not guarantee fresh coverage of the full Polymarket universe.
+
+Add `--include-retained` to search the existing catalog retention window. Previously verified patterns from an old observation need a metadata refresh. Other identical-rule threshold matches are saved as unreviewed nominations. Neither state authorizes a quote until the live workbench checks current rules.

@@ -16,11 +16,14 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
+p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
 p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
+if args.pending_frontier and not args.frontier_archive:
+    p.error('--pending-frontier requires --frontier-archive')
 if args.market_search and not args.workbench_catalog:
     p.error('--market-search requires --workbench-catalog')
 if args.workbench_catalog and not args.workbench_pair:
@@ -110,10 +113,14 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('#verifiedFrontierView').click()")
             until("!!document.querySelector('#researchResults [data-record]')")
             assert evaluate("document.querySelector('#researchFilters').elements.source.value==='offline'")
-            assert 'verified_event_frontier' in evaluate("document.querySelector('#researchResults').textContent")
-            evaluate("Array.from(document.querySelectorAll('#researchResults tr')).find(x=>x.textContent.includes('verified_event_frontier')).querySelector('button').click()")
+            kind=json.dumps('threshold_review_frontier' if args.pending_frontier else 'verified_event_frontier')
+            assert json.loads(kind) in evaluate("document.querySelector('#researchResults').textContent")
+            evaluate(f"Array.from(document.querySelectorAll('#researchResults tr')).find(x=>x.textContent.includes({kind})).querySelector('button').click()")
             until("!!document.querySelector('#researchResults #benchCandidate')")
-            assert '离线探索未请求盘口' in evaluate("document.querySelector('#researchResults').textContent")
+            archive=evaluate("document.querySelector('#researchResults').textContent")
+            assert '离线探索未请求盘口' in archive
+            if args.pending_frontier:
+                assert '待审核' in archive and '方向待审核' in archive
             screenshot('frontier-archived-evidence',False)
             evaluate("document.querySelector('#closeSheet').click()")
             print('PASS: browser coverage → actual offline frontier → frozen rules and quote boundary.',flush=True)

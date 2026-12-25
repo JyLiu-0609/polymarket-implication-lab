@@ -11,7 +11,7 @@ from .discovery import family
 from .logic import deterministic_review
 from .markets import eligibility, rule_hash
 from .rotation import identity, plan
-from .util import Blocked, digest, utc
+from .util import Blocked, dec, digest, utc
 from .market_catalog import put, unpack
 
 # Only dates in the title are used for retrieval. No inference from a redacted rule.
@@ -135,8 +135,26 @@ def experiment(db, view, run, *, review_limit=120, now=None):
     return summary
 
 
-def verified_frontier(db, view, run, *, limit=12, now=None):
-    """Persist one proved representative per presently unquoted event family."""
+CUTOFF=re.compile(r'\b(above|below|at least|at most|more than|less than)\s+'
+                  r'(?P<currency>\$?)(?P<amount>(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?)')
+
+
+def threshold_nomination(market):
+    """Retrieve exact-rule, same-title threshold variants for human review only."""
+    from .expanded import signature
+    title=' '.join(market.get('question','').casefold().split())
+    matches=list(CUTOFF.finditer(title))
+    if len(matches)!=1 or not market.get('description'):
+        return None
+    m=matches[0]
+    value=dec(m['amount'].replace(',',''))
+    rank=-value if m[1] in ('below','at most','less than') else value
+    search=title[:m.start('amount')]+'[cutoff]'+title[m.end('amount'):]
+    return (signature(market),search),rank
+
+
+def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=False):
+    """Archive new representatives. Older catalog rules only nominate a refresh."""
     from .expanded import predicate
     from .research_explorer import exists
 
@@ -144,19 +162,22 @@ def verified_frontier(db, view, run, *, limit=12, now=None):
         raise Blocked('invalid_frontier_limit')
     now=time.time() if now is None else now
     cfg=run['config']
+    fresh_after=now-cfg['catalog_ttl_seconds']
+    discovery_after=now-cfg['discovery_pool_ttl_seconds'] if include_retained else fresh_after
     with view.connect() as source:
         if not exists(source,'quoted_groups'):
             raise Blocked('frontier_quote_history_unavailable')
         quoted={row[0] for row in source.execute('SELECT family FROM quoted_groups')}
     reviewed={row[0] for row in db.execute(
         "SELECT DISTINCT json_extract(body,'$.candidate.family') FROM nominations "
-        "WHERE json_extract(body,'$.candidate.retrieval')='verified_event_frontier'")}
+        "WHERE json_extract(body,'$.candidate.retrieval') IN ('verified_event_frontier','threshold_review_frontier')")}
     candidates=defaultdict(list)
+    nominations=defaultdict(list)
     excluded=Counter()
     searched=0
     for row in db.execute("SELECT * FROM markets WHERE seen BETWEEN ? AND ? "
             "AND status='eligible' AND category NOT IN ('crypto','sports','unknown') ORDER BY id",
-            (now-cfg['catalog_ttl_seconds'],now)):
+            (discovery_after,now)):
         searched+=1
         market=unpack(row)
         if not market.get('_orbit_full_source'):
@@ -169,19 +190,30 @@ def verified_frontier(db, view, run, *, limit=12, now=None):
         except (Blocked,TypeError,ValueError,KeyError):
             excluded['invalid_or_ineligible']+=1
             continue
-        if len(ids)!=1 or not rule:
-            excluded['no_reviewed_single_event_predicate']+=1
+        if len(ids)!=1:
+            excluded['no_single_event']+=1
             continue
         key=family(market,market)
         if key in quoted or key in reviewed:
             excluded['existing_family']+=1
             continue
-        candidates[key,rule.group].append((rule.rank,market))
+        if rule:
+            candidates[key,rule.group].append((rule.rank,market,row['seen']))
+        elif include_retained:
+            lead=threshold_nomination(market)
+            if lead:
+                pattern,rank=lead
+                nominations[key,pattern].append((rank,market,row['seen']))
+            else:
+                excluded['no_matching_reviewed_predicate_or_threshold']+=1
+        else:
+            excluded['no_reviewed_single_event_predicate']+=1
 
     # Nearest eligible cutoffs. Use a single successful proof per event ID,
     # even when the event contains more than one measurement or direction.
     staged={}
     by_topic=Counter()
+    statuses=Counter()
     policies=Counter()
     already=db.execute('SELECT count(*) FROM nominations').fetchone()[0]
     available=min(limit,max(0,1200-already))
@@ -192,9 +224,11 @@ def verified_frontier(db, view, run, *, limit=12, now=None):
         if key in staged:
             continue
         members.sort(key=lambda member:(member[0],str(member[1]['id'])))
-        ordered=sorted(((high[0]-low[0],str(high[1]['id']),str(low[1]['id']),high[1],low[1])
-            for low,high in zip(members,members[1:]) if low[0]<high[0]),key=lambda item:item[:3])
-        for _,hi,lo,a,b in ordered:
+        ordered=sorted(((min(high[2],low[2])<fresh_after,high[0]-low[0],
+                        str(high[1]['id']),str(low[1]['id']),high,low)
+            for low,high in zip(members,members[1:]) if low[0]<high[0]),key=lambda item:item[:4])
+        for archive_only,_,hi,lo,high,low in ordered:
+            a,b=high[1],low[1]
             if sum(policies.values())>=review_budget:
                 break
             result=deterministic_review(a,b,now)
@@ -202,19 +236,52 @@ def verified_frontier(db, view, run, *, limit=12, now=None):
             if result['status']!='proven':
                 continue
             c=dict(a=hi,b=lo,family=key,retrieval='verified_event_frontier')
-            item=dict(candidate=c,markets=[a,b],review=result,as_of=utc(now))
+            dates=[utc(high[2]),utc(low[2])]
+            if archive_only:
+                status='needs_evidence'
+                review=dict(status=status,reason='retained_rules_require_current_refresh',
+                            frozen_logic=result,catalog_observed_at=dates)
+            else:
+                status='proven'
+                review=result
+            item=dict(candidate=c,markets=[a,b],review=review,as_of=utc(now),catalog_observed_at=dates)
             topic=sector(a)
             version=digest([hi,lo,rule_hash(a),rule_hash(b)])
             if db.execute('INSERT OR IGNORE INTO nominations VALUES(?,?,?,?,?)',
-                    (version,topic,'proven',now,json.dumps(item,ensure_ascii=False))).rowcount:
+                    (version,topic,status,now,json.dumps(item,ensure_ascii=False))).rowcount:
                 by_topic[topic]+=1
-                staged[key]=dict(a=hi,b=lo,sector=topic)
+                statuses[status]+=1
+                staged[key]=dict(a=hi,b=lo,sector=topic,status=status)
             break
+    for (key,_),members in sorted(nominations.items()):
+        if len(staged)>=available:
+            break
+        if key in staged:
+            continue
+        sequence=sorted(members,key=lambda row:(row[0],str(row[1]['id'])))
+        pairs=[(high[0]-low[0],str(high[1]['id']),str(low[1]['id']),high,low)
+               for low,high in zip(sequence,sequence[1:]) if low[0]<high[0]]
+        if not pairs:
+            continue
+        _,hi,lo,high,low=min(pairs,key=lambda item:item[:3])
+        a,b=high[1],low[1]
+        c=dict(a=hi,b=lo,family=key,retrieval='threshold_review_frontier')
+        review=dict(status='unreviewed',reason='shared_rule_threshold_candidate')
+        item=dict(candidate=c,markets=[a,b],review=review,as_of=utc(now),
+                  catalog_observed_at=[utc(high[2]),utc(low[2])])
+        topic=sector(a)
+        version=digest([hi,lo,rule_hash(a),rule_hash(b)])
+        if db.execute('INSERT OR IGNORE INTO nominations VALUES(?,?,?,?,?)',
+                (version,topic,'unreviewed',now,json.dumps(item,ensure_ascii=False))).rowcount:
+            by_topic[topic]+=1
+            statuses['unreviewed']+=1
+            staged[key]=dict(a=hi,b=lo,sector=topic,status='unreviewed')
     stats=dict(at=utc(now),source_run=run['id'],searched_markets=searched,excluded=dict(excluded),
-               candidate_families=len({key for key,_ in candidates}),
+               candidate_families=len({key for (key,_),group in (*candidates.items(),*nominations.items())
+                                       if len(group)>1}),
                already_quoted_family_records=len(quoted),proof_checks=dict(policies),
                available_slots=available,review_budget=review_budget,persisted_event_families=len(staged),
-               retained_event_families=len(reviewed)+len(staged),
-               by_topic=dict(by_topic),placements=staged,model_calls=0,book_calls=0)
+               retained_event_families=len(reviewed)+len(staged),include_retained=include_retained,
+               by_topic=dict(by_topic),by_status=dict(statuses),placements=staged,model_calls=0,book_calls=0)
     put(db,'verified_frontier',stats)
     return stats

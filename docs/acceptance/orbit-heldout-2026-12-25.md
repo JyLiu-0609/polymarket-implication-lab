@@ -87,3 +87,10 @@ The first command requires an observer enabled for the workbench and an index re
 ### Resume
 
 The autonomous review route still requires the existing budget and acceptance gates. The next business question is whether a trigger policy based on an observable synchronized relevant-leg update can reproduce gains on unseen, separately frozen event families without dropping periodic endpoint quotes. Predeclare family split and equal price-check budget, include weak-liquidity families and compare distinct feasible price/size changes. Only consider a deployment change after independent review, representative forward evidence, and separate authorization.
+
+
+### Current catalog replay after H3
+
+A read-only sync imported 10,594 rolling catalog rows from the active collector. After the usual non-sports/non-crypto and catalog filters, the live five-minute frontier searched 17 markets and staged zero. At the existing retention horizon, the same index supplied 406 markets; the rule-proved-only frontier still staged zero, with 372 records lacking an applicable reviewed predicate. Widening scope alone did not produce a rule proof.
+
+An opt-in exact-rule threshold nomination pass over the same retained input staged eight unreviewed event IDs, six technology and two business. Several IDs share Anthropic's underlying reporting or ecosystem. Treat the ID count as a catalog proxy and keep economic-event independence open. No additional proof, pricing decision, book request or model call was credited. Running the same pass again staged zero. Older recognized proof patterns, if encountered, enter as refresh-required. Current rule validation, freshness, fees, liquidity, minimum order and payoff gates continue to apply in the workbench.

@@ -24,7 +24,10 @@ def main():
     parser.add_argument('--study',action='store_true',help='Run bounded metadata-only nomination comparison')
     parser.add_argument('--verified-frontier',action='store_true',
                         help='Archive new unquoted non-sports, non-crypto rule-proved event representatives')
+    parser.add_argument('--include-retained',action='store_true',help='Include retained rules only in the pending-refresh frontier')
     args=parser.parse_args()
+    if args.include_retained and not args.verified_frontier:
+        parser.error('--include-retained requires --verified-frontier')
     src=args.source.resolve()
     out=args.out.resolve()
     if (not (src/'lab.sqlite3').is_file() or out.is_relative_to(src) or
@@ -59,7 +62,7 @@ def main():
                 if not run or run.get('mode')!='LIVE_PUBLIC_DATA_PAPER_ONLY':
                     raise Blocked('catalog_needs_saved_live_config')
                 if args.verified_frontier:
-                    print(json.dumps(verified_frontier(db,view,run),ensure_ascii=False),flush=True)
+                    print(json.dumps(verified_frontier(db,view,run,include_retained=args.include_retained),ensure_ascii=False),flush=True)
                 if args.study:
                     print(json.dumps(experiment(db,view,run),ensure_ascii=False),flush=True)
 

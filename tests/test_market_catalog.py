@@ -123,3 +123,32 @@ class MarketCatalog(unittest.TestCase):
                 self.assertEqual(again['persisted_event_families'],0)
                 self.assertEqual(again['retained_event_families'],2)
                 self.assertEqual(nominations(db,status='proven')['total'],2)
+
+    def test_retained_frontier_never_labels_stale_or_unreviewed_rules_as_priceable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)
+            source=Store(path/'collector')
+            with source.connect() as log:
+                log.execute('CREATE TABLE quoted_groups (family TEXT PRIMARY KEY, first_run TEXT)')
+            cfg=load_config()
+            now=1798190000.
+            earlier=now-cfg['catalog_ttl_seconds']-5
+            run=dict(id='frozen-run',config=cfg)
+            proved=json.loads((ROOT/'data/v1_rule_cases.json').read_text())['markets'][0]
+            variant=dict(proved,id='8000001',question='Will US unemployment reach at least 5.5% in 2026?',groupItemTitle='5.5%')
+            films=[dict(market(i,f'Will the film score at least {score} on Rotten Tomatoes?'),
+                        events=[{'id':'film'}],endDate=utc(now+3000))
+                   for i,score in ((91,95),(92,90))]
+            with connection(path/'index.sqlite3') as db:
+                save(db,[proved,variant,*films],cfg,now,earlier,'gamma_keyset')
+                initial=verified_frontier(db,Store.readonly(source.directory),run,now=now)
+                broad=verified_frontier(db,Store.readonly(source.directory),run,now=now,include_retained=True)
+                self.assertEqual(initial['searched_markets'],0)
+                self.assertEqual(broad['by_status'],{'needs_evidence':1,'unreviewed':1})
+                self.assertEqual(nominations(db,status='proven')['total'],0)
+                self.assertEqual(nominations(db,status='quote_pending')['total'],0)
+                detail=nominations(db,key=nominations(db,status='needs_evidence')['rows'][0]['id'])
+                self.assertEqual(detail['review']['reason'],'retained_rules_require_current_refresh')
+                self.assertIsNone(detail['last_request'])
+                self.assertEqual(verified_frontier(db,Store.readonly(source.directory),run,
+                    now=now,include_retained=True)['persisted_event_families'],0)

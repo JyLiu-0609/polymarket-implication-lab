@@ -808,7 +808,7 @@ function researchRecord(body, result, type, back, picker) {
     if(!picker)body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
   }else{
     body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval)} · ${esc(result.family)}</p>
-      <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(result.reason||'未记录')} · ${stamp(result.last_review)}</p>
+      <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(({retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核'})[result.reason]||result.reason||'未记录')} · ${stamp(result.last_review)}</p>
       <p>取价 ${result.last_request?'最后记录 '+stamp(result.last_request.at)+' · '+esc(result.last_request.stage||'状态未知'):
         result.scope==='offline_nominations'?'离线探索未请求盘口':'未留存请求记录'}。该记录不足以确认现在可成交。</p>
       ${result.review?`<details><summary>冻结审查依据与反例</summary><pre class="rule">${esc(JSON.stringify(result.review,null,2))}</pre></details>`:''}
@@ -912,7 +912,8 @@ async function openCoverageLedger(){
       <h3>首次取价与有效报价领域</h3><p>${esc(day?.date||'未知日期')} · 已保存逐对明细 · ${displayCount(day?.attempts)} 次请求，其中回访 ${displayCount(day?.repeats)}。</p>
       ${coverageTable(dayRows,[['日内去重组合','unique'],['首次取价组合','first'],['有效报价组合','priced']])}
       ${front?`<h3>独立事件候选</h3><p>目录检查 ${stamp(front.at)} · 扫过 ${displayCount(front.searched_markets)} 个近期合格合约 ·
-        本轮新存 ${displayCount(front.persisted_event_families)} 个未取价事件家族 · 累计保留 ${displayCount(front.retained_event_families)} 个。此步骤只核查规则。</p>
+        本轮新存 ${displayCount(front.persisted_event_families)} 个未取价事件家族 · 累计保留 ${displayCount(front.retained_event_families)} 个。
+        ${front.include_retained?`本轮 ${displayCount(front.by_status?.needs_evidence??0)} 个需刷新规则，${displayCount(front.by_status?.unreviewed??0)} 个待做逻辑审核。`:'此步骤只核查规则。'}</p>
         ${coverageTable(Object.entries(front.by_topic).map(([key,count])=>[key,{count}]),[['新增事件组','count']])}
         <button id="verifiedFrontierView" class="link">查看已保存的离线提名</button>`:''}
       ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。各组均未请求盘口，新组合可定价性未知。</p>
