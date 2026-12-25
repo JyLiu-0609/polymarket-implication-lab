@@ -22,6 +22,24 @@ The raw archived market set contains 5,003 sports and 4,516 unclassified records
 
 The new event IDs were 1045555, 1560714 and 774075. The two business leads concern Stripe and Bloomberg IPOs. Stripe's terms refer to an attached pricing rulebook. Bloomberg's terms use IPO completion and a distinct acquisition exception. Each is pending its own proof. The remaining technology lead shares its named organization with older research. Three IDs and three exact anchors do not establish three statistically independent events. Pricing yield and earnings remain unknown. [Measured counts and selected market IDs](orbit-deadline-frontier-result-2026-12-25.json).
 
+## Second recorded catalog
+
+At 13:01:04 UTC the original collector was read through one SQLite snapshot. Its last complete publication time was 12:59:24 UTC. The [follow-up plan and aggregate](orbit-deadline-frontier-followup-2026-12-25.json) bind 10,000 retained rules and 319 excluded event IDs, including the first-wave nominations, the earlier pilots and recorded quote history. The plan was frozen before replay. Both arms searched 281 in-scope market records with the same budget.
+
+| Outcome | Existing | With deadline retrieval |
+| --- | ---: | ---: |
+| New leads by pass | 4 / 0 / 0 / 0 | 12 / 8 / 0 / 0 |
+| Existing numeric-threshold leads retained | 4 | 4 |
+| New deadline leads | 0 | 16 |
+| Sectors observed among all leads | 2 | 4 |
+| Proven directions, books and model calls | 0 / 0 / 0 | 0 / 0 / 0 |
+
+The updated arm archived seven political, nine technology, three business and one energy event ID. The politics set includes potentially related judicial confirmation events. The technology set includes several SpaceX and Anthropic subjects also represented in older research. The energy lead compares the same CME active-month daily-high definition with different starting points. It needs original exchange coverage of the additional interval before a forward direction can qualify. Do not infer independence from event IDs or treat unverified directions as priceable.
+
+The second set produced 20 incremental pending rows relative to the excluded first wave and pilots, with 16 additional deadline leads over the older algorithm. Its input came from a later real collector observation rather than extra passes over the first snapshot. The two windows still overlap in retained markets. This establishes observable rotation across two source times. It does not estimate long-run yield.
+
+To repeat this second replay use the local follow-up catalog and plan in `local/orbit-live-workbench/Deadline-frontier-followup-20261225`. Run the same helper in both trees. The read-only extraction used the actual `discovery_pool` rule body and collector-recorded event IDs. Unknown rule evidence remains pending.
+
 ## Reproduction
 
 Run on the archived source with its prior quote-history cutoff. Each run uses an isolated temporary database. The optional output holds a local copy and must be a new directory.
