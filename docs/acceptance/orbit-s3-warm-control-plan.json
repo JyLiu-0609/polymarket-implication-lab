@@ -1,0 +1,30 @@
+{
+  "study": "S3-warm-transport-control",
+  "registered_at": "2026-12-25T15:15:23.464311+00:00",
+  "seconds": 1800,
+  "interval": 60,
+  "cases": [
+    {
+      "market": "8029977",
+      "event": "1613980",
+      "rule": "98e9485d9b79dbbeb21967882171b14e426d56fedd7a8e5b6e8f2493dec306da",
+      "anchor": "Treasury two-year yield 5.00%, same-market binary complement"
+    },
+    {
+      "market": "7984296",
+      "event": "1602483",
+      "rule": "10bcfffbcf57ef60e576832c306fa5bccdbd7a29ecb3c56afd8a16a4df75345f",
+      "anchor": "Artemis III launch, same-market binary complement"
+    }
+  ],
+  "scope": "Paired public REST and persistent WebSocket technical controls on two distinct recently observed rule families. No pending cross-market claim is admitted; no real orders or model calls.",
+  "outcome_definition": "Fixed eight-second pre-window observation regardless of connection or quote state. Then thirty shared scheduled minutes, including missing slots. Track each market and transport, paired priceability gain or loss, and report endpoint results separately from any exploratory tape replay.",
+  "budget": {
+    "planned_rest_book_batches": 30,
+    "rest_batch_fallback": false,
+    "rest_retries": 0,
+    "websocket_tape_limit_mib": 32,
+    "initial_book_requests": 0
+  },
+  "warmup_seconds": 8
+}

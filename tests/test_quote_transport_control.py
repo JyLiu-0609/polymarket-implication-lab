@@ -25,3 +25,36 @@ class QuoteTransportControl(TestCase):
         self.assertEqual(sample_guard(False,100,1000,120,1030,1800),'clock_discontinuity')
         self.assertEqual(sample_guard(True,100,1000,120,1020,1800),'emergency_stop')
         self.assertEqual(sample_guard(False,100,1000,1900,2800,1800),'window_closed')
+
+    def test_fixed_warmup_does_not_start_early_on_depth_or_wait_beyond_budget(self):
+        from scripts.observe_quote_transports import wait_for_warmup
+
+        class Clock:
+            now=100.
+
+            def sleep(self, seconds):
+                self.now+=seconds
+
+            def monotonic(self):
+                return self.now
+
+        for depth_arrives,expected in ((True,'connected'),(False,'connecting')):
+            clock=Clock()
+            states=[]
+            def status():
+                state='connected' if depth_arrives and clock.now>=101 else 'connecting'
+                states.append(state)
+                return {'state':state,'frames':int(state=='connected')}
+            observed=wait_for_warmup(8,status,lambda:None,clock.monotonic,clock.sleep)
+            self.assertEqual(clock.now,108.)
+            self.assertEqual(observed['final_state'],expected)
+            self.assertEqual(observed['first_depth_seconds'],1. if depth_arrives else None)
+
+    def test_fixed_warmup_does_not_continue_across_stop_or_clock_jump(self):
+        from scripts.observe_quote_transports import wait_for_warmup
+
+        for error in ('emergency_stop','clock_discontinuity'):
+            with self.subTest(error=error):
+                observed=wait_for_warmup(8,lambda:None,lambda:error)
+                self.assertEqual(observed['outcome'],error)
+                self.assertIsNone(observed['first_depth_seconds'])

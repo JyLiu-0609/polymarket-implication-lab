@@ -212,6 +212,43 @@ def frozen_rows(report, rows):
     return accepted
 
 
+
+def fixed_control(plan, report, rows):
+    """Audit a closed control against every preregistered pair and minute."""
+    if not report.get('ended'):
+        raise ValueError('wait for a terminal transport control summary')
+    interval=plan['interval']
+    planned=plan['seconds']//interval
+    ids={case['market'] for case in plan['cases']}
+    if (planned!=report['planned_rounds'] or interval!=report['interval_seconds']
+            or plan['seconds']!=report['planned_seconds']
+            or {(mid,mid) for mid in ids}!=set(map(tuple,report['pairs']))):
+        raise ValueError('summary and plan disagree on the planned cohort')
+    cases={mid:{} for mid in sorted(ids)}
+    for row in rows:
+        a,b=row['pair']
+        slot=row['slot']
+        if (a!=b or a not in cases or type(slot) is not int or not 0<=slot<planned
+                or slot in cases[a] or not slot*interval<=row['elapsed_seconds']<(slot+1)*interval
+                or set(row['results'])!={'rest','websocket'}):
+            raise ValueError('invalid or duplicate recorded case-slot')
+        cases[a][slot]=row
+
+    strata={}
+    for mid,slots in cases.items():
+        if len(slots)!=report['rounds']:
+            raise ValueError('summary and ledger disagree on observed case-slots')
+        cohort=list(slots.values())
+        entry=summarize(cohort)
+        strata[mid]=dict(entry,planned=planned,unobserved=planned-len(cohort),
+                         statuses={arm:dict(Counter(row['results'][arm]['status'] for row in cohort))
+                                   for arm in ('rest','websocket')})
+    return dict(study=plan.get('study'),outcome=report['outcome'],planned_slots_per_market=planned,
+                started=report.get('started'),ended=report['ended'],
+                elapsed_seconds=report.get('elapsed_seconds'),wall_seconds=report.get('wall_seconds'),
+                warmup=report.get('warmup'),observed_slots=report['rounds'],markets=strata)
+
+
 def paired_detail(pairs, eligible, periodic, hits):
     out = []
     for a,b in pairs:
@@ -251,18 +288,26 @@ def one_check_policy(periodic_status, triggered_status):
                 gained=len(priced-periodic_priced),lost=len(periodic_priced-priced),by_pair=pair_rows)
 
 
-def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False):
-    """Max one quote check per pair and adjacent periodic interval."""
-    meta=ndjson(directory/'metadata.ndjson')
-    samples=sorted({row['at'] for row in rows})
-    if not samples or not meta:
-        raise Blocked('no_matching_timing_evidence')
-    moments=[epoch(at) for at in samples]
+
+def eligible_intervals(rows, meta, report, cfg):
+    """Only compare between nearby samples with unchanged, current metadata."""
+    slots={}
+    for row in rows:
+        stamp=epoch(row['at'])
+        slot=row.get('slot')
+        if stamp in slots and slots[stamp]!=slot:
+            raise ValueError('sample legs disagree on the fixed slot')
+        slots[stamp]=slot
+    moments=sorted(slots)
     eligible={}
-    for i, at in enumerate(moments):
-        if i==0 or not 0 < at-moments[i-1]<=2*report['interval_seconds']:
-            continue
+    for i,at in enumerate(moments[1:],1):
         previous=moments[i-1]
+        before,after=slots[previous],slots[at]
+        if before is not None or after is not None:
+            if before is None or after!=before+1:
+                continue
+        if not 0<at-previous<=2*report['interval_seconds']:
+            continue
         older=[m for m in meta if epoch(m['received_at'])<=previous]
         if not older:
             continue
@@ -270,6 +315,15 @@ def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False)
         if any(previous<epoch(m['received_at'])<=at for m in meta) or at-epoch(last['received_at'])>cfg['catalog_ttl_seconds']:
             continue
         eligible[i]=last['markets']
+    return moments,eligible
+
+
+def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False):
+    """Max one quote check per pair and adjacent periodic interval."""
+    meta=ndjson(directory/'metadata.ndjson')
+    if not rows or not meta:
+        raise Blocked('no_matching_timing_evidence')
+    moments,eligible=eligible_intervals(rows,meta,report,cfg)
 
     enrolled={}
     for wave in meta:
@@ -362,6 +416,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path)
     parser.add_argument('--timing-replay',action='store_true')
+    parser.add_argument('--fixed-control',action='store_true',help='Validate all preregistered pair slots and account for unobserved slots.')
     parser.add_argument('--depth-diagnostics',action='store_true',help='Attribute timing failures and identical ask updates in the replay.')
     parser.add_argument('--heldout',action='store_true',
                         help='Freeze time and enrollment, split controls, require updates to the pair.')
@@ -372,7 +427,11 @@ if __name__=='__main__':
     if 'ended' not in report:
         parser.error('The source experiment must be closed.')
     rows=ndjson(args.directory/'rounds.ndjson')
-    if args.heldout:
+    control=None
+    if args.fixed_control:
+        plan=json.loads((args.directory/'plan.json').read_text())
+        control=fixed_control(plan,report,rows)
+    if args.heldout and rows:
         original=len(rows)
         rows=frozen_rows(report,rows)
         stats={'records_outside_window':original-len(rows),
@@ -386,6 +445,8 @@ if __name__=='__main__':
                           for k in ('rest','websocket')}))
     else:
         stats=summarize(rows)
-    if args.timing_replay:
+    if control is not None:
+        stats['fixed_control']=control
+    if args.timing_replay and rows:
         stats['timing_replay']=event_timing(args.directory,report,rows,report['config'] if 'config' in report else load_config(),heldout=args.heldout,diagnose=args.depth_diagnostics)
     print(json.dumps(stats,indent=2))

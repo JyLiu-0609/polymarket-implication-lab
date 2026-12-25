@@ -22,7 +22,7 @@ p.add_argument('--cross-event-frontier',action='store_true',help='open a real pe
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
-p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','reverse'),
+p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','creation-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
 p.add_argument('--workbench-benchmark',choices=('any','next','reverse'),help='verify the model-selection rule evidence')
 p.add_argument('--workbench-rules-only',action='store_true',help='click the rules-only action and assert no pricing evidence')
@@ -37,6 +37,7 @@ p.add_argument('--workbench-catalog',action='store_true',help='select both suppl
 p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
 saved=p.add_mutually_exclusive_group()
 saved.add_argument('--workbench-saved-clarification',metavar='STUDY',help='reopen current clarification evidence without another quote request')
+saved.add_argument('--workbench-saved-creation',metavar='STUDY',help='verify the saved creation boundary is displayed in Eastern time')
 saved.add_argument('--workbench-saved-price',metavar='STUDY',help='verify the saved pricing table without requesting new books')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
@@ -66,7 +67,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.latest_listing) and not args.url:
+if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -209,8 +210,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('frontier-archived-evidence',False)
             evaluate("document.querySelector('#closeSheet').click()")
             print('PASS: browser coverage → actual offline frontier → frozen rules and quote boundary.',flush=True)
-        if args.workbench_saved_price or args.workbench_saved_clarification:
-            saved_id=args.workbench_saved_price or args.workbench_saved_clarification
+        saved_id=args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation
+        if saved_id:
             selector=json.dumps(f'[data-study="{saved_id}"]')
             for _ in range(2):
                 evaluate("document.querySelector('#openWorkbench').click()")
@@ -222,6 +223,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert {'份额','含费成本','其中费用','最低支付','净下界'}.issubset(headers),headers
                     assert '卖盘证据' in evaluate("document.querySelector('#benchResult').textContent")
                     screenshot('workbench-saved-price',False)
+                elif args.workbench_saved_creation:
+                    evaluate("document.querySelector('#benchDeadlineWindow').open=true")
+                    boundary=evaluate("document.querySelector('#benchDeadlineWindow dd').textContent")
+                    assert boundary=='2026-12-23 12:49',boundary
+                    assert '0.295886 秒' in evaluate("document.querySelector('#benchDeadlineWindow').textContent")
+                    screenshot('workbench-saved-creation',False)
                 else:
                     assert evaluate("document.querySelector('#benchClarificationGate')?.open")
                     assert evaluate("!!document.querySelector('#benchClarificationGate pre')")
@@ -230,7 +237,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 command('Page.navigate',{'url':url})
                 until("!!document.querySelector('#openWorkbench')")
             assert not errors,errors
-            scope='price, costs and depth' if args.workbench_saved_price else 'market clarifications'
+            scope=('price, costs and depth' if args.workbench_saved_price else
+                   'creation start in Eastern time' if args.workbench_saved_creation else 'market clarifications')
             print(f'PASS: saved {scope}, reopened after reload.',saved_id)
             raise SystemExit(0)
         if args.workbench_pair:
@@ -311,11 +319,15 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("!!document.querySelector('#benchDeadlineWindow')"),outcome
                 evaluate("document.querySelector('#benchDeadlineWindow').open=true")
                 deadline_view=evaluate("document.querySelector('#benchDeadlineWindow').textContent")
-                states={'shared-start':'共同事件起点','unresolved-start':'观察起点仍需证据','reverse':'反向关系'}
+                states={'shared-start':'共同事件起点','unresolved-start':'观察起点仍需证据','creation-start':'独立复审','reverse':'反向关系'}
                 assert states[args.workbench_deadline] in outcome,outcome
                 assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
                 if args.workbench_deadline=='shared-start':
                     assert '2027-01-03 12:00' in deadline_view
+                if args.workbench_deadline=='creation-start':
+                    assert '2026-12-23 12:49' in deadline_view and '均从各自合约创建' in deadline_view
+                    assert '0.295886 秒' in deadline_view
+                    assert '2027-03-31 23:59' in deadline_view and '2027-06-30 23:59' in deadline_view
                 if args.workbench_deadline=='unresolved-start':
                     assert '待核实' in deadline_view
             if args.workbench_push_study:

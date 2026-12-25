@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
 from pathlib import Path
 import json
 import re
@@ -30,6 +31,9 @@ def load_control_plan(path):
             or not 60 <= seconds <= 3600 or not 20 <= interval <= 60 or seconds % interval
             or not 1 <= len(plan['cases']) <= 2 or epoch(plan['registered_at']) > time.time()):
         raise ValueError('invalid fixed control plan')
+    warmup = plan.get('warmup_seconds',0)
+    if type(warmup) is not int or not 0 <= warmup <= 15:
+        raise ValueError('invalid fixed warmup')
     unique = set()
     for case in plan['cases']:
         mid, event, rule = case['market'], case['event'], case['rule']
@@ -52,6 +56,26 @@ def sample_guard(stopped,started_monotonic,started_wall,now_monotonic,now_wall,s
     if elapsed>=seconds:
         return 'window_closed'
     return None
+
+def wait_for_warmup(seconds, status, guard, clock=time.monotonic, sleep=time.sleep):
+    """Complete the fixed startup allowance even if depth arrives immediately."""
+    start=clock()
+    first_depth=None
+    connection={}
+    while True:
+        elapsed=clock()-start
+        failure=guard()
+        if failure:
+            return dict(outcome=failure,elapsed_seconds=round(elapsed,3),
+                        first_depth_seconds=first_depth,final_state=connection.get('state'))
+        connection=status()
+        if first_depth is None and connection.get('frames',0):
+            first_depth=round(elapsed,3)
+        if elapsed>=seconds:
+            return dict(outcome='complete',elapsed_seconds=round(elapsed,3),
+                        first_depth_seconds=first_depth,final_state=connection.get('state'))
+        sleep(min(.25,seconds-elapsed))
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -94,13 +118,17 @@ def main():
     http = Http(cfg, store)
     client = MarketClient(http, store, cfg)
     ids = sorted({mid for pair in pairs for mid in pair})
-    started_wall, started = time.time(), time.monotonic()
+    launched_wall, launched = time.time(), time.monotonic()
+    started_wall, started = launched_wall, launched
+    warmup=plan.get('warmup_seconds',0) if plan else 0
     data = {'mode': 'LIVE_PUBLIC_DATA', 'started': utc(started_wall), 'planned_seconds': args.seconds,
             'interval_seconds': args.interval, 'pairs': pairs, 'rounds': 0, 'config': cfg}
     if plan:
         atomic_json(args.directory/'plan.json',plan)
         data.update(study='same_condition_transport_control', planned_rounds=args.seconds//args.interval,
                     outcome='interrupted',code_id=code_version())
+        if warmup:
+            data.update(launched=utc(launched_wall),started=None,driver_sha256=sha256(Path(__file__).read_bytes()).hexdigest())
     atomic_json(args.directory/'summary.json', data)
 
     def stopped():
@@ -130,11 +158,48 @@ def main():
             return market
         except Blocked as error:
             return str(error)
+    def refresh(pool, meta):
+        nonlocal markets,tokens,collector,transitions
+        markets = dict(zip(ids, pool.map(current, ids)))
+        for mid,m in markets.items():
+            if isinstance(m,dict):
+                pinned.setdefault(mid, rule_hash(m))
+        meta.write(dumps({'received_at':utc(), 'markets':markets})+'\n')
+        meta.flush()
+        if failure:=guard():
+            return failure
+        eligible_tokens = list(dict.fromkeys(token(markets[mid],side)
+            for pair in pairs for mid,side in zip(pair,('no','yes'))
+            if isinstance(markets[mid],dict)))
+        # Preserve the subscription across a Gamma outage. Pricing still
+        # rejects any leg that failed the current metadata refresh.
+        new_tokens = list(dict.fromkeys(tokens+eligible_tokens))
+        if new_tokens != tokens:
+            if collector:
+                collector.stop()
+            tokens = new_tokens
+            transitions += 1
+            collector = Collector(tokens,args.directory/'websocket', cfg, check_sequences=True).start() if tokens else None
+        return None
+
     next_metadata = 0
     try:
         with (ThreadPoolExecutor(max_workers=4) as pool,
               (args.directory/'rounds.ndjson').open('x') as tape,
               (args.directory/'metadata.ndjson').open('x') as meta):
+            if warmup:
+                stop_reason=guard() or refresh(pool,meta)
+                if stop_reason:
+                    data['outcome']=stop_reason
+                    return
+                data['warmup']=wait_for_warmup(warmup,lambda:collector.snapshot_status() if collector else {},guard)
+                if data['warmup']['outcome']!='complete':
+                    data['outcome']=data['warmup']['outcome']
+                    return
+                started_wall,started=time.time(),time.monotonic()
+                next_metadata=started+180
+                data.update(started=utc(started_wall),startup_seconds=round(started-launched,3))
+                atomic_json(args.directory/'summary.json',data)
             while time.monotonic()-started < args.seconds:
                 stop_reason=guard()
                 if stop_reason:
@@ -143,33 +208,14 @@ def main():
                 round_start = time.monotonic()
                 slot=int((round_start-started)//args.interval)
                 if round_start >= next_metadata:
-                    markets = dict(zip(ids, pool.map(current, ids)))
-                    for mid,m in markets.items():
-                        if isinstance(m,dict):
-                            pinned.setdefault(mid, rule_hash(m))
-                    meta.write(dumps({'received_at':utc(), 'markets':markets})+'\n')
-                    meta.flush()
-                    eligible_tokens = list(dict.fromkeys(token(markets[mid],side)
-                        for pair in pairs for mid,side in zip(pair,('no','yes'))
-                        if isinstance(markets[mid],dict)))
-                    stop_reason=guard()
+                    stop_reason=refresh(pool,meta)
                     if stop_reason:
                         data['outcome']=stop_reason
                         break
-                    # A Gamma outage must not tear down an otherwise useful depth
-                    # subscription. Pricing still rejects the failed market refresh.
-                    new_tokens = list(dict.fromkeys(tokens+eligible_tokens))
-                    if new_tokens != tokens:
-                        if collector:
-                            collector.stop()
-                        tokens = new_tokens
-                        transitions += 1
-                        collector = Collector(tokens,args.directory/'websocket', cfg, check_sequences=True).start() if tokens else None
                     next_metadata = time.monotonic() + 180
                 if plan:
-                    admitted={token(markets[mid],side) for mid,side in
-                              ((mid,side) for mid in ids for side in ('no','yes'))
-                              if isinstance(markets[mid],dict)}
+                    admitted={token(markets[mid],side) for mid in ids if isinstance(markets[mid],dict)
+                              for side in ('no','yes')}
                     selected=[tid for tid in tokens if tid in admitted]
                     rest,errors=client.books(selected,fallback=False) if selected else ({},{})
                 else:
@@ -252,9 +298,11 @@ def main():
         with store.connect() as db:
             calls = db.execute("SELECT stage,body FROM events WHERE run='connection'").fetchall()
         classified = Counter((stage, json.loads(body)['url'].split('?')[0]) for stage,body in calls)
-        data.update(elapsed_seconds=round(time.monotonic()-started,3), ended=utc(),
-                    wall_seconds=round(time.time()-started_wall,3),
+        data.update(elapsed_seconds=round(time.monotonic()-started,3) if data['started'] else 0, ended=utc(),
+                    wall_seconds=round(time.time()-started_wall,3) if data['started'] else 0,
                     http_attempts=[{'event':event,'endpoint':url,'count':n} for (event,url),n in sorted(classified.items())])
+        if warmup:
+            data['total_wall_seconds']=round(time.time()-launched_wall,3)
         atomic_json(args.directory/'summary.json',data)
 
 

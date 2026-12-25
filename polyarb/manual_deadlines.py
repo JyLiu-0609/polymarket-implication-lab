@@ -24,6 +24,7 @@ class DeadlineCase:
     counterexample_event: str
     text_deadlines: tuple[str,str] | None = None
     deadline_prefix: str = "and"
+    creation_window: bool = False
 
 
 _CASES = (
@@ -71,6 +72,16 @@ _CASES = (
         'https://www.youtube.com/nasa',None,'2027-08-01T12:00:00-04:00',
         'The first qualifying Artemis III launch takes place on August 1, 2027.',
         ('June 30, 2027','September 30, 2027'),deadline_prefix='by'),
+    DeadlineCase(
+        Leg('8014134','1179423','3a168c4c1493a22c28ca0e7b0557d76d4d7dec7e647c3285e808ac5e2d85c09b',
+            '2027-04-01T03:59:00Z'),
+        Leg('8014132','1179423','2a4338e7f76adb0a56ce37d225ba85d87e9f02f20f5aba007a7b86f2da8d21f2',
+            '2027-07-01T03:59:00Z'),
+        'Physical custody of Rahul Gandhi under at least one qualifying criminal process or transport condition.',
+        'https://polymarket.com/event/rahul-gandhi-arrested-byptptpt',
+        None,'2027-05-01T12:00:00-04:00',
+        'Assume the only qualifying arrest takes place on May 1, 2027.',
+        creation_window=True),
 )
 INDEX = {frozenset((case.early.market,case.late.market)):case for case in _CASES}
 
@@ -107,8 +118,17 @@ def evaluate(case, a, b, at, cfg, base):
     if not early_end<epoch(case.reverse_at)<=late_end:
         raise Blocked('manual_deadline_witness_outside_window')
     common_start=case.eligible_from
-    if common_start and not (max(epoch(m[k]) for m in (a,b) for k in ('createdAt','startDate'))
-                             <=epoch(common_start)<=early_end):
+    if case.creation_window:
+        # Here the rule explicitly names creation. A later trading opening
+        # does not move that rule boundary. Check both orderings defensively.
+        clause='between market creation and the specified date, 11:59 PM ET'
+        if text_a.count(clause)!=1:
+            raise Blocked('manual_deadline_market_changed')
+        if not all(epoch(late[key])<=epoch(early[key])<=early_end for key in ('createdAt','startDate')):
+            raise Blocked('manual_deadline_start_outside_window')
+        common_start=early['createdAt']
+    elif common_start and not (max(epoch(m[k]) for m in (a,b) for k in ('createdAt','startDate'))
+                               <=epoch(common_start)<=early_end):
         raise Blocked('manual_deadline_start_outside_window')
     if not forward:
         status,reason='rejected','manual_deadline_reverse_direction'
@@ -126,6 +146,9 @@ def evaluate(case, a, b, at, cfg, base):
         start_a=a['startDate'],start_b=b['startDate'],
         created_a=a['createdAt'],created_b=b['createdAt'],reverse_witness=case.reverse_at,
         review_status='independent_business_review_pending')
+    if case.creation_window:
+        measurement.update(window_start_basis='market_creation',
+            broad_created_before_narrow_seconds=round(epoch(early['createdAt'])-epoch(late['createdAt']),6))
     if case.text_deadlines:
         starts=early['createdAt'],late['createdAt']
         missing=epoch(starts[1])-epoch(starts[0])

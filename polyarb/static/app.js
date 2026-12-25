@@ -754,7 +754,15 @@ function openWorkbench(a=benchA,b=benchB){
     const q=row.requested, best=row.result?.best;
     const documentRule=row.rule_document;
     const proof=row.review?.certificate?.measurement;
-    const easternDeadline=value=>typeof value==='string'?esc(value.slice(0,16).replace('T',' ')):'—';
+    const easternClock=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',
+      year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const easternDeadline=value=>{
+      if(typeof value!=='string')return '—';
+      const seconds=Date.parse(value);
+      if(!Number.isFinite(seconds))return '—';
+      const part=Object.fromEntries(easternClock.formatToParts(seconds).map(({type,value})=>[type,value]));
+      return esc(`${part.year}-${part.month}-${part.day} ${part.hour}:${part.minute}`);
+    };
     const push=row.push_study, receipt=row.retake?.depth_observation;
     const metadataReads=row.metadata_reads||[];
     const recovery=metadataReads.find(entry=>entry.attempt===2);
@@ -828,7 +836,8 @@ function openWorkbench(a=benchA,b=benchB){
           <div><dt>共同最早生效时点（美东）</dt><dd>${deadlineRule.eligible_from?easternDeadline(deadlineRule.eligible_from):'待核实'}</dd></div>
           <div><dt>A 截止（美东）</dt><dd>${easternDeadline(deadlineRule.cutoff_a)}</dd></div>
           <div><dt>B 截止（美东）</dt><dd>${easternDeadline(deadlineRule.cutoff_b)}</dd></div>
-        </dl>${deadlineRule.unmatched_start?.length?`<p>早截止合约先开始 ${esc(deadlineRule.unmatched_start_seconds)} 秒。此段历史缺证，不能确认蕴含。</p>`:''}<p>核查来源 ${esc(deadlineRule.source)}</p></details>`:''}
+        </dl>${deadlineRule.window_start_basis==='market_creation'?`<p>两份规则均从各自合约创建起算。晚截止合约早创建 ${esc(deadlineRule.broad_created_before_narrow_seconds)} 秒。</p>`:''}
+        ${deadlineRule.unmatched_start?.length?`<p>早截止合约早创建 ${esc(deadlineRule.unmatched_start_seconds)} 秒。这段时间是否纳入观察仍需核实。</p>`:''}<p>核查来源 ${esc(deadlineRule.source)}</p></details>`:''}
       ${documentRule&&proof?`<details id="benchRuleDocument"><summary>官方 IPO 规则 PDF</summary>
         <p>${documentRule.url===offeringPDF?`<a href="${offeringPDF}" target="_blank" rel="noopener noreferrer">打开官方原文</a>`:'官方原文'}
           · 读取 ${stamp(documentRule.observed_at)}</p>
