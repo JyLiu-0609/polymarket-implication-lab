@@ -80,7 +80,7 @@
   {
     "id": "orbit-sprint-funnel-review",
     "baseline": "63ce6291f064b53e5c97b310aacf3d1ce411121b",
-    "candidate": "424a9d41be82fdf1e04953b0f1c0bb8ccbe86110",
+    "candidate": "38dd9c5e7b2ae1e32ec663e807338b93d5254b9e",
     "branch": "codex/orbit-research-sprint",
     "priority": 0,
     "stage": "implemented_browser_review_pending",
@@ -88,11 +88,15 @@
     "acceptance": [
       "Reproduce overlap on the old browser path and verify correct shared receipt, timeout recovery, failed read preservation, and live/demo guards.",
       "Match published rounds to the readonly source and confirm same-ID revisions invalidate compact reads.",
-      "Verify rolling catalog and frozen candidate denominators, event proxies, topic uncertainty, and equal-sized recorded request arms. No collector writes or proof/price threshold changes."
+      "Verify rolling catalog and frozen candidate denominators, event proxies, topic uncertainty, and equal-sized recorded request arms. No collector writes or proof/price threshold changes.",
+      "Verify deadline even if fetch ignores abort, hung daily body, modal polling and cancelled stale mode. Confirm search and expiry-marked trace against a retained public event and frozen outcomes."
     ],
     "evidence": [
       "docs/acceptance/orbit-sprint-2026-12-25.md",
-      "docs/acceptance/orbit-sprint-observation-2026-12-25.json"
+      "docs/acceptance/orbit-sprint-observation-2026-12-25.json",
+      "docs/acceptance/orbit-p0-event-trace-2026-12-25.md",
+      "docs/acceptance/orbit-handoff-check-2026-12-25.json",
+      "docs/acceptance/orbit-event-snapshot-2026-12-25.json"
     ],
     "allow": [
       "polyarb/web.py",
@@ -105,7 +109,9 @@
     ],
     "deliverables": [
       "docs/acceptance/orbit-sprint-2026-12-25.md",
-      "docs/acceptance/orbit-sprint-observation-2026-12-25.json"
+      "docs/acceptance/orbit-sprint-observation-2026-12-25.json",
+      "docs/acceptance/orbit-p0-event-trace-2026-12-25.md",
+      "scripts/orbit_read_fault_fixture.py"
     ],
     "reproduce": [
       [
