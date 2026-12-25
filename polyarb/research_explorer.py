@@ -153,7 +153,8 @@ def overview(index, db, run, daily):
     ai={k:daily.get(k) for k in ('codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
     return dict(at=utc(),ai=ai,historical_seen=count('discovery_seen'),rolling_retained=count('discovery_pool'),
                 catalog_rows=index.execute('SELECT count(*) FROM markets').fetchone()[0],
-                gamma=gamma,sync=get(index,'sync'),market_reasons=dict(counts),queue=queue,daily=daily,
+                gamma=gamma,sync=get(index,'sync'),verified_frontier=get(index,'verified_frontier'),
+                market_reasons=dict(counts),queue=queue,daily=daily,
                 quote_witness=run.get('latest_valid_pair_at') if run else None,
                 run={k:run.get(k) for k in ('id','finished_at','catalog_count','eligible_count','excluded','coverage',
                       'quote_attempts','valid_quotes','positive_snapshot_quotes','quote_reasons','review_counts')}

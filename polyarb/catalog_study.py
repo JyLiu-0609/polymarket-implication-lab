@@ -133,3 +133,88 @@ def experiment(db, view, run, *, review_limit=120, now=None):
                  novel_directions_not_in_original_queue=len(keep),model_calls=0,book_calls=0)
     put(db,'last_experiment',summary)
     return summary
+
+
+def verified_frontier(db, view, run, *, limit=12, now=None):
+    """Persist one proved representative per presently unquoted event family."""
+    from .expanded import predicate
+    from .research_explorer import exists
+
+    if type(limit) is not int or not 1<=limit<=12:
+        raise Blocked('invalid_frontier_limit')
+    now=time.time() if now is None else now
+    cfg=run['config']
+    with view.connect() as source:
+        if not exists(source,'quoted_groups'):
+            raise Blocked('frontier_quote_history_unavailable')
+        quoted={row[0] for row in source.execute('SELECT family FROM quoted_groups')}
+    reviewed={row[0] for row in db.execute(
+        "SELECT DISTINCT json_extract(body,'$.candidate.family') FROM nominations "
+        "WHERE json_extract(body,'$.candidate.retrieval')='verified_event_frontier'")}
+    candidates=defaultdict(list)
+    excluded=Counter()
+    searched=0
+    for row in db.execute("SELECT * FROM markets WHERE seen BETWEEN ? AND ? "
+            "AND status='eligible' AND category NOT IN ('crypto','sports','unknown') ORDER BY id",
+            (now-cfg['catalog_ttl_seconds'],now)):
+        searched+=1
+        market=unpack(row)
+        if not market.get('_orbit_full_source'):
+            excluded['no_full_rules']+=1
+            continue
+        try:
+            eligibility(market,now,cfg)
+            ids=events(market)
+            rule=predicate(market)
+        except (Blocked,TypeError,ValueError,KeyError):
+            excluded['invalid_or_ineligible']+=1
+            continue
+        if len(ids)!=1 or not rule:
+            excluded['no_reviewed_single_event_predicate']+=1
+            continue
+        key=family(market,market)
+        if key in quoted or key in reviewed:
+            excluded['existing_family']+=1
+            continue
+        candidates[key,rule.group].append((rule.rank,market))
+
+    # Nearest eligible cutoffs. Use a single successful proof per event ID,
+    # even when the event contains more than one measurement or direction.
+    staged={}
+    by_topic=Counter()
+    policies=Counter()
+    already=db.execute('SELECT count(*) FROM nominations').fetchone()[0]
+    available=min(limit,max(0,1200-already))
+    review_budget=4*limit
+    for (key,_),members in sorted(candidates.items()):
+        if len(staged)>=available or sum(policies.values())>=review_budget:
+            break
+        if key in staged:
+            continue
+        members.sort(key=lambda member:(member[0],str(member[1]['id'])))
+        ordered=sorted(((high[0]-low[0],str(high[1]['id']),str(low[1]['id']),high[1],low[1])
+            for low,high in zip(members,members[1:]) if low[0]<high[0]),key=lambda item:item[:3])
+        for _,hi,lo,a,b in ordered:
+            if sum(policies.values())>=review_budget:
+                break
+            result=deterministic_review(a,b,now)
+            policies[result['status']]+=1
+            if result['status']!='proven':
+                continue
+            c=dict(a=hi,b=lo,family=key,retrieval='verified_event_frontier')
+            item=dict(candidate=c,markets=[a,b],review=result,as_of=utc(now))
+            topic=sector(a)
+            version=digest([hi,lo,rule_hash(a),rule_hash(b)])
+            if db.execute('INSERT OR IGNORE INTO nominations VALUES(?,?,?,?,?)',
+                    (version,topic,'proven',now,json.dumps(item,ensure_ascii=False))).rowcount:
+                by_topic[topic]+=1
+                staged[key]=dict(a=hi,b=lo,sector=topic)
+            break
+    stats=dict(at=utc(now),source_run=run['id'],searched_markets=searched,excluded=dict(excluded),
+               candidate_families=len({key for key,_ in candidates}),
+               already_quoted_family_records=len(quoted),proof_checks=dict(policies),
+               available_slots=available,review_budget=review_budget,persisted_event_families=len(staged),
+               retained_event_families=len(reviewed)+len(staged),
+               by_topic=dict(by_topic),placements=staged,model_calls=0,book_calls=0)
+    put(db,'verified_frontier',stats)
+    return stats

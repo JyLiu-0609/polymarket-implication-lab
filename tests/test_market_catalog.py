@@ -5,11 +5,11 @@ import tempfile
 import time
 import unittest
 
-from polyarb.catalog_study import deadline_pairs
-from polyarb.market_catalog import connection, get, refresh_page
-from polyarb.research_explorer import candidate_list, market_list
+from polyarb.catalog_study import deadline_pairs, verified_frontier
+from polyarb.market_catalog import connection, get, refresh_page, save
+from polyarb.research_explorer import candidate_list, market_list, nominations
 from polyarb.store import Store
-from polyarb.util import Blocked, load_config, utc
+from polyarb.util import ROOT, Blocked, load_config, utc
 from polyarb.discovery import init
 
 
@@ -94,3 +94,32 @@ class MarketCatalog(unittest.TestCase):
         self.assertTrue(all('status' not in r for r in result))
         b['events']=a['events']
         self.assertEqual(list(deadline_pairs({'1':a,'2':b})),[])
+
+    def test_verified_frontier_persists_only_unquoted_families_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)
+            source=Store(path/'collector')
+            cfg=load_config()
+            now=1798190000.
+            run=dict(id='frozen-run',config=cfg)
+            real=json.loads((ROOT/'data/v1_rule_cases.json').read_text())['markets']
+            twins=[]
+            for market_,mid,question,title in zip(real,('10001','10002','10003'),
+                 ('Will US unemployment reach at least 5.5% in 2026?',
+                  'Will NVIDIA guide Q1 FY2028 revenue above $142.5B?',
+                  'WTI Crude Oil (WTI) closes above $77 on December 28?'),
+                 ('5.5%','Above $142.5B','$77')):
+                twins.extend((market_,dict(market_,id=mid,question=question,groupItemTitle=title)))
+            with connection(path/'index.sqlite3') as db:
+                save(db,twins,cfg,now,now,'gamma_keyset')
+                with self.assertRaisesRegex(Blocked,'frontier_quote_history_unavailable'):
+                    verified_frontier(db,Store.readonly(source.directory),run,now=now)
+                with source.connect() as log:
+                    log.execute('CREATE TABLE quoted_groups (family TEXT PRIMARY KEY, first_run TEXT)')
+                    log.execute("INSERT INTO quoted_groups VALUES ('events:138976','previous')")
+                first=verified_frontier(db,Store.readonly(source.directory),run,now=now)
+                again=verified_frontier(db,Store.readonly(source.directory),run,now=now)
+                self.assertEqual(first['by_topic'],{'business':1,'energy':1})
+                self.assertEqual(again['persisted_event_families'],0)
+                self.assertEqual(again['retained_event_families'],2)
+                self.assertEqual(nominations(db,status='proven')['total'],2)

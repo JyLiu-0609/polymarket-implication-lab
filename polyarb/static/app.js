@@ -818,7 +818,7 @@ function researchRecord(body, result, type, back, picker) {
   }
   body.querySelector('#researchBack').onclick=back;
 }
-function openResearchExplorer(type,market='',picker=null){
+function openResearchExplorer(type,market='',picker=null,source='collector'){
   const isMarket=type==='markets';
   const title=picker?'选择市场 '+picker.side:isMarket?'市场目录':'候选档案';
   const statuses=isMarket?['eligible','excluded']:['unreviewed','proven','quote_pending','rejected','needs_review','needs_evidence','needs_human_review'];
@@ -835,6 +835,7 @@ function openResearchExplorer(type,market='',picker=null){
     </form><div id="researchResults" aria-live="polite"></div>`);
   const body=$('#researchResults'),form=$('#researchFilters');
   if(picker)$('#benchBackFromCatalog').onclick=picker.back;
+  if(form.elements.source)form.elements.source.value=source;
   async function load(){
     const current=++sequence;
     const query=new URLSearchParams(new FormData(form));
@@ -890,7 +891,7 @@ async function openCoverageLedger(){
   const body=$('#researchLedger');
   try{
     const d=await api('/api/research/overview?mode=live');
-    const r=d.run, gamma=d.gamma, day=d.daily, ex=d.experiment;
+    const r=d.run, gamma=d.gamma, day=d.daily, ex=d.experiment, front=d.verified_frontier;
     const marketRows=Object.entries(d.market_reasons).map(([key,counts])=>[key,{count:Object.values(counts).reduce((a,b)=>a+b,0),eligible:counts.eligible||0}]);
     const dayRows=Object.entries(day?.by_topic||{}).map(([key,counts])=>[key,{...counts,first:counts.first||0,priced:counts.priced||0}]);
     body.innerHTML=`<div class="compact-stats">${statTiles([['全市场开放',gamma?.exhausted&&!gamma.evicted_this_cycle?displayCount(gamma.retained_this_cycle)+'（游标遍历）':'未知'],
@@ -910,8 +911,14 @@ async function openCoverageLedger(){
       <h3>模型辅助发现</h3><p>当天保留的模型调用 ${displayCount(d.ai?.codex_calls)} 次、提名 ${displayCount(d.ai?.codex_nominated)} 条、审查回执 ${displayCount(d.ai?.codex_reviews)} 条。提名需经过独立证明，离线对照未调用模型。</p>
       <h3>首次取价与有效报价领域</h3><p>${esc(day?.date||'未知日期')} · 已保存逐对明细 · ${displayCount(day?.attempts)} 次请求，其中回访 ${displayCount(day?.repeats)}。</p>
       ${coverageTable(dayRows,[['日内去重组合','unique'],['首次取价组合','first'],['有效报价组合','priced']])}
+      ${front?`<h3>独立事件候选</h3><p>目录检查 ${stamp(front.at)} · 扫过 ${displayCount(front.searched_markets)} 个近期合格合约 ·
+        本轮新存 ${displayCount(front.persisted_event_families)} 个未取价事件家族 · 累计保留 ${displayCount(front.retained_event_families)} 个。此步骤只核查规则。</p>
+        ${coverageTable(Object.entries(front.by_topic).map(([key,count])=>[key,{count}]),[['新增事件组','count']])}
+        <button id="verifiedFrontierView" class="link">查看已保存的离线提名</button>`:''}
       ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。各组均未请求盘口，新组合可定价性未知。</p>
       ${coverageTable(Object.entries(ex.arms).map(([key,row])=>[researchNames[key]||key,{...row,proven:row.by_verdict.proven||0}]),[['候选事件组','event_groups'],['条件证明','proven'],['可安排取价','planned_requests'],['计划首次','planned_first']])}`:''}`;
+    const saved=body.querySelector('#verifiedFrontierView');
+    if(saved)saved.onclick=()=>openResearchExplorer('candidates','',null,'offline');
   }catch(error){
     body.textContent=error.message==='market_index_not_ready'?'目录尚未同步。':'无法读取覆盖 · '+actionMessage(error);
   }

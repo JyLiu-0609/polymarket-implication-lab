@@ -7,7 +7,7 @@ import sys
 import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from polyarb.catalog_study import experiment
+from polyarb.catalog_study import experiment, verified_frontier
 from polyarb.http import Http
 from polyarb.market_catalog import FILE, connection, refresh_page, sync
 from polyarb.store import Store
@@ -22,6 +22,8 @@ def main():
     parser.add_argument('--pages',type=int,choices=range(11),default=0)
     parser.add_argument('--restart-cursor',action='store_true',help='Start a new Gamma pass if the saved cursor expired')
     parser.add_argument('--study',action='store_true',help='Run bounded metadata-only nomination comparison')
+    parser.add_argument('--verified-frontier',action='store_true',
+                        help='Archive new unquoted non-sports, non-crypto rule-proved event representatives')
     args=parser.parse_args()
     src=args.source.resolve()
     out=args.out.resolve()
@@ -50,13 +52,16 @@ def main():
                     page=refresh_page(db,http,cfg,restart=args.restart_cursor and not i)
                 print(json.dumps(page),flush=True)
                 if page['exhausted']:break
-        if args.study:
+        if args.study or args.verified_frontier:
             with ro.snapshot() as view,connection(out/FILE) as db:
                 current=view.get('latest','run',{})
                 run=view.get('run',current.get('id',''))
                 if not run or run.get('mode')!='LIVE_PUBLIC_DATA_PAPER_ONLY':
                     raise Blocked('catalog_needs_saved_live_config')
-                print(json.dumps(experiment(db,view,run),ensure_ascii=False),flush=True)
+                if args.verified_frontier:
+                    print(json.dumps(verified_frontier(db,view,run),ensure_ascii=False),flush=True)
+                if args.study:
+                    print(json.dumps(experiment(db,view,run),ensure_ascii=False),flush=True)
 
 
 if __name__=='__main__':

@@ -247,3 +247,14 @@ python -m polyarb --data-dir local/orbit-workbench serve \
 ```
 
 Open [Orbit](http://127.0.0.1:8768/?mode=live), choose **双腿研究台**, and enter market IDs A and B and paired shares. The test refreshes the rules, clarifications and both public buy-side books. Enter the same market ID twice for the complementary-outcome control. The market and candidate explorers can populate the workbench when their local catalog index is present. Recent tests and their raw evidence are stored in the dashboard directory and are accessible after a page reload. The dashboard directory must be separate from the collector's data. The observer has no live or paper order submission.
+
+In the workbench, choose each market from the local catalog by title or ID. The first leg and share quantity are preserved when you search for the second. The catalog displays archived rules. The workbench refreshes the rules and quotes before a live study.
+
+Run one incremental verification pass over a separate catalog with no new book requests:
+
+```sh
+python scripts/refresh_market_catalog.py --source runtime/broad-discovery-20261211 \
+  --out local/orbit-workbench --sync --verified-frontier
+```
+
+The frontier uses current catalog entries, a bounded rule-check budget and prior quoted event records. It retains one rule-proved representative per newly archived event family and lists it under the offline nominations. The workbench can then attempt current pricing. The command does not guarantee fresh coverage of the full Polymarket universe.

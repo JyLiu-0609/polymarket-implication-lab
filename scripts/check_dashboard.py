@@ -16,6 +16,7 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
+p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
 p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
@@ -24,7 +25,7 @@ if args.market_search and not args.workbench_catalog:
     p.error('--market-search requires --workbench-catalog')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if args.workbench_pair and not args.url:
+if (args.workbench_pair or args.frontier_archive) and not args.url:
     p.error('--workbench-pair requires a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -102,6 +103,20 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.frontier_archive:
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#verifiedFrontierView')")
+            assert '独立事件候选' in evaluate("document.querySelector('#researchLedger').textContent")
+            evaluate("document.querySelector('#verifiedFrontierView').click()")
+            until("!!document.querySelector('#researchResults [data-record]')")
+            assert evaluate("document.querySelector('#researchFilters').elements.source.value==='offline'")
+            assert 'verified_event_frontier' in evaluate("document.querySelector('#researchResults').textContent")
+            evaluate("Array.from(document.querySelectorAll('#researchResults tr')).find(x=>x.textContent.includes('verified_event_frontier')).querySelector('button').click()")
+            until("!!document.querySelector('#researchResults #benchCandidate')")
+            assert '离线探索未请求盘口' in evaluate("document.querySelector('#researchResults').textContent")
+            screenshot('frontier-archived-evidence',False)
+            evaluate("document.querySelector('#closeSheet').click()")
+            print('PASS: browser coverage → actual offline frontier → frozen rules and quote boundary.',flush=True)
         if args.workbench_pair:
             assert evaluate('state.actions.workbench && !state.actions.scan && !state.actions.watch')
             evaluate("document.querySelector('#openWorkbench').click()")

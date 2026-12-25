@@ -1,0 +1,133 @@
+{
+  "scope": "Three public Gamma rule examples from the retained research snapshot; no books or orders.",
+  "source": "https://gamma-api.polymarket.com/markets/keyset",
+  "as_of": 1798194709.478275,
+  "markets": [
+    {
+      "id": "1087309",
+      "question": "Will US unemployment reach at least 5.0% in 2026?",
+      "conditionId": "0xf7cb64502151bde17648b90f53abc3e5338b4193d14a636e225dffcb245b5c16",
+      "slug": "will-us-unemployment-reach-at-least-5pt0-in-2026",
+      "resolutionSource": "https://www.bls.gov/bls/news-release/empsit.htm",
+      "endDate": "2027-02-01T04:59:00Z",
+      "liquidity": "3800.5392",
+      "startDate": "2026-01-02T18:54:52.171645Z",
+      "description": "This market will resolve to “Yes” if any seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in an “Employment Situation Report” for a reference month in 2026 is greater than or equal to the listed percentage. Otherwise, this market will resolve to “No”.\n\nThe relevant reports for this market are the Employment Situation Reports for January-December, 2026. This market may not resolve to “No” until the Employment Situation report for December 2026 is released. If no Employment Situation Report for December 2026 is released by March 31, 2027, 11:59 PM ET, however, this market will resolve based on all previously published data up to that time. \n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for each month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "active": true,
+      "closed": false,
+      "createdAt": "2026-01-02T15:13:11.750403Z",
+      "updatedAt": "2026-12-18T05:44:14.529883Z",
+      "archived": false,
+      "groupItemTitle": "5.0%",
+      "questionID": "0x2dc3b62f4ebdc1b92b388846626da3e0a5775a9140571dea9e5f05c7ea125c8e",
+      "liquidityNum": 3800.5392,
+      "clobTokenIds": "[\"108683340244272797423903928139400863604636305580987691842877673995933500284505\", \"31610604163245612527039147654126910320994564874113102346338822825545391109073\"]",
+      "acceptingOrders": true,
+      "negRisk": false,
+      "events": [
+        {
+          "id": "138976",
+          "title": "How high will US unemployment go in 2026?",
+          "slug": "how-high-will-us-unemployment-go-in-2026"
+        }
+      ],
+      "bestBid": 0.007,
+      "bestAsk": 0.017,
+      "umaResolutionStatuses": "[]",
+      "fallbackResolutionType": "none",
+      "resolutionMechanism": "oracle",
+      "tradingEligible": true,
+      "version": "v1",
+      "_fetched_at": "2026-12-18T05:53:12.247628+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset"
+    },
+    {
+      "id": "7590470",
+      "question": "Will NVIDIA guide Q1 FY2028 revenue above $137.5B?",
+      "conditionId": "0x0153339eebd305bcf88929986eb45954ed000000000000000000000000000000",
+      "slug": "nvidia-q1-fy2028-revenue-guidance-above-137pt5b",
+      "resolutionSource": "",
+      "endDate": "2027-05-01T03:59:00Z",
+      "liquidity": "6256.2533",
+      "startDate": "2026-12-04T22:47:41Z",
+      "description": "This market will resolve to \"Yes\" if NVIDIA's guidance for its revenue for the first quarter of fiscal 2028, as given in its official company earnings materials for the fourth quarter of fiscal 2027, is above the listed value. Otherwise, this market will resolve to \"No\". A figure exactly equal to the listed value will resolve to \"No\".\n\nNVIDIA typically gives this guidance in the Outlook section of its earnings release as a single figure with a tolerance, for example: \"Revenue is expected to be $65.0 billion, plus or minus 2%.\" (third-quarter fiscal 2026 release).\n\nOnly a dollar figure for NVIDIA's total revenue for the first quarter of fiscal 2028 will be used. Guidance given only as a growth rate, as a comparison, or without a dollar figure will not be considered for resolution. A figure given with a tolerance, such as \"plus or minus 2%\", will be read as the stated figure. If the materials used to resolve this market give more than one total revenue figure for the quarter, the figure that excludes no items will be used, for example a figure that includes sales that another figure leaves out, such as sales that depend on export licenses. If they give only one figure, that figure will be used even if NVIDIA says it excludes an item. A range will be read at its midpoint. A figure given as \"about\", \"approximately\", \"around\", \"roughly\" or \"nearly\" $X will be read as $X.\n\nIf NVIDIA gives only a floor or a ceiling, it resolves only the markets it decides, and every other market will resolve to \"No\". \"More than\", \"over\", \"upwards of\", \"north of\" or \"in excess of\" $X resolves every market at or below $X to \"Yes\", and \"at least $X\" resolves every market below $X to \"Yes\". \"Up to\", \"no more than\", \"at most\" or \"less than\" $X resolves every market at or above $X to \"No\".\n\nActual revenue for any period, guidance for any other quarter or for a full year, and guidance for a market platform or segment (such as Data Center) will not be considered. If the figure is given in more than one currency, the U.S. dollar figure will be used.\n\nOnly guidance given in NVIDIA's official earnings materials for the fourth quarter of fiscal 2027 or on the accompanying earnings conference call will be considered. Guidance given only before or after these, including later revisions, will not be considered.\n\nIf NVIDIA releases its earnings materials for the fourth quarter of fiscal 2027 and does not give first-quarter fiscal 2028 revenue guidance that qualifies under these rules, this market will resolve to \"No\".\n\nIf NVIDIA does not release earnings materials for the fourth quarter of fiscal 2027 by April 30, 2027, 11:59 PM ET, this market will resolve to \"No\".\n\nThe resolution source for this market is NVIDIA's official company earnings materials for the fourth quarter of fiscal 2027, including press releases, its CFO commentary, investor presentations, and regulatory filings. If the guidance is not given in these materials, recordings or transcripts of the company's earnings webcast may also be used; otherwise, a figure given only on the webcast will not be considered. If these materials give different figures that the rules above do not choose between, the earnings press release governs.",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "active": true,
+      "closed": false,
+      "createdAt": "2026-12-04T22:46:43.731109Z",
+      "updatedAt": "2026-12-18T05:38:12.770049Z",
+      "archived": false,
+      "groupItemTitle": "Above $137.5B",
+      "liquidityNum": 6256.2533,
+      "volume24hr": 652.340003,
+      "clobTokenIds": "[\"599317428530330144672044484996938058835002611041149776368059936070749388800\", \"599317428530330144672044484996938058835002611041149776368059936070749388801\"]",
+      "positionIds": [
+        "599317428530330144672044484996938058835002611041149776368059936070749388800",
+        "599317428530330144672044484996938058835002611041149776368059936070749388801"
+      ],
+      "acceptingOrders": true,
+      "negRisk": false,
+      "events": [
+        {
+          "id": "1508525",
+          "title": "NVIDIA Q1 FY2028 revenue guidance?",
+          "slug": "nvidia-q1-fy2028-revenue-guidance-above"
+        }
+      ],
+      "bestBid": 0.77,
+      "bestAsk": 0.81,
+      "umaResolutionStatuses": "[]",
+      "fallbackResolutionType": "equal_split",
+      "requestId": "0x0153339eebd305bcf88929986eb45954ed000000000000000000000000000000",
+      "resolutionMechanism": "oracle",
+      "tradingEligible": true,
+      "version": "v2",
+      "_fetched_at": "2026-12-18T05:40:10.810134+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset"
+    },
+    {
+      "id": "8023028",
+      "question": "WTI Crude Oil (WTI) closes above $76 on December 28?",
+      "conditionId": "0x011aa912776b80f5c6d85f89eaecdf8e94000000000000000000000000000000",
+      "slug": "wti-closes-above-76-on-december-28-2026",
+      "resolutionSource": "https://app.pyth.com/explore/Commodities.Index.UWTI%2FUSD",
+      "endDate": "2026-12-28T22:00:00Z",
+      "liquidity": "226.71",
+      "startDate": "2026-12-24T13:01:19Z",
+      "description": "This market will resolve to \"Yes\" if the Close price for the Active Month of US WTI crude oil (CL) futures (denoted by Pyth as \"UWTI\") for the December 28, 2026 trading day is higher than the listed price. Otherwise, this market will resolve to \"No\".\n\nThe closing price refers to the Pyth \"Close\" value of the 1-minute candle corresponding to the final minute of the trading session (normally the candle from 4:59 PM to 5:00 PM ET). Closing prices will be used at the full precision published by Pyth, without rounding. Only the prices Pyth publishes once per second (its fixed_rate@1000ms feed), which are the prices shown in the 1-minute candles on the Pyth chart, will be considered. Prices published on any Pyth feed with a cadence under 1000ms, including its real-time, 50-millisecond and 200-millisecond feeds, will not be considered. If the Pyth chart displays a price rounded to fewer decimal places than Pyth publishes, the full published value will be used.\n\nPyth's prices for the UWTI index, including the prices in its 1-minute candles, are Pyth's aggregate price: the median of the prices submitted by Pyth's data publishers at each moment. They are indicative prices only. They may or may not match the price of any actual trade, and no trade needs to occur at any level shown in a Pyth candle for that price to count. Only Pyth's aggregate price counts; Pyth's best bid, best ask, EMA price and confidence values do not. Pyth's prices for the UWTI index may differ from prices shown by the primary exchange or other trading venues, brokers, news sites or other data providers, including the primary exchange's settlement, high and low prices. Except where these rules provide a fallback for a Pyth outage, none of those prices count, even if they differ from Pyth's.\n\nIf the two specified prices are exactly equal, this market will resolve to \"No\". If the Active Month contract does not trade at all during the relevant trading session, or if the listed date is not a trading day under the applicable trading-hours schedule, the market will resolve 50-50.\n\nFor the purposes of this market, trading days will be determined according to the applicable trading hours schedule for the underlying market (See: \"Trading Hours\" at https://www.cmegroup.com/markets/energy/crude-oil/light-sweet-crude.contractSpecs.html). The trading session for a given business day typically runs from 6:00 PM ET on the prior calendar date (or on the preceding Sunday, for the session dated Monday) to 5:00 PM ET, except where modified by holiday or other special hours.\n\nPyth's UWTI index tracks one US WTI crude oil (CL) futures contract at a time (the \"Active Month\") and moves to the next contract automatically, during the daily break between trading sessions, on dates Pyth determines. The date and time of the next move are shown in the description of the UWTI feed on Pyth, as \"NEXT ROLL\" followed by a timestamp (See: https://app.pyth.com/explore/Commodities.Index.UWTI%2FUSD). The first trading session after each move is a \"Roll Day.\" Because each futures contract trades at its own price, UWTI's price may move up or down when it moves to the next contract, by approximately the difference in price between the two contracts (the \"roll spread\"), which depends on the shape of the futures curve. Prices will be used exactly as Pyth publishes them, with no adjustment for the move to the next contract.\n\nOn a Roll Day, the closing price is for the new contract and may differ from the previous contract's price by the roll spread.\n\nIf the specified day has no valid Pyth Close value for the 1-minute candle corresponding to the final minute of the trading session, the market will use the last valid Pyth price achieved during the trading session as the effective closing price. If no valid Pyth price exists for that trading day due to a system outage, data failure, or other disruption, the official settlement price published by the primary exchange for the Active Month US WTI crude oil (CL) futures contract will be used to determine the closing price for that day (See: https://www.cmegroup.com/markets/energy/crude-oil/light-sweet-crude.settlements.html).\n\nIn the event of a contract specification change, feed change, or similar structural modification affecting the underlying market during the listed time frame, this market will resolve based on adjusted prices as displayed on Pyth.\n\nThe resolution source for this market will be Pyth, specifically the \"Close\" value for the relevant 1-minute candle of the Pyth UWTI index (Commodities.Index.UWTI/USD) available at https://app.pyth.com/explore/Commodities.Index.UWTI%2FUSD. Historical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the \"t=\" parameter.",
+      "outcomes": "[\"Yes\", \"No\"]",
+      "active": true,
+      "closed": false,
+      "createdAt": "2026-12-24T13:01:08.607353Z",
+      "updatedAt": "2026-12-25T10:06:05.026348Z",
+      "archived": false,
+      "groupItemTitle": "$76",
+      "liquidityNum": 226.71,
+      "clobTokenIds": "[\"499417765255539181235990780680002531580553627267072336232200135357509926912\", \"499417765255539181235990780680002531580553627267072336232200135357509926913\"]",
+      "positionIds": [
+        "499417765255539181235990780680002531580553627267072336232200135357509926912",
+        "499417765255539181235990780680002531580553627267072336232200135357509926913"
+      ],
+      "acceptingOrders": true,
+      "negRisk": false,
+      "events": [
+        {
+          "id": "1611853",
+          "title": "WTI Crude Oil (WTI) closes above ___ on December 28?",
+          "slug": "wti-closes-above-on-december-28-2026"
+        }
+      ],
+      "bestBid": 0.775,
+      "bestAsk": 0.99,
+      "umaResolutionStatuses": "[]",
+      "fallbackResolutionType": "equal_split",
+      "requestId": "0x011aa912776b80f5c6d85f89eaecdf8e94000000000000000000000000000000",
+      "resolutionMechanism": "oracle",
+      "tradingEligible": true,
+      "version": "v2",
+      "_fetched_at": "2026-12-25T10:07:32.614318+00:00",
+      "_source": "https://gamma-api.polymarket.com/markets/keyset"
+    }
+  ]
+}
