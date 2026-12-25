@@ -627,7 +627,7 @@ function eventExplorer(target, category, run) {
   eventLoad();
 }
 
-const explorerStatus={...statusLabels,unreviewed:'待审核',eligible:'入库时合格',excluded:'入库时未入选',unknown:'未知'};
+const explorerStatus={...statusLabels,unreviewed:'待审核',eligible:'入库时合格',excluded:'入库时未入选',unknown:'未知',quote_pending:'已证明 · 无取价记录'};
 const researchNames={existing_retrieval:'既有检索',event_first:'事件优先',core_plus_exploration:'混合探索'};
 const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
 function researchRecord(body, result, type, back) {
@@ -659,7 +659,7 @@ function researchRecord(body, result, type, back) {
 function openResearchExplorer(type,market=''){
   const isMarket=type==='markets';
   const title=isMarket?'市场目录':'候选档案';
-  const statuses=isMarket?['eligible','excluded']:['unreviewed','proven','rejected','needs_review','needs_evidence','needs_human_review'];
+  const statuses=isMarket?['eligible','excluded']:['unreviewed','proven','quote_pending','rejected','needs_review','needs_evidence','needs_human_review'];
   let page=0,sequence=0;
   sheet(`<h2>${title}</h2><p>${isMarket?'独立元数据索引。筛查结论以入库时点为准。':
     market?'按市场 ID '+esc(market)+' 查找已归档候选。':'可查询采集器保存的规则队列及独立离线提名。领域筛选以记录中的证明类别为准。'}</p>

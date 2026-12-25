@@ -72,9 +72,15 @@ class MarketCatalog(unittest.TestCase):
                 rows=[('x','1','2','events:3','shared_event',0,'unreviewed','pending',
                        json.dumps(dict(rule_hash_a='a',rule_hash_b='b')))]
                 db.executemany('INSERT INTO discovery_queue VALUES(?,?,?,?,?,?,?,?,?)',rows)
+                for key in ('priced','pending'):
+                    db.execute('INSERT INTO discovery_queue VALUES(?,?,?,?,?,?,?,?,?)',
+                               (key,'1','2','events:3','template',1,'proven','verified',rows[0][-1]))
+            store.put('discovery_quote','priced',dict(at=time.time(),stage='requested'))
             with Store.readonly(tmp).snapshot() as view,view.connect() as db:
                 self.assertEqual(candidate_list(db,search='election',status='unreviewed')['total'],1)
-                self.assertEqual(candidate_list(db,market_id='2')['total'],1)
+                self.assertEqual(candidate_list(db,market_id='2')['total'],3)
+                pending=candidate_list(db,status='quote_pending')
+                self.assertEqual([row['id'] for row in pending['rows']],['pending'])
                 self.assertEqual(candidate_list(db,status='rejected')['total'],0)
                 d=candidate_list(db,key='x')
                 self.assertEqual(d['a']['description'],'Complete contract rules.')

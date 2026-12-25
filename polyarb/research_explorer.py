@@ -82,7 +82,9 @@ def candidate_list(db, *, search='', category='', status='', page=0, market_id=N
                     last_request=request,
                     scope='collector_queue_snapshot')
     conditions=['1=1'];args=[]
-    if status:
+    if status=='quote_pending':
+        conditions.append("q.status='proven' AND NOT EXISTS (SELECT 1 FROM objects o WHERE o.kind='discovery_quote' AND o.key=q.key)")
+    elif status:
         conditions.append('q.status=?');args.append(status)
     if category:
         conditions.append(FAMILY+'=?');args.append(category)
@@ -123,7 +125,7 @@ def nominations(db, *, search='', category='', status='', page=0, key=None):
     if category:
         where+=' AND sector=?';args.append(category)
     if status:
-        where+=' AND status=?';args.append(status)
+        where+=' AND status=?';args.append('proven' if status=='quote_pending' else status)
     if search:
         where+=(""" AND (json_extract(body,'$.markets[0].question') LIKE ? ESCAPE '\\'
             OR json_extract(body,'$.markets[1].question') LIKE ? ESCAPE '\\')""")
