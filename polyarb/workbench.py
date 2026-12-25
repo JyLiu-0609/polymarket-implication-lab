@@ -8,12 +8,12 @@ import time
 import uuid
 
 from .certificates import checked_market, require_checked
-from .http import Http
 from .ledger import code_version
 from . import manual_deadlines
 from .logic import deterministic_review
 from .markets import MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
+from .workbench_metadata import WorkbenchMetadataHttp
 from .workbench_watch import replay_push, verify_saved_push
 from .rule_documents import (DOCUMENT_CASES, DOCUMENT_REVIEWERS, document_review, fetch_document,
                              require_market_pins, verify_saved_document)
@@ -47,9 +47,9 @@ class QuoteEvidence:
         pass
 
 
-def public_client(cfg):
+def public_client(cfg, *, stopped=lambda:False):
     bounded = {**cfg, 'request_timeout_seconds': 4, 'retries': 0, 'book_transport': 'rest'}
-    return MarketClient(Http(bounded), QuoteEvidence(), bounded)
+    return MarketClient(WorkbenchMetadataHttp(bounded,stopped=stopped), QuoteEvidence(), bounded)
 
 
 def book_pair(row, sides, tokens, books, errors, now):
@@ -75,6 +75,25 @@ def book_pair(row, sides, tokens, books, errors, now):
     return parsed
 
 
+def read_market_rules(client, market_ids, *, batch=True):
+    ids=tuple(dict.fromkeys(market_ids))
+    current={}
+    if batch and hasattr(client,'refresh_markets'):
+        try:
+            current=client.refresh_markets(ids)
+        except Blocked as error:
+            return {},{mid:str(error) for mid in ids}
+    markets,errors={},{}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures={mid:pool.submit(checked_market,client,mid,current=current.get(mid)) for mid in ids}
+        for mid,future in futures.items():
+            try:
+                markets[mid]=future.result()
+            except Blocked as error:
+                errors[mid]=str(error)
+    return markets,errors
+
+
 def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, stopped=lambda:False, compare_push=False):
     row = dict(id=uuid.uuid4().hex, a=a_id, b=b_id, quantity=quantity, started_at=utc(clock()),
                source='live_public_market_metadata_and_books', code_id=code_version(),
@@ -82,13 +101,9 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
                markets={}, metadata_errors={}, records=[], timing=[], result=None, requested=None)
     if compare_push:
         row['push_comparison_requested']=True
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        futures = {mid: pool.submit(checked_market, client, mid) for mid in dict.fromkeys((a_id, b_id))}
-        for mid, future in futures.items():
-            try:
-                row['markets'][mid] = future.result()
-            except Blocked as e:
-                row['metadata_errors'][mid] = str(e)
+    row['markets'],row['metadata_errors']=read_market_rules(client,(a_id,b_id))
+    if hasattr(client.http,'metadata_reads'):
+        row['metadata_reads']=list(client.http.metadata_reads)
     row['status'] = 'blocked'
     try:
         if row['metadata_errors']:
@@ -120,6 +135,8 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
         tokens = [token(market, side) for market, side in sides]
         if len(set(tokens)) != 2:
             raise Blocked('workbench_tokens_not_distinct')
+        if stopped():
+            raise Blocked('emergency_stop')
         books, errors = client.books(tokens)
         now = clock()
         parsed=book_pair(row,sides,tokens,books,errors,now)

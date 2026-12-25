@@ -524,5 +524,24 @@
       "docs/acceptance/orbit-push-workbench-W2-plan.json",
       "docs/acceptance/orbit-push-workbench-W2-result.json"
     ]
+  },
+  {
+    "id": "orbit-gamma-rule-read-recovery",
+    "branch": "codex/orbit-heldout",
+    "baseline": "6c69ee304c521941d84ec4be9b71fafdec5868a3",
+    "priority": 1,
+    "stage": "frozen_public_control_and_browser_passed_independent_review_pending",
+    "goal": "Reduce redundant rule reads and preserve visible evidence when the public rule service is temporarily unavailable.",
+    "acceptance": [
+      "Both explicit IDs and both clarification reads must complete under current rule versions. Keep incomplete, contradictory or denied evidence out of pricing.",
+      "At most one recovery attempt per study under STOP and unchanged market gates. Verify transient, quota, partial response and parallel-read cases.",
+      "Reproduce the frozen real control and saved browser record. Distinguish deliberately injected local failure from natural failure recovery and priceability."
+    ],
+    "next_action": "Independently review the published candidate, batch identity checks, shared retry budget, and per-leg evidence. In a subsequent eligible observation window test admitted new economic families with unchanged book gates. Keep independent review, priceability and profitability separate.",
+    "evidence": [
+      "docs/acceptance/orbit-gamma-recovery-2026-12-25.md",
+      "docs/acceptance/orbit-gamma-recovery-plan-2026-12-25.json",
+      "docs/acceptance/orbit-gamma-recovery-result-2026-12-25.json"
+    ]
   }
 ]

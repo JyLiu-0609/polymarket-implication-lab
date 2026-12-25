@@ -373,9 +373,10 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         if live.get('control','emergency_stop',False):
                             self.send(409,{'error':'emergency_stop'});return
                         workbench_last=now
-                        result=sample(a,b,quantity,cfg,public_client(cfg),
-                                      watch=watch,compare_push=compare_push,
-                                      stopped=lambda:live.get('control','emergency_stop',False))
+                        def stopped():
+                            return live.get('control','emergency_stop',False)
+                        result=sample(a,b,quantity,cfg,public_client(cfg,stopped=stopped),
+                                      watch=watch,compare_push=compare_push,stopped=stopped)
                         workbench_history.save(result)
                     finally:
                         workbench_lock.release()

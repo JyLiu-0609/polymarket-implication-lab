@@ -1,0 +1,41 @@
+{
+  "study": "Gamma Workbench admission",
+  "registered_at": "2026-12-25T13:39:58.535792+00:00",
+  "rounds": 2,
+  "cases": [
+    {
+      "anchor": "Unrelated impeachment vs specific article control",
+      "pair": [
+        "7709431",
+        "1643703"
+      ],
+      "rules": [
+        "6f73646b3c27ae2d4eb3d1356acdf342bcc2274ef5911d9e1c708dd13b8b3dc9",
+        "95423dd2d1da028a53aad8fdf5a79e0534cc40c8ad1ccf235e89541976fb1052"
+      ]
+    },
+    {
+      "anchor": "Previously observed Werwulf Tomatometer control",
+      "pair": [
+        "7298990",
+        "7298986"
+      ],
+      "rules": [
+        "2d9066d36e5ebc5e0fa9503818879112b89502618df72b046dfa210c4a719079",
+        "100936e9cba3b70edb418f19939a84577b0a78a8d75f3abdaf3c609318ad6824"
+      ]
+    },
+    {
+      "anchor": "Anduril official IPO deadlines, metadata only",
+      "pair": [
+        "7818374",
+        "7818375"
+      ],
+      "rules": [
+        "ec319f7a8c93b96275aadac62dbf6eb6c5542af406dd72793fa4e1b4985d528c",
+        "3a03c2285b286d50e93a398f97113d8af65ac72cd30a062e5a46f3ae075f009c"
+      ]
+    }
+  ],
+  "comparison": "Individual legacy reads without retry versus a pair batch with shared allowance of one transient retry. Two rounds with alternating order per pair, exact frozen rule pins, identical independent per-contract clarifications. No CLOB books, WebSocket, model calls or trades. Request counts are application-level."
+}

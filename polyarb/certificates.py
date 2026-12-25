@@ -6,8 +6,8 @@ SCHEMA = 'relation/2'
 URL = GAMMA + '/market-clarifications'
 
 
-def checked_market(client, mid, *, fixed=False, expected=None):
-    market = dict(client.refresh(mid))
+def checked_market(client, mid, *, fixed=False, expected=None, current=None):
+    market = dict(client.refresh(mid) if current is None else current)
     market.setdefault('_fetched_at', utc())
     if str(market.get('id')) != str(mid):
         raise Blocked('market_refresh_mismatch')

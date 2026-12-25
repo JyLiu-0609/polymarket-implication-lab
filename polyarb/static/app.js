@@ -734,6 +734,11 @@ function openWorkbench(a=benchA,b=benchB){
     const proof=row.review?.certificate?.measurement;
     const easternDeadline=value=>typeof value==='string'?esc(value.slice(0,16).replace('T',' ')):'—';
     const push=row.push_study;
+    const metadataReads=row.metadata_reads||[];
+    const recovery=metadataReads.find(entry=>entry.attempt===2);
+    const metadataStage={market_rules:'规则版本',clarifications:'规则澄清'};
+    const metadataState={ok:'成功',timeout:'超时',connection_closed:'连接中断',temporary_dns:'临时 DNS 错误',
+      request_failed:'请求失败',http_403:'访问被拒绝',http_429:'接口限流'};
     const deadlineRule=row.review?.reviewer==='manual-deadline-v1'?proof:null;
     const offeringPDF='https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf';
     const displayed=q||best;
@@ -754,6 +759,9 @@ function openWorkbench(a=benchA,b=benchB){
         <p>推送观察 ${esc(workbenchReason(push?.decision||row.retake?.push_study_gate||row.retake?.status||row.reason))}
           ${push?.best?` · ${esc(push.best.quantity)} 份，条件净下界 ${money(push.best.net_floor)}`:''}</p>
         <p>${row.retake?.status==='synchronized_signal'?'REST 复取':'首次 REST'} ${esc(workbenchReason(row.reason||row.status))}。推送结果用于研究。</p></details>`:''}
+      ${metadataReads.length?`<details id="benchMetadataReads"><summary>规则来源 · Gamma${recovery?` · ${recovery.state==='ok'?'已恢复':'重试仍未通过'}`:''}</summary>
+        ${metadataReads.map(entry=>`<p>${esc(metadataStage[entry.stage]||entry.stage)} · ${esc(entry.market_ids.join(' / '))}
+          · ${entry.attempt===2?'重试':'首次读取'} · ${esc(metadataState[entry.state]||entry.state)}</p>`).join('')}</details>`:''}
       ${row.review?`<p>规则判断 ${pill(row.review.status)} · ${esc(workbenchReason(row.review.reason))}</p>
         <details><summary>证明依据、假设与反例</summary><pre class="rule">${esc(JSON.stringify(row.review,null,2))}</pre></details>`:''}
       ${deadlineRule?`<details id="benchDeadlineWindow"><summary>共同事件与两个截止日期</summary>

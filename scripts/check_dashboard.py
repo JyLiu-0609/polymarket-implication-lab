@@ -16,12 +16,14 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
+p.add_argument('--chrome-pipe',action='store_true',help='use the isolated POSIX Chrome debugging pipe')
 p.add_argument('--deadline-frontier',action='store_true',help='open a real pending deadline candidate')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
 p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
+p.add_argument('--workbench-metadata',action='store_true',help='verify recorded Gamma rule reads in the Workbench')
 p.add_argument('--workbench-push-study',action='store_true',help='compare captured push evidence and REST in Workbench')
 p.add_argument('--workbench-sync',action='store_true',help='enable bounded public synchronized retake')
 p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
@@ -38,6 +40,8 @@ if args.workbench_deadline and not args.workbench_pair:
     p.error('--workbench-deadline requires --workbench-pair')
 if args.workbench_document and not args.workbench_pair:
     p.error('--workbench-document requires --workbench-pair')
+if args.workbench_metadata and not args.workbench_pair:
+    p.error('--workbench-metadata requires --workbench-pair')
 if args.workbench_push_study and not args.workbench_pair:
     p.error('--workbench-push-study requires --workbench-pair')
 if args.workbench_sync and not args.workbench_pair:
@@ -61,36 +65,41 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             server=subprocess.Popen([sys.executable,'-m','polyarb','--data-dir',str(tmp/'data'),'serve','--port',str(port)],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             url=f'http://127.0.0.1:{port}'
         chrome_log=tmp/'chrome-stderr.log'
-        with chrome_log.open('wb') as output:
-            browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--no-default-browser-check','--no-proxy-server',
-                '--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+str(tmp/'chrome'),url],stdout=subprocess.DEVNULL,stderr=output)
-        active=tmp/'chrome'/'DevToolsActivePort';deadline=time.monotonic()+30
-        while time.monotonic()<deadline:
-            if active.exists():
-                lines=active.read_text().splitlines()
-                if len(lines)>=2 and lines[0].isdigit():
-                    dev_port=lines[0];break
-            if browser.poll() is not None:
-                raise RuntimeError('isolated Chrome exited: '+chrome_log.read_text(errors='replace')[-2000:])
-            time.sleep(.1)
+        if args.chrome_pipe:
+            from chrome_pipe import launch
+            with chrome_log.open('wb') as output:
+                browser,ws=launch(chrome,tmp/'chrome',url,output)
         else:
-            raise RuntimeError('isolated Chrome startup timed out: '+chrome_log.read_text(errors='replace')[-2000:])
-        # The port file can appear before Chrome serves the first page.
-        local=urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        while time.monotonic()<deadline:
-            try:
-                with local.open(f'http://127.0.0.1:{dev_port}/json/list',timeout=2) as response:
-                    tabs=json.load(response)
-                target=next((t for t in tabs if t['type']=='page' and t.get('webSocketDebuggerUrl')),None)
-                if target:
-                    break
-            except (OSError,ValueError):
-                pass
-            time.sleep(.1)
-        else:
-            raise RuntimeError('Chrome did not expose a page before the startup deadline')
-        ws=websocket.create_connection(target['webSocketDebuggerUrl'],timeout=10,suppress_origin=True,
-                                       http_no_proxy=['127.0.0.1','localhost'])
+            with chrome_log.open('wb') as output:
+                browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--no-default-browser-check','--no-proxy-server',
+                    '--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+str(tmp/'chrome'),url],stdout=subprocess.DEVNULL,stderr=output)
+            active=tmp/'chrome'/'DevToolsActivePort';deadline=time.monotonic()+30
+            while time.monotonic()<deadline:
+                if active.exists():
+                    lines=active.read_text().splitlines()
+                    if len(lines)>=2 and lines[0].isdigit():
+                        dev_port=lines[0];break
+                if browser.poll() is not None:
+                    raise RuntimeError('isolated Chrome exited: '+chrome_log.read_text(errors='replace')[-2000:])
+                time.sleep(.1)
+            else:
+                raise RuntimeError('isolated Chrome startup timed out: '+chrome_log.read_text(errors='replace')[-2000:])
+            # The port file can appear before Chrome serves the first page.
+            local=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            while time.monotonic()<deadline:
+                try:
+                    with local.open(f'http://127.0.0.1:{dev_port}/json/list',timeout=2) as response:
+                        tabs=json.load(response)
+                    target=next((t for t in tabs if t['type']=='page' and t.get('webSocketDebuggerUrl')),None)
+                    if target:
+                        break
+                except (OSError,ValueError):
+                    pass
+                time.sleep(.1)
+            else:
+                raise RuntimeError('Chrome did not expose a page before the startup deadline')
+            ws=websocket.create_connection(target['webSocketDebuggerUrl'],timeout=10,suppress_origin=True,
+                                           http_no_proxy=['127.0.0.1','localhost'])
         def command(method,params=None):
             global seq
             seq+=1;identifier=seq;ws.send(json.dumps({'id':identifier,'method':method,'params':params or {}}))
@@ -215,6 +224,11 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             if args.workbench_push_study:
                 prefix=evaluate("document.querySelector('#benchPushResult').textContent")
                 assert '推送观察' in prefix and 'REST' in prefix
+            if args.workbench_metadata:
+                assert evaluate("!!document.querySelector('#benchMetadataReads')"),outcome
+                evaluate("document.querySelector('#benchMetadataReads').open=true")
+                admitted=evaluate("document.querySelector('#benchMetadataReads').textContent")
+                assert '规则版本' in admitted and all(mid in admitted for mid in args.workbench_pair)
             screenshot('workbench-live',False)
             until("!!document.querySelector('[data-study]')")
             study=evaluate("document.querySelector('[data-study]').dataset.study")
@@ -236,6 +250,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelector('#benchDeadlineWindow').textContent")==deadline_view
             if args.workbench_push_study:
                 assert evaluate("document.querySelector('#benchPushResult').textContent")==prefix
+            if args.workbench_metadata:
+                assert evaluate("document.querySelector('#benchMetadataReads').textContent")==admitted
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
             screenshot('workbench-mobile',False)
