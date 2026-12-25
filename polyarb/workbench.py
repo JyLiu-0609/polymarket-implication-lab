@@ -1,0 +1,143 @@
+"""Local manual research on public books. No scanner or account writes."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+import json
+import re
+import sqlite3
+import time
+import uuid
+
+from .certificates import checked_market, require_checked
+from .http import Http
+from .ledger import code_version
+from .logic import deterministic_review
+from .markets import MarketClient, token, tradable
+from .pricing import Book, quote, size_curve
+from .util import Blocked, dec, digest, dumps, utc
+
+
+PRICING_CONFIG = ('catalog_ttl_seconds', 'max_book_age_seconds', 'max_book_skew_seconds',
+    'max_request_latency_seconds', 'quantity_step', 'max_shares', 'budget_per_trade',
+    'fixed_cost', 'buffer_per_pair', 'min_net_profit', 'max_unhedged_shares')
+
+
+def inputs(body, cfg):
+    ids = tuple(body.get(leg) for leg in ('a', 'b'))
+    if any(not isinstance(mid, str) or not re.fullmatch(r'[1-9][0-9]{0,15}', mid) for mid in ids):
+        raise Blocked('invalid_workbench_market_id')
+    quantity = body.get('quantity')
+    if not isinstance(quantity, str) or not re.fullmatch(r'[0-9]{1,10}(?:\.[0-9]{1,8})?', quantity):
+        raise Blocked('invalid_workbench_quantity')
+    q = dec(quantity)
+    if not 0 < q <= dec(cfg['max_shares']) or q % dec(cfg['quantity_step']):
+        raise Blocked('invalid_workbench_quantity')
+    return *ids, q
+
+
+class QuoteEvidence:
+    """Return the existing snapshot key without mutating any collector state."""
+    def evidence(self, kind, value):
+        return digest(value)
+
+    def put(self, kind, key, value):
+        pass
+
+
+def public_client(cfg):
+    bounded = {**cfg, 'request_timeout_seconds': 4, 'retries': 0, 'book_transport': 'rest'}
+    return MarketClient(Http(bounded), QuoteEvidence(), bounded)
+
+
+def sample(a_id, b_id, quantity, cfg, client, clock=time.time):
+    row = dict(id=uuid.uuid4().hex, a=a_id, b=b_id, quantity=quantity, started_at=utc(clock()),
+               source='live_public_market_metadata_and_books', code_id=code_version(),
+               config={key:cfg[key] for key in PRICING_CONFIG},
+               markets={}, metadata_errors={}, records=[], timing=[], result=None, requested=None)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = {mid: pool.submit(checked_market, client, mid) for mid in dict.fromkeys((a_id, b_id))}
+        for mid, future in futures.items():
+            try:
+                row['markets'][mid] = future.result()
+            except Blocked as e:
+                row['metadata_errors'][mid] = str(e)
+    row['status'] = 'blocked'
+    try:
+        if row['metadata_errors']:
+            raise Blocked('market_metadata_unavailable')
+        a, b = (row['markets'][mid] for mid in (a_id, b_id))
+        reviewed_at = clock()
+        row['review'] = deterministic_review(a, b, reviewed_at)
+        for market in (a, b):
+            tradable(market, reviewed_at)
+            require_checked(market, reviewed_at, cfg)
+        if row['review']['status'] != 'proven':
+            raise Blocked('no_current_independent_proof')
+        sides = ((a, 'no'), (b, 'yes'))
+        tokens = [token(market, side) for market, side in sides]
+        if len(set(tokens)) != 2:
+            raise Blocked('workbench_tokens_not_distinct')
+        books, errors = client.books(tokens)
+        now = clock()
+        row.update(decided_at=utc(now), decision_epoch=now, book_errors=errors,
+                   records=[books.get(t) for t in tokens])
+        parsed = []
+        for (market, side), record in zip(sides, row['records']):
+            if record is None:
+                row['timing'].append(None)
+                continue
+            if (record.get('origin') != 'live' or record['raw'].get('market') != market['conditionId']
+                    or record['raw'].get('neg_risk') is not False):
+                raise Blocked('unverified_workbench_book_identity')
+            book = Book.parse(record, market, side)
+            parsed.append(book)
+            row['timing'].append(dict(exchange=utc(book.exchange), sent=utc(book.sent), received=utc(book.received),
+                age_seconds=now-book.exchange, latency_seconds=book.received-book.sent, method=record['method'],
+                ask_levels=len(book.asks), top_ask=book.asks[0] if book.asks else None, snapshot=book.snapshot_id))
+        if len(parsed) != 2:
+            raise Blocked('book_unavailable')
+        row['exchange_skew_seconds'] = abs(parsed[0].exchange-parsed[1].exchange)
+        row['receipt_skew_seconds'] = abs(parsed[0].received-parsed[1].received)
+        for market in (a, b):
+            require_checked(market, now, cfg)
+        row['result'] = size_curve(a, b, *parsed, now, cfg)
+        row['status'] = row['result']['decision']
+        try:
+            row['requested'] = quote(a, b, *parsed, quantity, now, cfg)
+        except Blocked as e:
+            row['quantity_error'] = str(e)
+    except Blocked as e:
+        row['reason'] = str(e)
+    row['finished_at'] = utc(clock())
+    return row
+
+
+class History:
+    def __init__(self, path):
+        if path.is_symlink():
+            raise Blocked('workbench_requires_separate_storage')
+        self.path = path
+
+    def save(self, row):
+        raw = dumps(row)
+        if len(raw.encode()) > 512*1024:
+            raise Blocked('workbench_evidence_too_large')
+        with closing(sqlite3.connect(self.path, timeout=3)) as db, db:
+            db.execute('CREATE TABLE IF NOT EXISTS samples (seq INTEGER PRIMARY KEY, id TEXT UNIQUE, summary TEXT, body TEXT)')
+            summary = {key: row.get(key) for key in ('id', 'a', 'b', 'quantity', 'status', 'reason', 'finished_at')}
+            db.execute('INSERT INTO samples (id, summary, body) VALUES (?, ?, ?)', (row['id'], dumps(summary), raw))
+            db.execute('DELETE FROM samples WHERE seq IN (SELECT seq FROM samples ORDER BY seq DESC LIMIT -1 OFFSET 100)')
+
+    def read(self, ident=None):
+        if not self.path.is_file():
+            if ident is None:
+                return []
+            raise Blocked('workbench_observation_not_found')
+        with closing(sqlite3.connect(self.path.as_uri()+'?mode=ro', uri=True, timeout=3)) as db:
+            if ident is None:
+                return [json.loads(r[0]) for r in db.execute('SELECT summary FROM samples ORDER BY seq DESC LIMIT 20')]
+            if not re.fullmatch(r'[0-9a-f]{32}', ident):
+                raise Blocked('invalid_workbench_observation_id')
+            row = db.execute('SELECT body FROM samples WHERE id = ?', (ident,)).fetchone()
+            if not row:
+                raise Blocked('workbench_observation_not_found')
+            return json.loads(row[0])

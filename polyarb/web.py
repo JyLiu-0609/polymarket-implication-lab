@@ -15,7 +15,7 @@ from .pipeline import latest
 from .pricing import Book,quote
 
 
-def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,observe_dir=None):
+def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,observe_dir=None,workbench=False):
     from .__main__ import run_scan
     from .ledger import code_version
     observer = observe_dir is not None
@@ -32,6 +32,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         if not (directory_root/'lab.sqlite3').is_file():
             raise Blocked('collector_database_not_found')
         read_only = True
+    if workbench and (not observer or os.environ.get('POLYARB_DEPLOYMENT','local')!='local'):
+        raise Blocked('workbench_requires_local_observer')
     if watch and read_only:
         raise Blocked('read_only_watch_disabled')
     build = code_version()
@@ -49,6 +51,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         run_scan(demo,cfg,demo=True,paper=True)
     from .scout import Scout
     control_lock = threading.Lock()
+    workbench_lock=threading.Lock()
+    workbench_last=float('-inf')
+    if workbench:
+        from .workbench import History, inputs, public_client, sample
+        workbench_history=History(storage/'workbench.sqlite3')
 
     def dashboard_run(store, mode, run_id=None):
         return validate_run(latest(store,run_id=run_id),mode)
@@ -121,7 +128,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                     store,r,mode=self.context(q,parsed.path not in (
                         '/api/state','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
                         '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail','/api/discovery/coverage',
-                        '/api/research/markets','/api/research/candidates','/api/research/overview',
+                        '/api/research/markets','/api/research/candidates','/api/research/overview','/api/research/workbench',
                         '/api/forward','/api/forward/detail','/api/evidence'),
                         retained=parsed.path in ('/api/detail','/api/quote','/api/discovery/events'))
                     if parsed.path=='/api/state':
@@ -168,13 +175,19 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                 payload.update(run=r,
                                     ai_connection=Reviewer(None,store,cfg,allow_live=mode=='live' and not read_only).status(),
                                     actions={'scan':mode=='live' and not read_only,'watch':mode=='live' and not read_only,
-                                             'reason':control_reason,'refresh':True},
+                                             'reason':control_reason,'refresh':True,
+                                             **({'workbench':True} if workbench and mode=='live' else {})},
                                     discovery_live=(r['discovery'] if observer else discovery_report(view))
                                         if r and r.get('discovery') and mode=='live' else None,
                                     forward=self.forward_summary(mode),trades=view.trades(),accounts=view.accounts(),
                                     timeline=view.timeline(r['id']) if r else [],deployment=self.deployment_info(),
                                     data_status='fixed_synthetic_replay' if mode=='demo' else 'stored_public_market_observations')
                         self.send(200,payload)
+                    elif parsed.path=='/api/research/workbench':
+                        if not workbench or mode!='live':
+                            raise Blocked('workbench_requires_live_local_observer')
+                        ident=q.get('id',[None])[0]
+                        self.send(200,workbench_history.read(ident))
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
                     elif parsed.path in ('/api/research/markets','/api/research/candidates','/api/research/overview'):
@@ -317,9 +330,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             except (Blocked,ValueError,KeyError,StopIteration,TypeError) as e:
                 self.send(422,{'error':str(e) or 'invalid_request'})
         def do_POST(self):
+            nonlocal workbench_last
+            uses_workbench=self.path=='/api/research/workbench'
             if not self.authenticate():
                 return
-            if read_only:
+            if read_only and not (workbench and uses_workbench):
                 self.send(403,{'error':'collector_owned_elsewhere' if observer else 'dashboard_is_read_only'});return
             # Localhost only plus explicit non-simple header and same-origin
             # check prevent arbitrary websites from triggering scans or changes.
@@ -328,12 +343,33 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                 self.send(403,{'error':'same_origin_action_required'});return
             try:
                 length=int(self.headers.get('Content-Length','0'))
-                if length>4096:
+                if not 0<=length<=4096:
                     raise Blocked('request_too_large')
                 body=json.loads(self.rfile.read(length) or b'{}')
                 if not isinstance(body,dict):
                     raise Blocked('object_required')
-                if self.path=='/api/watch':
+                if uses_workbench:
+                    origins=(expected,f'http://localhost:{port}')
+                    if (not workbench or self.headers.get('Origin') not in origins
+                            or self.headers.get('Host') not in tuple(url[7:] for url in origins)
+                            or body.get('mode')!='live'):
+                        self.send(403,{'error':'workbench_requires_live_local_observer'});return
+                    a,b,quantity=inputs(body,cfg)
+                    if not workbench_lock.acquire(blocking=False):
+                        self.send(409,{'error':'workbench_request_in_progress'});return
+                    try:
+                        now=time.monotonic()
+                        if now-workbench_last<5:
+                            self.send(429,{'error':'workbench_request_cooldown'});return
+                        if live.get('control','emergency_stop',False):
+                            self.send(409,{'error':'emergency_stop'});return
+                        workbench_last=now
+                        result=sample(a,b,quantity,cfg,public_client(cfg))
+                        workbench_history.save(result)
+                    finally:
+                        workbench_lock.release()
+                    self.send(200,result)
+                elif self.path=='/api/watch':
                     origin='dashboard' if body.get('source')=='dashboard' else 'local_api'
                     with control_lock:
                         if (body.get('enabled') is True and not scout.snapshot()['enabled']
@@ -364,6 +400,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                     self.send(200,{'emergency_stop':live.get('control','emergency_stop')})
                 else:
                     self.send(404,{'error':'not_found'})
+            except sqlite3.Error:
+                self.send(503,{'error':'research_database_unavailable'})
             except (ValueError,Blocked) as e:
                 self.send(422,{'error':str(e)})
     server=ThreadingHTTPServer((host,port),Handler)

@@ -17,7 +17,7 @@ from polyarb.store import Store
 from polyarb.util import utc
 
 
-def serve_check(root):
+def serve_check(root, workbench=False):
     source, data = root/'source', root/'dashboard'
     writer = Store(source)
 
@@ -36,12 +36,17 @@ def serve_check(root):
         port = sock.getsockname()[1]
     command = [sys.executable,'-B','-m','polyarb','--data-dir',str(data),'serve',
                '--port',str(port),'--observe-dir',str(source)]
+    if workbench:
+        command.append('--workbench')
     with tempfile.TemporaryFile() as log:
         process = subprocess.Popen(command,cwd=ROOT,stdout=log,stderr=log)
         address = f'http://127.0.0.1:{port}'
 
-        def request(path, body=None):
-            req = Request(address+path,data=body,headers={'X-Lab-Action':'1'}) if body is not None else address+path
+        def request(path, body=None, origin=None):
+            headers={'X-Lab-Action':'1'}
+            if origin:
+                headers['Origin']=origin
+            req = Request(address+path,data=body,headers=headers) if body is not None else address+path
             try:
                 with DIRECT.open(req,timeout=10) as res:
                     return res.status,json.load(res)
@@ -71,7 +76,23 @@ def serve_check(root):
             assert compact['source']['run_id']=='record-one'
             assert state['deployment']['api_version']==3 and state['deployment']['observer']
             assert state['scout'] is None and state['source']['watch_requested'] is True
-            assert state['actions']==dict(scan=False,watch=False,reason='collector_owned_elsewhere',refresh=True)
+            actions=dict(scan=False,watch=False,reason='collector_owned_elsewhere',refresh=True)
+            assert state['actions']==(dict(actions,workbench=True) if workbench else actions)
+            if workbench:
+                route='/api/research/workbench'
+                valid=b'{"mode":"live","a":"100","b":"101","quantity":"10"}'
+                assert request(route+'?mode=live')==(200,[])
+                assert request(route+'?mode=demo')[0]==422
+                assert request(route,valid)[0]==403
+                assert request(route,valid,'https://unrelated.example')[0]==403
+                assert request(route,valid.replace(b'live',b'demo'),address)[0]==403
+                assert request(route,valid.replace(b'"100"',b'"A/B"'),address)[0]==422
+                writer.put('control','emergency_stop',True)
+                assert request(route,valid,address)==(409,{'error':'emergency_stop'})
+                with writer.connect() as db:
+                    db.execute("DELETE FROM objects WHERE kind='control' AND key='emergency_stop'")
+                digest = hashlib.sha256(writer.path.read_bytes()).hexdigest()
+                assert not (data/'workbench.sqlite3').exists()
             for action in ('scan','watch','stop'):
                 assert request('/api/'+action,b'{"enabled":false}')==(
                     403,dict(error='collector_owned_elsewhere'))
@@ -210,4 +231,5 @@ serve(sys.argv[1],load_config(),int(sys.argv[2]))
 if __name__=='__main__':
     with tempfile.TemporaryDirectory(prefix='orbit-observer-check-') as directory:
         serve_check(Path(directory))
+        serve_check(Path(directory)/'with-workbench', workbench=True)
         owned_controls_check(Path(directory)/'owner')

@@ -42,7 +42,7 @@ python scripts/check_release.py
 
 网页改动另跑 `node --check polyarb/static/app.js` 和 `python scripts/check_dashboard.py`，后者需要 Chrome 或 Chromium 与 websocket-client。演示和回放使用独立临时目录，命令见 [审查报告](docs/ENGINEERING_REVIEW_2026-12-23.md)。发布检查只扫描 Git 索引，不代替人工审查。CI 不验证在线行情、商业收益或云端常驻。
 
-本轮用户的新指令优先于旧小修复和自动发布授权。仅在 codex/ 开发分支保留本地提交。定时任务也不得自动推送、合并或部署。全部验收通过后提交发布评审，当前不发布。独立审查要与实现验证分开，注明审查方法与局限。受阻时保留具体复验命令和恢复点。
+2026-12-25 授权将合规阶段成果同步至指定仓库的独立 codex/ 开发分支，并维护 Draft PR。同步前核查新增提交历史、数据许可、凭证与秘密，之后校对远端 SHA 和草稿状态。禁止 force push、自动合并、正式发布和部署。独立审查与实现验证单列。任务暂被独立审查阻塞时，继续允许的核心业务开发并记录复验命令和恢复点。原只读监测、Harness 预算和正式白天启用条件照旧。
 
 ## 本地工程调度与独立审查
 
