@@ -38,7 +38,8 @@ class OrbitCoverage(unittest.TestCase):
                 self.assertEqual(listing['events'][0]['markets'],2)
                 self.assertNotIn('contracts',listing['events'][0])
                 detail=browse_events(view,run,'rates',event_id='731')['events'][0]
-                self.assertEqual(len(detail['contracts']),2)
+                self.assertEqual(len(detail['contracts']),3)
+                self.assertEqual(detail['eligible'],2)
                 self.assertEqual(detail['relations'][0]['id'],'proof')
                 self.assertFalse(detail['relations'][0]['priced'])
                 self.assertEqual(browse_events(view,run,'technology','inflation')['total'],0)
@@ -49,6 +50,14 @@ class OrbitCoverage(unittest.TestCase):
             self.assertEqual(data['catalog']['by_topic']['rates']['eligible_events'],1)
             self.assertEqual(data['catalog']['by_topic']['politics']['excluded'],{'below_liquidity_filter':1})
             self.assertEqual(data['catalog']['by_topic']['politics']['missing'],1)
+            with writer.connect() as db:
+                db.execute('UPDATE discovery_pool SET seen=?',(now-900,))
+            with Store.readonly(tmp).snapshot() as view:
+                self.assertEqual(browse_events(view,run,'rates')['total'],0)
+                historical=browse_events(view,run,'rates',event_id='731')['events'][0]
+                self.assertEqual(historical['eligible'],0)
+                self.assertEqual(historical['contracts'][0]['excluded'],'outside_catalog_freshness_window')
+                self.assertEqual(historical['candidates'],1)
 
     def test_equal_budget_clipped_within_each_round(self):
         def row(group,first,valid):

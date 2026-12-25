@@ -558,7 +558,7 @@ async function openCase(c){
 const funnelNames={...names,sports:'体育',politics:'政治与民调',technology:'科技',business:'商业',
   unknown:'未分类',cross_domain:'跨领域',baseline:'同合约基准'};
 const gateNames={not_yes_no_market:'结果类型不支持',below_liquidity_filter:'低于流动性门槛',
-  negative_risk_or_unknown_unsupported:'负风险结构或状态未知',market_expired_or_unknown_end:'到期或未知',
+  negative_risk_or_unknown_unsupported:'负风险结构或状态未知',market_expired_or_unknown_end:'到期或未知',outside_catalog_freshness_window:'目录记录已过期',
   not_accepting_orders:'不接受订单',outside_topic_filter:'不在配置主题范围',below_volume_filter:'低于成交量门槛'};
 function excludedList(counts){
   return Object.entries(counts||{}).sort((a,b)=>b[1]-a[1])
@@ -588,7 +588,7 @@ function eventExplorer(target, category, run) {
         results.innerHTML=`<p class="smallcopy">目录读取 ${stamp(data.as_of)} · 对照轮次 ${esc(data.run)} · ${stamp(data.run_at)}</p>
           <button class="link" id="eventBack">返回事件列表</button><h4>${esc(item.title)}</h4>
           <p>公开事件 ID ${esc(item.id)} · ${item.eligible} / ${item.markets} 份合格 · ${item.candidates} 个关联候选 · ${item.proven} 个已证明 · ${item.priced} 个可定价</p>
-          <p class="smallcopy muted">按市场 ID 关联。规则以当前留存时点为准，候选来自冻结轮次。未保存候选时，证据不足以判断是否存在逻辑关系。</p>
+          <p class="smallcopy muted">按市场 ID 关联。规则使用留存版本，过期记录仍可查阅。候选来自冻结轮次。未保存候选时，证据不足以判断是否存在逻辑关系。</p>
           <h4>市场规则</h4>${item.contracts.map(m=>`<details><summary>${esc(m.title)} · ${m.excluded?'受限':'合格'}</summary>
             <p>合约 ${esc(m.id)} · 抓取 ${stamp(m.listed_at)} · 来源 ${esc(m.source||'未留存')}${m.excluded?' · '+esc(gateNames[m.excluded]||m.excluded):''}</p>
             <pre class="rule">${esc(m.rules||'未留存规则。')}</pre></details>`).join('')}

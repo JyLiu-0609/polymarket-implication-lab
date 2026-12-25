@@ -99,7 +99,7 @@ def report(view, run):
         if not db.execute("SELECT 1 FROM sqlite_schema WHERE name='discovery_pool'").fetchone():
             return data
     oldest=now-config['catalog_ttl_seconds'] if config.get('background') else 0
-    for m in catalog_items(view,config,now):
+    for m,_ in catalog_items(view,config,now):
         kind=buckets[sector(m)]
         ids=events(m)
         all_events.update(ids)
@@ -129,11 +129,18 @@ def report(view, run):
     return data
 
 
-def catalog_items(view, config, now):
+def catalog_items(view, config, now, event_id=None):
     oldest=now-config['catalog_ttl_seconds'] if config.get('background') else 0
     with view.connect() as db:
-        rows=db.execute('SELECT body FROM discovery_pool WHERE seen>=? AND seen<=? ORDER BY id',(oldest,now))
-        yield from (json.loads(row[0]) for row in rows)
+        if event_id is None:
+            rows=db.execute('SELECT body,seen FROM discovery_pool WHERE seen>=? AND seen<=? ORDER BY id',(oldest,now))
+        else:
+            # An event visible on the listing can age out before its detail opens.
+            # Retain the trace while the catalog still holds its public rule rows.
+            rows=db.execute("""SELECT body,seen FROM discovery_pool WHERE seen<=? AND EXISTS (
+                SELECT 1 FROM json_each(body,'$.events') e
+                WHERE CAST(json_extract(e.value,'$.id') AS TEXT)=?) ORDER BY id""",(now,event_id))
+        yield from ((json.loads(row[0]),row[1]<oldest) for row in rows)
 
 
 def browse_events(view, run, category, search='', event_id=None):
@@ -151,7 +158,7 @@ def browse_events(view, run, category, search='', event_id=None):
             raise Blocked('catalog_pool_unavailable')
     groups={}
     missing=0
-    for market in catalog_items(view,config,now):
+    for market,stale in catalog_items(view,config,now,event_id):
         if sector(market)!=category:
             continue
         ids=events(market)
@@ -171,11 +178,12 @@ def browse_events(view, run, category, search='', event_id=None):
             mid=str(market['id'])
             if mid in group['markets']:
                 continue
-            error=None
-            try:
-                eligibility(market,now,config)
-            except Blocked as reason:
-                error=str(reason)
+            error='outside_catalog_freshness_window' if stale else None
+            if not stale:
+                try:
+                    eligibility(market,now,config)
+                except Blocked as reason:
+                    error=str(reason)
             item=dict(id=mid,title=title,listed_at=market.get('_fetched_at'),end=market.get('endDate'),excluded=error)
             if event_id is not None:
                 item.update(rules=market.get('description'),source=market.get('resolutionSource'))
