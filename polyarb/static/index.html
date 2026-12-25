@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Orbit · 预测市场套利</title>
-  <link rel="stylesheet" href="/style.css">
-  <script defer src="/app.js"></script>
+  <title>Orbit · 预测市场研究终端</title>
+  <link rel="stylesheet" href="/style.css?v=2">
+  <script defer src="/app.js?v=2"></script>
 </head>
 <body>
   <header>
@@ -14,7 +14,7 @@
         <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" stroke-width="4"/><ellipse cx="20" cy="20" rx="21" ry="7" transform="rotate(-38 20 20)" stroke-width="2.5"/><circle cx="32" cy="7" r="3.8" fill="#237aff" stroke="white" stroke-width="1.5"/></svg>Orbit
       </a>
       <nav aria-label="主导航">
-        <button data-tab="discovery" class="active">发现</button>
+        <button data-tab="discovery" class="active">总览</button>
         <button data-tab="portfolio">持仓</button>
         <button data-tab="research">研究</button>
       </nav>
@@ -33,7 +33,7 @@
       <button id="export">导出数据</button>
     </div>
     <section id="workspace"></section>
-    <footer><span>Orbit &nbsp;·&nbsp; Polymarket 公开行情 &nbsp;·&nbsp; 仅模拟交易</span><button id="explain">套利是怎么计算的？</button></footer>
+    <footer><span>Orbit &nbsp;·&nbsp; Polymarket 研究 &nbsp;·&nbsp; 持仓仅为模拟记录</span><button id="explain">套利是怎么计算的？</button></footer>
   </main>
   <dialog id="sheet"><button id="closeSheet" aria-label="关闭">×</button><div id="sheetBody"></div></dialog>
   <div id="toast" role="status"></div>

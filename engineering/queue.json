@@ -78,6 +78,62 @@
     ]
   },
   {
+    "id": "orbit-product-review",
+    "baseline": "f4b8bdf",
+    "candidate": "10f5af901b0875f7aa2b8a9c740880ccc97b8084",
+    "branch": "codex/orbit-product-readiness",
+    "priority": 0,
+    "stage": "implemented_browser_review_pending",
+    "prerequisites": [
+      "integrity: independently accepted",
+      "workday: acceptance complete and rollout authorized"
+    ],
+    "goal": "Independently assess the existing product candidate and its source/control boundaries. Do not start, stop, or modify the existing collector.",
+    "review_route": "Freeze the candidate in an approved independent review tree. This ID is not a typed legacy dispatch target. No automatic deployment.",
+    "acceptance": [
+      "Reproduce the legacy route/data discrepancy with retained evidence and safe GETs. Never post to the legacy controls.",
+      "Verify local read-only mirror, source and demo isolation, timestamps, unknown values, snapshot-pinned details and pricing, classification scope and actual browser refresh. Preserve quote and fee thresholds.",
+      "Verify control and mutual exclusion only using the isolated owner fixture. Keep real control unavailable in the observer. Bind test evidence and judgment to the code SHA."
+    ],
+    "allow": [
+      "polyarb/__main__.py",
+      "polyarb/pipeline.py",
+      "polyarb/web.py",
+      "polyarb/static/app.js",
+      "polyarb/static/index.html",
+      "polyarb/static/style.css",
+      "scripts/check_orbit_observer.py"
+    ],
+    "deliverables": [
+      "docs/acceptance/orbit-product-readiness-2026-12-24.md"
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-product-readiness-2026-12-24.md"
+    ],
+    "reproduce": [
+      [
+        "python",
+        "-B",
+        "scripts/check_orbit_observer.py"
+      ],
+      [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      [
+        "node",
+        "--check",
+        "polyarb/static/app.js"
+      ]
+    ]
+  },
+  {
     "id": "core-quote-review",
     "baseline": "697eff69b1dc19e2002be8c4a03e5e052774ce42",
     "candidate": "2075ae8d08e6be5591ee94f9dcd101d3f16f2346",

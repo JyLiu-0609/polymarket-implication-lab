@@ -75,6 +75,7 @@ def main():
     q=f.add_parser('replay');q.add_argument('--capture',default=str(RESOURCES/'forward_validation_capture.json'))
     q=f.add_parser('inspect');q.add_argument('--pair',required=True);q.add_argument('--tick',type=int)
     q=sub.add_parser('serve');q.add_argument('--port',type=int,default=8765);q.add_argument('--host',default='127.0.0.1');q.add_argument('--read-only',action='store_true')
+    q.add_argument('--observe-dir',type=Path,help='open an existing collector database read-only; --data-dir is separate demo storage')
     q.add_argument('--watch',action='store_true',help='start local continuous discovery unless paused in this data directory')
     q=sub.add_parser('export');q.add_argument('--run-id');q.add_argument('--out',default='runtime/export.json');q.add_argument('--demo',action='store_true')
     sub.add_parser('history',help='verify exact BTC extra window using Binance 1m candles')
@@ -156,6 +157,13 @@ def main():
     if args.command=='journal':
         from .ledger import audit
         print(dumps(audit(Store.readonly(args.data_dir)),indent=2))
+        return
+    if args.command=='serve':
+        from .web import serve
+        try:
+            serve(args.data_dir,cfg,args.port,args.host,args.read_only,args.watch,observe_dir=args.observe_dir)
+        except (OSError,ValueError) as exc:
+            p.exit(2,'Blocked: '+str(exc)+'\n')
         return
     store=Store(Path(args.data_dir)/'demo' if args.command=='demo' or getattr(args,'demo',False) else args.data_dir)
     try:
@@ -276,9 +284,6 @@ def main():
                 n+=1
                 if args.command=='run' and (not rounds or n<rounds):
                     time.sleep(args.interval if args.interval is not None else cfg['scan_interval_seconds'])
-        elif args.command=='serve':
-            from .web import serve
-            serve(args.data_dir,cfg,args.port,args.host,args.read_only,args.watch)
         elif args.command=='export':
             print(export(store,args.out,args.run_id))
         elif args.command=='history':

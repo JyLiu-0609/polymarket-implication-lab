@@ -1,4 +1,13 @@
-# Polymarket 核心业务交接 · 2026-12-24 台北
+# Orbit 产品就绪交接 · 2026-12-24 台北
+
+当前产品工作树 `codex/orbit-product-readiness`。已验证代码 SHA `10f5af901b0875f7aa2b8a9c740880ccc97b8084`，父业务版本 `f4b8bdf`。分支最新交接 SHA 用 `git rev-parse codex/orbit-product-readiness`。本地候选 [Orbit 8767](http://127.0.0.1:8767/) 当前从原广域采集库读取。旧 `8765` 连接历史库并缺少持续扫描路由。当前持有原库的 `8766` 采集器及原开关保持原状。
+
+- **已完成候选实现与本机验收**　来源隔离、实时保存数据与演示隔离、覆盖及核验漏斗、失败原因、固定轮次规则和价格证据、趋势、模拟持仓。在浏览器检查真实数据及回显，通过 344 项测试和 HTTP 验收。实际命令、截图口径、异常及边界见 [产品候选验收](docs/acceptance/orbit-product-readiness-2026-12-24.md)。
+- **待独立审查 · P0**　`orbit-product-review`。按队列冻结代码 SHA，复验源库、旧入口版本偏差、浏览器核心路径和只读控制。原采集器拥有实时扫描控制，候选入口仅刷新。合法控制已在独立夹具复验，待上线前另评估迁移。不得自动合并、发布、切换原服务。
+- **后续接管**　原 Harness 12 月 25 日 09:00 台北独立复审，候选和白天机制仍冻结。正式验收并获准启用后，从产品分支读本文件、[PLAN](PLAN.md) 与 [队列](engineering/queue.json)，检查祖先和已实现补丁，优先领取已有产品复审。勿重新实现报价回放或产品重构。兼容性及验收回执绑实际 SHA。
+- **待解决**　运行标记无法独立证明线程活跃，日汇总延迟可能高于轮次读数，事件家族经济独立性与正式 AI 增量未知。运行库真实启停、原入口升级和独立验收未执行。其他业务候选状态保留下方。
+
+## Polymarket 核心业务交接 · 2026-12-24 台北
 
 业务分支 `codex/core-market-research`。已实测的代码与证据提交为 `2075ae8d08e6be5591ee94f9dcd101d3f16f2346`，共同基线为 `697eff69b1dc19e2002be8c4a03e5e052774ce42`。交接文件提交后的业务分支最新 SHA 用 `git rev-parse codex/core-market-research` 解析。审查与后续本地集成都要记录实际完整 SHA。本节的代码 SHA 仅标识已实测内容。依据 [业务证据](docs/acceptance/core-quote-research-2026-12-24.md)、[对照明细](docs/acceptance/quote-windows-2026-12-24.json) 和 [任务队列](engineering/queue.json)。
 

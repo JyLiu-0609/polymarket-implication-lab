@@ -3,31 +3,60 @@ import json
 import base64
 import hmac
 import os
+import sqlite3
 import threading
 import time
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse,parse_qs
-from .util import ROOT,Blocked,dumps,dec,utc
+from .util import Blocked,dumps,dec,epoch,utc
 from .store import Store
 from .pipeline import latest
 from .pricing import Book,quote
 
 
-def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
+def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,observe_dir=None):
     from .__main__ import run_scan
-    directory_root=directory
+    from .ledger import code_version
+    observer = observe_dir is not None
+    storage = Path(directory).resolve()
+    directory_root = Path(observe_dir).resolve() if observer else storage
+    if observer:
+        if host not in ('127.0.0.1','localhost','::1'):
+            raise Blocked('observer_requires_loopback')
+        if storage.is_relative_to(directory_root) or directory_root.is_relative_to(storage):
+            raise Blocked('observer_requires_separate_demo_storage')
+        demo_path = (storage/'demo').resolve()
+        if not demo_path.is_relative_to(storage) or (demo_path/'lab.sqlite3').is_symlink():
+            raise Blocked('observer_requires_separate_demo_storage')
+        if not (directory_root/'lab.sqlite3').is_file():
+            raise Blocked('collector_database_not_found')
+        read_only = True
+    if watch and read_only:
+        raise Blocked('read_only_watch_disabled')
+    build = code_version()
     password=os.environ.get('DASHBOARD_PASSWORD','')
     username=os.environ.get('DASHBOARD_USER','lab')
     if host not in ('127.0.0.1','localhost','::1') and not password:
         raise Blocked('external_dashboard_requires_DASHBOARD_PASSWORD')
     expected_auth='Basic '+base64.b64encode((username+':'+password).encode()).decode() if password else None
-    live=Store(directory);demo=Store(Path(directory)/'demo')
+    live=Store.readonly(directory_root) if observer else Store(storage)
+    if observer:
+        with live.connect() as db:
+            db.execute('SELECT kind FROM objects LIMIT 1').fetchone()
+    demo=Store(storage/'demo')
     if not latest(demo):
         run_scan(demo,cfg,demo=True,paper=True)
     from .scout import Scout
-    if watch and read_only:
-        raise Blocked('read_only_watch_disabled')
+    control_lock = threading.Lock()
+
+    def dashboard_run(store, mode, run_id=None):
+        run = latest(store,run_id=run_id)
+        expected = 'SYNTHETIC_DEMO' if mode=='demo' else 'LIVE_PUBLIC_DATA_PAPER_ONLY'
+        if run and run.get('mode')!=expected:
+            raise Blocked('dashboard_data_mode_mismatch')
+        return run
+
     class Handler(BaseHTTPRequestHandler):
         def send(self,status,value,content_type='application/json; charset=utf-8'):
             body=value if isinstance(value,bytes) else dumps(value).encode()
@@ -53,14 +82,16 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
             return False
         def log_message(self,fmt,*args):
             pass
-        def context(self,query):
+        def context(self,query,load_run=True,retained=False):
             mode=query.get('mode',['demo'])[0]
             if mode not in ('demo','live'):
                 raise Blocked('invalid_mode')
             store=demo if mode=='demo' else live
-            r=latest(store)
-            if query.get('run') and (not r or r['id']!=query['run'][0]):
-                raise Blocked('snapshot_changed_refresh_to_recalculate')
+            selected=query.get('run',[None])[0]
+            r=dashboard_run(store,mode,selected if retained else None) if load_run or selected else None
+            if selected and (not r or r['id']!=selected):
+                reason='snapshot_no_longer_retained' if retained else 'snapshot_changed_refresh_to_recalculate'
+                raise Blocked(reason)
             return store,r,mode
         def forward_summary(self,mode):
             from .cloud import active_directory
@@ -68,9 +99,10 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
             if mode!='live' or not (directory/'cohort.json').exists():
                 return None
             from .forward import report
-            return report(Store(directory))
+            return report(Store.readonly(directory) if read_only else Store(directory))
         def deployment_info(self):
-            result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,'authenticated':bool(expected_auth)}
+            result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
+                    'observer':observer,'authenticated':bool(expected_auth),'api_version':2,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
                 value=json.loads(path.read_text())
@@ -84,20 +116,37 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                 return
             try:
                 if parsed.path.startswith('/api/'):
-                    store,r,mode=self.context(q)
+                    store,r,mode=self.context(q,parsed.path not in (
+                        '/api/state','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
+                        '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail',
+                        '/api/forward','/api/forward/detail','/api/evidence'),
+                        retained=parsed.path in ('/api/detail','/api/quote'))
                     if parsed.path=='/api/state':
                         from .audit import Reviewer
                         from .discovery import report as discovery_report
                         with store.snapshot() as view:
-                            r=latest(view)
-                            self.send(200,{'run':r,'mode':mode,'server_now':utc(),'progress':view.get('status','scan'),
-                                'ai_connection':Reviewer(None,store,cfg,allow_live=mode=='live').status(),
+                            r=dashboard_run(view,mode)
+                            progress = view.get('status','scan')
+                            last_run_at = (r.get('published_at') or r.get('finished_at')) if r else None
+                            scan_age = max(0, time.time()-epoch(last_run_at)) if last_run_at else None
+                            control_reason = ('collector_owned_elsewhere' if observer else 'dashboard_is_read_only'
+                                              if read_only else None)
+                            self.send(200,{'run':r,'mode':mode,'server_now':utc(),'progress':progress,
+                                'ai_connection':Reviewer(None,store,cfg,allow_live=mode=='live' and not read_only).status(),
+                                'actions':{'scan':mode=='live' and not read_only,'watch':mode=='live' and not read_only,
+                                           'reason':control_reason,'refresh':True},
+                                'source':{'kind':'synthetic_demo' if mode=='demo' else 'collector_database'
+                                                  if observer else 'local_database',
+                                          'last_success':last_run_at,'snapshot_at':r.get('finished_at') if r else None,
+                                          'age_seconds':scan_age,
+                                          'stale':scan_age>300 if scan_age is not None and mode=='live' else None,
+                                          'watch_requested':view.get('control','watch') if mode=='live' else None},
                                 'discovery_live':discovery_report(view) if r and r.get('discovery') and mode=='live' else None,
                                 'forward':self.forward_summary(mode),'last_failure':view.get('status','last_failure'),'trades':view.trades(),'accounts':view.accounts(),
                                 'timeline':view.timeline(r['id']) if r else [],'emergency_stop':view.get('control','emergency_stop',False),
                                 'deployment':self.deployment_info(),
                                 'scout':scout.snapshot() if mode=='live' and scout else None,
-                                'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_scan_click_scan_to_refresh'})
+                                'data_status':'fixed_synthetic_replay' if mode=='demo' else 'stored_public_market_observations'})
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
                     elif parsed.path=='/api/discovery/daily':
@@ -105,11 +154,10 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                         from .breadth import report as comparison
                         from .intake import daily_cap
                         extra={}
-                        if mode=='live' and scout and 'date' not in q:
+                        if mode=='live' and (scout or observer) and 'date' not in q:
                             extra=dict(comparison=comparison(store) or None,timing=store.get('timing','latest'))
-                        self.send(200,{**daily(store,q.get('date',[None])[0]),
-                                       **extra,
-                                       'codex_daily_cap':daily_cap() if scout and mode=='live' else 0})
+                        self.send(200,{**daily(store,q.get('date',[None])[0],activity=True),
+                                       **extra,'codex_daily_cap':daily_cap() if scout and mode=='live' else None})
                     elif parsed.path=='/api/discovery/links':
                         from .rule_links import report as links
                         self.send(200,links(store,q.get('id',[None])[0],include_rules=True))
@@ -128,7 +176,10 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                     elif parsed.path=='/api/forward/detail':
                         from .cloud import active_directory
                         from .forward import inspect
-                        fs=Store(active_directory(Path(directory_root)))
+                        forward_dir=active_directory(Path(directory_root))
+                        if not (forward_dir/'cohort.json').is_file():
+                            raise Blocked('forward_study_unavailable')
+                        fs=Store.readonly(forward_dir)
                         tick=int(q['tick'][0]) if q.get('tick') else None
                         self.send(200,inspect(fs,q.get('pair',[''])[0],tick))
                     elif parsed.path=='/api/detail':
@@ -138,23 +189,33 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                         c=next((c for c in r['candidates'] if c['id']==cid),None)
                         if not c:
                             raise Blocked('candidate_not_found')
-                        markets=store.get('run_markets',r['id'])
+                        markets=store.get('run_markets',r['id'],{})
+                        if c['a'] not in markets or c['b'] not in markets:
+                            raise Blocked('saved_market_evidence_unavailable')
                         from .timing import gaps
-                        self.send(200,{'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
+                        self.send(200,{'run_id':r['id'],'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
                             'timing':gaps(store,c) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,
                             'books':[store.get('book',key) for key in c.get('book_ids',[])],
                             'plans':[p for p in store.all('plan') if p['candidate_id']==cid]})
                     elif parsed.path=='/api/quote':
                         if not r:
                             raise Blocked('no_run')
-                        c=next(c for c in r['candidates'] if c['id']==q.get('id',[''])[0])
-                        if c.get('proof_withdrawn'):raise Blocked('saved_relation_proof_withdrawn')
-                        markets=store.get('run_markets',r['id']);a,b=markets[c['a']],markets[c['b']]
-                        records=[store.get('book',key) for key in c['book_ids']]
-                        ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
+                        c=next((c for c in r['candidates'] if c['id']==q.get('id',[''])[0]),None)
+                        if not c:
+                            raise Blocked('candidate_not_found')
+                        if c.get('proof_withdrawn'):
+                            raise Blocked('saved_relation_proof_withdrawn')
+                        markets=store.get('run_markets',r['id'],{})
+                        if c['a'] not in markets or c['b'] not in markets:
+                            raise Blocked('saved_market_evidence_unavailable')
+                        a,b=markets[c['a']],markets[c['b']]
+                        records=[store.get('book',key) for key in c.get('book_ids',[])]
                         # This is a frozen snapshot calculator, explicitly NOT a
                         # current tradable quote, in both UI modes.
-                        when=max(x['received_at'] for x in records)
+                        if len(records)!=2 or any(record is None for record in records):
+                            raise Blocked('saved_book_unavailable')
+                        ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
+                        when=c.get('decision_at',max(x['received_at'] for x in records))
                         result=quote(a,b,ba,bb,dec(q.get('quantity',['10'])[0]),when,r['config'])
                         self.send(200,{'quote':result,'label':'FROZEN SNAPSHOT CALCULATOR; not a fresh execution quote','sampled_at':utc(when)})
                     elif parsed.path=='/api/export':
@@ -182,13 +243,16 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                     content=(Path(__file__).resolve().parent/'static'/name).read_bytes()
                     typ={'html':'text/html','css':'text/css','js':'text/javascript'}[name.rsplit('.',1)[1]]
                     self.send(200,content,typ+'; charset=utf-8')
+            except sqlite3.Error as e:
+                print(f'Orbit {parsed.path}: database read failed ({type(e).__name__})',flush=True)
+                self.send(503,{'error':'research_database_unavailable'})
             except (Blocked,ValueError,KeyError,StopIteration,TypeError) as e:
                 self.send(422,{'error':str(e) or 'invalid_request'})
         def do_POST(self):
             if not self.authenticate():
                 return
             if read_only:
-                self.send(403,{'error':'dashboard_is_read_only'});return
+                self.send(403,{'error':'collector_owned_elsewhere' if observer else 'dashboard_is_read_only'});return
             # Localhost only plus explicit non-simple header and same-origin
             # check prevent arbitrary websites from triggering scans or changes.
             expected=f'http://127.0.0.1:{port}'
@@ -203,25 +267,30 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False):
                     raise Blocked('object_required')
                 if self.path=='/api/watch':
                     origin='dashboard' if body.get('source')=='dashboard' else 'local_api'
-                    scout.set_enabled(body.get('enabled'),source=origin)
-                    self.send(200,scout.snapshot())
+                    with control_lock:
+                        if (body.get('enabled') is True and not scout.snapshot()['enabled']
+                                and live.get('status','scan',{}).get('running')):
+                            self.send(409,{'error':'scan_already_running'});return
+                        scout.set_enabled(body.get('enabled'),source=origin)
+                        self.send(200,scout.snapshot())
                 elif self.path=='/api/scan':
-                    status=scout.snapshot()
-                    if status['enabled'] or status['pausing']:
-                        self.send(409,{'error':'pause_watch_before_manual_scan'});return
-                    if live.get('status','scan',{}).get('running'):
-                        self.send(409,{'error':'scan_already_running'});return
-                    # Claim immediately so double clicks cannot spawn unbounded jobs.
-                    live.put('status','scan',{'running':True,'stage':'queued','started_at':utc()})
-                    def job():
-                        try:
-                            run_scan(live,cfg,paper=True,diagnostic=False,force=True)
-                        except Exception as e:
-                            live.put('status','last_failure',{'at':utc(),'error':str(e)[:300]})
-                        finally:
-                            live.put('status','scan',{'running':False,'finished_at':utc()})
-                    threading.Thread(target=job,daemon=True).start()
-                    self.send(202,{'queued':True,'paper_only':True})
+                    with control_lock:
+                        status=scout.snapshot()
+                        if status['enabled'] or status['pausing']:
+                            self.send(409,{'error':'pause_watch_before_manual_scan'});return
+                        if live.get('status','scan',{}).get('running'):
+                            self.send(409,{'error':'scan_already_running'});return
+                        # Claim immediately so double clicks cannot spawn unbounded jobs.
+                        live.put('status','scan',{'running':True,'stage':'queued','started_at':utc()})
+                        def job():
+                            try:
+                                run_scan(live,{**cfg,'model_call_limit':0},paper=False,diagnostic=False,force=True)
+                            except Exception as e:
+                                live.put('status','last_failure',{'at':utc(),'error':str(e)[:300]})
+                            finally:
+                                live.put('status','scan',{'running':False,'finished_at':utc()})
+                        threading.Thread(target=job,daemon=True).start()
+                    self.send(202,{'queued':True,'paper_only':True,'places_paper_orders':False})
                 elif self.path=='/api/stop':
                     live.put('control','emergency_stop',bool(body.get('enabled',True)))
                     self.send(200,{'emergency_stop':live.get('control','emergency_stop')})

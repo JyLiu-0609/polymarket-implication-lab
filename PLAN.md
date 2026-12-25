@@ -4,6 +4,10 @@
 
 **M0 评审已完成，按 M1 → M2 → M3 → M4 → M5 推进。** 1A + 2A + 3A 已获批准。下列门槛作为验收目标，完成状态见 STATUS。沿用 Python、SQLite 和现有网页，从可单独验收的边界逐步整理代码。暂不引入微服务、付费云或真实交易。
 
+## 2026-12-24 产品就绪路径
+
+业务 P0 为本地 Orbit 产品可用性。候选 `codex/orbit-product-readiness` 冻结代码 `10f5af901b0875f7aa2b8a9c740880ccc97b8084`。按 [产品验收](docs/acceptance/orbit-product-readiness-2026-12-24.md) 复跑浏览器与 HTTP 路径，确认原入口故障、真实及演示来源、固定证据、刷新一致性与写操作边界。独立复审状态和候选以 [STATUS](STATUS.md) 与 [队列](engineering/queue.json) 为准。验收前不变更旧入口或采集器，不占用原 Harness 复审窗口。通过后优先量化日汇总延迟与证据可见性，再接续已登记的报价和配对预检任务。
+
 ## 2026-12-24 核心业务交接路线
 
 适用于 `codex/core-market-research`，代码候选 `2075ae8d08e6be5591ee94f9dcd101d3f16f2346`。进度及复跑命令见 [STATUS](STATUS.md)，待接管契约沿用 [现有队列](engineering/queue.json)。原 12 月 25 日 09:00 台北的单次 Harness 复审不承担业务接管或预算启用。

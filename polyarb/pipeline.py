@@ -231,9 +231,11 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False,de
         store.put('status','scan',{'running':False,'run':run,'finished_at':utc()})
 
 
-def latest(store):
-    pointer=store.get('latest','run')
-    r=store.get('run',pointer['id']) if pointer else None
+def latest(store, *, run_id=None):
+    if run_id is None:
+        pointer=store.get('latest','run')
+        run_id=pointer['id'] if pointer else None
+    r=store.get('run',run_id) if run_id is not None else None
     if not r:return r
     # Present withdrawn duplicate certificates without rewriting source evidence.
     markets=store.get('run_markets',r['id'],{})
