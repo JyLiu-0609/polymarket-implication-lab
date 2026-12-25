@@ -91,6 +91,49 @@ class ShadowEvidenceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     require_slots(plan,incomplete,outcome,allow)
 
+    def test_receipt_audit_keeps_complete_window_only_and_detects_missed_signal(self):
+        from polyarb.continuous import DepthState
+        from scripts.check_orbit_shadow import ReceiptAudit
+        from test_workbench import WorkbenchTests
+
+        fixture=WorkbenchTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        decision=blocked('scheduled_capture_gap')
+        rows=[dict(pair=['100','101'],slot=0,decisions=decisions(decision,None))]
+        runtime=dict(markets=[fixture.a,fixture.b],constraints=fixture.books)
+        observer=ReceiptAudit(fixture.now,20,rows,{'100:101':runtime},fixture.cfg)
+        state=DepthState(fixture.books,check_sequences=True)
+        state.reset('live')
+        a,b=(dict(r['raw'],event_type='book',timestamp=int((fixture.now+3)*1000))
+             for r in fixture.books.values())
+        for frame,events,receipt in (
+            (1,[a],fixture.now+3), (2,[b],fixture.now+3.2),
+            (3,[a],fixture.now+20),
+        ):
+            ref={'seq':frame}
+            state.ingest(events,receipt,ref)
+            observer(state,ref,receipt)
+        report=observer.report()['100:101']
+        self.assertEqual(report['states'],{'waiting_for_depth':1,'timely_depth':1})
+        self.assertEqual([leg['updates'] for leg in report['legs']],[1,1])
+        self.assertEqual(report['windows_with_cue_without_recorded_trigger'],1)
+
+    def test_attribution_rejects_a_tape_without_the_first_record(self):
+        import gzip
+        from scripts.check_orbit_shadow import reconcile_tape
+
+        with tempfile.TemporaryDirectory() as tmp:
+            directory=Path(tmp)
+            tape=directory/'websocket'/'tape'
+            tape.mkdir(parents=True)
+            file=tape/'20261225T00-test.jsonl.gz'
+            with gzip.open(file,'wt') as stream:
+                stream.write(json.dumps(dict(kind='subscription',at='2026-12-25T00:00:00+00:00',
+                    connection_session='live',tape_session='test',seq=2))+'\n')
+            with self.assertRaisesRegex(ValueError,'tape sequence missing'):
+                reconcile_tape(directory,{}, {},lambda *_:None)
+
     def test_book_trace_rejects_unrecorded_depth(self):
         from copy import deepcopy
         from polyarb.continuous import DepthState, Tape

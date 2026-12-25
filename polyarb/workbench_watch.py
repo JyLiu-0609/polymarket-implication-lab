@@ -10,6 +10,7 @@ import uuid
 
 from .certificates import require_checked
 from .continuous import DepthState
+from .depth_observation import DepthObservation
 from .follow import bind
 from .markets import token
 from .pricing import Book, fresh, quote, size_curve
@@ -50,13 +51,18 @@ def watch_pair(sides, constraints, cfg, *, connect, timeout_error, stopped,
     ws=None
     status='waiting_for_synchronized_depth'
     frames=0
+    observation=DepthObservation(tokens,cfg['max_book_age_seconds'])
+
+    def finish(status, **details):
+        return dict(status=status,frames=frames,depth_observation=observation.report(),**details)
+
     try:
         if stopped():
-            return {'status':'emergency_stop','frames':0}
+            return finish('emergency_stop')
         ws=connect(min(4,WAIT_SECONDS))
         remaining=deadline-monotonic()
         if remaining<=0:
-            return {'status':'retake_watch_timeout','frames':0}
+            return finish('retake_watch_timeout')
         ws.settimeout(remaining)
         ws.send(json.dumps({'assets_ids':tokens,'type':'market','initial_dump':True}))
         while frames<MAX_FRAMES:
@@ -71,7 +77,7 @@ def watch_pair(sides, constraints, cfg, *, connect, timeout_error, stopped,
             if monotonic()>deadline:
                 break
             if not raw:
-                return {'status':'retake_stream_disconnected','frames':frames}
+                return finish('retake_stream_disconnected')
             frames+=1
             if raw=='PONG':
                 continue
@@ -88,40 +94,44 @@ def watch_pair(sides, constraints, cfg, *, connect, timeout_error, stopped,
                     trace['frames'].append(entry)
                 else:
                     trace=None
-            depth.ingest(events,receive,{'frame':frames})
+            ref={'frame':frames}
+            depth.ingest(events,receive,ref)
+            if not observation.observe(depth,ref):
+                continue
             records=depth.capture(constraints)
             if not all(t in records for t in tokens):
+                observation.states['waiting_for_depth']+=1
                 continue
             records=bind(records,constraints)
-            if not any(records[t]['received_at']==receive for t in tokens):
-                continue
             books=[Book.parse(records[t],m,side) for t,(m,side) in zip(tokens,sides)]
             try:
                 fresh(books,receive,cfg)
             except Blocked as error:
                 status=str(error)
+                observation.states[status]+=1
                 continue
-            result={'status':'synchronized_signal','frames':frames,'observed_at':utc(receive),
-                    'exchange_at':[utc(book.exchange) for book in books],
-                    'received_at':[utc(book.received) for book in books]}
+            observation.states['synchronized_signal']+=1
+            result=finish('synchronized_signal',observed_at=utc(receive),
+                          exchange_at=[utc(book.exchange) for book in books],
+                          received_at=[utc(book.received) for book in books])
             if retain_trace:
                 if trace is None:
                     result['push_study_gate']='push_study_trace_limit'
                 else:
                     result['push_trace']=trace
             return result
-        return {'status':'retake_frame_limit' if frames>=MAX_FRAMES else 'retake_watch_timeout',
-                'frames':frames,'last_gate':status}
+        return finish('retake_frame_limit' if frames>=MAX_FRAMES else 'retake_watch_timeout',
+                      last_gate=status)
     except Blocked as error:
-        return {'status':str(error),'frames':frames}
+        return finish(str(error))
     except (OSError,ValueError,KeyError,TypeError,AttributeError) as error:
-        return {'status':'retake_stream_unavailable','error_type':type(error).__name__,'frames':frames}
+        return finish('retake_stream_unavailable',error_type=type(error).__name__)
     except Exception as error:
         # Optional stream clients may raise their own transport exceptions.
         from websocket import WebSocketException
         if not isinstance(error,WebSocketException):
             raise
-        return {'status':'retake_stream_unavailable','error_type':type(error).__name__,'frames':frames}
+        return finish('retake_stream_unavailable',error_type=type(error).__name__)
     finally:
         if ws is not None:
             ws.close(timeout=.2)

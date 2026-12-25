@@ -664,6 +664,7 @@ const workbenchError={...statusLabels,
   initial_books_passed:'首次盘口已同步，无需复取',
   synchronized_signal:'检测到同步更新，已尝试一次批量 REST 复取',
   retake_watch_timeout:'8 秒内未检测到合格同步信号',
+  waiting_for_depth:'两条腿的盘口尚未齐备',
   retake_stream_unavailable:'行情推送暂不可用',
   retake_stream_disconnected:'行情推送中断',
   retake_frame_limit:'达到本次同步监听上限',
@@ -733,7 +734,7 @@ function openWorkbench(a=benchA,b=benchB){
     const documentRule=row.rule_document;
     const proof=row.review?.certificate?.measurement;
     const easternDeadline=value=>typeof value==='string'?esc(value.slice(0,16).replace('T',' ')):'—';
-    const push=row.push_study;
+    const push=row.push_study, receipt=row.retake?.depth_observation;
     const metadataReads=row.metadata_reads||[];
     const recovery=metadataReads.find(entry=>entry.attempt===2);
     const metadataStage={market_rules:'规则版本',clarifications:'规则澄清'};
@@ -759,6 +760,12 @@ function openWorkbench(a=benchA,b=benchB){
         <p>推送观察 ${esc(workbenchReason(push?.decision||row.retake?.push_study_gate||row.retake?.status||row.reason))}
           ${push?.best?` · ${esc(push.best.quantity)} 份，条件净下界 ${money(push.best.net_floor)}`:''}</p>
         <p>${row.retake?.status==='synchronized_signal'?'REST 复取':'首次 REST'} ${esc(workbenchReason(row.reason||row.status))}。推送结果用于研究。</p></details>`:''}
+      ${receipt?`<details id="benchDepthObservation"><summary>推送更新与两腿时钟</summary>
+        <dl class="fact-list">${receipt.legs.map((leg,i)=>`<div><dt>${i?'B 是':'A 否'}</dt>
+          <dd>${number(leg.updates)} 次更新 · 其中 ${number(leg.stale_on_receipt)} 次收到时盘口已过旧
+            ${leg.last_received_at?`<br>最后盘口 ${leg.last_exchange_at?stamp(leg.last_exchange_at):'时间未知'} · 本机收到 ${stamp(leg.last_received_at)}`:'<br>这次等待没有收到该腿的新盘口'}</dd></div>`).join('')}</dl>
+        <p>${Object.entries(receipt.states).map(([state,count])=>`${esc(state==='synchronized_signal'?'捕捉到同步盘口':workbenchReason(state))} ${number(count)} 帧`)
+          .join(' · ')||'本次等待没有可核查的盘口更新'}</p></details>`:''}
       ${metadataReads.length?`<details id="benchMetadataReads"><summary>规则来源 · Gamma${recovery?` · ${recovery.state==='ok'?'已恢复':'重试仍未通过'}`:''}</summary>
         ${metadataReads.map(entry=>`<p>${esc(metadataStage[entry.stage]||entry.stage)} · ${esc(entry.market_ids.join(' / '))}
           · ${entry.attempt===2?'重试':'首次读取'} · ${esc(metadataState[entry.state]||entry.state)}</p>`).join('')}</details>`:''}

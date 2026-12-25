@@ -32,6 +32,37 @@ class WorkbenchWatch(TestCase):
         self.assertEqual(outcome['status'],'retake_watch_timeout')
         self.assertEqual(outcome['last_gate'],'stale_book')
 
+    def test_retains_one_leg_missing_and_no_heartbeat_depth_credit(self):
+        outcome=self.watch([[self.events[0]],'PONG'])
+        self.assertEqual(outcome['status'],'retake_watch_timeout')
+        evidence=outcome['depth_observation']
+        self.assertEqual(evidence['states'],{'waiting_for_depth':1})
+        self.assertEqual([leg['updates'] for leg in evidence['legs']],[1,0])
+        self.assertIsNone(evidence['legs'][1]['last_exchange_at'])
+
+    def test_distinguishes_stale_at_delivery_from_exchange_skew(self):
+        self.events[0]['timestamp']=int((self.now-31)*1000)
+        step=dict(event_type='price_change',timestamp=int((self.now-3)*1000),
+                  price_changes=[dict(asset_id=self.events[0]['asset_id'],side='SELL',price='0.35',
+                                      size='21',epoch='run',seq=2)])
+        outcome=self.watch([self.events,[step]])
+        self.assertEqual(outcome['status'],'retake_watch_timeout')
+        evidence=outcome['depth_observation']
+        self.assertEqual(evidence['states'],{'stale_book':1,'asynchronous_books':1})
+        a,b=evidence['legs']
+        self.assertEqual((a['updates'],b['updates']),(2,1))
+        self.assertEqual((a['stale_on_receipt'],b['stale_on_receipt']),(1,0))
+        self.assertEqual((a['exchange_advances'],b['exchange_advances']),(1,0))
+
+    def test_out_of_range_exchange_clock_stays_blocked_without_losing_receipt(self):
+        self.events[0]['timestamp']=10**20
+        outcome=self.watch([self.events])
+        self.assertEqual(outcome['last_gate'],'future_book_timestamp_or_clock_skew')
+        leg=outcome['depth_observation']['legs'][0]
+        self.assertEqual(leg['updates'],1)
+        self.assertIsNone(leg['last_exchange_at'])
+        self.assertIsNotNone(leg['last_received_at'])
+
     def test_book_invalidation_and_sequence_gap_stop_before_a_signal(self):
         self.events[0]['timestamp']=int((self.now-31)*1000)
         outcome=self.watch([self.events,[{'event_type':'tick_size_change'}]])

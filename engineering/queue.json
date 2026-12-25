@@ -543,5 +543,23 @@
       "docs/acceptance/orbit-gamma-recovery-plan-2026-12-25.json",
       "docs/acceptance/orbit-gamma-recovery-result-2026-12-25.json"
     ]
+  },
+  {
+    "id": "orbit-price-tape-depth-attribution",
+    "branch": "codex/orbit-heldout",
+    "baseline": "e31dfb87394324a648dcd2e9083a2e808c9c9a1b",
+    "priority": 1,
+    "stage": "interrupted_tape_and_real_workbench_controls_reproduced_independent_review_pending",
+    "goal": "Distinguish a stale source message, a quiet leg, and a missed joint timing state using observed frames and unchanged rules.",
+    "next_action": "Independently review the frozen candidate and S1 receipt-level result. Do not treat a tape without a detectable local gap as proof of complete exchange delivery. Freeze a separate intact comparison with previously unquoted rule-reviewed families and the same per-window request budgets.",
+    "acceptance": [
+      "Reject local archive discontinuity and never credit a missed or incomplete interval.",
+      "Count only received depth for that leg and keep silent legs, stale receipts, skew, and recorded cues distinct.",
+      "Verify real browser evidence survives reload. Keep unchanged definitions of priceability, realized results, and independent review."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-depth-attribution-2026-12-25.md",
+      "docs/acceptance/orbit-depth-attribution-result-2026-12-25.json"
+    ]
   }
 ]

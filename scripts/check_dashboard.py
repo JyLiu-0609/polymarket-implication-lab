@@ -25,9 +25,11 @@ p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start'
 p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
 p.add_argument('--workbench-metadata',action='store_true',help='verify recorded Gamma rule reads in the Workbench')
 p.add_argument('--workbench-push-study',action='store_true',help='compare captured push evidence and REST in Workbench')
+p.add_argument('--workbench-depth',action='store_true',help='verify per-leg live push observations and their history')
 p.add_argument('--workbench-sync',action='store_true',help='enable bounded public synchronized retake')
 p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
 p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
+p.add_argument('--workbench-saved-price',metavar='STUDY',help='verify the saved pricing table without requesting new books')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
 if args.deadline_frontier and not args.frontier_archive:
@@ -44,12 +46,14 @@ if args.workbench_metadata and not args.workbench_pair:
     p.error('--workbench-metadata requires --workbench-pair')
 if args.workbench_push_study and not args.workbench_pair:
     p.error('--workbench-push-study requires --workbench-pair')
+if args.workbench_depth and not args.workbench_sync:
+    p.error('--workbench-depth requires --workbench-sync')
 if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.workbench_pair or args.frontier_archive) and not args.url:
-    p.error('--workbench-pair requires a running --url')
+if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price) and not args.url:
+    p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
     raise SystemExit('Install Chrome for this optional isolated frontend check.')
@@ -165,6 +169,22 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('frontier-archived-evidence',False)
             evaluate("document.querySelector('#closeSheet').click()")
             print('PASS: browser coverage → actual offline frontier → frozen rules and quote boundary.',flush=True)
+        if args.workbench_saved_price:
+            selector=json.dumps(f'[data-study="{args.workbench_saved_price}"]')
+            for _ in range(2):
+                evaluate("document.querySelector('#openWorkbench').click()")
+                until(f"!!document.querySelector({selector})")
+                evaluate(f"document.querySelector({selector}).click()")
+                until("document.querySelector('#benchResult h3')?.textContent==='历史研究记录'")
+                headers=evaluate("[...document.querySelectorAll('#benchResult table th')].map(x=>x.textContent)")
+                assert {'份额','含费成本','其中费用','最低支付','净下界'}.issubset(headers),headers
+                assert '卖盘证据' in evaluate("document.querySelector('#benchResult').textContent")
+                screenshot('workbench-saved-price',False)
+                command('Page.navigate',{'url':url})
+                until("!!document.querySelector('#openWorkbench')")
+            assert not errors,errors
+            print('PASS: saved real-priced study, costs and depth, reopened after reload.',args.workbench_saved_price)
+            raise SystemExit(0)
         if args.workbench_pair:
             assert evaluate('state.actions.workbench && !state.actions.scan && !state.actions.watch')
             evaluate("document.querySelector('#openWorkbench').click()")
@@ -229,6 +249,13 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('#benchMetadataReads').open=true")
                 admitted=evaluate("document.querySelector('#benchMetadataReads').textContent")
                 assert '规则版本' in admitted and all(mid in admitted for mid in args.workbench_pair)
+            if args.workbench_depth:
+                card="document.querySelector('#benchDepthObservation')"
+                until(f"!!{card}")
+                assert evaluate(f"{card}.querySelectorAll('dt').length") == 2
+                text_before=evaluate(f"{card}.textContent")
+                assert text_before.count('次更新') == 2
+                evaluate(f"{card}.open=true")
             screenshot('workbench-live',False)
             until("!!document.querySelector('[data-study]')")
             study=evaluate("document.querySelector('[data-study]').dataset.study")
@@ -254,6 +281,9 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelector('#benchMetadataReads').textContent")==admitted
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            if args.workbench_depth:
+                assert evaluate(f"{card}.textContent")==text_before
+                evaluate(f"{card}.open=true")
             screenshot('workbench-mobile',False)
             command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
             evaluate("document.querySelector('#closeSheet').click()")
