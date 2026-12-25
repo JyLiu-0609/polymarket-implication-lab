@@ -643,6 +643,14 @@ const workbenchError={...statusLabels,
   same_condition_complement:'同一二元合约的互补结果',
   asynchronous_books:'两腿盘口时间不同步',
   book_unavailable:'一条或两条腿未返回可用盘口',
+  initial_books_passed:'首次盘口已同步，无需复取',
+  synchronized_signal:'检测到同步更新，已尝试一次批量 REST 复取',
+  retake_watch_timeout:'8 秒内未检测到合格同步信号',
+  retake_stream_unavailable:'行情推送暂不可用',
+  retake_stream_disconnected:'行情推送中断',
+  retake_frame_limit:'达到本次同步监听上限',
+  stream_constraint_or_resolution_change_resnapshot:'交易约束或市场状态变化，需重新研究',
+  stream_dependency_unavailable:'未安装行情推送组件',
   read_timeout:'请求超时。可以重试，也可打开历史查看后台是否已完成。',
   workbench_request_in_progress:'上一笔真实取价仍在执行',
   workbench_request_cooldown:'请间隔至少 5 秒后再试',
@@ -664,6 +672,7 @@ function openWorkbench(a=benchA,b=benchB){
     '<form id="benchForm" class="explorer-filters">'+sideField('A')+sideField('B')+
     '<label>配对份额<input id="benchQuantity" inputmode="decimal" required></label>'+
     '<button type="submit" id="benchSubmit">核查规则并取价</button></form>'+
+    '<p><label><input type="checkbox" id="benchSynchronize"> 盘口陈旧或不同步时，等待至多 8 秒再尝试复取</label></p>'+
     '<p id="benchStatus" role="status"></p><div id="benchResult"></div><div id="benchHistory"></div>');
   const aField=$('#benchA'),bField=$('#benchB'),quantityField=$('#benchQuantity');
   aField.value=benchA;bField.value=benchB;quantityField.value=benchQuantity;
@@ -711,6 +720,8 @@ function openWorkbench(a=benchA,b=benchB){
     result.innerHTML=`
       <div class="sectionhead"><h3>${historical?'历史取价记录':'本次已保存的取价'}</h3><small>${stamp(row.finished_at)}</small></div>
       <p id="benchOutcome">${esc(workbenchReason(row.reason||row.status))}</p>
+      ${row.retake?`<p>同步复取 · ${esc(workbenchReason(row.retake.status))}
+        ${row.initial_quote?` · 初次 ${esc(workbenchReason(row.initial_quote.reason))} ${stamp(row.initial_quote.decided_at)}`:''}</p>`:''}
       ${row.review?`<p>规则判断 ${pill(row.review.status)} · ${esc(workbenchReason(row.review.reason))}</p>
         <details><summary>证明依据、假设与反例</summary><pre class="rule">${esc(JSON.stringify(row.review,null,2))}</pre></details>`:''}
       ${market(row.a,'A')}${market(row.b,'B')}
@@ -756,17 +767,17 @@ function openWorkbench(a=benchA,b=benchB){
     event.preventDefault();
     if(pending)return;
     saveDraft();
-    const quantity=benchQuantity;
+    const quantity=benchQuantity,synchronize=$('#benchSynchronize').checked;
     pending=true;
     const button=$('#benchSubmit');
     button.disabled=true;
     searchButtons.forEach(search=>search.disabled=true);
-    status.textContent='正在核对当前结算规则与公开卖盘…';
+    status.textContent=synchronize?'检查结算规则与卖盘。必要时等待同步更新…':'正在核对当前结算规则与公开卖盘…';
     result.replaceChildren();
     try{
-      const row=await api('/api/research/workbench',{method:'POST',timeoutMs:25000,
+      const row=await api('/api/research/workbench',{method:'POST',timeoutMs:synchronize?40000:25000,
         headers:{'Content-Type':'application/json','X-Lab-Action':'1'},
-        body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity})});
+        body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity,synchronize})});
       if(visible()){status.textContent='结果已保存。';show(row,false);await history();}
     }catch(error){if(visible())status.textContent=workbenchReason(error.message);}
     finally{

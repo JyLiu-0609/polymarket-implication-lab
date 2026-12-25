@@ -1,3 +1,4 @@
+import copy
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -6,9 +7,10 @@ from unittest.mock import patch
 
 from polyarb.certificates import URL
 from polyarb.demo import DemoClient, fixtures, DEMO_NOW
+from polyarb.markets import MarketClient
 from polyarb.store import Store
 from polyarb.util import Blocked, load_config
-from polyarb.workbench import History, inputs, sample
+from polyarb.workbench import History, QuoteEvidence, inputs, sample
 
 
 class WorkbenchTests(TestCase):
@@ -27,8 +29,8 @@ class WorkbenchTests(TestCase):
         self.now = demo.clock
         self.client = TestClient(self.a, self.b, self.books)
 
-    def run_sample(self, a='100', b='101', quantity='20'):
-        return sample(a, b, Decimal(quantity), self.cfg, self.client, clock=lambda: self.now)
+    def run_sample(self, a='100', b='101', quantity='20', **options):
+        return sample(a, b, Decimal(quantity), self.cfg, self.client, clock=lambda: self.now, **options)
 
     @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
     def test_proof_allows_strict_quote_and_reproducible_history(self, stamp):
@@ -87,6 +89,20 @@ class WorkbenchTests(TestCase):
             with self.subTest(a=a, quantity=quantity), self.assertRaises(Blocked):
                 inputs(dict(a=a, b='101', quantity=quantity), self.cfg)
 
+    def test_retry_batch_never_falls_back_to_two_independent_requests(self):
+        class Public:
+            def request(self, url, body):
+                self.batch=len(body)
+                return []
+            def get(self, *args):
+                raise AssertionError('single-token fallback exceeds retake budget')
+        http=Public()
+        client=MarketClient(http,QuoteEvidence(),dict(self.cfg,book_transport='rest'))
+        rows,errors=client.books(list(self.books),fallback=False)
+        self.assertEqual(http.batch,2)
+        self.assertEqual(rows,{})
+        self.assertEqual(set(errors),set(self.books))
+
     def test_history_retention_preserves_recent_outcomes(self):
         self.assertEqual(self.history.read(), [])
         for i in range(105):
@@ -95,6 +111,44 @@ class WorkbenchTests(TestCase):
         self.assertEqual(self.history.read()[0]['id'],f'{104:032x}')
         with self.assertRaisesRegex(Blocked,'observation_not_found'):
             self.history.read('0'*32)
+
+    @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
+    def test_signal_only_prices_the_second_rest_batch(self, stamp):
+        live=copy.deepcopy(self.books)
+        self.books['demo-150-no']['raw']['timestamp']=int((self.now-31)*1000)
+        def watch(*args, **kwargs):
+            self.client.orders=live
+            return {'status':'synchronized_signal'}
+        with patch.object(self.client,'books',wraps=self.client.books) as books:
+            row=self.run_sample(watch=watch)
+        self.assertEqual(row['initial_quote']['reason'],'stale_book')
+        self.assertEqual(row['status'],'positive_conditional_quote')
+        self.assertEqual(books.call_count,2)
+        self.assertEqual(books.call_args.kwargs,{'fallback':False})
+        self.assertEqual(row['records'][0],live['demo-150-no'])
+
+    @patch('polyarb.certificates.utc',return_value=DEMO_NOW)
+    def test_timeout_leaves_initial_rejection_and_emergency_stop_blocks_retake(self, stamp):
+        self.books['demo-150-no']['raw']['timestamp']=int((self.now-31)*1000)
+        row=self.run_sample(watch=lambda *a,**k:{'status':'retake_watch_timeout'})
+        self.assertEqual(row['reason'],'stale_book')
+        self.assertEqual(row['retake']['status'],'retake_watch_timeout')
+        row=self.run_sample(watch=lambda *a,**k:{'status':'synchronized_signal'},stopped=lambda:True)
+        self.assertEqual(row['reason'],'emergency_stop')
+        self.assertEqual(self.client.book_requests,2)
+        self.assertIsNone(row['result'])
+
+    @patch('polyarb.certificates.utc',return_value=DEMO_NOW)
+    def test_signal_does_not_authorize_initial_or_final_invalid_quote(self, stamp):
+        row=self.run_sample(watch=lambda *a,**k:self.fail('already synchronized'))
+        self.assertEqual(row['retake']['status'],'initial_books_passed')
+        self.books['demo-150-no']['raw']['timestamp']=int((self.now-31)*1000)
+        row=self.run_sample(watch=lambda *a,**k:{'status':'synchronized_signal'})
+        self.assertEqual(row['reason'],'stale_book')
+        self.assertIsNone(row['result'])
+        row=self.run_sample('101','100',watch=lambda *a,**k:self.fail('unproven direction'))
+        self.assertEqual(row['reason'],'no_current_independent_proof')
+        self.assertNotIn('retake',row)
 
 
 class TestClient:
@@ -112,6 +166,6 @@ class TestClient:
             raise AssertionError('unexpected_offline_endpoint')
         return []
 
-    def books(self, tokens):
+    def books(self, tokens, *, fallback=True):
         self.book_requests += 1
         return {tid:self.orders[tid] for tid in tokens if tid in self.orders}, {}

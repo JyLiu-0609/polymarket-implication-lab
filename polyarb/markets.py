@@ -154,7 +154,7 @@ class MarketClient:
         m = r['markets'][0]
         return {**m,'_fetched_at':utc(),'_source':GAMMA+'/markets/keyset?id='+str(market_id)}
 
-    def books(self, tokens):
+    def books(self, tokens, *, fallback=True):
         tokens = list(dict.fromkeys(tokens))
         start = time.time()
         result, errors = {}, {}
@@ -176,7 +176,7 @@ class MarketClient:
             raw = self.http.get(CLOB+'/book',{'token_id':t})
             return t,self._book_record(raw,sent,time.time(),'GET /book')
         with ThreadPoolExecutor(max_workers=self.cfg['workers']) as pool:
-            futures = {pool.submit(one,t):t for t in missing}
+            futures = {pool.submit(one,t):t for t in missing} if fallback else {}
             for f in as_completed(futures):
                 t = futures[f]
                 try:

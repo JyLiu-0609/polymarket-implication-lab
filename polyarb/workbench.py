@@ -12,7 +12,7 @@ from .http import Http
 from .ledger import code_version
 from .logic import deterministic_review
 from .markets import MarketClient, token, tradable
-from .pricing import Book, quote, size_curve
+from .pricing import Book, fresh, quote, size_curve
 from .util import Blocked, dec, digest, dumps, utc
 
 
@@ -48,7 +48,30 @@ def public_client(cfg):
     return MarketClient(Http(bounded), QuoteEvidence(), bounded)
 
 
-def sample(a_id, b_id, quantity, cfg, client, clock=time.time):
+def book_pair(row, sides, tokens, books, errors, now):
+    row.update(decided_at=utc(now),decision_epoch=now,book_errors=errors,
+               records=[books.get(t) for t in tokens],timing=[])
+    parsed=[]
+    for (market,side),record in zip(sides,row['records']):
+        if record is None:
+            row['timing'].append(None)
+            continue
+        if (record.get('origin')!='live' or record['raw'].get('market')!=market['conditionId']
+                or record['raw'].get('neg_risk') is not False):
+            raise Blocked('unverified_workbench_book_identity')
+        book=Book.parse(record,market,side)
+        parsed.append(book)
+        row['timing'].append(dict(exchange=utc(book.exchange),sent=utc(book.sent),received=utc(book.received),
+            age_seconds=now-book.exchange,latency_seconds=book.received-book.sent,method=record['method'],
+            ask_levels=len(book.asks),top_ask=book.asks[0] if book.asks else None,snapshot=book.snapshot_id))
+    if len(parsed)!=2:
+        raise Blocked('book_unavailable')
+    row['exchange_skew_seconds']=abs(parsed[0].exchange-parsed[1].exchange)
+    row['receipt_skew_seconds']=abs(parsed[0].received-parsed[1].received)
+    return parsed
+
+
+def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, stopped=lambda:False):
     row = dict(id=uuid.uuid4().hex, a=a_id, b=b_id, quantity=quantity, started_at=utc(clock()),
                source='live_public_market_metadata_and_books', code_id=code_version(),
                config={key:cfg[key] for key in PRICING_CONFIG},
@@ -78,27 +101,34 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time):
             raise Blocked('workbench_tokens_not_distinct')
         books, errors = client.books(tokens)
         now = clock()
-        row.update(decided_at=utc(now), decision_epoch=now, book_errors=errors,
-                   records=[books.get(t) for t in tokens])
-        parsed = []
-        for (market, side), record in zip(sides, row['records']):
-            if record is None:
-                row['timing'].append(None)
-                continue
-            if (record.get('origin') != 'live' or record['raw'].get('market') != market['conditionId']
-                    or record['raw'].get('neg_risk') is not False):
-                raise Blocked('unverified_workbench_book_identity')
-            book = Book.parse(record, market, side)
-            parsed.append(book)
-            row['timing'].append(dict(exchange=utc(book.exchange), sent=utc(book.sent), received=utc(book.received),
-                age_seconds=now-book.exchange, latency_seconds=book.received-book.sent, method=record['method'],
-                ask_levels=len(book.asks), top_ask=book.asks[0] if book.asks else None, snapshot=book.snapshot_id))
-        if len(parsed) != 2:
-            raise Blocked('book_unavailable')
-        row['exchange_skew_seconds'] = abs(parsed[0].exchange-parsed[1].exchange)
-        row['receipt_skew_seconds'] = abs(parsed[0].received-parsed[1].received)
-        for market in (a, b):
-            require_checked(market, now, cfg)
+        parsed=book_pair(row,sides,tokens,books,errors,now)
+        for market in (a,b):
+            require_checked(market,now,cfg)
+        if watch is not None:
+            try:
+                fresh(parsed,now,cfg)
+                row['retake']={'status':'initial_books_passed'}
+            except Blocked as failure:
+                if str(failure) not in ('stale_book','asynchronous_books'):
+                    raise
+                if any(not 0<=book.received-book.sent<=cfg['max_request_latency_seconds']
+                       or book.exchange-book.received>2 for book in parsed):
+                    raise
+                row['initial_quote']={k:row[k] for k in ('decided_at','decision_epoch','records','timing',
+                                                         'exchange_skew_seconds','receipt_skew_seconds','book_errors')}
+                row['initial_quote']['reason']=str(failure)
+                row['retake']=watch(sides,books,cfg,stopped=stopped)
+                if row['retake']['status']!='synchronized_signal':
+                    raise
+                if stopped():
+                    raise Blocked('emergency_stop') from failure
+                refreshed,errors=client.books(tokens,fallback=False)
+                now=clock()
+                for key in ('exchange_skew_seconds','receipt_skew_seconds'):
+                    row.pop(key,None)
+                parsed=book_pair(row,sides,tokens,refreshed,errors,now)
+                for market in (a,b):
+                    require_checked(market,now,cfg)
         row['result'] = size_curve(a, b, *parsed, now, cfg)
         row['status'] = row['result']['decision']
         try:

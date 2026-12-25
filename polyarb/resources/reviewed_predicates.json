@@ -298,5 +298,29 @@
     "relative": false,
     "reviewed_event": "1611853",
     "listed_title": "${}"
+  },
+  {
+    "signature": "9edf7bf44323874b1b4754637bb17aa08aa8f45d685ae097c57a868b1219bb28",
+    "example": "6948988",
+    "question": "Will Gemini Krypton debut at a score of at least (\\d+) by June 30, 2027\\?",
+    "topic": "technology",
+    "operator": ">=",
+    "metric": "Arena Overall Text score for verified Google Krypton",
+    "window": "June 30, 2027 23:59 ET qualification. Score at noon ET after first appearance with shared week-long missing-source rule.",
+    "relative": false,
+    "reviewed_event": "1360353",
+    "listed_title": "{}+"
+  },
+  {
+    "signature": "af0fe4d3e374c73212feab5dc7f92cb947d60157ad254e66ad47bb5ff64a5dff",
+    "example": "7715956",
+    "question": "Will Anthropic \\(ANT\\) guide 2027 revenue above \\$(\\d+(?:\\.\\d+)?)B\\?",
+    "topic": "earnings",
+    "operator": ">",
+    "metric": "Anthropic fiscal 2027 total revenue guidance, USD billions",
+    "window": "Fiscal 2026 fourth-quarter earnings materials and call. Identical reported-number, growth conversion, floor, ceiling, and April 30 missing-data rules.",
+    "relative": false,
+    "reviewed_event": "1537486",
+    "listed_title": "${} billion"
   }
 ]

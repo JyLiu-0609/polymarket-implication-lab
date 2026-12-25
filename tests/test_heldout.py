@@ -1,5 +1,5 @@
 import unittest
-from scripts.summarize_quote_transports import frozen_rows, paired_detail
+from scripts.summarize_quote_transports import frozen_rows, one_check_policy, paired_detail
 
 class HeldOut(unittest.TestCase):
     def setUp(self):
@@ -64,3 +64,16 @@ class HeldOut(unittest.TestCase):
         from scripts.heldout_families import measure
         with self.assertRaisesRegex(ValueError,'catalog digest'):
             measure({},'mismatch')
+
+    def test_one_check_first_trigger_never_falls_back_after_rejection(self):
+        a,b,c,d=[(i,'1','2') for i in range(4)]
+        plan={a:'stale_book',b:'no_positive_size',c:'no_positive_size',d:'stale_book'}
+        triggers={a:'no_positive_size',b:'no_feasible_size:over_budget'}
+        result=one_check_policy(plan,triggers)
+        self.assertEqual(result['slots'],4)
+        self.assertEqual(result['triggered_checks'],2)
+        self.assertEqual(result['scheduled_fallbacks'],2)
+        self.assertEqual(result['periodic_priced'],2)
+        self.assertEqual(result['policy_priced'],2)
+        self.assertEqual(result['gained'],1)
+        self.assertEqual(result['lost'],1)

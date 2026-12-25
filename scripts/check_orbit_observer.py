@@ -87,6 +87,8 @@ def serve_check(root, workbench=False):
                 assert request(route,valid,'https://unrelated.example')[0]==403
                 assert request(route,valid.replace(b'live',b'demo'),address)[0]==403
                 assert request(route,valid.replace(b'"100"',b'"A/B"'),address)[0]==422
+                invalid_sync=valid[:-1]+b',"synchronize":"true"}'
+                assert request(route,invalid_sync,address)==(422,{'error':'invalid_workbench_sync'})
                 writer.put('control','emergency_stop',True)
                 assert request(route,valid,address)==(409,{'error':'emergency_stop'})
                 with writer.connect() as db:

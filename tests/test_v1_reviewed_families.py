@@ -26,6 +26,18 @@ class ReviewedFamilyTests(unittest.TestCase):
                 self.assertEqual(nested(a,b)['status'],'proven')
                 self.assertEqual(nested(b,a)['status'],'rejected')
 
+    def test_gemini_and_anthropic_promote_only_bound_measurements(self):
+        for event,short,label,a,b in (
+            ('1360353','Will Gemini Krypton debut at a score of at least {} by June 30, 2027?','{}+','1540','1520'),
+            ('1537486','Will Anthropic (ANT) guide 2027 revenue above ${}B?','${} billion','150','140'),
+        ):
+            with self.subTest(event=event), patch('polyarb.expanded.signature',return_value=self.reviewed[event]['signature']):
+                left=self.market(event,short.format(a),label.format(a),'1')
+                right=self.market(event,short.format(b),label.format(b),'2')
+                self.assertEqual(nested(left,right)['status'],'proven')
+                self.assertEqual(nested(right,left)['status'],'rejected')
+                self.assertIsNone(nested(left,dict(right,events=[{'id':'another release'}])))
+
     def test_unmatched_listed_threshold_binary_tokens_and_exception_policy_stop_proof(self):
         case = self.market('138976','Will US unemployment reach at least 5.5% in 2026?','5.5%','1')
         with patch('polyarb.expanded.signature',return_value=self.reviewed['138976']['signature']):

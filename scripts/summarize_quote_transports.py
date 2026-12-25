@@ -228,6 +228,29 @@ def paired_detail(pairs, eligible, periodic, hits):
     return out
 
 
+def one_check_policy(periodic_status, triggered_status):
+    """Use the first trigger, or the endpoint when no trigger used the slot.
+
+    Never fall back after a failed pricing check. A rejected size or stale
+    constraint still consumed the trigger budget.
+    """
+    periodic_priced={key for key,status in periodic_status.items() if status in PRICED}
+    used={key:triggered_status.get(key,status) for key,status in periodic_status.items()}
+    priced={key for key,status in used.items() if status in PRICED}
+    pair_rows=[]
+    for pair in sorted({key[1:] for key in used}):
+        keys={key for key in used if key[1:]==pair}
+        pair_rows.append(dict(pair=list(pair),control=pair[0]==pair[1],slots=len(keys),
+            periodic_priced=len(keys & periodic_priced),policy_priced=len(keys & priced),
+            gained=len(keys & (priced-periodic_priced)),lost=len(keys & (periodic_priced-priced)),
+            triggered_checks=len(keys & triggered_status.keys())))
+    return dict(policy='first synchronized relevant update, else the scheduled endpoint',
+                slots=len(used),triggered_checks=len(used.keys() & triggered_status.keys()),
+                scheduled_fallbacks=len(used.keys()-triggered_status.keys()),
+                periodic_priced=len(periodic_priced),policy_priced=len(priced),
+                gained=len(priced-periodic_priced),lost=len(periodic_priced-priced),by_pair=pair_rows)
+
+
 def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False):
     """Max one quote check per pair and adjacent periodic interval."""
     meta=ndjson(directory/'metadata.ndjson')
@@ -315,16 +338,18 @@ def event_timing(directory, report, rows, cfg, *, heldout=False, diagnose=False)
                     if heldout:
                         receipts.append(dict(receipt,status=hits[key]))
 
-    periodic=set()
+    periodic_status={}
     for row in rows:
         i=bisect_left(moments,epoch(row['at']))
         ws=row['results']['websocket']
-        if i in eligible and ws['status'] in PRICED:
-            periodic.add((i,*row['pair']))
+        if i in eligible:
+            periodic_status[i,*row['pair']]=ws['status']
+    periodic={key for key,status in periodic_status.items() if status in PRICED}
     event_priced={key for key,status in hits.items() if status in PRICED}
     for row in receipts:
         row['periodic_priced']=(row['index'],*row['pair']) in periodic
     return {**({'depth_diagnostics':diagnostics.report(report['pairs'],eligible,hits)} if diagnostics else {}),
+            **({'one_check_policy':one_check_policy(periodic_status,hits)} if heldout else {}),
             'event_receipts': receipts, 'scope':'offline replay of retained public depth events and prior REST constraints',
             'eligible_pair_intervals':len(eligible)*len(report['pairs']),
             'by_pair':paired_detail(report['pairs'],eligible,periodic,hits),

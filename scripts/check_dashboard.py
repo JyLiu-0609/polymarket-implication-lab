@@ -18,6 +18,7 @@ root=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
+p.add_argument('--workbench-sync',action='store_true',help='enable bounded public synchronized retake')
 p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
 p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
@@ -26,6 +27,8 @@ if args.pending_frontier and not args.frontier_archive:
     p.error('--pending-frontier requires --frontier-archive')
 if args.market_search and not args.workbench_catalog:
     p.error('--market-search requires --workbench-catalog')
+if args.workbench_sync and not args.workbench_pair:
+    p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
 if (args.workbench_pair or args.frontier_archive) and not args.url:
@@ -148,8 +151,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelector('#benchQuantity').value==='12'")
             else:
                 evaluate(f"document.querySelector('#benchA').value={a};document.querySelector('#benchB').value={b}")
+            if args.workbench_sync:
+                evaluate("document.querySelector('#benchSynchronize').click()")
             evaluate("document.querySelector('#benchSubmit').click()")
-            until("!!document.querySelector('#benchOutcome')",checks=265)
+            until("!!document.querySelector('#benchOutcome')",checks=410 if args.workbench_sync else 265)
+            if args.workbench_sync:
+                assert '同步复取' in evaluate("document.querySelector('#benchResult').textContent")
             assert '结果已保存' in evaluate("document.querySelector('#benchStatus').textContent")
             outcome=evaluate("document.querySelector('#benchOutcome').textContent")
             screenshot('workbench-live',False)
@@ -164,6 +171,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('[data-study]').click()")
             until("document.querySelector('#benchResult h3')?.textContent==='历史取价记录'")
             assert evaluate("document.querySelector('#benchOutcome').textContent")==outcome
+            if args.workbench_sync:
+                assert '同步复取' in evaluate("document.querySelector('#benchResult').textContent")
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
             screenshot('workbench-mobile',False)
