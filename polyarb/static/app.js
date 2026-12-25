@@ -639,6 +639,13 @@ const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
 const workbenchError={...statusLabels,
   market_metadata_unavailable:'无法取得完整的当前规则或澄清',
   no_current_independent_proof:'当前规则未能证明 A ⇒ B',
+  rule_document_review_pending:'外链规则和截止日期已核对，待独立复审后取价',
+  rule_document_reverse_direction:'反向关系不成立，未请求盘口',
+  rule_document_market_changed:'外链规则所对应的市场或规则版本已变化',
+  rule_document_unavailable:'暂时无法读取官方规则 PDF',
+  rule_document_format:'官方规则文件格式或大小异常',
+  rule_document_changed:'官方规则 PDF 已变化，需要重新核查',
+  rule_document_history_mismatch:'历史规则文件与保存的研究结论不一致',
   stale_book:'交易所盘口时间过旧',
   same_condition_complement:'同一二元合约的互补结果',
   asynchronous_books:'两腿盘口时间不同步',
@@ -708,6 +715,10 @@ function openWorkbench(a=benchA,b=benchB){
         `<p>${side} · ${esc(id)} · ${esc(workbenchReason(row.metadata_errors[id]))}</p>`;
     };
     const q=row.requested, best=row.result?.best;
+    const documentRule=row.rule_document;
+    const proof=row.review?.certificate?.measurement;
+    const easternDeadline=value=>typeof value==='string'?esc(value.slice(0,16).replace('T',' ')):'—';
+    const offeringPDF='https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf';
     const displayed=q||best;
     const price=(x)=>`<tr><td>${esc(x.quantity)}</td><td>${money(x.spend)}</td><td>${money(n(x.a?.fees)+n(x.b?.fees))}</td>
       <td>${money(x.buffer)}</td><td>${money(x.capital)}</td><td>${money(x.conditional_payout_floor)}</td><td>${money(x.net_floor)}</td></tr>`;
@@ -718,12 +729,20 @@ function openWorkbench(a=benchA,b=benchB){
         .map(x=>`${esc(x.price)} × ${esc(x.size)}`).join(' · ');
     };
     result.innerHTML=`
-      <div class="sectionhead"><h3>${historical?'历史取价记录':'本次已保存的取价'}</h3><small>${stamp(row.finished_at)}</small></div>
+      <div class="sectionhead"><h3>${historical?'历史研究记录':'本次已保存的研究'}</h3><small>${stamp(row.finished_at)}</small></div>
       <p id="benchOutcome">${esc(workbenchReason(row.reason||row.status))}</p>
       ${row.retake?`<p>同步复取 · ${esc(workbenchReason(row.retake.status))}
         ${row.initial_quote?` · 初次 ${esc(workbenchReason(row.initial_quote.reason))} ${stamp(row.initial_quote.decided_at)}`:''}</p>`:''}
       ${row.review?`<p>规则判断 ${pill(row.review.status)} · ${esc(workbenchReason(row.review.reason))}</p>
         <details><summary>证明依据、假设与反例</summary><pre class="rule">${esc(JSON.stringify(row.review,null,2))}</pre></details>`:''}
+      ${documentRule&&proof?`<details id="benchRuleDocument"><summary>官方 IPO 规则 PDF</summary>
+        <p>${documentRule.url===offeringPDF?`<a href="${offeringPDF}" target="_blank" rel="noopener noreferrer">打开官方原文</a>`:'官方原文'}
+          · 读取 ${stamp(documentRule.observed_at)}</p>
+        <dl class="fact-list">
+          <div><dt>A · 文件公布最迟时间（美东）</dt><dd>${easternDeadline(proof.document_cutoff_a)}</dd></div>
+          <div><dt>B · 文件公布最迟时间（美东）</dt><dd>${easternDeadline(proof.document_cutoff_b)}</dd></div>
+        </dl>
+        <p>SHA-256 <code>${esc(documentRule.sha256)}</code></p></details>`:''}
       ${market(row.a,'A')}${market(row.b,'B')}
       ${row.timing.length?`<h3>卖盘证据</h3><p>交易所两腿差 ${row.exchange_skew_seconds==null?'—':n(row.exchange_skew_seconds).toFixed(3)+' 秒'} ·
         本机接收差 ${row.receipt_skew_seconds==null?'—':n(row.receipt_skew_seconds).toFixed(3)+' 秒'} · 取价时 ${stamp(row.decided_at)}</p>
@@ -741,7 +760,7 @@ function openWorkbench(a=benchA,b=benchB){
         <details><summary>逐腿费用与最低订单</summary><dl class="fact-list">${displayed.conditions.map((c,i)=>
           `<div><dt>${i?'B 是':'A 否'}</dt><dd>费用 ${money((i?displayed.b:displayed.a).fees)} · 最低 ${esc(c.minimum_shares)} 份及 ${money(c.minimum_cash)}
             · 价格档距 ${esc(c.tick)} · 费用来源 ${esc(c.source)}</dd></div>`).join('')}</dl></details>`:''}
-      <details><summary>完整证据及参数 · ${esc(row.id)}</summary><pre class="rule">${esc(JSON.stringify(row,null,2))}</pre></details>`;
+      <details><summary>完整证据及参数 · ${esc(row.id)}</summary><pre class="rule">${esc(JSON.stringify(row,(key,value)=>key==='pdf_base64'?undefined:value,2))}</pre></details>`;
   }
   async function history(){
     try{

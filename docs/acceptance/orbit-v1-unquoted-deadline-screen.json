@@ -80,7 +80,14 @@
         }
       ],
       "proof_obligation": "The rule measures official designation announcement after market creation. The earlier-expiry book starts before the other. A qualifying announcement in that gap defeats the forward claim until ruled out by authoritative evidence.",
-      "price_evidence": null
+      "price_evidence": null,
+      "followup": {
+        "status": "original_announcement_coverage_incomplete",
+        "ofac_day_url": "https://ofac.treasury.gov/recent-actions/20261207",
+        "ofac_linked_release": "https://home.treasury.gov/news/press-releases/sb0705/",
+        "result": "The capture of the official December 7 list updates and removals page had no Berri match. It did not establish coverage of all official Treasury and State announcements or rule out a qualifying announcement with a later list publication.",
+        "not_admitted": true
+      }
     },
     {
       "anchor": "Anduril prices a qualifying initial public offering",
@@ -161,7 +168,7 @@
         },
         "argument": "A qualifying June IPO and all required documents published by the June contract cutoff also fit the December pricing and document cutoffs. Both contracts name the same company and point to the same rulebook. The reviewed text does not specify a market-creation lower bound. The argument assumes unchanged source documents, normal settlement, and no different lower bound or clarification.",
         "reverse_counterexample": "A qualifying IPO prices in August 2027 and satisfies all required documentary conditions in August. December resolves Yes and June resolves No. The reverse NO(December) plus YES(June) pays zero.",
-        "remaining_gate": "The current production certificate binds contract rules and the document URL, but not freshly retrieved attachment bytes. Keep the pair out of automated pricing until attachment evidence is verifiably bound and independently reviewed."
+        "remaining_gate": "The local manual workbench now binds the official attachment bytes and historical proof. Independently review the implementation and rule argument before pricing. The automated collector has no document rule."
       }
     },
     {

@@ -473,16 +473,17 @@
     "id": "orbit-unquoted-deadline-proof-screen",
     "branch": "codex/orbit-heldout",
     "priority": 1,
-    "stage": "offline_shortlist_review_required",
+    "stage": "official_attachment_browser_verified_independent_review_pending",
     "goal": "Separate distinct contractual events from duplicated market IDs and obtain defensible new rule proofs across sectors before asking for real quotes.",
-    "next_action": "Independently check the captured Anduril rule argument and verify freshness and attachment binding before enabling any pricing. Seek authoritative evidence for explicit start gaps in the sanctions and new-release cases. Use rule disposition, not price outcomes, to freeze a fresh paired pricing cohort.",
+    "next_action": "Budget permitting, independently check the two Anduril market pins and attached rule evidence on the latest candidate SHA. Reproduce both browser directions and zero book requests. For the other sectors, retain the unresolved announcement-window coverage and freeze only reviewed rules for a new intact pricing comparison.",
     "acceptance": [
       "Read current full rules and clarifications, and check original source facts where needed. Keep the reverse counterexamples and any missing facts.",
       "Do not credit unquoted event IDs as proven economic independence. Carry prior shared companies and underlying event overlaps forward.",
       "Keep unproved rules out of pricing. Preserve reason, rule digest, time bounds and historical evidence when changing a disposition."
     ],
     "evidence": [
-      "docs/acceptance/orbit-v1-unquoted-deadline-screen.json"
+      "docs/acceptance/orbit-v1-unquoted-deadline-screen.json",
+      "docs/acceptance/orbit-workbench-rule-document-2026-12-25.md"
     ]
   }
 ]

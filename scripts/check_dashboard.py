@@ -18,6 +18,7 @@ root=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
+p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
 p.add_argument('--workbench-sync',action='store_true',help='enable bounded public synchronized retake')
 p.add_argument('--workbench-catalog',action='store_true',help='select both supplied markets through the index')
 p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='catalog search terms instead of IDs')
@@ -27,6 +28,8 @@ if args.pending_frontier and not args.frontier_archive:
     p.error('--pending-frontier requires --frontier-archive')
 if args.market_search and not args.workbench_catalog:
     p.error('--market-search requires --workbench-catalog')
+if args.workbench_document and not args.workbench_pair:
+    p.error('--workbench-document requires --workbench-pair')
 if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
@@ -159,6 +162,16 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert '同步复取' in evaluate("document.querySelector('#benchResult').textContent")
             assert '结果已保存' in evaluate("document.querySelector('#benchStatus').textContent")
             outcome=evaluate("document.querySelector('#benchOutcome').textContent")
+            if args.workbench_document:
+                assert evaluate("!!document.querySelector('#benchRuleDocument a')"),outcome
+                assert '独立复审' in outcome or '反向关系' in outcome
+                assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
+                evaluate("document.querySelector('#benchRuleDocument').open=true")
+                attachment_hash=evaluate("document.querySelector('#benchRuleDocument code').textContent")
+                assert len(attachment_hash)==64
+                document_details=evaluate("document.querySelector('#benchRuleDocument').textContent")
+                assert '美东' in document_details
+                assert '2027-07-04 23:59' in document_details and '2028-01-04 23:59' in document_details
             screenshot('workbench-live',False)
             until("!!document.querySelector('[data-study]')")
             study=evaluate("document.querySelector('[data-study]').dataset.study")
@@ -169,10 +182,13 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until("!!document.querySelector('[data-study]')")
             assert evaluate("document.querySelector('[data-study]').dataset.study")==study
             evaluate("document.querySelector('[data-study]').click()")
-            until("document.querySelector('#benchResult h3')?.textContent==='历史取价记录'")
+            until("document.querySelector('#benchResult h3')?.textContent==='历史研究记录'")
             assert evaluate("document.querySelector('#benchOutcome').textContent")==outcome
             if args.workbench_sync:
                 assert '同步复取' in evaluate("document.querySelector('#benchResult').textContent")
+            if args.workbench_document:
+                assert evaluate("document.querySelector('#benchRuleDocument code').textContent")==attachment_hash
+                evaluate("document.querySelector('#benchRuleDocument').open=true")
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
             screenshot('workbench-mobile',False)

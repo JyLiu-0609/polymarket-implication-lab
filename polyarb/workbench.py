@@ -13,6 +13,7 @@ from .ledger import code_version
 from .logic import deterministic_review
 from .markets import MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
+from .rule_documents import PINS as DOCUMENT_MARKETS, document_review, fetch_document, require_market_pins, verify_saved_document
 from .util import Blocked, dec, digest, dumps, utc
 
 
@@ -93,6 +94,15 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
         for market in (a, b):
             tradable(market, reviewed_at)
             require_checked(market, reviewed_at, cfg)
+        if {a_id,b_id}==DOCUMENT_MARKETS.keys():
+            require_market_pins(a,b)
+            if stopped():
+                raise Blocked('emergency_stop')
+            body=fetch_document()
+            if stopped():
+                raise Blocked('emergency_stop')
+            row['rule_document'],row['review']=document_review(a,b,body,clock(),cfg,row['review'])
+            raise Blocked(row['review']['reason'])
         if row['review']['status'] != 'proven':
             raise Blocked('no_current_independent_proof')
         sides = ((a, 'no'), (b, 'yes'))
@@ -170,4 +180,9 @@ class History:
             row = db.execute('SELECT body FROM samples WHERE id = ?', (ident,)).fetchone()
             if not row:
                 raise Blocked('workbench_observation_not_found')
-            return json.loads(row[0])
+            result=json.loads(row[0])
+            if 'rule_document' in result:
+                verify_saved_document(result)
+            elif (result.get('review') or {}).get('reviewer')=='anduril-document-rule-v1':
+                raise Blocked('rule_document_history_mismatch')
+            return result
