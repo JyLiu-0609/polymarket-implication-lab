@@ -112,7 +112,8 @@ def recover(store, result, markets, records, curves, tick, now, sources=None):
         except Blocked:
             continue
         ids=[store.evidence('book',r) for r in (ra,rb)]
-        c.setdefault('initial_quote', {k:c[k] for k in ('status','quote_error','book_ids','quote_sample_received_at','curve') if k in c})
+        c.setdefault('initial_quote', {k:c[k] for k in ('status','quote_error','book_ids','quote_sample_received_at','curve',
+                                                        'decision_at','decision_books','decision_metadata') if k in c})
         c.pop('quote_error',None)
         c.update(decision_books=ids,decision_at=now,decision_metadata=[store.evidence('market',m) for m in (a,b)],
                  status=curve['decision'],curve=curve,book_ids=ids,

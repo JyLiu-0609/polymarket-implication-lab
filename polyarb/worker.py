@@ -8,9 +8,14 @@ from pathlib import Path
 from .forward import directory_bytes
 from .ledger import append, code_version
 from .scout import Scout
-from .supervision import classify, failure_class
+from .supervision import classify, failure_class, stopped
 from .store import Store
 from .util import Blocked, digest, epoch, utc
+
+
+# follow() samples every two seconds. Enforce its limit on read as well,
+# independently of a persisted witness's claimed expiry.
+SAMPLE_INTERVAL_SECONDS = 2
 
 
 def schedule(start, seconds, period, window):
@@ -31,6 +36,30 @@ def clipped(intervals,start,end):
             total+=hi-lo
             start=hi
     return total
+
+
+def timestamp(value):
+    return type(value) in (float, int) and math.isfinite(value)
+
+
+def observation_intervals(stream, launch, publication, slot, issues):
+    """Both actual endpoints must be observable. Never fabricate a clipped sample."""
+    def checked(name):
+        valid = []
+        for span in stream.get(name, []):
+            if (isinstance(span, (list, tuple)) and len(span) == 2
+                    and all(timestamp(t) for t in span)
+                    and launch <= span[0] < span[1] <= publication):
+                valid.append(tuple(span))
+        rejected = len(stream.get(name, [])) - len(valid)
+        if rejected:
+            issues.append(dict(slot=slot, reason='outside_launch_or_publication',
+                               field=name, rejected=rejected))
+        return valid
+
+    verified = checked('verified_intervals')
+    price = checked('priceable_intervals')
+    return verified, [span for span in price if span in verified]
 
 
 def age_seconds(now, stamp):
@@ -59,12 +88,15 @@ def readiness(plan, completed, pulse, now):
     tick = pulse.get('latest_tick')
     tick = tick if isinstance(tick, dict) else {}
     rest = recent(book.get('at')) and ('latest_exchange_at' not in book or recent(book['latest_exchange_at']))
-    stream = (recent(tick.get('at')) and recent(tick.get('receipt_at'))
+    tick_age = age_seconds(now, tick.get('at'))
+    stream = (tick_age is not None and 0 <= tick_age <= ttl and tick_age < 2*SAMPLE_INTERVAL_SECONDS
+              and recent(tick.get('receipt_at'))
               and recent(tick.get('latest_exchange_at')))
-    ready = alive and published and now < plan['end'] and (rest or stream)
+    ready = (alive and not pulse.get('control_stopped') and published
+             and now < plan['end'] and (rest or stream))
     expiry = age_seconds(now, tick.get('priceable_until'))
     count = tick.get('pairs')
-    priceable = (ready and recent(tick.get('at')) and type(count) is int and count > 0
+    priceable = (ready and type(count) is int and count > 0
                  and expiry is not None and -ttl <= expiry < 0
                  and stream)
     return dict(worker_alive=alive, heartbeat_age_seconds=beat, ready=ready, market_data_ready=ready,
@@ -82,6 +114,7 @@ def score(plan, rounds, pulse, now):
     freshness=Counter()
     last_valid=None
     missing_coverage=[]
+    chronology=[]
     valid=priceable=0.
     failures=Counter()
     late, ontime, unpublished, delays = [], [], [], []
@@ -96,33 +129,43 @@ def score(plan, rounds, pulse, now):
         seen.add(i)
         left=start+i*plan['period']
         right=min(until,left+plan['period'])
-        delays.append(max(0, row.get('at',left)-left))
+        launch=row.get('at')
+        if timestamp(launch) and launch <= until:
+            delays.append(max(0,launch-left))
         if row.get('failure'):
             classified[failure_class(row['failure'])] += 1
             failures[row['failure']]+=1
-        if not row.get('published'):
+        at=row.get('published')
+        if at is None:
             unpublished.append(i)
             continue
-        if row['published'] >= left+plan['period']:
+        if not timestamp(launch) or not left <= launch < left+plan['period']:
+            chronology.append(dict(slot=i,reason='launch_outside_slot'))
+            continue
+        if not timestamp(at) or at < launch or at > until:
+            chronology.append(dict(slot=i,reason='publication_outside_launch_or_cutoff'))
+            continue
+        if at >= left+plan['period']:
             late.append(i)
-        elif left <= row['published'] <= until:
-            ontime.append(row['published'])
+        else:
+            ontime.append(at)
         stream=row['stream']
         freshness.update(stream.get('observations',{}))
-        if row.get('last_valid') and (not last_valid or row['last_valid']>last_valid):
-            last_valid=row['last_valid']
-        at=row['published']
-        if left<=at<=until:
-            completed.append(at)
-            if row.get('first_groups'):
-                last_group=max(last_group,at)
+        if row.get('last_valid') is not None:
+            age=age_seconds(at, row['last_valid'])
+            if age is None or not 0 <= age <= at-launch+1e-6:
+                chronology.append(dict(slot=i,reason='last_valid_outside_launch_or_publication'))
+            elif last_valid is None or age < age_seconds(at,last_valid):
+                last_valid=row['last_valid']
+        completed.append(at)
+        if row.get('first_groups'):
+            last_group=max(last_group,at)
         for name in ('first_groups','first','repeat','valid','positive','trades','rate_limits','model_calls'):
             totals[name]+=row.get(name,0)
         totals['unnumbered_updates']+=stream.get('unnumbered_updates',0)
         totals['reconnects']+=stream.get('reconnects',0)
-        verified=stream.get('verified_intervals',[])
+        verified,price=observation_intervals(stream,launch,at,i,chronology)
         count=min(plan['window'],clipped(verified,left,right))
-        price=[x for x in stream.get('priceable_intervals',[]) if x in verified]
         if count<plan['window']:
             missing_coverage.append(dict(slot=i,missing_seconds=plan['window']-count,
                                          state=stream.get('state','unknown')))
@@ -133,7 +176,8 @@ def score(plan, rounds, pulse, now):
     bounds=[start,*sorted(completed),until]
     for a,b in zip(bounds,bounds[1:]):
         if b-a>plan['maximum_gap']:
-            reasons={row['failure'] for row in rounds if row.get('failure') and a<=row.get('at',0)<=b}
+            reasons={row['failure'] for row in rounds if row.get('failure')
+                     and timestamp(row.get('at')) and a<=row['at']<=b}
             events.append(dict(start=utc(a),end=utc(b),seconds=b-a,observations=sorted(reasons),
                                cause='unknown' if not reasons else 'observed_errors_causality_unconfirmed'))
     for i in range(plan['slots']):
@@ -146,6 +190,8 @@ def score(plan, rounds, pulse, now):
     maximum=(valid+remaining*plan['window'])/requested
     runtime=min(pulse.get('runtime',0),elapsed)
     blockers=[]
+    if chronology:
+        blockers.append('invalid_chronology')
     if pulse.get('anomalies'):
         blockers.append('clock_anomaly')
     if maximum < plan['minimum_coverage']:
@@ -171,12 +217,12 @@ def score(plan, rounds, pulse, now):
                 uncredited_by_completed_slot=missing_coverage,
                 max_remaining_coverage=min(1.,maximum),
                 **health,state=pulse.get('state','unknown'),
-                permanent_blockers=blockers,
+                permanent_blockers=blockers,chronology_issues=chronology,
                 last_book_success=pulse.get('last_book_success'),clock_anomalies=pulse.get('anomalies',0),
                 data_bytes=pulse.get('bytes'),last_run=pulse.get('last_run'),
                 meets_duration_and_coverage=(end-start>=86400 and until==end and not events
                   and valid/requested>=plan['minimum_coverage'] and pulse.get('state')=='finished'
-                  and not pulse.get('anomalies')),
+                  and not pulse.get('anomalies') and not chronology),
                 accepted=False,review_required=True)
 
 
@@ -186,6 +232,7 @@ def report(directory):
         if not plan:
             raise Blocked('unknown_measurement')
         pulse=store.get('worker','pulse',{})
+        pulse['control_stopped']=stopped(store)
         pulse['latest_tick']=store.get('connection','measurement_tick')
         result=score(plan,store.all('measurement_slot',plan['slots']+1),pulse,time.time())
         clocks=store.all('clock_anomaly',plan['scheduled_seconds'])
@@ -273,7 +320,10 @@ def run(directory,cfg,seconds,period,window,*,driver=None):
             row=dict(slot=index,at=time.time())
             try:
                 if driver is None:
-                    summary=scout.cycle()
+                    try:
+                        summary=scout.cycle()
+                    finally:
+                        store.put('connection','measurement_tick',None)
                 else:
                     deadline=plan['start']+(index+1)*period
                     summary=driver(store,scout.cfg,deadline,row,heartbeat=thread)

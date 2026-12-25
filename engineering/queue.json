@@ -1,0 +1,101 @@
+[
+  {
+    "id": "integrity",
+    "baseline": "c9fe82634ab6d71afe5e2cf3ebb2cb63b93d84b3",
+    "goal": "Resolve six P0 ledger and readiness findings, compare paired gains/losses without a fabricated join, and verify fail-closed local review handoff. No M4 acceptance, new sampling, M5, deployments or changes to live stores.",
+    "acceptance": [
+      "Reject stale correction and resealed contradictions, absent bids unknown, closed pre-leg cannot fill, preserve legitimate corrections/partial exposures and replay. Bind published counts and candidate IDs to decisions and postings.",
+      "No priceability after stop/dead sampler or over two intervals. Impossible prelaunch coverage earns no seconds. Keep valid examples and denominator.",
+      "Compare priceable turnover in equal budget samples, keep missing associations unknown. Validate frozen tests, SHA, independent session, 3 review/repair limits, lock and safe interruption. Developer output must remain quarantined until inspected in sandbox."
+    ],
+    "allow": [
+      "polyarb/paper.py",
+      "polyarb/evidence.py",
+      "polyarb/reconciliation.py",
+      "polyarb/settlement.py",
+      "polyarb/supervision.py",
+      "polyarb/worker.py",
+      "scripts/audit_worker.py",
+      "scripts/paired_study.py",
+      "scripts/engine_loop.py"
+    ],
+    "deliverables": [
+      "tests/test_publication_integrity.py",
+      "tests/test_ledger_integrity.py",
+      "tests/test_worker_integrity.py",
+      "tests/test_engine_loop.py",
+      "tests/test_paired_study.py"
+    ],
+    "counterexamples": [
+      {
+        "severity": "blocker",
+        "location": "polyarb/reconciliation.py:25-36,47 and polyarb/settlement.py:98-115",
+        "evidence": "A later revision timestamp permits replaying the original observations after a valid correction. Both responses have checked_at earlier than the intervening revision.",
+        "reproduce": "extra2.py:26-39. Initialize test_ir_terminal.TerminalReview, clear mock.dispute, settle (0,1), save both records, settle (1,1), then patch polyarb.settlement.observe to return the original records by market ID and settle again. Call verify(x.export()). The equivalent resealed archive mutation is in extra_review.py:61-83.",
+        "actual": "Payouts 40,20,40 and credits +40,-20,+20. Cash increased from 1001.9050 to 1021.9050 on replay. Verification reported three revisions and no unverified fields.",
+        "expected": "Reject or quarantine observations predating the preceding revision. Keep the 20 credit until fresh evidence warrants a correction. A genuinely new (0,1) observation must still be admissible."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/reconciliation.py:149-167 and polyarb/evidence.py:110-112",
+        "evidence": "Execution metadata is collected but replay passes the plan metadata to simulate and ignores pre-leg execution_metadata events.",
+        "reproduce": "extra_review.py:45-60. Wrap test_ir_terminal.execute to log execution_metadata for each leg immediately before posting. For B store dict(b,closed=True,acceptingOrders=False) and log its correct market_ref. Retain the original plan and fills. Export and verify. Then remove that B reference from execution_metadata, reseal and verify again.",
+        "actual": "Both the closed-leg contradiction and dangling execution reference passed with filled_b=20 and cash_checks=1.",
+        "expected": "Bind applicable pre-leg checks to the IOC and reject a filled closed leg or a referenced but absent execution snapshot. Preserve valid partial fills when leg B fails."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/pricing.py:55-65, polyarb/paper.py:180-190 and polyarb/reconciliation.py:76-96",
+        "evidence": "Missing bids fields are silently interpreted as observed empty bid ladders. This occurs with correctly content-addressed source records and without editing exported trade values.",
+        "reproduce": "extra2.py:12-25. Subclass DemoClient.books. For the two-token mark request remove raw.bids from both records and recalculate snapshot_id via store.evidence. Run scan(demo=True,paper=True), export, verify. Resealed alternative in extra_review.py:22-32.",
+        "actual": "Conservative position mark changed from 11.8307 to 0 and mark_pnl from -0.7396 to -12.5703. Verification returned unverified_fields=[].",
+        "expected": "Treat absent bid evidence as unavailable and leave valuation unknown, or reject the evidence. Handle explicit empty bid arrays separately under the stated liquidation policy."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/evidence.py:131-167 and polyarb/reconciliation.py:137-148",
+        "evidence": "The published run can contradict retained candidate decisions, plans and IOC postings after resealing.",
+        "reproduce": "extra_review.py:33-44. For separate RawInputs().generate() bundles use b['run']['candidates']=[], or b['run']['positive_snapshot_quotes']=999999, or clear trades_this_run and pop the final finished event from timeline and plan_timelines[run.id]. Call verify(reseal(b)) for each.",
+        "actual": "All passed. The first returned verified_curves=0, plans=1, cash_checks=2. The second retained one actual positive curve. The third still contained both IOC postings.",
+        "expected": "Recompute quote counts and bind current-run plans to retained candidates. Verify current-run trade identities against posting evidence even if the final summary is missing, with explicit handling for retries and interrupted attempts."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/supervision.py:116-155, polyarb/follow.py:257-260 and polyarb/worker.py:46-74,183-194",
+        "evidence": "A supervised abrupt exit bypasses the child's finally cleanup. The report trusts its last tick even after the supervisor confirmed child_exit. The report also ignores the emergency-stop flag.",
+        "reproduce": "extra_review.py:15-19,84-102. Create a temporary schedule starting now-310 with a recent slot 0 publication, running pulse and watch=true. Supervise a slot 1 target that writes a fresh measurement_tick with expiry t+4 and then os._exit(17). Persist its failure row and call worker.report immediately. Repeat with emergency_stop=true. Separately pass score a 21-second-old tick with priceable_until=now+9.",
+        "actual": "child_alive=false, exit_code=17 and failure=child_exit, yet worker_alive, ready and quote_priceable were all true, including after emergency stop. The 21-second-old tick also reported quote_priceable=true.",
+        "expected": "Invalidate the failed stream on supervisor exit, respect stop controls and independently cap tick age at two sample intervals. A live parent can retain worker_alive without a valid current price."
+      },
+      {
+        "severity": "blocker",
+        "location": "polyarb/worker.py:97-130,177-179",
+        "evidence": "Slot coverage can be credited before the actual launch timestamp.",
+        "reproduce": "extra2.py:40-46. For schedule(100,86400,300,60), create 288 rows with a=100+300*i, at=a+200, published=a+280, stream.state='completed' and verified_intervals=[[a+j,a+j+2] for j in range(0,60,2)]. Call score(plan,rows,dict(state='finished',runtime=86400),86500).",
+        "actual": "verified_observation_seconds=17280.0 and meets_duration_and_coverage=true even though all recorded observations predate launch. accepted remains false as designed.",
+        "expected": "Exclude impossible intervals from verified and priceable time, flag the contradiction and preserve the full request denominator. Valid intervals within the actual observation lifetime should still receive credit."
+      }
+    ]
+  },
+  {
+    "id": "diagnostics",
+    "baseline": "2639347214e7c263458117646685b4e5614ea4a5",
+    "goal": "Validate the paired receipt depth diagnostic and synthetic incremental counting calibration only. No real LLM market calls, validation cohort, production changes, new observation or M5.",
+    "acceptance": [
+      "Compare observed and known top-four minimum two-leg liquidity without positional joins. Reject missing or duplicate keys. Preserve unknowns and distinguish minimum common depth, budget and exposure. Use public derived data to verify available totals. Private inputs unavailable to reviewer must remain explicitly outside review.",
+      "Calibrate the incremental counter using fixed synthetic lists only, with the same nomination/review and pricing budgets and a frozen finite-world oracle. Exclude both-direction control hits incl budget-only misses and late or unknown evidence. Preserve synthetic positive, stale negative and counterexample. No inference of actual discovery."
+    ],
+    "allow": [
+      "scripts/calibrate_increment.py",
+      "scripts/receipt_diagnostic.py"
+    ],
+    "deliverables": [
+      "scripts/calibrate_increment.py",
+      "scripts/receipt_diagnostic.py",
+      "tests/test_receipt_diagnostic.py",
+      "tests/test_increment_calibration.py",
+      "docs/acceptance/increment-calibration.json",
+      "docs/acceptance/receipt-diagnostic.json"
+    ]
+  }
+]

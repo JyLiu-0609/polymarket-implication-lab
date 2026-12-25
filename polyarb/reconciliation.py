@@ -1,7 +1,7 @@
 """Replay paper postings from the ordered input journal. No writes or network access."""
-from .paper import simulate, valuation
+from .paper import preleg_witness, simulate, valuation
 from .markets import rule_hash
-from .settlement import interpret
+from .settlement import check_terminal_times, interpret
 from .util import Blocked, dec, digest, epoch
 
 
@@ -22,8 +22,7 @@ def apply_revision(trade, data, markets):
     prior = trade.get('settlement', {})
     require(trade['origin'] == 'live' and trade['status'] != 'canceled_unfilled'
             and data['policy'] == 'gamma-uma-and-clob-v1', 'invalid_terminal_policy')
-    at = epoch(data['at'])
-    require(not prior or epoch(prior['at']) < at, 'non_monotonic_settlement')
+    check_terminal_times(trade, data)
     records = data['records']
     require(set(records) == {plan['a'], plan['b']}, 'wrong_terminal_markets')
     values = []
@@ -31,7 +30,6 @@ def apply_revision(trade, data, markets):
     for k, original in zip('ab', markets):
         record = records[plan[k]]
         now = record['checked_at']
-        require(epoch(trade['execution_at_b']) <= now <= at + 1e-6, 'terminal_time_mismatch')
         replay = interpret(original, record['gamma'], record['clob'], now, plan['config'])
         require(digest(replay) == digest(record), 'terminal_does_not_reproduce')
         values.append(replay['yes'])
@@ -94,6 +92,8 @@ def apply_mark(bundle, trade, reported, unverified):
     require(inputs['now'] >= epoch(trade['execution_at_b']) - 1e-6, 'mark_before_execution')
     trade.update(valuation(trade, a, b, inputs['books'], inputs['now'], inputs['config']),
                  mark_input_id=digest(inputs))
+    if trade.get('mark_error'):
+        unverified.append([trade['id'], 'mark_unavailable'])
     if 'settlement' in trade:
         trade.update(mark_value=None, mark_pnl=None)
         if trade['origin'] == 'live':
@@ -147,10 +147,19 @@ def reconcile(bundle):
             count += len(later)
         require(len(listed) == count, 'wrong_run_trade_count')
     journal = []
+    checks, planned = {}, set()
     for rid, events in timelines.items():
         for event in events:
             require(event['run'] == rid, 'wrong_journal_run')
-            if event['stage'] in ('ioc_inputs', 'paper_execution', 'synthetic_settlement', 'settlement_revision'):
+            if event['stage'] == 'planned':
+                data = event['body']
+                plan = plans[data['plan_id']]
+                require(plan['run'] == rid and data['candidate'] == plan['candidate_id']
+                        and type(data['diagnostic']) is bool
+                        and data['diagnostic'] is plan['diagnostic'], 'wrong_planned_event')
+                planned.add(plan['id'])
+            if event['stage'] in ('execution_metadata', 'ioc_inputs', 'paper_execution',
+                                  'synthetic_settlement', 'settlement_revision'):
                 journal.append(event)
     require(len({e['seq'] for e in journal}) == len(journal), 'duplicate_posting')
     expected, initial, cash = {}, {}, {}
@@ -158,6 +167,15 @@ def reconcile(bundle):
     unverified = []
     for event in sorted(journal, key=lambda e: e['seq']):
         data, stage = event['body'], event['stage']
+        if stage == 'execution_metadata':
+            # Even an aborted plan can have a saved refresh, but never a dangling reference.
+            pid, key = data['plan'], data['leg']
+            market = bundle['execution_metadata'].get(data['market_ref'])
+            require(pid in plans and plans[pid]['run'] == event['run'] and key in ('a', 'b')
+                    and market and str(market['id']) == plans[pid][key], 'orphan_execution_metadata')
+            require(not any(t['plan']['id'] == pid for t in expected.values()), 'late_execution_metadata')
+            checks.setdefault(pid, []).append(event)
+            continue
         tid = data['trade_id']
         plan = plans[trades[tid]['plan']['id']]
         require(plan['run'] == event['run'], 'wrong_plan_run')
@@ -165,6 +183,12 @@ def reconcile(bundle):
         if stage == 'ioc_inputs':
             require(tid not in expected and data['plan_id'] == plan['id'], 'duplicate_or_wrong_ioc')
             trade = replay_ioc(bundle, plan, data, markets, consumed)
+            witness = preleg_witness(plan, trade, markets, data['times'], checks.get(plan['id']),
+                                     bundle['execution_metadata'].get, plan['config'])
+            require(digest(data['preleg']) == digest(witness), 'execution_metadata_mismatch')
+            if trade['origin'] == 'live' and not witness:
+                require(plan['id'] not in planned, 'missing_execution_metadata')
+                unverified.append([tid, 'execution_metadata'])
             account = trade['account']
             cfg = plan['config']
             initial.setdefault(account, dec(cfg['paper_capital']))

@@ -71,6 +71,16 @@ def supervise(store, cfg, deadline, row, *, target=child, heartbeat=None):
     between commit and acknowledgement. An uncommitted attempt is quarantined
     by the next scan lock. There is no automatic same-slot replay.
     """
+    # The live witness belongs only to this child. A killed child cannot run
+    # follow()'s cleanup. Clear it even on preflight refusal or supervisor error.
+    store.put('connection', 'measurement_tick', None)
+    try:
+        return _supervise(store, cfg, deadline, row, target, heartbeat)
+    finally:
+        store.put('connection', 'measurement_tick', None)
+
+
+def _supervise(store, cfg, deadline, row, target, heartbeat):
     if stopped(store):
         row['failure'] = 'control_stopped'
         return None

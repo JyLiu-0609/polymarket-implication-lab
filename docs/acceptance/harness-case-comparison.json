@@ -1,0 +1,64 @@
+{
+  "scope": "Offline verification only. No new role call, repair checkpoint or acceptance.",
+  "archive_comparison": {
+    "before": {
+      "candidate": "c0d3f46e9ed6e3e07f7de1cbadd31f1fab28b504",
+      "adapter_sha256": "99d908f5de4dbae266b188922b64c0ef57ecfe6ec78cf7c9f6e45f4b2ca5e5dc",
+      "cases": [
+        {
+          "target": "coverage",
+          "input": "wrong_reviewed_total",
+          "exit": 0,
+          "actual": {
+            "control": "verified",
+            "mutation": "verified"
+          }
+        },
+        {
+          "target": "disposition",
+          "input": "unproven_no_positive_size",
+          "exit": 0,
+          "actual": {
+            "control": "verified",
+            "mutation": "verified"
+          }
+        }
+      ]
+    },
+    "after": {
+      "candidate": "1a922a76c2293fdd483295fb507bca4962326986",
+      "adapter_sha256": "99d908f5de4dbae266b188922b64c0ef57ecfe6ec78cf7c9f6e45f4b2ca5e5dc",
+      "cases": [
+        {
+          "target": "coverage",
+          "input": "wrong_reviewed_total",
+          "exit": 0,
+          "actual": {
+            "control": "verified",
+            "mutation": "wrong_discovery_coverage"
+          }
+        },
+        {
+          "target": "disposition",
+          "input": "unproven_no_positive_size",
+          "exit": 0,
+          "actual": {
+            "control": "verified",
+            "mutation": "unproven_candidate_priced"
+          }
+        }
+      ]
+    }
+  },
+  "real_historical_receipt": {
+    "candidate": "44fdc9d0ec6f8bf2cb6200e2de6747066502ac24",
+    "stored_verdict": "block",
+    "replayed_gate": "repair",
+    "rejected_alterations": {
+      "new_candidate": "wrong review SHA",
+      "changed_tests": "unbound typed review",
+      "changed_requirement": "stale task"
+    }
+  },
+  "candidate": "1a922a76c2293fdd483295fb507bca4962326986"
+}
