@@ -30,7 +30,11 @@ def main():
     parser.add_argument('--expand-retrieval',action='store_true',
                         help='explicitly enable the experimental suffix, ranking and cross-event nominations')
     parser.add_argument('--tagged-frontier',action='store_true',help='limit nominations to the verified tagged sample')
+    parser.add_argument('--balance-portfolio',action='store_true',
+                        help='use the experimental domain and known-subject allocation')
     args=parser.parse_args()
+    if args.balance_portfolio and not args.tagged_frontier:
+        parser.error('--balance-portfolio requires --tagged-frontier')
     if args.tagged_frontier and not args.expand_retrieval:
         parser.error('--tagged-frontier requires --expand-retrieval')
     if args.tag_id is not None and args.feed!='latest':
@@ -77,7 +81,8 @@ def main():
                 if args.verified_frontier:
                     print(json.dumps(verified_frontier(db,view,run,include_retained=args.include_retained,
                                                        expand_retrieval=args.expand_retrieval,
-                                                       tagged_sample=args.tagged_frontier),ensure_ascii=False),flush=True)
+                                                       tagged_sample=args.tagged_frontier,
+                                                       balance_portfolio=args.balance_portfolio),ensure_ascii=False),flush=True)
                 if args.study:
                     print(json.dumps(experiment(db,view,run),ensure_ascii=False),flush=True)
 

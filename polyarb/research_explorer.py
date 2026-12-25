@@ -125,7 +125,9 @@ def nominations(db, *, search='', category='', status='', page=0, key=None):
         return dict(id=key,a=item['markets'][0],b=item['markets'][1],review=item['review'],
                     family=c['family'],retrieval=c['retrieval'],status=row['status'],
                     reason=item['review'].get('reason'),last_review=item['as_of'],
-                    last_request=None,scope='offline_nominations',official_tags=c.get('official_tags',[]))
+                    last_request=None,scope='offline_nominations',official_tags=c.get('official_tags',[]),
+                    category=row['sector'],topic_source=c.get('topic_source'),
+                    portfolio_subject=c.get('portfolio_subject'))
     where=' WHERE 1=1'
     args=[]
     if category:

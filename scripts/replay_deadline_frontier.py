@@ -14,7 +14,7 @@ from polyarb.store import Store
 from polyarb.util import Blocked, digest, epoch, load_config, utc
 
 
-def replay(data, plan, directory=None, *, expand_retrieval=False, tagged_sample=False):
+def replay(data, plan, directory=None, *, expand_retrieval=False, tagged_sample=False, balance_portfolio=False):
     if digest(data)!=plan['catalog_digest'] or len(data['rules'])!=plan['catalog_records']:
         raise ValueError('catalog differs from the preregistered input')
     quota=plan['budget']['placement_slots_per_pass']
@@ -60,7 +60,7 @@ def replay(data, plan, directory=None, *, expand_retrieval=False, tagged_sample=
                 db.executemany('INSERT INTO latest_members (scope,id,confirmed_tag) VALUES (?,?,?)',markers)
             passes=[verified_frontier(db,view,dict(id='sealed-heldout',config=cfg),limit=quota,
                                       now=now,include_retained=True,expand_retrieval=expand_retrieval,
-                                      tagged_sample=tagged_sample) for _ in range(attempts)]
+                                      tagged_sample=tagged_sample,balance_portfolio=balance_portfolio) for _ in range(attempts)]
             rows=[]
             for kind,status,body in db.execute('SELECT sector,status,body FROM nominations ORDER BY key'):
                 stored=json.loads(body)
@@ -80,7 +80,10 @@ if __name__=='__main__':
     parser.add_argument('--out',type=Path,help='Keep the replay index in a new directory for Orbit')
     parser.add_argument('--expand-retrieval',action='store_true',help='compare new shortlists without authorizing pricing')
     parser.add_argument('--tagged-sample',action='store_true',help='use the verified tags stored in the frozen corpus')
+    parser.add_argument('--balance-portfolio',action='store_true',help='spread experimental slots across confirmed themes and skip known Treasury curves')
     args=parser.parse_args()
+    if args.balance_portfolio and not args.tagged_sample:
+        parser.error('--balance-portfolio requires --tagged-sample')
     if args.tagged_sample and not args.expand_retrieval:
         parser.error('--tagged-sample requires --expand-retrieval')
-    print(json.dumps(replay(json.loads(args.catalog.read_text()),json.loads(args.plan.read_text()),args.out,expand_retrieval=args.expand_retrieval,tagged_sample=args.tagged_sample),indent=2))
+    print(json.dumps(replay(json.loads(args.catalog.read_text()),json.loads(args.plan.read_text()),args.out,expand_retrieval=args.expand_retrieval,tagged_sample=args.tagged_sample,balance_portfolio=args.balance_portfolio),indent=2))

@@ -568,7 +568,7 @@ async function openCase(c){
   }catch(e){if(sequence===caseRequest&&section===tab&&context===mode)toast(detailError(e));}
 }
 const funnelNames={...names,sports:'体育',politics:'政治与民调',technology:'科技',business:'商业',
-  unknown:'未分类',cross_domain:'跨领域',baseline:'同合约基准'};
+  science:'科学',economy:'经济',geopolitics:'地缘政治',unknown:'未分类',cross_domain:'跨领域',baseline:'同合约基准'};
 const gateNames={not_yes_no_market:'结果类型不支持',below_liquidity_filter:'低于流动性门槛',
   negative_risk_or_unknown_unsupported:'负风险结构或状态未知',market_expired_or_unknown_end:'到期或未知',outside_catalog_freshness_window:'目录记录已过期',
   not_accepting_orders:'不接受订单',outside_topic_filter:'不在配置主题范围',below_volume_filter:'低于成交量门槛'};
@@ -786,6 +786,7 @@ function openWorkbench(a=benchA,b=benchB){
     result.innerHTML=`
       <div class="sectionhead"><h3>${historical?'历史研究记录':'本次已保存的研究'}</h3><small>${stamp(row.finished_at)}</small></div>
       <p id="benchOutcome">${esc(workbenchReason(row.reason||row.status))}</p>
+      ${row.rules_only?'<p id="benchRuleOnlyScope">只核查规则 · 本次未请求盘口</p>':''}
       ${row.retake?`<p>同步复取 · ${esc(workbenchReason(row.retake.status))}
         ${row.initial_quote?` · 初次 ${esc(workbenchReason(row.initial_quote.reason))} ${stamp(row.initial_quote.decided_at)}`:''}</p>`:''}
       ${row.push_comparison_requested||push?`<details open id="benchPushResult"><summary>同步推送与 REST 对照</summary>
@@ -942,6 +943,9 @@ function researchRecord(body, result, type, back, picker) {
     if(!picker)body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
   }else{
     body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
+      ${result.topic_source?`<p>研究分类 ${esc(labelTopic(result.category))} ·
+        ${esc(({title_bucket:'两份标题的分类一致',confirmed_topic_tag:'两份合约共同的已核对官方标签',unclassified:'主题依据不足或有多个标签'})[result.topic_source]||result.topic_source)}</p>`:''}
+      ${result.portfolio_subject?.startsWith('us_treasury_daily_curve:')?`<p>研究分组 美国国债日度收益率曲线 · ${esc(result.portfolio_subject.split(':')[1])}。分组用于安排审核名额。</p>`:''}
       ${result.official_tags?.length?`<p>已核对的 Polymarket 标签 ${result.official_tags.map(tag=>'#'+esc(tag)).join('、')}</p>`:''}
       <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(({retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核',shared_rule_deadline_candidate:'同事件的早截止与晚截止，方向待审核',shared_rule_cross_event_deadline_candidate:'两个事件 ID 的规则接近，须核对观察区间及方向'})[result.reason]||result.reason||'未记录')} · ${stamp(result.last_review)}</p>
       <p>取价 ${result.last_request?'最后记录 '+stamp(result.last_request.at)+' · '+esc(result.last_request.stage||'状态未知'):
@@ -1057,6 +1061,7 @@ async function openCoverageLedger(){
       ${front?`<h3>独立事件候选</h3><p>目录检查 ${stamp(front.at)} · 扫过 ${displayCount(front.searched_markets)} 个近期合格合约 ·
         本轮新存 ${displayCount(front.persisted_event_families)} 个未取价事件家族 · 累计保留 ${displayCount(front.retained_event_families)} 个。
         ${front.include_retained?`本轮 ${displayCount(front.by_status?.needs_evidence??0)} 个需刷新规则，${displayCount(front.by_status?.unreviewed??0)} 个待做逻辑审核。`:'此步骤只核查规则。'}</p>
+        ${front.balanced_portfolio?`<p>本轮按已核对标签分配审核名额。另有 ${displayCount(front.excluded?.existing_portfolio_subject??0)} 个候选使用已经研究的同一收益率曲线。</p>`:''}
         ${coverageTable(Object.entries(front.by_topic).map(([key,count])=>[key,{count}]),[['新增事件组','count']])}
         <button id="verifiedFrontierView" class="link">查看已保存的离线提名</button>`:''}
       ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。各组均未请求盘口，新组合可定价性未知。</p>

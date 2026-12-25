@@ -1,5 +1,5 @@
 """Equal-review-budget metadata experiment. Nomination never authorizes pricing."""
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from itertools import combinations, zip_longest
 import json
 import re
@@ -240,8 +240,63 @@ def group_events(key):
     return set(key[7:].split(',')) if key.startswith('events:') else set()
 
 
+PORTFOLIO_TAGS = {
+    'business': 'business', 'economy': 'economy', 'geopolitics': 'geopolitics',
+    'politics': 'politics', 'science': 'science', 'tech': 'technology',
+}
+
+
+def portfolio_topic(a, b, tags_by_market):
+    left, right = sector(a), sector(b)
+    if left == right and left != 'unknown':
+        return left, 'title_bucket'
+    confirmed = tags_by_market.get(str(a['id']), set()) & tags_by_market.get(str(b['id']), set())
+
+    def tags(market):
+        return {(str(tag.get('id')), tag['slug']) for tag in market.get('tags') or []
+                if isinstance(tag, dict) and isinstance(tag.get('slug'), str)}
+
+    confirmed_ids = {str(value) for value in confirmed}
+    labels = {PORTFOLIO_TAGS[slug] for tag_id, slug in tags(a) & tags(b)
+              if slug in PORTFOLIO_TAGS and tag_id in confirmed_ids}
+    if len(labels) == 1:
+        return labels.pop(), 'confirmed_topic_tag'
+    return 'unknown', 'unclassified'
+
+
+def treasury_curve_subject(market):
+    title = market.get('question', '').casefold().strip()
+    if not TREASURY_YIELD.fullmatch(title):
+        return None
+    tenor, year = title.split()[2], title[-5:-1]
+    source = ('https://home.treasury.gov/resource-center/data-chart-center/interest-rates/'
+              f'TextView?type=daily_treasury_yield_curve&field_tdr_date_value={year}')
+    rule = (market.get('description') or '').casefold()
+    if market.get('resolutionSource') == source and f'daily {tenor} treasury par yield curve rate' in rule:
+        return f'us_treasury_daily_curve:{year}'
+    return None
+
+
+def shared_curve_subject(a, b):
+    subject = treasury_curve_subject(a)
+    return subject if subject and subject == treasury_curve_subject(b) else None
+
+
+def portfolio_order(leads, counts):
+    """Interleave by already admitted volume. Rejected placements consume no slot."""
+    queues = defaultdict(deque)
+    for topic, placement in leads:
+        queues[topic].append(placement)
+    while queues:
+        topic = min(queues, key=lambda name: (name == 'unknown', counts[name]))
+        placement = queues[topic].popleft()
+        if not queues[topic]:
+            del queues[topic]
+        yield topic, placement
+
+
 def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=False,
-                      expand_retrieval=False, tagged_sample=False):
+                      expand_retrieval=False, tagged_sample=False, balance_portfolio=False):
     """Archive new representatives. Older catalog rules only nominate a refresh."""
     from .expanded import predicate
     from .research_explorer import exists
@@ -250,6 +305,8 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
         raise Blocked('invalid_frontier_limit')
     if tagged_sample and (not include_retained or not expand_retrieval):
         raise Blocked('tagged_sample_requires_expanded_retained_frontier')
+    if balance_portfolio and not tagged_sample:
+        raise Blocked('balanced_portfolio_requires_tagged_sample')
     now=time.time() if now is None else now
     cfg=run['config']
     fresh_after=now-cfg['catalog_ttl_seconds']
@@ -259,11 +316,14 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
             raise Blocked('frontier_quote_history_unavailable')
         quoted={row[0] for row in source.execute('SELECT family FROM quoted_groups')}
     archive=db.execute("SELECT json_extract(body,'$.candidate.family'), "
-                       "json_extract(body,'$.candidate.deadline_anchor') FROM nominations "
+                       "json_extract(body,'$.candidate.deadline_anchor'), "
+                       "json_extract(body,'$.candidate.portfolio_subject'), sector FROM nominations "
                        "WHERE json_extract(body,'$.candidate.retrieval') IN "
                        "('verified_event_frontier','threshold_review_frontier','deadline_review_frontier','cross_event_deadline_review_frontier')").fetchall()
     reviewed={row[0] for row in archive}
     known_anchors={row[1] for row in archive if row[1]}
+    known_subjects={row[2] for row in archive if row[2]}
+    portfolio_counts=Counter(row[3] for row in archive)
     quoted_events={event for key in quoted for event in group_events(key)}
     reviewed_events={event for key in reviewed for event in group_events(key)}
     candidates=defaultdict(list)
@@ -286,9 +346,12 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
         if not market.get('_orbit_full_source'):
             excluded['no_full_rules']+=1
             continue
+        ids=events(market)
+        subject=treasury_curve_subject(market) if balance_portfolio else None
+        if subject and ids & (quoted_events|reviewed_events):
+            known_subjects.add(subject)
         try:
             eligibility(market,now,cfg)
-            ids=events(market)
             rule=predicate(market) if row['category']!='unknown' else None
         except (Blocked,TypeError,ValueError,KeyError):
             excluded['invalid_or_ineligible']+=1
@@ -339,6 +402,10 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
             for low,high in zip(members,members[1:]) if low[0]<high[0]),key=lambda item:item[:4])
         for archive_only,_,hi,lo,high,low in ordered:
             a,b=high[1],low[1]
+            subject=shared_curve_subject(a,b) if balance_portfolio else None
+            if subject and subject in known_subjects:
+                excluded['existing_portfolio_subject']+=1
+                continue
             if sum(policies.values())>=review_budget:
                 break
             result=deterministic_review(a,b,now)
@@ -354,53 +421,83 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
             else:
                 status='proven'
                 review=result
+            if balance_portfolio:
+                topic,c['topic_source']=portfolio_topic(a,b,tags_by_market)
+                if subject:
+                    c['portfolio_subject']=subject
+            else:
+                topic=sector(a)
             item=dict(candidate=c,markets=[a,b],review=review,as_of=utc(now),catalog_observed_at=dates)
-            topic=sector(a)
             version=digest([hi,lo,rule_hash(a),rule_hash(b)])
             if db.execute('INSERT OR IGNORE INTO nominations VALUES(?,?,?,?,?)',
                     (version,topic,status,now,json.dumps(item,ensure_ascii=False))).rowcount:
                 by_topic[topic]+=1
                 statuses[status]+=1
                 staged[key]=dict(a=hi,b=lo,sector=topic,status=status)
+                portfolio_counts[topic]+=1
+                if subject:
+                    known_subjects.add(subject)
             break
     deadline_pairs_ready=list(frontier_pairs(deadlines))
     extra=list(cross_event_deadlines(deadlines)) if expand_retrieval else []
     lead_sequences=zip_longest(frontier_pairs(nominations),deadline_pairs_ready,extra)
-    # Share the existing archive cap across retrieval paths. Unused slots
-    # are available to the other path. Rule-proved representatives go first.
-    for leads in lead_sequences:
-        for kind,placement in zip(('threshold','deadline','cross_event_deadline'),leads):
-            if not placement or len(staged)>=available:
-                continue
-            key,anchor,(higher,lower)=placement
-            is_deadline=kind in ('deadline','cross_event_deadline')
-            staged_events={e for k in staged for e in group_events(k)} if expand_retrieval else set()
-            if key in staged or group_events(key)&staged_events or is_deadline and anchor in known_anchors:
-                continue
-            first,second=(lower,higher) if is_deadline else (higher,lower)
-            a,b=first[1],second[1]
-            left,right=str(a['id']),str(b['id'])
-            c=dict(a=left,b=right,family=key,retrieval=kind+'_review_frontier')
-            if is_deadline:
-                c['deadline_anchor']=anchor
-            if tagged_sample:
-                c['official_tags']=sorted(tags_by_market[left]&tags_by_market[right])
-            review=dict(status='unreviewed',reason='shared_rule_'+kind+'_candidate')
-            item=dict(candidate=c,markets=[a,b],review=review,as_of=utc(now),
-                      catalog_observed_at=[utc(first[2]),utc(second[2])])
-            topic=sector(a)
-            version=digest([left,right,rule_hash(a),rule_hash(b)])
-            if db.execute('INSERT OR IGNORE INTO nominations VALUES(?,?,?,?,?)',
-                    (version,topic,'unreviewed',now,json.dumps(item,ensure_ascii=False))).rowcount:
-                by_topic[topic]+=1
-                statuses['unreviewed']+=1
-                staged[key]=dict(a=left,b=right,sector=topic,status='unreviewed')
-                if expand_retrieval:
-                    staged[key]['retrieval']=c['retrieval']
-                if is_deadline:
-                    known_anchors.add(anchor)
+
+    def labelled_leads():
+        for leads in lead_sequences:
+            for kind,placement in zip(('threshold','deadline','cross_event_deadline'),leads):
+                if not placement:
+                    continue
+                _,_,(higher,lower)=placement
+                first,second=(higher,lower) if kind=='threshold' else (lower,higher)
+                a,b=first[1],second[1]
+                topic,source=(portfolio_topic(a,b,tags_by_market) if balance_portfolio
+                              else (sector(a),None))
+                yield topic,(kind,placement,first,second,source)
+
+    # Rule-proved representatives go first. The experimental budget is only
+    # spent when a new nomination is written to the shared archive.
+    ordered_leads=labelled_leads()
+    if balance_portfolio:
+        ordered_leads=portfolio_order(ordered_leads,portfolio_counts)
+    for topic,(kind,placement,first,second,source) in ordered_leads:
         if len(staged)>=available:
             break
+        key,anchor,_=placement
+        is_deadline=kind in ('deadline','cross_event_deadline')
+        staged_events={e for k in staged for e in group_events(k)} if expand_retrieval else set()
+        if key in staged or group_events(key)&staged_events or is_deadline and anchor in known_anchors:
+            continue
+        a,b=first[1],second[1]
+        subject=shared_curve_subject(a,b) if balance_portfolio else None
+        if subject and subject in known_subjects:
+            excluded['existing_portfolio_subject']+=1
+            continue
+        left,right=str(a['id']),str(b['id'])
+        c=dict(a=left,b=right,family=key,retrieval=kind+'_review_frontier')
+        if is_deadline:
+            c['deadline_anchor']=anchor
+        if tagged_sample:
+            c['official_tags']=sorted(tags_by_market[left]&tags_by_market[right])
+        if source:
+            c['topic_source']=source
+        if subject:
+            c['portfolio_subject']=subject
+        review=dict(status='unreviewed',reason='shared_rule_'+kind+'_candidate')
+        item=dict(candidate=c,markets=[a,b],review=review,as_of=utc(now),
+                  catalog_observed_at=[utc(first[2]),utc(second[2])])
+        version=digest([left,right,rule_hash(a),rule_hash(b)])
+        if db.execute('INSERT OR IGNORE INTO nominations VALUES(?,?,?,?,?)',
+                (version,topic,'unreviewed',now,json.dumps(item,ensure_ascii=False))).rowcount:
+            by_topic[topic]+=1
+            statuses['unreviewed']+=1
+            staged[key]=dict(a=left,b=right,sector=topic,status='unreviewed')
+            portfolio_counts[topic]+=1
+            if expand_retrieval:
+                staged[key]['retrieval']=c['retrieval']
+            if is_deadline:
+                known_anchors.add(anchor)
+            if subject:
+                known_subjects.add(subject)
     stats=dict(at=utc(now),source_run=run['id'],searched_markets=searched,excluded=dict(excluded),
                candidate_families=len({key for (key,_),group in (*candidates.items(),*nominations.items(),*deadlines.items())
                                        if len(group)>1}),
@@ -414,5 +511,7 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
         stats.update(expanded_retrieval=True,cross_event_deadline_anchors=len(extra))
     if tagged_sample:
         stats['tagged_sample']=True
+    if balance_portfolio:
+        stats['balanced_portfolio']=True
     put(db,'verified_frontier',stats)
     return stats

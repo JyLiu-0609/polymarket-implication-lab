@@ -1,0 +1,430 @@
+{
+  "source": "bounded official Gamma newest-ID tag samples",
+  "source_at": "2026-12-25T16:46:58.982436+00:00",
+  "catalog_digest": "a840a5ef0d6b0d6714e883ede1863a130c443c138f0f7c8f6f7669674917e555",
+  "catalog_rows": 1144,
+  "locally_new_ids": 609,
+  "prior_local_catalog_ids": 21601,
+  "raw_pages": 12,
+  "tag_lookup_requests": 6,
+  "raw_rows": 1200,
+  "overlapping_rows": 56,
+  "historical_events_excluded": 340,
+  "conflicting_rule_rows_removed": 0,
+  "budget": {
+    "placement_slots_per_pass": 4,
+    "passes": 3
+  },
+  "official_samples": [
+    {
+      "slug": "politics",
+      "tag_lookup": "ok",
+      "tag_id": 2,
+      "pages": [
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:01.403415+00:00",
+          "tag_confirmed": 100
+        },
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:04.504623+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 64
+        }
+      ]
+    },
+    {
+      "slug": "tech",
+      "tag_lookup": "ok",
+      "tag_id": 1401,
+      "pages": [
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:08.939054+00:00",
+          "tag_confirmed": 100
+        },
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:11.530557+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 95
+        }
+      ]
+    },
+    {
+      "slug": "economy",
+      "tag_lookup": "ok",
+      "tag_id": 100328,
+      "pages": [
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:14.985330+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 6
+        },
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:17.412071+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 75
+        }
+      ]
+    },
+    {
+      "slug": "geopolitics",
+      "tag_lookup": "ok",
+      "tag_id": 100265,
+      "pages": [
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:20.959668+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 65
+        },
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:23.768664+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 58
+        }
+      ]
+    },
+    {
+      "slug": "science",
+      "tag_lookup": "ok",
+      "tag_id": 74,
+      "pages": [
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:27.015370+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 76
+        },
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:29.202127+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 52
+        }
+      ]
+    },
+    {
+      "slug": "business",
+      "tag_lookup": "ok",
+      "tag_id": 107,
+      "pages": [
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:51.512663+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 72
+        },
+        {
+          "status": "ok",
+          "rows": 100,
+          "observed_at": "2026-12-25T16:46:58.416010+00:00",
+          "tag_confirmed": 100,
+          "not_in_prior_local_catalog": 65
+        }
+      ]
+    }
+  ],
+  "arms": {
+    "ordinary": {
+      "placements": 12,
+      "by_evaluation_topic": {
+        "business": 3,
+        "unknown": 1,
+        "economy": 4,
+        "politics": 1,
+        "geopolitics": 2,
+        "science": 1
+      },
+      "by_production_label": {
+        "unknown": 12
+      },
+      "previously_observed_treasury_curve": 4,
+      "quote_requests": 0,
+      "model_calls": 0,
+      "statuses": {
+        "unreviewed": 12
+      },
+      "passes": [
+        {
+          "selected": [
+            {
+              "a": "7989838",
+              "b": "7989837",
+              "status": "unreviewed",
+              "evaluation_topic": "business",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "8014149",
+              "b": "8014150",
+              "status": "unreviewed",
+              "evaluation_topic": "unknown",
+              "topic_basis": "unclassified"
+            },
+            {
+              "a": "7714553",
+              "b": "7714567",
+              "status": "unreviewed",
+              "evaluation_topic": "business",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "8029995",
+              "b": "8029994",
+              "status": "unreviewed",
+              "evaluation_topic": "economy",
+              "topic_basis": "confirmed_topic_tag",
+              "portfolio_subject": "us_treasury_daily_curve:2027"
+            }
+          ],
+          "by_evaluation_topic": {
+            "business": 2,
+            "unknown": 1,
+            "economy": 1
+          },
+          "excluded_same_subject": 0
+        },
+        {
+          "selected": [
+            {
+              "a": "8030005",
+              "b": "8030004",
+              "status": "unreviewed",
+              "evaluation_topic": "economy",
+              "topic_basis": "confirmed_topic_tag",
+              "portfolio_subject": "us_treasury_daily_curve:2027"
+            },
+            {
+              "a": "8014137",
+              "b": "8014135",
+              "status": "unreviewed",
+              "evaluation_topic": "politics",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "8030013",
+              "b": "8030012",
+              "status": "unreviewed",
+              "evaluation_topic": "economy",
+              "topic_basis": "confirmed_topic_tag",
+              "portfolio_subject": "us_treasury_daily_curve:2027"
+            },
+            {
+              "a": "7746052",
+              "b": "7746053",
+              "status": "unreviewed",
+              "evaluation_topic": "geopolitics",
+              "topic_basis": "confirmed_topic_tag"
+            }
+          ],
+          "by_evaluation_topic": {
+            "economy": 2,
+            "politics": 1,
+            "geopolitics": 1
+          },
+          "excluded_same_subject": 0
+        },
+        {
+          "selected": [
+            {
+              "a": "8030023",
+              "b": "8030022",
+              "status": "unreviewed",
+              "evaluation_topic": "economy",
+              "topic_basis": "confirmed_topic_tag",
+              "portfolio_subject": "us_treasury_daily_curve:2027"
+            },
+            {
+              "a": "7815129",
+              "b": "7815128",
+              "status": "unreviewed",
+              "evaluation_topic": "business",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "7746098",
+              "b": "8013354",
+              "status": "unreviewed",
+              "evaluation_topic": "science",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "7703284",
+              "b": "7703285",
+              "status": "unreviewed",
+              "evaluation_topic": "geopolitics",
+              "topic_basis": "confirmed_topic_tag"
+            }
+          ],
+          "by_evaluation_topic": {
+            "economy": 1,
+            "business": 1,
+            "science": 1,
+            "geopolitics": 1
+          },
+          "excluded_same_subject": 0
+        }
+      ]
+    },
+    "portfolio": {
+      "placements": 12,
+      "by_evaluation_topic": {
+        "business": 2,
+        "politics": 2,
+        "technology": 2,
+        "geopolitics": 3,
+        "science": 3
+      },
+      "by_production_label": {
+        "geopolitics": 3,
+        "science": 3,
+        "technology": 2,
+        "business": 2,
+        "politics": 2
+      },
+      "previously_observed_treasury_curve": 0,
+      "quote_requests": 0,
+      "model_calls": 0,
+      "statuses": {
+        "unreviewed": 12
+      },
+      "passes": [
+        {
+          "selected": [
+            {
+              "a": "7989838",
+              "b": "7989837",
+              "status": "unreviewed",
+              "evaluation_topic": "business",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "8014137",
+              "b": "8014135",
+              "status": "unreviewed",
+              "evaluation_topic": "politics",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "7714562",
+              "b": "7714575",
+              "status": "unreviewed",
+              "evaluation_topic": "technology",
+              "topic_basis": "title_bucket"
+            },
+            {
+              "a": "7746052",
+              "b": "7746053",
+              "status": "unreviewed",
+              "evaluation_topic": "geopolitics",
+              "topic_basis": "confirmed_topic_tag"
+            }
+          ],
+          "by_evaluation_topic": {
+            "business": 1,
+            "politics": 1,
+            "technology": 1,
+            "geopolitics": 1
+          },
+          "excluded_same_subject": 4
+        },
+        {
+          "selected": [
+            {
+              "a": "7746098",
+              "b": "8013354",
+              "status": "unreviewed",
+              "evaluation_topic": "science",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "7815129",
+              "b": "7815128",
+              "status": "unreviewed",
+              "evaluation_topic": "business",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "7703284",
+              "b": "7703285",
+              "status": "unreviewed",
+              "evaluation_topic": "geopolitics",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "7560696",
+              "b": "7560697",
+              "status": "unreviewed",
+              "evaluation_topic": "science",
+              "topic_basis": "confirmed_topic_tag"
+            }
+          ],
+          "by_evaluation_topic": {
+            "science": 2,
+            "business": 1,
+            "geopolitics": 1
+          },
+          "excluded_same_subject": 4
+        },
+        {
+          "selected": [
+            {
+              "a": "8013996",
+              "b": "8013995",
+              "status": "unreviewed",
+              "evaluation_topic": "politics",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "7870927",
+              "b": "7870928",
+              "status": "unreviewed",
+              "evaluation_topic": "technology",
+              "topic_basis": "title_bucket"
+            },
+            {
+              "a": "7709576",
+              "b": "7709577",
+              "status": "unreviewed",
+              "evaluation_topic": "geopolitics",
+              "topic_basis": "confirmed_topic_tag"
+            },
+            {
+              "a": "7561107",
+              "b": "7561108",
+              "status": "unreviewed",
+              "evaluation_topic": "science",
+              "topic_basis": "confirmed_topic_tag"
+            }
+          ],
+          "by_evaluation_topic": {
+            "politics": 1,
+            "technology": 1,
+            "geopolitics": 1,
+            "science": 1
+          },
+          "excluded_same_subject": 4
+        }
+      ]
+    }
+  },
+  "priceable": null,
+  "shared_placements": 6
+}

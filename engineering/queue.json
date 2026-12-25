@@ -709,5 +709,23 @@
       "docs/acceptance/orbit-independent-admission-2026-12-26.md",
       "docs/acceptance/orbit-independent-admission-2026-12-26.json"
     ]
+  },
+  {
+    "id": "orbit-domain-frontier-portfolio",
+    "branch": "codex/orbit-heldout",
+    "priority": 2,
+    "baseline": "7e988f4cac708d1a4d5a9dc0e1aa26f5a3cf6c5c",
+    "stage": "real_catalog_replay_and_browser_exercised_independent_review_pending",
+    "goal": "Spend the same review budget on a more diverse queue of previously unquoted research subjects.",
+    "acceptance": [
+      "Replay both policies on one sealed catalog with identical slots and history exclusions.",
+      "State topic provenance and archive the rules and blocked quote status in Chrome.",
+      "Validate yield on a separate frozen catalog before enabling recurring allocation. Keep unreviewed candidates outside the pricing trial."
+    ],
+    "next_action": "Finish independent decisions on the already fingerprinted rule proposals first. On a separately frozen sample, reproduce the portfolio comparison and measure proof yield under the same review budget.",
+    "evidence": [
+      "docs/acceptance/orbit-domain-frontier-2026-12-26.md",
+      "docs/acceptance/orbit-domain-frontier-2026-12-26.json"
+    ]
   }
 ]

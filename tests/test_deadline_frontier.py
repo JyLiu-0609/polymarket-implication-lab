@@ -138,6 +138,47 @@ class DeadlineFrontierTests(unittest.TestCase):
             self.assertEqual(detail['status'],'unreviewed')
             self.assertIsNone(detail['last_request'])
 
+    def test_balanced_replay_spends_a_known_curve_slot_on_a_pending_new_topic(self):
+        def treasury(market, mid, event, tenor, amount):
+            description = (
+                f'The daily {tenor}-year Treasury par yield curve rate is less than {amount}% on a trading date. '
+                f'This market resolves when the rate is lower than {amount}%.'
+            )
+            source = ('https://home.treasury.gov/resource-center/data-chart-center/interest-rates/'
+                      'TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2027')
+            return dict(market,id=mid,events=[{'id':event}],
+                        question=f'Will the {tenor}-year Treasury yield dip below {amount}% in 2027?',
+                        description=description,resolutionSource=source,endDate='2028-01-01T04:59:00Z',
+                        tags=[{'id':'100328','slug':'economy'}])
+
+        markets = [treasury(self.markets[0],'90010','1001',2,'4.50'),
+                   treasury(self.markets[0],'90011','1002',5,'4.50'),
+                   treasury(self.markets[1],'90012','1002',5,'4.75')]
+        for market,date in zip(self.markets,('June 30, 2027','December 31, 2027')):
+            markets.append(dict(market,question=f'Will the prototype pass by {date}?',
+                description=f'This resolves Yes if the specific prototype passes by {date}, 11:59 PM ET.',
+                events=[{'id':'5501'}],tags=[{'id':'74','slug':'science'}]))
+
+        with self.source.connect() as history:
+            history.execute("INSERT INTO quoted_groups VALUES ('events:1001')")
+        for balanced,event in ((False,'events:1002'),(True,'events:5501')):
+            with connection(self.root/f'index-{balanced}') as db:
+                self.add(db,markets)
+                markers=[('gamma_latest_tag:'+m['tags'][0]['id'],m['id'],int(m['tags'][0]['id']))
+                         for m in markets]
+                db.executemany('INSERT INTO latest_members (scope,id,confirmed_tag) VALUES (?,?,?)',markers)
+                result=verified_frontier(db,self.view,self.run,now=AT,limit=1,include_retained=True,
+                                         expand_retrieval=True,tagged_sample=True,balance_portfolio=balanced)
+                self.assertEqual(list(result['placements']),[event])
+                self.assertEqual(result['by_status'],{'unreviewed':1})
+                self.assertEqual(result['book_calls'],0)
+                if balanced:
+                    self.assertEqual(result['excluded']['existing_portfolio_subject'],1)
+                    detail=nominations(db,key=nominations(db)['rows'][0]['id'])
+                    self.assertEqual((detail['category'],detail['topic_source']),
+                                     ('science','confirmed_topic_tag'))
+                    self.assertIsNone(detail['last_request'])
+
     def test_treasury_thresholds_only_normalize_two_matching_clauses_for_nominations(self):
         def lead(amount,extra='',condition='less than'):
             market={
@@ -150,3 +191,42 @@ class DeadlineFrontierTests(unittest.TestCase):
         self.assertGreater(lead('4.60')[1],lead('4.75')[1])
         self.assertIsNone(lead('4.60',condition='not higher than'))
         self.assertNotEqual(lead('4.60','A different publication cutoff.')[0],lead('4.75')[0])
+
+
+class PortfolioFrontier(unittest.TestCase):
+    def test_shared_confirmed_tag_is_scoped_and_ambiguous_topic_is_unknown(self):
+        from polyarb.catalog_study import portfolio_topic
+
+        a=dict(id='11',question='Will a prototype work in December?',tags=[{'id':'74','slug':'science'}])
+        b=dict(a,id='12')
+        self.assertEqual(portfolio_topic(a,b,{'11':{74},'12':{74}}),('science','confirmed_topic_tag'))
+        self.assertEqual(portfolio_topic(a,b,{'11':{74},'12':set()}),('unknown','unclassified'))
+        extra=[{'id':'74','slug':'science'},{'id':'1401','slug':'tech'}]
+        self.assertEqual(portfolio_topic(dict(a,tags=extra),dict(b,tags=extra),
+                         {'11':{74,1401},'12':{74,1401}}),('unknown','unclassified'))
+
+    def test_us_treasury_tenors_share_year_only_under_official_daily_source(self):
+        from polyarb.catalog_study import treasury_curve_subject
+
+        source=('https://home.treasury.gov/resource-center/data-chart-center/interest-rates/'
+                'TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2027')
+        one=dict(question='Will the 5-year Treasury yield hit 5.00% in 2027?',resolutionSource=source,
+                 description='This uses the daily 5-year Treasury par yield curve rate.')
+        two=dict(one,question='Will the 30-year Treasury yield dip below 4.00% in 2027?',
+                 description='This uses the daily 30-year Treasury par yield curve rate.')
+        self.assertEqual(treasury_curve_subject(one),'us_treasury_daily_curve:2027')
+        self.assertEqual(treasury_curve_subject(one),treasury_curve_subject(two))
+        self.assertIsNone(treasury_curve_subject(dict(two,resolutionSource=source.replace('2027','2028'))))
+        self.assertIsNone(treasury_curve_subject(dict(two,description='A minute-by-minute traded yield.')))
+
+    def test_topic_allocation_prefers_underrepresented_known_domains(self):
+        from collections import Counter
+        from polyarb.catalog_study import portfolio_order
+
+        incoming=[('business',1),('business',2),('unknown',3),('technology',4),('science',5)]
+        counts=Counter({'business':1})
+        order=portfolio_order(incoming,counts)
+        first=next(order);counts[first[0]]+=1
+        second=next(order);counts[second[0]]+=1
+        self.assertEqual([first,second],[('technology',4),('science',5)])
+        self.assertEqual(list(order),[('business',1),('business',2),('unknown',3)])

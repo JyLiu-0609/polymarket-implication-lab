@@ -19,6 +19,7 @@ p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshot
 p.add_argument('--chrome-pipe',action='store_true',help='use the isolated POSIX Chrome debugging pipe')
 p.add_argument('--deadline-frontier',action='store_true',help='open a real pending deadline candidate')
 p.add_argument('--cross-event-frontier',action='store_true',help='open a real pending pair across event IDs')
+p.add_argument('--portfolio-frontier',metavar='ARCHIVE_KEY',help='verify theme provenance for a saved deadline candidate')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
@@ -38,9 +39,13 @@ p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='cat
 saved=p.add_mutually_exclusive_group()
 saved.add_argument('--workbench-saved-clarification',metavar='STUDY',help='reopen current clarification evidence without another quote request')
 saved.add_argument('--workbench-saved-creation',metavar='STUDY',help='verify the saved creation boundary is displayed in Eastern time')
+saved.add_argument('--workbench-saved-rule-outcome',nargs=2,metavar=('STUDY','OUTCOME'),
+                   help='check an archived rule-only result, including blocked rule or clarification reads')
 saved.add_argument('--workbench-saved-price',metavar='STUDY',help='verify the saved pricing table without requesting new books')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
+if args.portfolio_frontier and not args.deadline_frontier:
+    p.error('--portfolio-frontier requires --deadline-frontier')
 if (args.deadline_frontier or args.cross_event_frontier) and not args.frontier_archive:
     p.error('--deadline-frontier requires --frontier-archive')
 if args.pending_frontier and not args.frontier_archive:
@@ -67,7 +72,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.latest_listing) and not args.url:
+if (args.workbench_pair or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -175,19 +180,24 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         if args.frontier_archive:
             evaluate("document.querySelector('#coverageLedger').click()")
             until("!!document.querySelector('#verifiedFrontierView')")
-            assert '独立事件候选' in evaluate("document.querySelector('#researchLedger').textContent")
+            portfolio_coverage=evaluate("document.querySelector('#researchLedger').textContent")
+            assert '独立事件候选' in portfolio_coverage
             evaluate("document.querySelector('#verifiedFrontierView').click()")
             until("!!document.querySelector('#researchResults [data-record]')")
             assert evaluate("document.querySelector('#researchFilters').elements.source.value==='offline'")
             kind=('cross_event_deadline_review_frontier' if args.cross_event_frontier else
                   'deadline_review_frontier' if args.deadline_frontier else
                   'threshold_review_frontier' if args.pending_frontier else 'verified_event_frontier')
-            placement=json.dumps(f'#researchResults [data-kind="{kind}"]')
+            placement=json.dumps(f'#researchResults [data-record="{args.portfolio_frontier}"]'
+                                 if args.portfolio_frontier else f'#researchResults [data-kind="{kind}"]')
             until(f"!!document.querySelector({placement})")
             evaluate(f"document.querySelector({placement}).closest('tr').querySelector('button').click()")
             until("!!document.querySelector('#researchResults #benchCandidate')")
             archive=evaluate("document.querySelector('#researchResults').textContent")
             assert '离线探索未请求盘口' in archive
+            if args.portfolio_frontier:
+                assert '研究分类' in archive and '两份合约共同的已核对官方标签' in archive
+                assert '按已核对标签分配审核名额' in portfolio_coverage
             if args.cross_event_frontier:
                 assert '跨事件 ID' in archive and '须核对观察区间及方向' in archive
             elif args.pending_frontier or args.deadline_frontier:
@@ -211,6 +221,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('#closeSheet').click()")
             print('PASS: browser coverage → actual offline frontier → frozen rules and quote boundary.',flush=True)
         saved_id=args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation
+        if args.workbench_saved_rule_outcome:
+            saved_id,expected_rule_outcome=args.workbench_saved_rule_outcome
         if saved_id:
             selector=json.dumps(f'[data-study="{saved_id}"]')
             for _ in range(2):
@@ -229,6 +241,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert boundary=='2026-12-23 12:49',boundary
                     assert '0.295886 秒' in evaluate("document.querySelector('#benchDeadlineWindow').textContent")
                     screenshot('workbench-saved-creation',False)
+                elif args.workbench_saved_rule_outcome:
+                    assert expected_rule_outcome in evaluate("document.querySelector('#benchOutcome').textContent")
+                    assert '本次未请求盘口' in evaluate("document.querySelector('#benchRuleOnlyScope')?.textContent||''")
+                    assert evaluate("!!document.querySelector('#benchMetadataReads')")
+                    assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
+                    screenshot('workbench-saved-rule-outcome',False)
                 else:
                     assert evaluate("document.querySelector('#benchClarificationGate')?.open")
                     assert evaluate("!!document.querySelector('#benchClarificationGate pre')")
@@ -238,7 +256,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 until("!!document.querySelector('#openWorkbench')")
             assert not errors,errors
             scope=('price, costs and depth' if args.workbench_saved_price else
-                   'creation start in Eastern time' if args.workbench_saved_creation else 'market clarifications')
+                   'creation start in Eastern time' if args.workbench_saved_creation else
+                   'rule-only outcome and request boundary' if args.workbench_saved_rule_outcome else 'market clarifications')
             print(f'PASS: saved {scope}, reopened after reload.',saved_id)
             raise SystemExit(0)
         if args.workbench_pair:
