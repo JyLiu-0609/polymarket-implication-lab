@@ -211,7 +211,7 @@ const icon = (d) => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" str
 const right = icon('M9 6l6 6-6 6');
 const glyphs = ['M5 3v18M3 5h4M3 19h4M10 12h11M15.5 6.5v11', 'M8 12a4 4 0 0 0 7 3l5-5a4 4 0 0 0-6-6l-3 3M16 12a4 4 0 0 0-7-3l-5 5a4 4 0 0 0 6 6l3-3', 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2', 'M4 18V6m0 12h16M8 13l4-4 3 3 6-7'];
 const number = x => x == null ? '—' : Number(x).toLocaleString('en-US');
-const stamp = x => x ? new Date(x).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Taipei"}) : '尚未采样';
+const stamp = (x, options={}) => x ? new Date(x).toLocaleString("zh-CN",{...(options.year?{year:"numeric"}:{}),month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Taipei"}) : '尚未采样';
 
 function checks() {
   return (state.run?.candidates||[]).filter(c=>c.a!==c.b && c.review.status==='proven' && c.status!=='deferred_by_book_budget' && !c.quote_error?.startsWith('metadata_revalidation:'))
@@ -916,7 +916,7 @@ function openWorkbench(a=benchA,b=benchB){
 function researchRecord(body, result, type, back, picker) {
   function rules(m){
     return m?`<details open><summary>${esc(m.question||m.id)} · ${esc(m.id)}</summary>
-      <p>结算来源字段 ${esc(m.resolutionSource||'未填写，请参阅完整规则')} · 抓取 ${stamp(m._fetched_at)} · 截止 ${stamp(m.endDate)}</p>
+      <p>结算来源字段 ${esc(m.resolutionSource||'未填写，请参阅完整规则')} · 抓取 ${stamp(m._fetched_at)} · 目录截止 ${stamp(m.endDate,{year:true})}（台北）</p>
       <pre class="rule">${esc(m.description||'没有留存完整规则。')}</pre></details>`:'<p>冻结规则不可用。</p>';
   }
   const returnButton='<button class="link" id="researchBack">返回列表</button>';
@@ -943,12 +943,20 @@ function researchRecord(body, result, type, back, picker) {
     }
     if(!picker)body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
   }else{
-    body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
+    const triage=result.developer_triage;
+    const clauseLead=result.retrieval==='outcome_clause_bridge';
+    body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(clauseLead?'结算条款线索':result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
       ${result.topic_source?`<p>研究分类 ${esc(labelTopic(result.category))} ·
         ${esc(({title_bucket:'两份标题的分类一致',confirmed_topic_tag:'两份合约共同的已核对官方标签',unclassified:'主题依据不足或有多个标签'})[result.topic_source]||result.topic_source)}</p>`:''}
       ${result.portfolio_subject?.startsWith('us_treasury_daily_curve:')?`<p>研究分组 美国国债日度收益率曲线 · ${esc(result.portfolio_subject.split(':')[1])}。分组用于安排审核名额。</p>`:''}
+      ${clauseLead&&result.shared_phrases?.length?`<p id="sharedOutcomePhrases">两份标题没有共同实词。正式结算条款共同片段 ${esc(result.shared_phrases.join('、'))}。</p>`:''}
+      ${triage?`<details id="clauseTriage" open><summary>冻结规则核查 · 待独立复审</summary>
+        <p>${esc(triage.finding)}</p>
+        ${triage.witnesses.map(w=>`<p>假设 ${esc(w.antecedent)} 成立，${esc(w.consequent)} 不成立。${esc(w.scenario)}
+          按正常二元结算，每对支付 ${displayCount(w.paired_payout)} 美元。</p>`).join('')}
+        <p>待核查 ${esc(triage.open_question)}</p></details>`:''}
       ${result.official_tags?.length?`<p>已核对的 Polymarket 标签 ${result.official_tags.map(tag=>'#'+esc(tag)).join('、')}</p>`:''}
-      <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(({retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核',shared_rule_deadline_candidate:'同事件的早截止与晚截止，方向待审核',shared_rule_cross_event_deadline_candidate:'两个事件 ID 的规则接近，须核对观察区间及方向'})[result.reason]||result.reason||'未记录')} · ${stamp(result.last_review)}</p>
+      <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(({retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核',shared_rule_deadline_candidate:'同事件的早截止与晚截止，方向待审核',shared_rule_cross_event_deadline_candidate:'两个事件 ID 的规则接近，须核对观察区间及方向',archived_clause_lead_requires_current_rule_review:'冻结规则仅用于发现线索，当前规则和两个方向均须核查'})[result.reason]||result.reason||'未记录')} · ${stamp(result.last_review)}</p>
       <p>取价 ${result.last_request?'最后记录 '+stamp(result.last_request.at)+' · '+esc(result.last_request.stage||'状态未知'):
         result.scope==='offline_nominations'?'离线探索未请求盘口':'未留存请求记录'}。该记录不足以确认现在可成交。</p>
       ${result.review?`<details><summary>冻结审查依据与反例</summary><pre class="rule">${esc(JSON.stringify(result.review,null,2))}</pre></details>`:''}
@@ -1050,7 +1058,7 @@ async function openCoverageLedger(){
   try{
     const d=await api('/api/research/overview?mode=live');
     const r=d.run, gamma=d.gamma, latest=d.gamma_latest, day=d.daily, ex=d.experiment, front=d.verified_frontier;
-    const timing=d.decision_delay_replay;
+    const timing=d.decision_delay_replay, bridges=d.clause_bridge_comparison;
     const hasTiming=timing?.kind==='archived_real_quote_timing'&&Array.isArray(timing.rows);
     const marketRows=Object.entries(d.market_reasons).map(([key,counts])=>[key,{count:Object.values(counts).reduce((a,b)=>a+b,0),eligible:counts.eligible||0}]);
     const dayRows=Object.entries(day?.by_topic||{}).map(([key,counts])=>[key,{...counts,first:counts.first||0,priced:counts.priced||0}]);
@@ -1083,6 +1091,12 @@ async function openCoverageLedger(){
       <h3>模型辅助发现</h3><p>当天保留的模型调用 ${displayCount(d.ai?.codex_calls)} 次、提名 ${displayCount(d.ai?.codex_nominated)} 条、审查回执 ${displayCount(d.ai?.codex_reviews)} 条。提名需经过独立证明，离线对照未调用模型。</p>
       <h3>首次取价与有效报价领域</h3><p>${esc(day?.date||'未知日期')} · 已保存逐对明细 · ${displayCount(day?.attempts)} 次请求，其中回访 ${displayCount(day?.repeats)}。</p>
       ${coverageTable(dayRows,[['日内去重组合','unique'],['首次取价组合','first'],['有效报价组合','priced']])}
+      ${bridges?`<details id="clauseBridgeStudy"><summary>跨事件结算条款检索</summary>
+        <p>冻结 ${stamp(bridges.snapshot_at)} · 目录 ${displayCount(bridges.catalog_count)} 个 · 合格 ${displayCount(bridges.eligible_count)} 个。
+        各组最多 ${displayCount(bridges.budget_per_arm)} 个审核名额，未请求盘口。</p>
+        ${coverageTable(Object.entries(bridges.arms).map(([arm,row])=>[arm==='outcome_clause'?'结算条款':'传统标题 / 规则',row]),
+          [['保存候选','candidate_pairs'],['标题无共同实词','title_disjoint']],'检索方法')}
+        <button id="clauseBridgeView" class="link">打开已保存的跨事件候选</button></details>`:''}
       ${front?`<h3>独立事件候选</h3><p>目录检查 ${stamp(front.at)} · 扫过 ${displayCount(front.searched_markets)} 个近期合格合约 ·
         本轮新存 ${displayCount(front.persisted_event_families)} 个未取价事件家族 · 累计保留 ${displayCount(front.retained_event_families)} 个。
         ${front.include_retained?`本轮 ${displayCount(front.by_status?.needs_evidence??0)} 个需刷新规则，${displayCount(front.by_status?.unreviewed??0)} 个待做逻辑审核。`:'此步骤只核查规则。'}</p>
@@ -1094,6 +1108,8 @@ async function openCoverageLedger(){
     if(hasTiming)archivedTimingStudy(body,timing);
     const sample=body.querySelector('#latestCatalogView');
     if(sample)sample.onclick=()=>openResearchExplorer('markets','',null,'latest');
+    const bridgeList=body.querySelector('#clauseBridgeView');
+    if(bridgeList)bridgeList.onclick=()=>openResearchExplorer('candidates','',null,'offline');
     const saved=body.querySelector('#verifiedFrontierView');
     if(saved)saved.onclick=()=>openResearchExplorer('candidates','',null,'offline');
   }catch(error){

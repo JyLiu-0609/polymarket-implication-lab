@@ -782,5 +782,23 @@
       "docs/acceptance/orbit-prospective-recapture-2026-12-26.md",
       "docs/acceptance/orbit-prospective-recapture-2026-12-26.json"
     ]
+  },
+  {
+    "id": "orbit-cross-event-rule-clauses",
+    "branch": "codex/orbit-heldout",
+    "priority": 2,
+    "baseline": "6981c21da4564d98331f5520a7d4235139108bae",
+    "stage": "real_snapshot_replayed_current_rules_browser_verified_independent_review_pending",
+    "goal": "Test rule-based discovery on separate public event IDs with no substantive shared title terms.",
+    "acceptance": [
+      "Use one sealed catalog, identical eligibility and matched placement budgets.",
+      "Bind exact original rules and hypothetical zero-payout cases, and keep each direction unproved until review.",
+      "Verify archived navigation and current official rules with no book or model requests."
+    ],
+    "next_action": "Measure whether a common operative actor, object and action improve review yield under the same budget. Preserve the separate pending independent pricing approval.",
+    "evidence": [
+      "docs/acceptance/orbit-rule-clause-bridges-2026-12-26.md",
+      "docs/acceptance/orbit-rule-clause-bridges-2026-12-26.json"
+    ]
   }
 ]

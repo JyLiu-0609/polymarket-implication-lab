@@ -22,6 +22,7 @@ p.add_argument('--cross-event-frontier',action='store_true',help='open a real pe
 p.add_argument('--portfolio-frontier',metavar='ARCHIVE_KEY',help='verify theme provenance for a saved deadline candidate')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
+p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
 p.add_argument('--decision-delay-study',action='store_true',help='compare the historical price timing panel with its JSON receipt')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','creation-start','reverse'),
@@ -76,7 +77,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.workbench_pair or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.workbench_pair or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -180,6 +181,33 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until(f"document.querySelector('#benchA')?.value==={ident}")
             assert not errors,errors
             print('PASS: actual newest-ID sample, current market details, and Workbench selection.',args.latest_listing)
+            raise SystemExit(0)
+        if args.clause_bridge_case:
+            record,a,b=args.clause_bridge_case
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#clauseBridgeStudy')")
+            evaluate("document.querySelector('#clauseBridgeStudy summary').click();"
+                     "document.querySelector('#clauseBridgeView').click()")
+            until("!!document.querySelector('#researchFilters')")
+            evaluate("document.querySelector('#researchFilters').elements.q.value="+json.dumps(a)+";"
+                     "document.querySelector('#researchFilters').requestSubmit()")
+            selector=json.dumps(f'#researchResults [data-record="{record}"]')
+            until(f"!!document.querySelector({selector})")
+            evaluate(f"document.querySelector({selector}).click()")
+            until("!!document.querySelector('#clauseTriage')")
+            snippet=evaluate("document.querySelector('#clauseTriage').textContent")
+            assert '待独立复审' in snippet and snippet.count('0 美元')==2
+            assert evaluate("!!document.querySelector('#sharedOutcomePhrases')")
+            assert '未请求盘口' in evaluate("document.querySelector('#researchResults').textContent")
+            assert evaluate("document.querySelectorAll('#researchResults pre.rule').length===3")
+            assert '目录截止 2027' in evaluate("document.querySelector('#researchResults').textContent")
+            evaluate("document.querySelector('#clauseTriage').scrollIntoView({block:'start'})")
+            screenshot('clause-bridges-witnesses',False)
+            evaluate("document.querySelector('#benchCandidate').click()")
+            until("!!document.querySelector('#benchA') && !!document.querySelector('#benchB')")
+            assert evaluate("['A','B'].map(side=>document.querySelector('#bench'+side).value)")==[a,b]
+            assert not errors,errors
+            print('PASS: cross-event archive, two counterexamples, frozen rules and Workbench handoff.',flush=True)
             raise SystemExit(0)
         if args.decision_delay_study:
             report=evaluate("fetch('/api/research/overview?mode=live').then(async r=>(await r.json()).decision_delay_replay)")

@@ -127,7 +127,8 @@ def nominations(db, *, search='', category='', status='', page=0, key=None):
                     reason=item['review'].get('reason'),last_review=item['as_of'],
                     last_request=None,scope='offline_nominations',official_tags=c.get('official_tags',[]),
                     category=row['sector'],topic_source=c.get('topic_source'),
-                    portfolio_subject=c.get('portfolio_subject'))
+                    portfolio_subject=c.get('portfolio_subject'),shared_phrases=c.get('shared_phrases',[]),
+                    comparison_arm=c.get('comparison_arm'),developer_triage=item['review'].get('developer_triage'))
     where=' WHERE 1=1'
     args=[]
     if category:
@@ -136,8 +137,10 @@ def nominations(db, *, search='', category='', status='', page=0, key=None):
         where+=' AND status=?';args.append('proven' if status=='quote_pending' else status)
     if search:
         where+=(""" AND (json_extract(body,'$.markets[0].question') LIKE ? ESCAPE '\\'
-            OR json_extract(body,'$.markets[1].question') LIKE ? ESCAPE '\\')""")
-        args.extend([escape_like(search)]*2)
+            OR json_extract(body,'$.markets[1].question') LIKE ? ESCAPE '\\'
+            OR json_extract(body,'$.candidate.a')=?
+            OR json_extract(body,'$.candidate.b')=?)""")
+        args.extend([escape_like(search),escape_like(search),search,search])
     total=db.execute('SELECT count(*) FROM nominations'+where,args).fetchone()[0]
     rows=[]
     for row in db.execute('SELECT * FROM nominations'+where+' ORDER BY at DESC,key LIMIT 20 OFFSET ?',(*args,page*20)):
@@ -167,7 +170,8 @@ def overview(index, db, run, daily):
     def count(table):
         return db.execute('SELECT count(*) FROM '+table).fetchone()[0] if exists(db,table) else None
     ai={k:daily.get(k) for k in ('codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
-    return dict(at=utc(),ai=ai,decision_delay_replay=get(index,'decision_delay_replay'),historical_seen=count('discovery_seen'),rolling_retained=count('discovery_pool'),
+    return dict(at=utc(),ai=ai,decision_delay_replay=get(index,'decision_delay_replay'),
+                clause_bridge_comparison=get(index,'clause_bridge_comparison'),historical_seen=count('discovery_seen'),rolling_retained=count('discovery_pool'),
                 catalog_rows=index.execute('SELECT count(*) FROM markets').fetchone()[0],
                 gamma=gamma,gamma_latest=latest_scopes,sync=get(index,'sync'),verified_frontier=get(index,'verified_frontier'),
                 market_reasons=dict(counts),queue=queue,daily=daily,
