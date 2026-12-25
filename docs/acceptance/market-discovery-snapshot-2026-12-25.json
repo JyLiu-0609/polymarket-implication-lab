@@ -1,0 +1,532 @@
+{
+  "overview": {
+    "at": "2026-12-25T08:47:19.819800+00:00",
+    "ai": {
+      "codex_calls": 0,
+      "codex_nominated": 0,
+      "codex_reviews": 0,
+      "codex_verdicts": {}
+    },
+    "historical_seen": 162316,
+    "rolling_retained": 10368,
+    "catalog_rows": 10942,
+    "gamma": {
+      "as_of": "2026-12-25T08:44:20.332717+00:00",
+      "generation": 1,
+      "cycle_pages": 4,
+      "exhausted": false,
+      "rows": 100,
+      "retained_this_cycle": 400,
+      "evicted_this_cycle": 0
+    },
+    "sync": {
+      "as_of": "2026-12-25T08:44:05.555200+00:00",
+      "rows": 10880,
+      "evicted": 0
+    },
+    "market_reasons": {
+      "business": {
+        "eligible": 50,
+        "negative_risk_or_unknown_unsupported": 59
+      },
+      "crypto": {
+        "below_liquidity_filter": 10,
+        "eligible": 524,
+        "negative_risk_or_unknown_unsupported": 135,
+        "not_yes_no_market": 479
+      },
+      "energy": {
+        "eligible": 23
+      },
+      "entertainment": {
+        "eligible": 10,
+        "negative_risk_or_unknown_unsupported": 20
+      },
+      "geopolitics": {
+        "eligible": 21,
+        "market_expired_or_unknown_end": 1,
+        "negative_risk_or_unknown_unsupported": 2,
+        "not_accepting_orders": 1
+      },
+      "politics": {
+        "eligible": 133,
+        "negative_risk_or_unknown_unsupported": 1117
+      },
+      "rates": {
+        "eligible": 21,
+        "negative_risk_or_unknown_unsupported": 41
+      },
+      "sports": {
+        "below_liquidity_filter": 4,
+        "eligible": 210,
+        "market_expired_or_unknown_end": 9,
+        "negative_risk_or_unknown_unsupported": 596,
+        "not_yes_no_market": 3578
+      },
+      "technology": {
+        "eligible": 100,
+        "negative_risk_or_unknown_unsupported": 29,
+        "not_accepting_orders": 2
+      },
+      "unknown": {
+        "below_liquidity_filter": 320,
+        "eligible": 1726,
+        "market_expired_or_unknown_end": 8,
+        "negative_risk_or_unknown_unsupported": 1670,
+        "not_accepting_orders": 4,
+        "not_yes_no_market": 39
+      }
+    },
+    "queue": {
+      "needs_evidence": 2154,
+      "needs_human_review": 4,
+      "needs_review": 12072,
+      "proven": 18628,
+      "rejected": 632,
+      "unreviewed": 16510
+    },
+    "daily": {
+      "date": "2026-12-25",
+      "rounds": 96,
+      "new_markets": 9177,
+      "first": 63,
+      "first_priced": 21,
+      "new_groups": 4,
+      "attempts": 1215,
+      "repeats": 1152,
+      "valid_requests": 208,
+      "positive": 0,
+      "by_topic": {
+        "stocks": {
+          "unique": 122,
+          "priced": 20
+        },
+        "entertainment": {
+          "unique": 26,
+          "priced": 2,
+          "first": 4
+        },
+        "sports": {
+          "unique": 495,
+          "priced": 94
+        },
+        "crypto": {
+          "unique": 413,
+          "first": 59,
+          "priced": 84
+        },
+        "rates": {
+          "unique": 67,
+          "priced": 2
+        },
+        "politics": {
+          "unique": 6
+        },
+        "earnings": {
+          "unique": 11,
+          "priced": 6
+        },
+        "equities": {
+          "unique": 5
+        },
+        "energy": {
+          "unique": 2
+        },
+        "consumer": {
+          "unique": 4
+        }
+      },
+      "blocked_requests": {
+        "stale_book": 778,
+        "asynchronous_books": 183,
+        "no_feasible_size:below_minimum_cash": 17,
+        "no_feasible_size:below_minimum_cash,over_budget": 20,
+        "no_feasible_size:": 2,
+        "empty_ask_book": 7
+      },
+      "codex_calls": 0,
+      "codex_nominated": 0,
+      "codex_reviews": 0,
+      "codex_verdicts": {}
+    },
+    "run": {
+      "id": "live-a95a2bef6274",
+      "finished_at": "2026-12-25T08:46:03.625330+00:00",
+      "catalog_count": 3201,
+      "eligible_count": 1065,
+      "excluded": {
+        "not_accepting_orders": 7,
+        "negative_risk_or_unknown_unsupported": 943,
+        "not_yes_no_market": 1169,
+        "market_expired_or_unknown_end": 5,
+        "below_liquidity_filter": 12
+      },
+      "coverage": {
+        "semantic_pairs_retrieved": 6456,
+        "semantic_pairs_reviewed": 300,
+        "baselines": 0,
+        "selection_limit": 300,
+        "new_semantic_pairs_selected": 34,
+        "confirmed_watchlist_rechecks": 144,
+        "template_priority_checks": 6,
+        "retrieval_groups_selected": 162,
+        "queue_admission_deferred": 5032,
+        "transient_reviews": 11,
+        "filter_note": "Family-balanced retrieval only; groups and similarity are not logical proofs.",
+        "first_quotes": 2,
+        "repeat_quotes": 12,
+        "first_groups": 0,
+        "quoted_groups": 14,
+        "control_quotes": 0
+      },
+      "quote_attempts": 14,
+      "valid_quotes": 3,
+      "positive_snapshot_quotes": 0,
+      "quote_reasons": {
+        "needs_evidence": 18,
+        "not_sampled_in_this_round": 154,
+        "no_positive_size": 3,
+        "asynchronous_books": 3,
+        "stale_book": 8,
+        "needs_review": 106,
+        "rejected": 7,
+        "needs_human_review": 1
+      },
+      "review_counts": {
+        "needs_evidence": 18,
+        "proven": 168,
+        "needs_review": 106,
+        "rejected": 7,
+        "needs_human_review": 1
+      }
+    },
+    "limits": {
+      "max_markets": 1000,
+      "page_size": 100,
+      "catalog_ttl_seconds": 300,
+      "discovery_pool_limit": 10000,
+      "discovery_pool_ttl_seconds": 86400,
+      "discovery_queue_limit": 50000,
+      "candidate_limit": 300,
+      "max_book_pairs": 150,
+      "revisit_limit": 12,
+      "revisit_seconds": 600,
+      "min_liquidity": "100",
+      "max_book_age_seconds": 30,
+      "max_book_skew_seconds": 2,
+      "model_call_limit": 0
+    },
+    "experiment": {
+      "at": "2026-12-25T08:44:20.415047+00:00",
+      "collector_run": "live-a68afc19f9fa",
+      "fresh_markets": 800,
+      "equal_review_budget": 120,
+      "arms": {
+        "existing_retrieval": {
+          "reviewed": 120,
+          "by_verdict": {
+            "proven": 119,
+            "needs_evidence": 1
+          },
+          "by_retrieval": {
+            "verified_cross_sector": 120
+          },
+          "by_topic": {
+            "unknown": {
+              "reviewed": 11,
+              "proven": 10,
+              "needs_evidence": 1
+            },
+            "politics": {
+              "reviewed": 6,
+              "proven": 6
+            },
+            "technology": {
+              "reviewed": 5,
+              "proven": 5
+            },
+            "business": {
+              "reviewed": 1,
+              "proven": 1
+            },
+            "sports": {
+              "reviewed": 97,
+              "proven": 97
+            }
+          },
+          "event_groups": 25,
+          "quote_slots": 12,
+          "planned_requests": 12,
+          "planned_first": 0,
+          "planned_event_groups": 12,
+          "valid_quotes": null,
+          "used_book_requests": 0
+        },
+        "event_first": {
+          "reviewed": 120,
+          "by_verdict": {
+            "needs_evidence": 11,
+            "proven": 3,
+            "needs_review": 106
+          },
+          "by_retrieval": {
+            "verified_cross_sector": 1,
+            "common_observation_threshold": 3,
+            "same_asset_explicit_threshold": 1,
+            "same_rule_text": 100,
+            "shared_event": 13,
+            "topic_words_and_time": 2
+          },
+          "by_topic": {
+            "unknown": {
+              "reviewed": 66,
+              "needs_evidence": 10,
+              "needs_review": 56
+            },
+            "crypto": {
+              "reviewed": 42,
+              "proven": 3,
+              "needs_evidence": 1,
+              "needs_review": 38
+            },
+            "politics": {
+              "reviewed": 4,
+              "needs_review": 4
+            },
+            "technology": {
+              "reviewed": 2,
+              "needs_review": 2
+            },
+            "business": {
+              "reviewed": 2,
+              "needs_review": 2
+            },
+            "cross_domain": {
+              "reviewed": 1,
+              "needs_review": 1
+            },
+            "sports": {
+              "reviewed": 3,
+              "needs_review": 3
+            }
+          },
+          "event_groups": 120,
+          "quote_slots": 12,
+          "planned_requests": 3,
+          "planned_first": 3,
+          "planned_event_groups": 3,
+          "valid_quotes": null,
+          "used_book_requests": 0
+        },
+        "core_plus_exploration": {
+          "reviewed": 120,
+          "by_verdict": {
+            "proven": 92,
+            "needs_evidence": 2,
+            "needs_review": 26
+          },
+          "by_retrieval": {
+            "verified_cross_sector": 90,
+            "common_observation_threshold": 3,
+            "same_asset_explicit_threshold": 1,
+            "same_rule_text": 26
+          },
+          "by_topic": {
+            "unknown": {
+              "reviewed": 33,
+              "proven": 10,
+              "needs_evidence": 1,
+              "needs_review": 22
+            },
+            "politics": {
+              "reviewed": 8,
+              "proven": 6,
+              "needs_review": 2
+            },
+            "technology": {
+              "reviewed": 7,
+              "proven": 5,
+              "needs_review": 2
+            },
+            "business": {
+              "reviewed": 1,
+              "proven": 1
+            },
+            "sports": {
+              "reviewed": 67,
+              "proven": 67
+            },
+            "crypto": {
+              "reviewed": 4,
+              "proven": 3,
+              "needs_evidence": 1
+            }
+          },
+          "event_groups": 51,
+          "quote_slots": 12,
+          "planned_requests": 12,
+          "planned_first": 3,
+          "planned_event_groups": 12,
+          "valid_quotes": null,
+          "used_book_requests": 0
+        }
+      },
+      "new_nominations": 76,
+      "novel_directions_not_in_original_queue": 76,
+      "model_calls": 0,
+      "book_calls": 0
+    }
+  },
+  "measured_inventory": {
+    "index": 10942,
+    "captured_gamma": 400,
+    "gamma_in_live_seen": 400,
+    "current_rolling": 10561,
+    "index_missing_rolling": 1644,
+    "index_beyond_rolling": 2025,
+    "gamma_beyond_current_rolling": 55,
+    "row_bytes": 29378388
+  },
+  "retained_run_matching_user": [],
+  "archived_query": 50000,
+  "offline_query": 76,
+  "matched_quote_scope": {
+    "run": "live-a95a2bef6274",
+    "at": "2026-12-25T08:46:03.625330+00:00",
+    "catalog": 3201,
+    "eligible": 1065,
+    "excluded": {
+      "not_accepting_orders": 7,
+      "negative_risk_or_unknown_unsupported": 943,
+      "not_yes_no_market": 1169,
+      "market_expired_or_unknown_end": 5,
+      "below_liquidity_filter": 12
+    },
+    "by_topic": {
+      "rates": {
+        "candidates": 4,
+        "proven": 1,
+        "requested": 0,
+        "priced": 0,
+        "qualified": 0
+      },
+      "crypto": {
+        "candidates": 72,
+        "proven": 67,
+        "requested": 5,
+        "priced": 1,
+        "qualified": 0
+      },
+      "sports": {
+        "candidates": 79,
+        "proven": 79,
+        "requested": 8,
+        "priced": 1,
+        "qualified": 0
+      },
+      "stocks": {
+        "candidates": 13,
+        "proven": 13,
+        "requested": 1,
+        "priced": 1,
+        "qualified": 0
+      },
+      "earnings": {
+        "candidates": 9,
+        "proven": 7,
+        "requested": 0,
+        "priced": 0,
+        "qualified": 0
+      },
+      "consumer": {
+        "candidates": 2,
+        "proven": 1,
+        "requested": 0,
+        "priced": 0,
+        "qualified": 0
+      },
+      "unknown": {
+        "candidates": 104,
+        "proven": 0,
+        "requested": 0,
+        "priced": 0,
+        "qualified": 0
+      },
+      "politics": {
+        "candidates": 8,
+        "proven": 0,
+        "requested": 0,
+        "priced": 0,
+        "qualified": 0
+      },
+      "technology": {
+        "candidates": 8,
+        "proven": 0,
+        "requested": 0,
+        "priced": 0,
+        "qualified": 0
+      },
+      "entertainment": {
+        "candidates": 1,
+        "proven": 0,
+        "requested": 0,
+        "priced": 0,
+        "qualified": 0
+      }
+    },
+    "candidate_groups": 162,
+    "retained_market_count": 399
+  },
+  "final_explorer_checks": [
+    {
+      "args": {},
+      "total": 50000,
+      "elapsed": 5.508
+    },
+    {
+      "args": {
+        "status": "quote_pending"
+      },
+      "total": 1519,
+      "elapsed": 5.508
+    },
+    {
+      "args": {
+        "source": "offline",
+        "status": "quote_pending"
+      },
+      "total": 3,
+      "elapsed": 0.006
+    },
+    {
+      "args": {
+        "q": "Packers"
+      },
+      "total": 248,
+      "elapsed": 7.905
+    }
+  ],
+  "validation": {
+    "unit_tests": 349,
+    "unit_exit": 0,
+    "formal_review": "pending",
+    "catalog_pages": [
+      100,
+      100,
+      100,
+      100
+    ],
+    "first_sync_rows": 10880,
+    "browser": [
+      "catalog page one and two",
+      "politics + title search",
+      "raw market rules",
+      "market-linked archived query",
+      "all archived candidates",
+      "unreviewed filter",
+      "offline nomination list",
+      "three pending quotes and their retained proof",
+      "separate coverage denominators"
+    ]
+  }
+}
