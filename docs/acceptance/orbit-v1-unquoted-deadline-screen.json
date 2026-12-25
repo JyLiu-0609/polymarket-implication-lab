@@ -118,7 +118,51 @@
         }
       ],
       "proof_obligation": "The linked full rulebook governs eligibility. Obtain and freeze the actual edition and check scope and start before interpreting the end dates.",
-      "price_evidence": null
+      "price_evidence": null,
+      "followup": {
+        "status": "conditional_developer_rule_argument_not_admitted",
+        "official_rulebook": {
+          "url": "https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf",
+          "sha256": "0090b94e63ecdc5d79b26fff983105a29b9d77e92c9e0071ca8fad06eaae056b",
+          "pages": 3
+        },
+        "official_contracts": "https://polymarket.com/event/anduril-ipo-by",
+        "live_market_check": {
+          "checked_at": "2026-12-25T12:40:00.311575+00:00",
+          "markets": [
+            {
+              "id": "7818374",
+              "digest": "ec319f7a8c93b96275aadac62dbf6eb6c5542af406dd72793fa4e1b4985d528c",
+              "event_ids": [
+                "1560708"
+              ],
+              "pdf_link_present": true,
+              "checked": "2026-12-25T12:39:55.401379+00:00",
+              "checked_keys": [
+                "_clarification_check",
+                "_clarifications_checked_at"
+              ]
+            },
+            {
+              "id": "7818375",
+              "digest": "3a03c2285b286d50e93a398f97113d8af65ac72cd30a062e5a46f3ae075f009c",
+              "event_ids": [
+                "1560708"
+              ],
+              "pdf_link_present": true,
+              "checked": "2026-12-25T12:39:58.601553+00:00",
+              "checked_keys": [
+                "_clarification_check",
+                "_clarifications_checked_at"
+              ]
+            }
+          ],
+          "order_book_requests": 0
+        },
+        "argument": "A qualifying June IPO and all required documents published by the June contract cutoff also fit the December pricing and document cutoffs. Both contracts name the same company and point to the same rulebook. The reviewed text does not specify a market-creation lower bound. The argument assumes unchanged source documents, normal settlement, and no different lower bound or clarification.",
+        "reverse_counterexample": "A qualifying IPO prices in August 2027 and satisfies all required documentary conditions in August. December resolves Yes and June resolves No. The reverse NO(December) plus YES(June) pays zero.",
+        "remaining_gate": "The current production certificate binds contract rules and the document URL, but not freshly retrieved attachment bytes. Keep the pair out of automated pricing until attachment evidence is verifiably bound and independently reviewed."
+      }
     },
     {
       "anchor": "Google releases a new publicly available Gemini Helium model",
