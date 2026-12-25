@@ -641,16 +641,18 @@
     "branch": "codex/orbit-heldout",
     "baseline": "d8c03bd8fdfbe8ad5339671c461a6a1aca4b1c48",
     "priority": 1,
-    "stage": "browser_verified_independent_review_pending_prospective_control_started",
+    "stage": "browser_and_full_technical_control_verified_cross_market_independent_review_pending",
     "goal": "Measure transport behavior after a fixed connection allowance and document a legally distinct political deadline family.",
     "acceptance": [
       "Retain all thirty planned minute slots per same-condition control. An interrupted or missing slot earns no coverage.",
       "Report paired REST and WebSocket gains and losses, timestamp agreement, and outcome of the separate frame timing replay without bridging missing slots.",
       "Verify current rules, exact creation basis and reverse witness in Chrome and keep the new political pair outside pricing pending independent review."
     ],
-    "next_action": "Open the existing S3-warm-20261225 read-only, verify the running handle and planned deadline when available. Recompute once terminal. Do not fill missing slots. Keep creation-window, Treasury and Artemis rule review separate from same-condition control pricing.",
+    "next_action": "Reproduce the completed S3 ledger and frame replay. Review the frozen creation-window, Treasury and Artemis claims independently. Select previously unpriced economic families that pass rule and history gates; preregister a prospective one-check trigger comparison with identical thresholds and budget.",
     "evidence": [
       "docs/acceptance/orbit-s3-warm-control-plan.json",
+      "docs/acceptance/orbit-s3-warm-control-2026-12-25.md",
+      "docs/acceptance/orbit-s3-warm-control-result-2026-12-25.json",
       "docs/acceptance/orbit-creation-window-2026-12-25.md",
       "docs/acceptance/orbit-creation-window-2026-12-25.json"
     ]

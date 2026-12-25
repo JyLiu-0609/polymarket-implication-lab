@@ -1,0 +1,281 @@
+{
+  "protocol": "orbit-s3-warm-control-plan.json",
+  "frozen_package_base": "d8c03bd8fdfbe8ad5339671c461a6a1aca4b1c48",
+  "runner_available_at": "22d0bb67188443604c7946f9af24c3d21596d952",
+  "code_id": "30b7c86818db74fd1709f19a3c559310fddba416a3664ff575a9a9d151f97ece",
+  "driver_sha256": "0410826294c1784b7ca8da6f974e1bc3608b62fecee4781110a9615a3fb2cae1",
+  "mode": "LIVE_PUBLIC_DATA",
+  "definition": "same-condition controls and separate offline equal-budget replay",
+  "fixed_control": {
+    "study": "S3-warm-transport-control",
+    "outcome": "window_closed",
+    "planned_slots_per_market": 30,
+    "started": "2026-12-25T15:15:33.633149+00:00",
+    "ended": "2026-12-25T15:45:34.361051+00:00",
+    "elapsed_seconds": 1800.721,
+    "wall_seconds": 1800.728,
+    "warmup": {
+      "outcome": "complete",
+      "elapsed_seconds": 8.002,
+      "first_depth_seconds": 1.799,
+      "final_state": "connected"
+    },
+    "observed_slots": 30,
+    "markets": {
+      "7984296": {
+        "observations": 30,
+        "counts": {
+          "rest_priced": 16,
+          "websocket_priced": 16,
+          "rest_positive": 0,
+          "websocket_positive": 0,
+          "both_priced": 16,
+          "rest_only_priced": 0,
+          "websocket_only_priced": 0,
+          "rest_metadata_usable": 30,
+          "rest_with_two_parsed_books": 30,
+          "websocket_metadata_usable": 30,
+          "websocket_with_two_parsed_books": 30,
+          "both_arms_have_timestamps": 30,
+          "both_arms_same_exchange_timestamps": 30
+        },
+        "median_paired_rest_exchange_skew": 0.0,
+        "planned": 30,
+        "unobserved": 0,
+        "statuses": {
+          "rest": {
+            "stale_book": 14,
+            "no_positive_size": 16
+          },
+          "websocket": {
+            "stale_book": 14,
+            "no_positive_size": 16
+          }
+        }
+      },
+      "8029977": {
+        "observations": 30,
+        "counts": {
+          "rest_priced": 25,
+          "websocket_priced": 25,
+          "rest_positive": 0,
+          "websocket_positive": 0,
+          "both_priced": 25,
+          "rest_only_priced": 0,
+          "websocket_only_priced": 0,
+          "rest_metadata_usable": 30,
+          "rest_with_two_parsed_books": 30,
+          "websocket_metadata_usable": 30,
+          "websocket_with_two_parsed_books": 30,
+          "both_arms_have_timestamps": 30,
+          "both_arms_same_exchange_timestamps": 28
+        },
+        "median_paired_rest_exchange_skew": 0.0,
+        "planned": 30,
+        "unobserved": 0,
+        "statuses": {
+          "rest": {
+            "stale_book": 5,
+            "no_positive_size": 25
+          },
+          "websocket": {
+            "stale_book": 5,
+            "no_positive_size": 25
+          }
+        }
+      }
+    }
+  },
+  "accessibility": {
+    "rest_all": 30,
+    "ws_connected": 30
+  },
+  "http_attempts": [
+    {
+      "event": "http",
+      "endpoint": "https://clob.polymarket.com/books",
+      "count": 30
+    },
+    {
+      "event": "http",
+      "endpoint": "https://gamma-api.polymarket.com/market-clarifications",
+      "count": 16
+    },
+    {
+      "event": "http",
+      "endpoint": "https://gamma-api.polymarket.com/markets/keyset",
+      "count": 16
+    }
+  ],
+  "collected_frames": 547,
+  "connections": 1,
+  "reconnections": 0,
+  "frame_replay": {
+    "depth_diagnostics": {
+      "scope": "observed in recorded frames; flags may overlap; ask changes are not opportunities",
+      "stream_gaps": 0,
+      "invalid_frames": 0,
+      "by_pair": [
+        {
+          "pair": [
+            "8029977",
+            "8029977"
+          ],
+          "control": true,
+          "eligible_intervals": 22,
+          "observed_intervals": 21,
+          "without_observed_frame": 1,
+          "with_synchronized_book_seen": 21,
+          "failed_intervals_by_flag": {},
+          "reached_quote_gate": 21,
+          "relevant_updates": 276,
+          "changed_ask_ladder_updates": 274,
+          "distinct_synchronized_ask_ladders": 231
+        },
+        {
+          "pair": [
+            "7984296",
+            "7984296"
+          ],
+          "control": true,
+          "eligible_intervals": 22,
+          "observed_intervals": 21,
+          "without_observed_frame": 1,
+          "with_synchronized_book_seen": 15,
+          "failed_intervals_by_flag": {
+            "stale_a": 6,
+            "stale_b": 6
+          },
+          "reached_quote_gate": 13,
+          "relevant_updates": 84,
+          "changed_ask_ladder_updates": 83,
+          "distinct_synchronized_ask_ladders": 65
+        }
+      ]
+    },
+    "one_check_policy": {
+      "policy": "first synchronized relevant update, else the scheduled endpoint",
+      "slots": 44,
+      "triggered_checks": 34,
+      "scheduled_fallbacks": 10,
+      "periodic_priced": 30,
+      "policy_priced": 34,
+      "gained": 4,
+      "lost": 0,
+      "by_pair": [
+        {
+          "pair": [
+            "7984296",
+            "7984296"
+          ],
+          "control": true,
+          "slots": 22,
+          "periodic_priced": 11,
+          "policy_priced": 13,
+          "gained": 2,
+          "lost": 0,
+          "triggered_checks": 13
+        },
+        {
+          "pair": [
+            "8029977",
+            "8029977"
+          ],
+          "control": true,
+          "slots": 22,
+          "periodic_priced": 19,
+          "policy_priced": 21,
+          "gained": 2,
+          "lost": 0,
+          "triggered_checks": 21
+        }
+      ]
+    },
+    "scope": "offline replay of retained public depth events and prior REST constraints",
+    "eligible_pair_intervals": 44,
+    "by_pair": [
+      {
+        "pair": [
+          "8029977",
+          "8029977"
+        ],
+        "control": true,
+        "eligible": 22,
+        "periodic": 19,
+        "event": 21,
+        "gained": 2,
+        "lost": 0,
+        "untriggered": 1,
+        "event_status": {
+          "no_positive_size": 21
+        }
+      },
+      {
+        "pair": [
+          "7984296",
+          "7984296"
+        ],
+        "control": true,
+        "eligible": 22,
+        "periodic": 11,
+        "event": 13,
+        "gained": 2,
+        "lost": 0,
+        "untriggered": 9,
+        "event_status": {
+          "no_positive_size": 13
+        }
+      }
+    ],
+    "depth_frames_checked": 360,
+    "event_quote_attempts": 34,
+    "event_outcomes": {
+      "no_positive_size": 34
+    },
+    "periodic_strict_quotes": 30,
+    "paired_added_quotes": 4,
+    "paired_lost_quotes": 0
+  },
+  "candidate_adjacent_pair_intervals": 58,
+  "eligible_pair_intervals": 44,
+  "unreplayed_pair_intervals": 14,
+  "additional_priceable_checks": [
+    {
+      "market": "8029977",
+      "ending_slot": 9,
+      "quantity": "7.25",
+      "net_floor": "-3.85215",
+      "received_utc": "2026-12-25T15:23:38.290577+00:00",
+      "seconds_before_periodic_check": 56.097
+    },
+    {
+      "market": "7984296",
+      "ending_slot": 17,
+      "quantity": "38.47",
+      "net_floor": "-2.12635",
+      "received_utc": "2026-12-25T15:31:35.269463+00:00",
+      "seconds_before_periodic_check": 58.846
+    },
+    {
+      "market": "7984296",
+      "ending_slot": 22,
+      "quantity": "38.47",
+      "net_floor": "-2.12635",
+      "received_utc": "2026-12-25T15:36:51.748229+00:00",
+      "seconds_before_periodic_check": 42.332
+    },
+    {
+      "market": "8029977",
+      "ending_slot": 28,
+      "quantity": "11.87",
+      "net_floor": "-3.22785",
+      "received_utc": "2026-12-25T15:42:49.917026+00:00",
+      "seconds_before_periodic_check": 44.375
+    }
+  ],
+  "distinct_additional_economic_points": 3,
+  "qualification_threshold_crossings": 0,
+  "cross_market_evidence": "none_in_this_control",
+  "independent_review": "pending",
+  "frames_at_last_scheduled_check": 500
+}
