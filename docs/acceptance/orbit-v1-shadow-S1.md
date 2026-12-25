@@ -30,7 +30,10 @@ In the 28 completed endpoint checks, all 14 unemployment and WTI checks had two 
 Use the existing observation archive in a separate local store. The default audit rejects S1 because the window did not close. The explicit partial audit keeps all 48 planned intervals and validates only the observed prefix.
 
 ```sh
-python scripts/check_orbit_shadow.py local/orbit-live-workbench/S1-shadow --allow-partial
+orbit_s1_source="$(mktemp)"
+git show b5470b7:scripts/observe_orbit_shadow.py > "$orbit_s1_source"
+python scripts/check_orbit_shadow.py local/orbit-live-workbench/S1-shadow \
+  --runner-source "$orbit_s1_source" --allow-partial
 python -m unittest discover -s tests -p test_orbit_shadow.py -v
 ```
 

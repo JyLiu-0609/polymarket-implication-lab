@@ -160,3 +160,190 @@ class ShadowEvidenceTests(unittest.TestCase):
                 reconcile_tape(directory,{ref_key(ref):{'altered':altered}},constraints)
             with self.assertRaisesRegex(ValueError,'missing frame'):
                 reconcile_tape(directory,{ref_key({**ref,'seq':99}):{'correct':recorded}},constraints)
+
+
+class ShadowRenewalTests(unittest.TestCase):
+    def setUp(self):
+        self.plan=dict(seconds=1800,interval=30,renew_every_slots=6,
+                       cases=[dict(pair=['12','15'],anchor='sample earnings',event='201',
+                                   rules=['a'*64,'b'*64])])
+        pair='12:15'
+        self.key=pair
+        self.initial={pair:dict(constraints={'left':dict(raw=dict(min_order_size='5',tick_size='.01',neg_risk=False)),
+                                             'right':dict(raw=dict(min_order_size='5',tick_size='.01',neg_risk=False))})}
+
+    def test_long_plans_need_bounded_explicit_renewal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file=Path(tmp)/'plan.json'
+            file.write_text(json.dumps(self.plan))
+            self.assertEqual(load_plan(file),self.plan)
+            for terms in (dict(renew_every_slots=0),dict(renew_every_slots=11),dict(seconds=3660)):
+                file.write_text(json.dumps(dict(self.plan,**terms)))
+                with self.assertRaises(ValueError):
+                    load_plan(file)
+
+    def test_late_and_failed_renewal_never_reuse_expired_inputs(self):
+        from scripts.observe_orbit_shadow import renewed_inputs
+
+        retired=set()
+        live,reasons=renewed_inputs(self.initial,self.initial,{},retired,100,100.0001)
+        self.assertEqual(live,{})
+        self.assertEqual(reasons[self.key],'renewal_missed_deadline')
+        live,reasons=renewed_inputs(self.initial,{}, {self.key:'market_metadata_unavailable'},retired,100,99)
+        self.assertEqual(live,{})
+        self.assertEqual(reasons[self.key],'market_metadata_unavailable')
+        self.assertFalse(retired)
+        live,reasons=renewed_inputs(self.initial,self.initial,{},retired,100,100)
+        self.assertEqual(live,self.initial)
+        self.assertEqual(reasons[self.key],'admitted')
+
+    def test_constraint_change_retires_pair_without_readmission(self):
+        from copy import deepcopy
+        from scripts.observe_orbit_shadow import renewed_inputs
+
+        changed=deepcopy(self.initial)
+        changed[self.key]['constraints']['left']['raw']['tick_size']='.001'
+        retired=set()
+        live,reasons=renewed_inputs(self.initial,changed,{},retired,100,99)
+        self.assertEqual(live,{})
+        self.assertEqual(reasons[self.key],'renewal_terms_changed')
+        self.assertEqual(retired,{self.key})
+        live,reasons=renewed_inputs(self.initial,self.initial,{},retired,101,100)
+        self.assertEqual(live,{})
+        self.assertEqual(reasons[self.key],'renewal_terms_changed')
+
+    def test_full_virtual_window_renews_both_arms_and_audit_replays_versions(self):
+        from hashlib import sha256
+        from copy import deepcopy
+        from polyarb.continuous import DepthState, Tape
+        from polyarb.markets import rule_hash
+        from polyarb.util import Blocked, digest, utc
+        from scripts import observe_orbit_shadow as observer
+        from scripts.check_orbit_shadow import audit
+        from test_workbench import WorkbenchTests
+
+        fixture=WorkbenchTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        markets={m['id']:dict(m,events=[{'id':'201','title':'Synthetic common subject'}])
+                 for m in (fixture.a,fixture.b)}
+
+        class Clock:
+            elapsed=0.
+            def monotonic(self):
+                return self.elapsed
+            def time(self):
+                return fixture.now+self.elapsed
+            def sleep(self, seconds):
+                self.elapsed+=max(seconds,.000001)
+
+        clock=Clock()
+        waves=[]
+        test_case=self
+        class Client:
+            def __init__(self,http,store,cfg):
+                waves.append(0)
+                self.index=len(waves)-1
+                self.store,self.cfg,self.http=store,cfg,self
+            def refresh(self,mid):
+                if self.index==1 and mid=='100':
+                    raise Blocked('test_metadata_timeout')
+                return dict(markets[mid],_fetched_at=utc(clock.time()))
+            def get(self,url,query):
+                return []
+            def books(self,tokens,*,fallback):
+                test_case.assertFalse(fallback)
+                waves[self.index]+=1
+                result={}
+                for tid in tokens:
+                    row=deepcopy(fixture.books[tid])
+                    row.pop('snapshot_id',None)
+                    row.update(sent_at=clock.time(),received_at=clock.time())
+                    row['snapshot_id']=self.store.evidence('book',row)
+                    result[tid]=row
+                return result,{}
+
+        class Collector:
+            def __init__(self,tokens,directory,cfg,*,check_sequences):
+                self.state=DepthState(tokens,check_sequences=check_sequences)
+                self.tape=Tape(directory/'tape')
+                self.status=dict(state='connected')
+                self.fatal=None
+                self.last=-1
+            def start(self):
+                self.state.reset('test-connection')
+                self.tape.append(dict(kind='subscription',at=utc(clock.time()),
+                    connection_session='test-connection',tokens=list(self.state.tokens)))
+                return self
+            def recover_if_stale(self):
+                pass
+            def capture(self,constraints,now):
+                bucket=int(clock.monotonic()//15)
+                if bucket>self.last:
+                    self.last=bucket
+                    events=[dict(rec['raw'],event_type='book',timestamp=int(now*1000))
+                            for rec in fixture.books.values()]
+                    ref=self.tape.append(dict(kind='events',received_at=now,
+                                             connection_session='test-connection',events=events))
+                    self.state.ingest(events,now,ref)
+                return self.state.capture(constraints)
+            def stop(self):
+                self.tape.close()
+
+        plan=dict(self.plan,cases=[dict(self.plan['cases'][0],pair=['100','101'],
+            rules=[rule_hash(m) for m in markets.values()])],
+            implementation_sha256=sha256(Path(observer.__file__).read_bytes()).hexdigest(),
+            config_digest=digest(observer.renewal_config(fixture.cfg)))
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'long-observation'
+            with (patch.object(observer,'time',clock),patch.object(observer,'MarketClient',Client),
+                  patch.object(observer,'Collector',Collector),
+                  patch('polyarb.certificates.utc',side_effect=lambda:utc(clock.time()))):
+                run(plan,path,lambda:False,fixture.cfg)
+            result=audit(path,depth_attribution=True)
+            self.assertEqual(result['pair_intervals'],60)
+            self.assertEqual((result['renewal_gap_slots'],result['renewal_waves']),(9,9))
+            self.assertEqual(result['missing_pair_intervals'],0)
+            self.assertEqual((result['totals']['scheduled_attempts'],result['totals']['policy_attempts']), (46,46))
+            self.assertGreater(result['decisions_recomputed_from_books'],46)
+            self.assertEqual(waves,[1,0,1,1,1,1,1,1,1,1])
+            config_file=path/'config.json'
+            before=config_file.read_text()
+            config_file.write_text(json.dumps(dict(json.loads(before),max_book_skew_seconds=999)))
+            with self.assertRaisesRegex(ValueError,'configuration differs'):
+                audit(path)
+            config_file.write_text(before)
+            ledger=path/'decisions.ndjson'
+            rows=[json.loads(x) for x in ledger.read_text().splitlines()]
+            self.assertTrue(all(not rows[i]['decisions']['policy']['attempted'] for i in range(6,12)))
+            self.assertTrue(rows[13]['decisions']['policy']['attempted'])
+            self.assertTrue(rows[59]['decisions']['scheduled']['attempted'])
+            from polyarb.store import Store
+            archived=Store(path)
+            activation=archived.get('shadow','activation:12')
+            archived.put('shadow','activation:12',dict(activation,finished_at=fixture.now+1000))
+            with self.assertRaisesRegex(ValueError,'renewal admission differs'):
+                audit(path)
+            archived.put('shadow','activation:12',activation)
+            rows[13]['rule_context']='setup'
+            ledger.write_text(''.join(json.dumps(row)+'\n' for row in rows))
+            with self.assertRaisesRegex(ValueError,'wrong renewal'):
+                audit(path)
+
+
+    @patch('polyarb.http.Http.request',return_value={'public':True})
+    def test_renewal_http_checks_stop_before_sending_and_limits_attempts(self, request):
+        from polyarb.util import Blocked
+        from scripts.observe_orbit_shadow import ResearchHttp
+
+        stopped=False
+        client=ResearchHttp({},None,lambda:stopped,1)
+        stopped=True
+        with self.assertRaisesRegex(Blocked,'emergency_stop'):
+            client.request('https://example.invalid/public')
+        request.assert_not_called()
+        stopped=False
+        self.assertEqual(client.request('https://example.invalid/public'),{'public':True})
+        with self.assertRaisesRegex(Blocked,'renewal_request_budget_exhausted'):
+            client.request('https://example.invalid/public')
+        self.assertEqual(request.call_count,1)

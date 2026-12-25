@@ -19,7 +19,7 @@ from polyarb.markets import rule_hash, token
 from polyarb.pricing import Book, fresh
 from polyarb.store import Store
 from polyarb.util import Blocked, digest, epoch
-from scripts.observe_orbit_shadow import check, eligible_signal, load_plan, summarize
+from scripts.observe_orbit_shadow import check, eligible_signal, load_plan, renewed_inputs, summarize
 
 
 def require(condition, reason):
@@ -37,7 +37,7 @@ def ref_key(ref):
     return ref['file'],ref['tape_session'],ref['seq']
 
 
-def reconcile_tape(directory, pending, constraints, observe=None):
+def reconcile_tape(directory, pending, constraints, observe=None, *, constraint_versions=None):
     state=DepthState(constraints,check_sequences=True)
     with_expected_errors=set()
     verified=0
@@ -72,9 +72,16 @@ def reconcile_tape(directory, pending, constraints, observe=None):
                     if observe is not None:
                         observe(state, ref, entry['received_at'])
                     if ref_key(ref) in pending:
-                        books=state.capture(constraints)
                         for record in pending.pop(ref_key(ref)).values():
-                            require(books.get(record['raw']['asset_id'])==record,'book differs from raw tape')
+                            tid=record['raw']['asset_id']
+                            if constraint_versions is None:
+                                source=constraints[tid]
+                            else:
+                                source=constraint_versions.get(record['constraints_source_snapshot'])
+                                require(source is not None and source['raw']['asset_id']==tid,
+                                        'unbound constraint version')
+                            books=state.capture({tid:source})
+                            require(books.get(tid)==record,'book differs from raw tape')
                             verified+=1
     require(not pending,'decision cites a missing frame')
     require(not with_expected_errors,'tape ends before a rejected frame is accounted for')
@@ -90,18 +97,42 @@ def require_slots(plan,rows,outcome,allow_partial):
     if outcome=='closed':
         require(actual==expected,'missing, duplicate or out of order slots')
     else:
-        require(allow_partial and outcome in ('clock_discontinuity','emergency_stop'),
+        require(allow_partial and outcome in ('clock_discontinuity','emergency_stop','watch_paused','stream_constraints_changed','stream_terminal_failure'),
                 'window did not complete')
         require(len(actual)<len(expected) and len(actual)%len(plan['cases'])==0
                 and actual==expected[:len(actual)],'invalid interrupted slot prefix')
     return len(expected)
 
 
-def audit(directory,allow_partial=False,*,depth_attribution=False):
+
+def runtimes(plan,receipt,store,continued_at=None):
+    pairs={}
+    for case in plan['cases']:
+        pair=':'.join(case['pair'])
+        if receipt['admission'].get(pair)!='admitted':
+            continue
+        markets=[receipt['markets'][mid] for mid in case['pair']]
+        for m,rule in zip(markets,case['rules']):
+            require(rule_hash(m)==rule and {str(e['id']) for e in m['events']}=={case['event']},
+                    'market rules or event changed')
+        pins=receipt['cases'][pair]
+        tokens=tuple(token(m,side) for m,side in zip(markets,('no','yes')))
+        require(len(pins['constraints'])==len(tokens)==2,'missing constraint version')
+        legs={t:{**evidence(store,ref),'snapshot_id':ref} for t,ref in zip(tokens,pins['constraints'])}
+        stamps=[*(epoch(m['_fetched_at']) for m in markets),*(r['received_at'] for r in legs.values())]
+        if continued_at is not None:
+            require(max(stamps)<=continued_at,'renewal references a later market or book')
+        pairs[pair]=dict(markets=markets,proof=pins['proof'],constraints=legs,oldest=min(stamps))
+    return pairs
+
+
+def audit(directory,allow_partial=False,*,depth_attribution=False,runner_source=None):
     plan=load_plan(directory/'plan.json')
-    runner=Path(__file__).with_name('observe_orbit_shadow.py')
+    runner=runner_source or Path(__file__).with_name('observe_orbit_shadow.py')
     require(sha256(runner.read_bytes()).hexdigest()==plan['implementation_sha256'],'runner differs from frozen plan')
     cfg=json.loads((directory/'config.json').read_text())
+    if plan.get('renew_every_slots'):
+        require(plan.get('config_digest')==digest(cfg),'configuration differs from renewed plan')
     summary=json.loads((directory/'summary.json').read_text())
     window=json.loads((directory/'window.json').read_text())
     require((window['planned_seconds'],window['interval_seconds'])==(plan['seconds'],plan['interval']),
@@ -111,37 +142,67 @@ def audit(directory,allow_partial=False,*,depth_attribution=False):
     planned=require_slots(plan,rows,summary['outcome'],allow_partial)
     store=Store.readonly(directory)
     setup=store.get('shadow','setup')
-    pairs={}
-    constraints={}
-    for case in plan['cases']:
-        pair=':'.join(case['pair'])
-        if setup['admission'][pair]!='admitted':
-            continue
-        markets=[setup['markets'][mid] for mid in case['pair']]
-        for m,rule in zip(markets,case['rules']):
-            require(rule_hash(m)==rule and {str(e['id']) for e in m['events']}=={case['event']},
-                    'market rules or event changed')
-        pins=setup['cases'][pair]
-        tokens=tuple(token(m,side) for m,side in zip(markets,('no','yes')))
-        legs={t:{**evidence(store,ref),'snapshot_id':ref} for t,ref in zip(tokens,pins['constraints'])}
-        constraints.update(legs)
-        pairs[pair]=dict(markets=markets,proof=pins['proof'],constraints=legs,oldest=min(
-            *(epoch(m['_fetched_at']) for m in markets),*(r['received_at'] for r in legs.values())))
+    initial=runtimes(plan,setup,store,start)
+    pairs=initial
+    constraints={t:r for runtime in initial.values() for t,r in runtime['constraints'].items()}
+    versions={r['snapshot_id']:r for r in constraints.values()}
+    admission=setup['admission']
+    context='setup'
+    retired=set()
+    cadence=plan.get('renew_every_slots')
+    runtime_slots={}
+    renewal_gaps=renewal_waves=0
+    last_slot=None
     pending=defaultdict(dict)
     checked=0
     no_book=0
     for row in rows:
         pair=':'.join(row['pair'])
-        closing=start+(row['slot']+1)*plan['interval']
+        slot=row['slot']
+        closing=start+(slot+1)*plan['interval']
+        gap=bool(cadence and slot and slot%cadence==0)
+        if gap and slot!=last_slot:
+            renewal_gaps+=1
+            context=f'renewal:{slot}'
+            activated=store.get('shadow',f'activation:{slot}')
+            require(isinstance(activated,dict) and type(activated.get('attempted')) is bool,
+                    'missing renewal activation')
+            finished=activated['finished_at']
+            require(isfinite(finished) and finished>=closing-plan['interval'],'invalid renewal time')
+            attempted=activated['attempted']
+            refreshed={}
+            reasons={}
+            receipt=store.get('shadow',context)
+            if attempted:
+                renewal_waves+=1
+                require(receipt is not None,'missing renewal inputs')
+                refreshed=runtimes(plan,receipt,store,finished)
+                reasons=receipt['admission']
+            else:
+                require(receipt is None,'unattempted renewal has input evidence')
+            pairs,reasons=renewed_inputs(initial,refreshed,reasons,retired,closing,
+                                         finished if attempted else max(finished,closing+1))
+            admission={**setup['admission'],**reasons}
+            require(admission==activated['admission'],'renewal admission differs from recomputation')
+            versions.update({r['snapshot_id']:r for runtime in pairs.values() for r in runtime['constraints'].values()})
+        last_slot=slot
+        if cadence:
+            require(row.get('rule_context')==context,'decision assigned to the wrong renewal')
+            if not gap and pair in pairs:
+                runtime_slots[slot,pair]=pairs[pair]
         require(abs(epoch(row['close_at'])-closing)<.000001,'slot close differs from plan')
         scheduled,policy=(row['decisions'][name] for name in ('scheduled','policy'))
         require(scheduled['source']=='scheduled','invalid scheduled decision')
+        if gap:
+            require(policy==scheduled and not scheduled['attempted']
+                    and scheduled['status']=='scheduled_renewal_gap','renewal slot counted a quote')
         require(policy==scheduled or policy['source']=='trigger' and policy['attempted'],
                 'invalid fallback or trigger')
         for result in [scheduled] if policy==scheduled else [scheduled,policy]:
             snapshots=result.get('book_snapshots',[])
             if not result['attempted']:
-                require(not snapshots and result['status'] in (setup['admission'][pair],'scheduled_capture_gap')
+                allowed=('scheduled_renewal_gap',) if gap else (admission[pair],'scheduled_capture_gap')
+                require(not snapshots and result['status'] in allowed
                         and result['status']!='admitted','unexpected unattempted decision')
                 no_book+=1
                 continue
@@ -150,6 +211,7 @@ def audit(directory,allow_partial=False,*,depth_attribution=False):
                 require(closing-plan['interval']<=when<closing,'trigger outside its slot')
             else:
                 require(abs(when-closing)<.000001,'scheduled check outside its slot')
+            require(pair in pairs,'attempted decision without valid market inputs')
             runtime=pairs[pair]
             legs={record['raw']['asset_id']:record for record in (evidence(store,r) for r in snapshots)}
             require(not snapshots or len(snapshots)==2 and set(legs)==set(runtime['constraints']),
@@ -165,21 +227,28 @@ def audit(directory,allow_partial=False,*,depth_attribution=False):
             no_book+=not snapshots
     recalculated=summarize(plan,rows)
     require(all(recalculated[k]==summary[k] for k in recalculated),'aggregate differs from ledger')
-    trace=ReceiptAudit(start,plan['interval'],rows,pairs,cfg) if depth_attribution else None
-    frames=reconcile_tape(directory,pending,constraints,trace)
+    if cadence and summary['outcome']=='closed':
+        require((renewal_gaps,renewal_waves)==(summary['renewal_gap_slots'],summary['renewal_waves']),
+                'renewal counts differ from ledger')
+    trace=ReceiptAudit(start,plan['interval'],rows,initial,cfg,
+                       runtime_slots=runtime_slots if cadence else None) if depth_attribution else None
+    frames=reconcile_tape(directory,pending,constraints,trace,constraint_versions=versions if cadence else None)
     result=dict(outcome=summary['outcome'],planned_pair_intervals=planned,
                 pair_intervals=len(rows),missing_pair_intervals=planned-len(rows),
                 decisions_recomputed_from_books=checked,
                 decisions_without_book_evidence=no_book,distinct_book_records_matched_to_tape=frames,
                 totals=recalculated['totals'])
+    if cadence:
+        result.update(renewal_gap_slots=renewal_gaps,renewal_waves=renewal_waves)
     if trace is not None:
         result['depth_attribution']=trace.report()
     return result
 
 
 class ReceiptAudit:
-    def __init__(self,start,interval,rows,pairs,cfg):
+    def __init__(self,start,interval,rows,pairs,cfg,*,runtime_slots=None):
         self.start,self.interval,self.pairs,self.cfg=start,interval,pairs,cfg
+        self.runtime_slots=runtime_slots
         self.slots={(row['slot'],':'.join(row['pair'])) for row in rows}
         self.triggers={(row['slot'],':'.join(row['pair'])) for row in rows
                        if row['decisions']['policy']['source']=='trigger'}
@@ -195,7 +264,9 @@ class ReceiptAudit:
         for pair,runtime in self.pairs.items():
             key=(slot,pair)
             trace=self.observations[pair]
-            if key not in self.slots or not trace.observe(depth,ref):
+            if self.runtime_slots is not None:
+                runtime=self.runtime_slots.get(key)
+            if runtime is None or key not in self.slots or not trace.observe(depth,ref):
                 continue
             self.frames.add(key)
             records=depth.capture(runtime['constraints'])
@@ -237,8 +308,9 @@ class EvidenceReader:
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path)
+    parser.add_argument('--runner-source',type=Path,help='archived runner source pinned by a historical plan')
     parser.add_argument('--allow-partial',action='store_true',help='audit only the interrupted prefix')
     parser.add_argument('--depth-attribution',action='store_true',
                         help='attribute timing checks to received depth frames in completed windows')
     args=parser.parse_args()
-    print(json.dumps(audit(args.directory,args.allow_partial,depth_attribution=args.depth_attribution),indent=2))
+    print(json.dumps(audit(args.directory,args.allow_partial,depth_attribution=args.depth_attribution,runner_source=args.runner_source),indent=2))

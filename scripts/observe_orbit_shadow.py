@@ -6,6 +6,7 @@ synchronized new receipt or the same scheduled endpoint. No orders or account wr
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
 import json
 import math
 from pathlib import Path
@@ -23,7 +24,7 @@ from polyarb.markets import MarketClient, token, tradable
 from polyarb.pricing import Book
 from polyarb.store import Store
 from polyarb.stream import available
-from polyarb.util import Blocked, atomic_json, digest, dumps, epoch, load_config, utc
+from polyarb.util import Blocked, atomic_json, dec, digest, dumps, epoch, load_config, utc
 
 POLL_SECONDS = .1
 MAX_ENDPOINT_LAG = .5
@@ -33,8 +34,13 @@ PRICED = {'no_positive_size','positive_conditional_quote'}
 def load_plan(path):
     plan=json.loads(path.read_text())
     n,interval=plan['seconds'],plan['interval']
-    if (type(n) is not int or type(interval) is not int or not 60<=n<=240
-            or not 10<=interval<=60 or n%interval):
+    if type(n) is not int or type(interval) is not int or not 10<=interval<=60 or n%interval:
+        raise ValueError('invalid fixed comparison window')
+    if 'renew_every_slots' in plan:
+        cadence=plan['renew_every_slots']
+        if not (1800<=n<=3600 and type(cadence) is int and cadence>=2 and 60<=cadence*interval<=180):
+            raise ValueError('invalid bounded rule renewal schedule')
+    elif not 60<=n<=240:
         raise ValueError('invalid fixed comparison window')
     cases=plan['cases']
     if not 1<=len(cases)<=4:
@@ -149,7 +155,7 @@ def summarize(plan, rows):
             'totals':totals,'pairs':markets}
 
 
-def setup(plan, cfg, client, store):
+def setup(plan, cfg, client, store, *, receipt_key='setup'):
     admission={}
     def refresh(pair):
         try:
@@ -166,6 +172,9 @@ def setup(plan, cfg, client, store):
         try:
             a,b=(markets[mid] for mid in ids)
             if not all(isinstance(x,dict) for x in (a,b)):
+                failures=[x for x in (a,b) if isinstance(x,str)]
+                if receipt_key!='setup' and 'rules_changed_before_quote' in failures:
+                    raise Blocked('rules_changed_before_quote')
                 raise Blocked('market_metadata_unavailable')
             now=time.time()
             for m in (a,b):
@@ -206,13 +215,84 @@ def setup(plan, cfg, client, store):
             live[key]=c
         except Blocked as error:
             admission[key]=str(error)
-    store.put('shadow','setup',dict(markets=markets,admission=admission,http_errors=errors,
+    store.put('shadow',receipt_key,dict(markets=markets,admission=admission,http_errors=errors,
               cases={k:dict(proof=c['proof'],constraints=[r['snapshot_id'] for r in c['constraints'].values()])
                      for k,c in live.items()}))
     return live,admission
 
 
+
+class ResearchHttp(Http):
+    """Bound externally initiated reads and observe STOP before each request."""
+    def __init__(self,cfg,store,stop,limit):
+        from threading import Lock
+        super().__init__(cfg,store)
+        self.stop,self.remaining,self.lock=stop,limit,Lock()
+
+    def request(self,*args,**kwargs):
+        with self.lock:
+            if self.stop():
+                raise Blocked('emergency_stop')
+            if self.remaining<=0:
+                raise Blocked('renewal_request_budget_exhausted')
+            self.remaining-=1
+        return super().request(*args,**kwargs)
+
+
+def book_terms(runtime):
+    return {tid:(row['raw'].get('market'),dec(row['raw']['min_order_size']),
+                 dec(row['raw']['tick_size']),row['raw']['neg_risk'])
+            for tid,row in runtime['constraints'].items()}
+
+
+def renewed_inputs(initial, refreshed, admission, retired, deadline, finished):
+    """Select one on-time version of each pair's full inputs for both arms."""
+    live,reasons={},{}
+    incompatible={'rules_changed_before_quote','clarification_requires_manual_reaudit',
+                  'frozen_event_mismatch','shadow_tokens_not_distinct','invalid_rest_constraints_identity'}
+    for key,original in initial.items():
+        candidate=refreshed.get(key)
+        reason=admission.get(key,'market_metadata_unavailable')
+        if (reason in incompatible or candidate is not None and book_terms(candidate)!=book_terms(original)):
+            retired.add(key)
+        if key in retired:
+            reasons[key]='renewal_terms_changed'
+        elif finished>deadline:
+            reasons[key]='renewal_missed_deadline'
+        elif candidate is None:
+            reasons[key]=reason
+        else:
+            live[key]=candidate
+            reasons[key]='admitted'
+    return live,reasons
+
+
+
+def stream_failure(collector,cadence):
+    if cadence:
+        if collector.state.constraints_invalid:
+            return 'stream_constraints_changed'
+        if collector.fatal:
+            return 'stream_terminal_failure'
+    return None
+
+
+
+def renewal_config(cfg):
+    return dict(cfg,request_timeout_seconds=min(4,cfg.get('request_timeout_seconds',4)),retries=0)
+
+
 def run(plan, directory, stop, cfg):
+    cadence=plan.get('renew_every_slots')
+    if cadence:
+        if cadence*plan['interval']+15>cfg['catalog_ttl_seconds']:
+            raise ValueError('renewal cadence leaves insufficient metadata freshness margin')
+        cfg=renewal_config(cfg)
+        if plan.get('config_digest')!=digest(cfg):
+            raise ValueError('the preregistered study configuration differs')
+    def stopping():
+        state=stop()
+        return state if isinstance(state,str) else 'emergency_stop' if state else None
     directory.mkdir(exist_ok=False)
     atomic_json(directory/'plan.json',plan)
     atomic_json(directory/'config.json',cfg)
@@ -225,22 +305,32 @@ def run(plan, directory, stop, cfg):
     stream_before_stop={}
     capture_calls=0
     began=time.monotonic()
+    renewal_waves=0
+    renewal_gaps=0
     try:
-        if stop():
-            outcome='emergency_stop'
+        if reason:=stopping():
+            outcome=reason
             return
-        live,admission=setup(plan,cfg,MarketClient(Http(cfg,store),store,cfg),store)
+        http=(ResearchHttp(cfg,store,stop,4*len(plan['cases'])+1) if cadence else Http(cfg,store))
+        live,admission=setup(plan,cfg,MarketClient(http,store,cfg),store)
+        if reason:=stopping():
+            outcome=reason
+            return
         if not live:
             outcome='no_admitted_pairs'
             return
+        initial=live
+        initial_admission=admission
+        retired=set()
+        context='setup'
         all_constraints={t:r for c in live.values() for t,r in c['constraints'].items()}
         collector=Collector(all_constraints,directory/'websocket',cfg,check_sequences=True).start()
         warming=time.monotonic()
         while time.monotonic()-warming<8:
-            if stop():
-                outcome='emergency_stop'
+            if reason:=stopping():
+                outcome=reason
                 return
-            if collector.capture(all_constraints):
+            if not cadence and collector.capture(all_constraints):
                 break
             time.sleep(.2)
         warm_duration=time.monotonic()-warming
@@ -255,15 +345,50 @@ def run(plan, directory, stop, cfg):
                 fired={}
                 end=wall+limit
                 latest=None
+                renewal_gap=bool(cadence and slot and slot%cadence==0)
+                if renewal_gap:
+                    renewal_gaps+=1
+                    if reason:=stopping():
+                        outcome=reason
+                        return
+                    case_group=[c for c in plan['cases'] if ':'.join(c['pair']) in initial.keys()-retired]
+                    context=f'renewal:{slot}'
+                    attempted=bool(case_group and time.time()<end and time.monotonic()-started<limit)
+                    refreshed,reasons={},{}
+                    if attempted:
+                        renewal_waves+=1
+                        http=ResearchHttp(cfg,store,stop,4*len(case_group)+1)
+                        refreshed,reasons=setup(dict(plan,cases=case_group),cfg,MarketClient(http,store,cfg),
+                                                store,receipt_key=context)
+                    if reason:=stopping():
+                        outcome=reason
+                        return
+                    finished=time.time()
+                    if abs(finished-wall-(time.monotonic()-started))>MAX_ENDPOINT_LAG:
+                        outcome='clock_discontinuity'
+                        return
+                    accepted,reasons=renewed_inputs(initial,refreshed,reasons,retired,end,
+                                                    finished if attempted else max(finished,end+1))
+                    live=accepted
+                    admission={**initial_admission,**reasons}
+                    all_constraints={t:r for c in live.values() for t,r in c['constraints'].items()}
+                    store.put('shadow',f'activation:{slot}',dict(attempted=attempted,
+                              finished_at=finished,admission=admission))
                 while time.monotonic()-started<limit:
                     before=time.monotonic()
                     if before>=next_stop:
-                        if stop():
-                            outcome='emergency_stop'
+                        if reason:=stopping():
+                            outcome=reason
                             return
                         next_stop=before+1
                         collector.recover_if_stale()
+                        if reason:=stream_failure(collector,cadence):
+                            outcome=reason
+                            return
                     wall_now=time.time()
+                    if renewal_gap:
+                        time.sleep(max(0,min(.2,limit+started-time.monotonic())))
+                        continue
                     records=collector.capture(all_constraints,wall_now)
                     capture_calls+=1
                     elapsed=time.monotonic()-started
@@ -278,16 +403,16 @@ def run(plan, directory, stop, cfg):
                         if key in fired or elapsed<opening:
                             continue
                         if eligible_signal(records,c['tokens'],wall+opening,now,cfg):
-                            if stop():
-                                outcome='emergency_stop'
+                            if reason:=stopping() or stream_failure(collector,cadence):
+                                outcome=reason
                                 return
                             actual=time.monotonic()-started
                             if actual>=limit or time.time()>=end:
                                 break
                             fired[key]=check(key,c,latest,now,cfg,store,'trigger')
                     time.sleep(max(0,min(POLL_SECONDS-(time.monotonic()-before),limit+started-time.monotonic())))
-                if stop():
-                    outcome='emergency_stop'
+                if reason:=stopping() or stream_failure(collector,cadence):
+                    outcome=reason
                     return
                 elapsed=time.monotonic()-started
                 if abs(time.time()-end-(elapsed-limit))>MAX_ENDPOINT_LAG:
@@ -295,7 +420,9 @@ def run(plan, directory, stop, cfg):
                     return
                 for case in plan['cases']:
                     key=':'.join(case['pair'])
-                    if key not in live:
+                    if renewal_gap:
+                        scheduled=blocked('scheduled_renewal_gap')
+                    elif key not in live:
                         scheduled=blocked(admission[key])
                     elif (latest is None or limit-latest['elapsed']>MAX_ENDPOINT_LAG
                           or elapsed-limit>MAX_ENDPOINT_LAG):
@@ -304,6 +431,8 @@ def run(plan, directory, stop, cfg):
                         scheduled=check(key,live[key],latest,end,cfg,store,'scheduled')
                     row=dict(slot=slot,pair=case['pair'],close_at=utc(end),
                              decisions=decisions(scheduled,fired.get(key)))
+                    if cadence:
+                        row['rule_context']=context
                     log.write(dumps(row)+'\n')
                     rows.append(row)
                 log.flush()
@@ -322,6 +451,8 @@ def run(plan, directory, stop, cfg):
             warm_seconds=round(warm_duration,3) if warm_duration is not None else None,
             ended_at=utc(),capture_calls=capture_calls,stream_status=stream_before_stop,
             http_attempts=[{'type':stage,'endpoint':url,'count':n} for (stage,url),n in sorted(http.items())])
+        if cadence:
+            summary.update(renewal_waves=renewal_waves,renewal_gap_slots=renewal_gaps)
         atomic_json(directory/'summary.json',summary)
 
 
@@ -337,9 +468,24 @@ def main():
     if args.directory.resolve().is_relative_to(source):
         parser.error('study output must be outside the original collector store')
     plan=load_plan(args.plan)
+    if plan.get('renew_every_slots'):
+        if plan.get('implementation_sha256')!=sha256(Path(__file__).read_bytes()).hexdigest():
+            parser.error('the renewed plan must pin the exact runner implementation')
+        try:
+            registered=epoch(plan.get('registered_at'))
+        except Blocked:
+            parser.error('the renewed plan must include a preregistration time')
+        if registered>time.time():
+            parser.error('the renewed plan must be registered before the observation')
     control=Store.readonly(source)
     cfg={**load_config(),'book_transport':'rest','forward_tape_limit_bytes':32*1024*1024}
-    run(plan,args.directory,lambda:control.get('control','emergency_stop',False),cfg)
+    def stop():
+        if control.get('control','emergency_stop',False):
+            return 'emergency_stop'
+        if plan.get('renew_every_slots') and not control.get('control','watch',False):
+            return 'watch_paused'
+        return None
+    run(plan,args.directory,stop,cfg)
     print((args.directory/'summary.json').read_text())
 
 

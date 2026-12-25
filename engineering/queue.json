@@ -674,5 +674,22 @@
       "docs/acceptance/orbit-cross-market-review-cohort-2026-12-25.md",
       "docs/acceptance/orbit-cross-market-review-cohort-2026-12-25.json"
     ]
+  },
+  {
+    "id": "orbit-cross-market-long-window-renewal",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "b5470b7363b7d1e2025c3ca28909243930712798",
+    "stage": "renewal_fault_injection_passed_live_cross_market_cohort_pending",
+    "goal": "Keep a 30-minute paired pricing observation within existing market evidence and quote-quality gates.",
+    "acceptance": [
+      "Pin runner and configuration; bind both arms to the same on-time rule and constraint generation.",
+      "Retain renewal, late-input and interrupted slots in the preregistered denominator.",
+      "Reproduce the synthetic renewal failure and historical S1 tape; require independent review before live use."
+    ],
+    "next_action": "Complete independent rule review of the six fresh candidate leads. Register the matched long window and ensure uninterrupted availability. Audit actual decisions and evidence, with scheduled and event-triggered checks compared under the unchanged gates.",
+    "evidence": [
+      "docs/acceptance/orbit-cross-market-renewal-2026-12-26.md"
+    ]
   }
 ]

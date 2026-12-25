@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26
+
+- Cross-market shadow trials support longer fixed windows with scheduled rule and quote-constraint renewal, per-decision provenance and explicit renewal gaps.
+
 ## 2026-12-25
 
 - The holdout preflight now incorporates actual Workbench quote attempts and fixed single-market control history before preparing cross-market candidates for independent review.
