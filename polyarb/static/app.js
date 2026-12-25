@@ -628,7 +628,8 @@ function eventExplorer(target, category, run) {
 }
 
 const explorerStatus={...statusLabels,unreviewed:'待审核',eligible:'入库时合格',excluded:'入库时未入选',unknown:'未知'};
-const labelTopic=(key)=>funnelNames[key]||key;
+const researchNames={existing_retrieval:'既有检索',event_first:'事件优先',core_plus_exploration:'混合探索'};
+const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
 function researchRecord(body, result, type, back) {
   function rules(m){
     return m?`<details open><summary>${esc(m.question||m.id)} · ${esc(m.id)}</summary>
@@ -715,7 +716,10 @@ function openResearchExplorer(type,market=''){
     }
   }
   form.onsubmit=event=>{event.preventDefault();page=0;load();};
-  form.querySelectorAll('select').forEach(select=>select.onchange=()=>{page=0;load();});
+  form.querySelectorAll('select').forEach(select=>select.onchange=()=>{
+    if(select.name==='source')form.elements.category.value='';
+    page=0;load();
+  });
   load();
 }
 async function openCoverageLedger(){
@@ -743,8 +747,8 @@ async function openCoverageLedger(){
       <h3>模型辅助发现</h3><p>当天保留的模型调用 ${displayCount(d.ai?.codex_calls)} 次、提名 ${displayCount(d.ai?.codex_nominated)} 条、审查回执 ${displayCount(d.ai?.codex_reviews)} 条。提名需经过独立证明，离线对照未调用模型。</p>
       <h3>首次取价与有效报价领域</h3><p>${esc(day?.date||'未知日期')} · 已保存逐对明细 · ${displayCount(day?.attempts)} 次请求，其中回访 ${displayCount(day?.repeats)}。</p>
       ${coverageTable(dayRows,[['日内去重组合','unique'],['首次取价组合','first'],['有效报价组合','priced']])}
-      ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。两组均未请求盘口，新组合可定价性未知。</p>
-      ${coverageTable(Object.entries(ex.arms),[['候选事件组','event_groups'],['可安排取价','planned_requests'],['计划首次','planned_first']])}`:''}`;
+      ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。各组均未请求盘口，新组合可定价性未知。</p>
+      ${coverageTable(Object.entries(ex.arms).map(([key,row])=>[researchNames[key]||key,{...row,proven:row.by_verdict.proven||0}]),[['候选事件组','event_groups'],['条件证明','proven'],['可安排取价','planned_requests'],['计划首次','planned_first']])}`:''}`;
   }catch(error){
     body.textContent=error.message==='market_index_not_ready'?'目录尚未同步。':'无法读取覆盖 · '+actionMessage(error);
   }

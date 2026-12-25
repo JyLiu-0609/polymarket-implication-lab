@@ -92,10 +92,18 @@ def candidate_list(db, *, search='', category='', status='', page=0, market_id=N
         conditions.append(f"({title_a} LIKE ? ESCAPE '\\' OR {title_b} LIKE ? ESCAPE '\\' OR q.a=? OR q.b=?)")
         args.extend((escape_like(search),escape_like(search),search,search))
     where=' WHERE '+' AND '.join(conditions)
-    total=db.execute('SELECT count(*)'+JOIN+where,args).fetchone()[0]
+    source=JOIN if search else ' FROM discovery_queue q'
+    total=db.execute('SELECT count(*)'+source+where,args).fetchone()[0]
     categories=[r[0] for r in db.execute('SELECT DISTINCT '+FAMILY+' FROM discovery_queue q ORDER BY 1')]
     fields=f"q.key AS id,{title_a} AS question_a,{title_b} AS question_b,q.status,q.kind,{FAMILY} AS category"
-    rows=[dict(r) for r in db.execute('SELECT '+fields+JOIN+where+' ORDER BY q.last_review DESC,q.key LIMIT 20 OFFSET ?',(*args,page*20))]
+    bounds=' ORDER BY q.last_review DESC,q.key LIMIT 20 OFFSET ?'
+    if search:
+        sql='SELECT '+fields+JOIN+where+bounds
+    else:
+        # For unfiltered pages, only join large frozen rule bodies for the 20 selected rows.
+        sql='WITH page AS (SELECT q.*'+source+where+bounds+') SELECT '+fields+JOIN.replace(
+            'discovery_queue q','page q')+' ORDER BY q.last_review DESC,q.key'
+    rows=[dict(r) for r in db.execute(sql,(*args,page*20))]
     return dict(total=total,rows=rows,page=page,size=20,categories=categories,scope='collector_queue')
 
 
