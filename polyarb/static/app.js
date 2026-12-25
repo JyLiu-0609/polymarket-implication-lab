@@ -650,6 +650,10 @@ const workbenchError={...statusLabels,
   push_study_sequence_unknown:'推送增量缺少可核验的连续序号',
   push_study_evidence_invalid:'推送证据无法核对',
   push_study_history_mismatch:'历史推送记录与定价计算不一致',
+  fed_threshold_review_pending:'同一观察窗口的利率门槛已核对，待独立复审后取价',
+  fed_threshold_reverse_direction:'反向关系不成立，未请求盘口',
+  fed_threshold_market_changed:'当前利率合约或完整规则有变化，需要重新核查',
+  fed_threshold_history_mismatch:'历史利率判断与保存的规则证据不一致',
   manual_deadline_review_pending:'共同事件起点和两条截止条件已核对，待独立复审后取价',
   manual_deadline_start_unresolved:'合同观察起点仍需证据，未请求盘口',
   manual_deadline_reverse_direction:'反向关系不成立，未请求盘口',
@@ -741,6 +745,7 @@ function openWorkbench(a=benchA,b=benchB){
     const metadataState={ok:'成功',timeout:'超时',connection_closed:'连接中断',temporary_dns:'临时 DNS 错误',
       request_failed:'请求失败',http_403:'访问被拒绝',http_429:'接口限流'};
     const deadlineRule=row.review?.reviewer==='manual-deadline-v1'?proof:null;
+    const fedRule=row.review?.reviewer==='fed-threshold-v1'?proof:null;
     const offeringPDF='https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf';
     const displayed=q||best;
     const price=(x)=>`<tr><td>${esc(x.quantity)}</td><td>${money(x.spend)}</td><td>${money(n(x.a?.fees)+n(x.b?.fees))}</td>
@@ -771,13 +776,20 @@ function openWorkbench(a=benchA,b=benchB){
           · ${entry.attempt===2?'重试':'首次读取'} · ${esc(metadataState[entry.state]||entry.state)}</p>`).join('')}</details>`:''}
       ${row.review?`<p>规则判断 ${pill(row.review.status)} · ${esc(workbenchReason(row.review.reason))}</p>
         <details><summary>证明依据、假设与反例</summary><pre class="rule">${esc(JSON.stringify(row.review,null,2))}</pre></details>`:''}
+      ${fedRule?`<details id="benchFedThreshold"><summary>共同利率口径与两个门槛</summary>
+        <p>联邦基金目标区间的有效上限 · <a href="https://www.federalreserve.gov/monetarypolicy/openmarket.htm" target="_blank" rel="noopener noreferrer">美联储原始来源</a></p>
+        <dl class="fact-list">
+          <div><dt>共同窗口（美东）</dt><dd>${easternDeadline(fedRule.start)} 至 ${easternDeadline(fedRule.cutoff)}</dd></div>
+          <div><dt>市场 A / B</dt><dd>不高于 ${esc(fedRule.level_a)}% / ${esc(fedRule.level_b)}%</dd></div>
+          <div><dt>反向反例</dt><dd>最低上限为 ${esc(fedRule.reverse_witness.minimum_upper_bound_pct)}% 时，反向组合每对支付 ${esc(fedRule.reverse_witness.basket_payout)} 美元。</dd></div>
+        </dl></details>`:''}
       ${deadlineRule?`<details id="benchDeadlineWindow"><summary>共同事件与两个截止日期</summary>
         <p>${esc(deadlineRule.criterion)}</p>
         <dl class="fact-list">
           <div><dt>共同最早生效时点（美东）</dt><dd>${deadlineRule.eligible_from?easternDeadline(deadlineRule.eligible_from):'待核实'}</dd></div>
           <div><dt>A 截止（美东）</dt><dd>${easternDeadline(deadlineRule.cutoff_a)}</dd></div>
           <div><dt>B 截止（美东）</dt><dd>${easternDeadline(deadlineRule.cutoff_b)}</dd></div>
-        </dl><p>核查来源 ${esc(deadlineRule.source)}</p></details>`:''}
+        </dl>${deadlineRule.unmatched_start?.length?`<p>早截止合约先开始 ${esc(deadlineRule.unmatched_start_seconds)} 秒。此段历史缺证，不能确认蕴含。</p>`:''}<p>核查来源 ${esc(deadlineRule.source)}</p></details>`:''}
       ${documentRule&&proof?`<details id="benchRuleDocument"><summary>官方 IPO 规则 PDF</summary>
         <p>${documentRule.url===offeringPDF?`<a href="${offeringPDF}" target="_blank" rel="noopener noreferrer">打开官方原文</a>`:'官方原文'}
           · 读取 ${stamp(documentRule.observed_at)}</p>
@@ -880,8 +892,8 @@ function researchRecord(body, result, type, back, picker) {
     }
     if(!picker)body.querySelector('#researchRelated').onclick=()=>openResearchExplorer('candidates',result.id);
   }else{
-    body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
-      <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(({retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核',shared_rule_deadline_candidate:'同事件的早截止与晚截止，方向待审核'})[result.reason]||result.reason||'未记录')} · ${stamp(result.last_review)}</p>
+    body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
+      <p>规则审核 ${esc(explorerStatus[result.status]||result.status)} · ${esc(({retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核',shared_rule_deadline_candidate:'同事件的早截止与晚截止，方向待审核',shared_rule_cross_event_deadline_candidate:'两个事件 ID 的规则接近，须核对观察区间及方向'})[result.reason]||result.reason||'未记录')} · ${stamp(result.last_review)}</p>
       <p>取价 ${result.last_request?'最后记录 '+stamp(result.last_request.at)+' · '+esc(result.last_request.stage||'状态未知'):
         result.scope==='offline_nominations'?'离线探索未请求盘口':'未留存请求记录'}。该记录不足以确认现在可成交。</p>
       ${result.review?`<details><summary>冻结审查依据与反例</summary><pre class="rule">${esc(JSON.stringify(result.review,null,2))}</pre></details>`:''}
@@ -928,7 +940,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector'){
       }
       const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button></td>
         <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}</td>
-        <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):row.kind==='deadline_review_frontier'?'截止日期待核对':row.kind)}</td></tr>`).join('');
+        <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
       body.innerHTML=`<p>${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
         ${lines?'<div class="tablewrap"><table><thead><tr><th>记录</th><th>领域</th><th>状态</th><th>'+
           (isMarket?'看到时间':'发现方式')+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>没有匹配的记录。</p>'}

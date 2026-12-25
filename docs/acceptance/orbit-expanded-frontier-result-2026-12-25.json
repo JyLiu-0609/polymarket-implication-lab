@@ -1,0 +1,969 @@
+{
+  "arms": {
+    "existing": {
+      "source_at": "2026-12-25T14:06:01.429659+00:00",
+      "stored_market_records": 21335,
+      "retained_for_replay": 21333,
+      "retention_exclusions": {
+        "outside_retention_window": 2
+      },
+      "excluded_event_ids": 331,
+      "placement_slots_per_pass": 12,
+      "passes": [
+        {
+          "searched_markets": 406,
+          "excluded": {
+            "existing_family": 98,
+            "no_matching_reviewed_predicate_or_threshold": 163
+          },
+          "available_slots": 12,
+          "review_budget": 48,
+          "proof_checks": {
+            "proven": 1
+          },
+          "persisted_event_families": 12,
+          "by_topic": {
+            "business": 5,
+            "technology": 3,
+            "politics": 4
+          },
+          "by_status": {
+            "needs_evidence": 1,
+            "unreviewed": 11
+          }
+        },
+        {
+          "searched_markets": 406,
+          "excluded": {
+            "existing_family": 130,
+            "no_matching_reviewed_predicate_or_threshold": 163
+          },
+          "available_slots": 12,
+          "review_budget": 48,
+          "proof_checks": {},
+          "persisted_event_families": 9,
+          "by_topic": {
+            "technology": 5,
+            "politics": 1,
+            "business": 2,
+            "geopolitics": 1
+          },
+          "by_status": {
+            "unreviewed": 9
+          }
+        },
+        {
+          "searched_markets": 406,
+          "excluded": {
+            "existing_family": 161,
+            "no_matching_reviewed_predicate_or_threshold": 163
+          },
+          "available_slots": 12,
+          "review_budget": 48,
+          "proof_checks": {},
+          "persisted_event_families": 0,
+          "by_topic": {},
+          "by_status": {}
+        },
+        {
+          "searched_markets": 406,
+          "excluded": {
+            "existing_family": 161,
+            "no_matching_reviewed_predicate_or_threshold": 163
+          },
+          "available_slots": 12,
+          "review_budget": 48,
+          "proof_checks": {},
+          "persisted_event_families": 0,
+          "by_topic": {},
+          "by_status": {}
+        }
+      ],
+      "actual_quote_requests": 0,
+      "valid_quotes": null,
+      "model_calls": 0,
+      "by_path": {
+        "deadline_review_frontier": 18,
+        "verified_event_frontier": 1,
+        "threshold_review_frontier": 2
+      },
+      "by_topic": {
+        "technology": 8,
+        "business": 7,
+        "politics": 5,
+        "geopolitics": 1
+      },
+      "by_status": {
+        "unreviewed": 20,
+        "needs_evidence": 1
+      },
+      "rows": [
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "4662585",
+          "b": "4662586",
+          "family": "events:1040267",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "14dda8b42e3031be3b95aac718f1df35e44b85cb611ebbade8fdbbbcf1f2f072"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "7301693",
+          "b": "7301694",
+          "family": "events:1451081",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "f63795d7b0f0e7be8465dee15db4adda752b2e4e1455ed29083b550fbb6b0cea"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "1301552",
+          "b": "6255158",
+          "family": "events:140970",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "13429594ace488e407a5f4f9b43aeba4acfec90652b774d672cc5861cbe1655e"
+        },
+        {
+          "topic": "geopolitics",
+          "status": "unreviewed",
+          "a": "5998481",
+          "b": "5998480",
+          "family": "events:486199",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "e05813cfa30fb501dd5f6051fb7f7ed9d43649773704981e19156fe56bb48c43"
+        },
+        {
+          "topic": "business",
+          "status": "needs_evidence",
+          "a": "7590471",
+          "b": "7590470",
+          "family": "events:1508525",
+          "retrieval": "verified_event_frontier"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "4418569",
+          "b": "4418570",
+          "family": "events:995365",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "3301449d7ce6eb2ec183d3c0b909a1bd9f7f1e881f672c49ded8eaba32447b18"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "3886790",
+          "b": "3886789",
+          "family": "events:16183",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "bd9bf508f028b455a0ea3fc538a973b8d88d76eb08c2665b477a27c45453a20b"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "7533097",
+          "b": "7533099",
+          "family": "events:1495217",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "6f9a5701b83912ba3268bbc5ffd15c1a93c4c6822d529a268f21e1bd8aa38f38"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "656312",
+          "b": "3956999",
+          "family": "events:68543",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "06ee84ce24306f91830f59e88ba9a2550ac608951c48801a1988ad1d1536dab4"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "6435722",
+          "b": "7711505",
+          "family": "events:1285245",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "a8ea28569027e668598a04cb4bdc91f706790b38a2ef111d16ebd2ab100cc5e1"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "7753711",
+          "b": "7753712",
+          "family": "events:1546687",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "91960689b7c459af466630f86c525ede2b532f1e7c9a08cc66578427aba5f1f6"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "7301690",
+          "b": "7301691",
+          "family": "events:1451080",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "57fddc785ae9defebf0066d932be191ce40246fec3c4513ff4ad4d565ac4b85d"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "4662694",
+          "b": "4662695",
+          "family": "events:1040303",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "c4743adcaebe072baa7c6b94bf14ec20b9b84193c2007ddcd52658ef6e4d1abe"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "667074",
+          "b": "667073",
+          "family": "events:74055",
+          "retrieval": "threshold_review_frontier"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "7733922",
+          "b": "7733923",
+          "family": "events:1541277",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "8b6ae35601ee020d7423402681fbaa26b5767e92fdf2ef7e313a1f5f6594e0b1"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "7669205",
+          "b": "7669203",
+          "family": "events:1525553",
+          "retrieval": "threshold_review_frontier"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "7360380",
+          "b": "7360381",
+          "family": "events:1461090",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "96fb46ce185c9e1996cdc2e4c004c1cf594defbd8ba37f6816867cc8c08f4675"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "6907487",
+          "b": "4215003",
+          "family": "events:964598",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "b57fbf020f6deb9bdc92374f1bc70a4048fba268235def43ad1dc0737f5d1249"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "7515516",
+          "b": "7515517",
+          "family": "events:1491823",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "1b958bc685b01103935df70b1d09bf4dca165320562c5d129530d4ec83b5a934"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "3585429",
+          "b": "3585431",
+          "family": "events:192962",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "999ec8fdfce7b46ba2168430c4b90cf2bf3ba28f7b9f153f2775a32d44a42251"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "7733077",
+          "b": "7733078",
+          "family": "events:1541084",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "276161a58b8bc84e443ba5667b699baa2ada95d7f430c4b9ff63f8cbec889503"
+        }
+      ]
+    },
+    "expanded": {
+      "source_at": "2026-12-25T14:06:01.429659+00:00",
+      "stored_market_records": 21335,
+      "retained_for_replay": 21333,
+      "retention_exclusions": {
+        "outside_retention_window": 2
+      },
+      "excluded_event_ids": 331,
+      "placement_slots_per_pass": 12,
+      "passes": [
+        {
+          "searched_markets": 406,
+          "excluded": {
+            "existing_family": 98,
+            "no_matching_reviewed_predicate_or_threshold": 147
+          },
+          "available_slots": 12,
+          "review_budget": 48,
+          "proof_checks": {
+            "proven": 1
+          },
+          "persisted_event_families": 12,
+          "by_topic": {
+            "business": 3,
+            "technology": 6,
+            "rates": 1,
+            "politics": 2
+          },
+          "by_status": {
+            "needs_evidence": 1,
+            "unreviewed": 11
+          }
+        },
+        {
+          "searched_markets": 406,
+          "excluded": {
+            "existing_family": 144,
+            "no_matching_reviewed_predicate_or_threshold": 147
+          },
+          "available_slots": 12,
+          "review_budget": 48,
+          "proof_checks": {},
+          "persisted_event_families": 12,
+          "by_topic": {
+            "technology": 5,
+            "business": 3,
+            "politics": 3,
+            "geopolitics": 1
+          },
+          "by_status": {
+            "unreviewed": 12
+          }
+        },
+        {
+          "searched_markets": 406,
+          "excluded": {
+            "existing_family": 179,
+            "no_matching_reviewed_predicate_or_threshold": 147
+          },
+          "available_slots": 12,
+          "review_budget": 48,
+          "proof_checks": {},
+          "persisted_event_families": 2,
+          "by_topic": {
+            "technology": 1,
+            "business": 1
+          },
+          "by_status": {
+            "unreviewed": 2
+          }
+        },
+        {
+          "searched_markets": 406,
+          "excluded": {
+            "existing_family": 186,
+            "no_matching_reviewed_predicate_or_threshold": 147
+          },
+          "available_slots": 12,
+          "review_budget": 48,
+          "proof_checks": {},
+          "persisted_event_families": 0,
+          "by_topic": {},
+          "by_status": {}
+        }
+      ],
+      "actual_quote_requests": 0,
+      "valid_quotes": null,
+      "model_calls": 0,
+      "by_path": {
+        "deadline_review_frontier": 18,
+        "threshold_review_frontier": 6,
+        "cross_event_deadline_review_frontier": 1,
+        "verified_event_frontier": 1
+      },
+      "by_topic": {
+        "technology": 12,
+        "business": 7,
+        "politics": 5,
+        "geopolitics": 1,
+        "rates": 1
+      },
+      "by_status": {
+        "unreviewed": 25,
+        "needs_evidence": 1
+      },
+      "rows": [
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "4662585",
+          "b": "4662586",
+          "family": "events:1040267",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "14dda8b42e3031be3b95aac718f1df35e44b85cb611ebbade8fdbbbcf1f2f072"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "7301693",
+          "b": "7301694",
+          "family": "events:1451081",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "f63795d7b0f0e7be8465dee15db4adda752b2e4e1455ed29083b550fbb6b0cea"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "3072354",
+          "b": "3072353",
+          "family": "events:740958",
+          "retrieval": "threshold_review_frontier"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "7589615",
+          "b": "7589641",
+          "family": "events:1508457,1508458",
+          "retrieval": "cross_event_deadline_review_frontier",
+          "deadline_anchor": "2cce1ecea4a7346b69d808f58622a9d134aaaf892437f632f460cda030389a31"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "1301552",
+          "b": "6255158",
+          "family": "events:140970",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "13429594ace488e407a5f4f9b43aeba4acfec90652b774d672cc5861cbe1655e"
+        },
+        {
+          "topic": "geopolitics",
+          "status": "unreviewed",
+          "a": "5998481",
+          "b": "5998480",
+          "family": "events:486199",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "e05813cfa30fb501dd5f6051fb7f7ed9d43649773704981e19156fe56bb48c43"
+        },
+        {
+          "topic": "business",
+          "status": "needs_evidence",
+          "a": "7590471",
+          "b": "7590470",
+          "family": "events:1508525",
+          "retrieval": "verified_event_frontier"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "4418569",
+          "b": "4418570",
+          "family": "events:995365",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "3301449d7ce6eb2ec183d3c0b909a1bd9f7f1e881f672c49ded8eaba32447b18"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "3212720",
+          "b": "3212719",
+          "family": "events:770183",
+          "retrieval": "threshold_review_frontier"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "3886790",
+          "b": "3886789",
+          "family": "events:16183",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "bd9bf508f028b455a0ea3fc538a973b8d88d76eb08c2665b477a27c45453a20b"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "7533097",
+          "b": "7533099",
+          "family": "events:1495217",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "6f9a5701b83912ba3268bbc5ffd15c1a93c4c6822d529a268f21e1bd8aa38f38"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "656312",
+          "b": "3956999",
+          "family": "events:68543",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "06ee84ce24306f91830f59e88ba9a2550ac608951c48801a1988ad1d1536dab4"
+        },
+        {
+          "topic": "rates",
+          "status": "unreviewed",
+          "a": "7773996",
+          "b": "7773995",
+          "family": "events:1550180",
+          "retrieval": "threshold_review_frontier"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "6435722",
+          "b": "7711505",
+          "family": "events:1285245",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "a8ea28569027e668598a04cb4bdc91f706790b38a2ef111d16ebd2ab100cc5e1"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "7753711",
+          "b": "7753712",
+          "family": "events:1546687",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "91960689b7c459af466630f86c525ede2b532f1e7c9a08cc66578427aba5f1f6"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "7301690",
+          "b": "7301691",
+          "family": "events:1451080",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "57fddc785ae9defebf0066d932be191ce40246fec3c4513ff4ad4d565ac4b85d"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "4662694",
+          "b": "4662695",
+          "family": "events:1040303",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "c4743adcaebe072baa7c6b94bf14ec20b9b84193c2007ddcd52658ef6e4d1abe"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "667074",
+          "b": "667073",
+          "family": "events:74055",
+          "retrieval": "threshold_review_frontier"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "7733922",
+          "b": "7733923",
+          "family": "events:1541277",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "8b6ae35601ee020d7423402681fbaa26b5767e92fdf2ef7e313a1f5f6594e0b1"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "7433807",
+          "b": "7433808",
+          "family": "events:1475439",
+          "retrieval": "threshold_review_frontier"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "7669205",
+          "b": "7669203",
+          "family": "events:1525553",
+          "retrieval": "threshold_review_frontier"
+        },
+        {
+          "topic": "business",
+          "status": "unreviewed",
+          "a": "7360380",
+          "b": "7360381",
+          "family": "events:1461090",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "96fb46ce185c9e1996cdc2e4c004c1cf594defbd8ba37f6816867cc8c08f4675"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "6907487",
+          "b": "4215003",
+          "family": "events:964598",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "b57fbf020f6deb9bdc92374f1bc70a4048fba268235def43ad1dc0737f5d1249"
+        },
+        {
+          "topic": "politics",
+          "status": "unreviewed",
+          "a": "7515516",
+          "b": "7515517",
+          "family": "events:1491823",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "1b958bc685b01103935df70b1d09bf4dca165320562c5d129530d4ec83b5a934"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "3585429",
+          "b": "3585431",
+          "family": "events:192962",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "999ec8fdfce7b46ba2168430c4b90cf2bf3ba28f7b9f153f2775a32d44a42251"
+        },
+        {
+          "topic": "technology",
+          "status": "unreviewed",
+          "a": "7733077",
+          "b": "7733078",
+          "family": "events:1541084",
+          "retrieval": "deadline_review_frontier",
+          "deadline_anchor": "276161a58b8bc84e443ba5667b699baa2ada95d7f430c4b9ff63f8cbec889503"
+        }
+      ]
+    }
+  },
+  "added": [
+    [
+      "events:1475439",
+      "7433807",
+      "7433808"
+    ],
+    [
+      "events:1508457,1508458",
+      "7589615",
+      "7589641"
+    ],
+    [
+      "events:1550180",
+      "7773996",
+      "7773995"
+    ],
+    [
+      "events:740958",
+      "3072354",
+      "3072353"
+    ],
+    [
+      "events:770183",
+      "3212720",
+      "3212719"
+    ]
+  ],
+  "displaced": [],
+  "browser_plan": {
+    "registered_at": "2026-12-25T14:08:28.019722+00:00",
+    "cases": [
+      {
+        "case": "Fed target upper bound",
+        "pair": [
+          "7773996",
+          "7773995"
+        ]
+      },
+      {
+        "case": "Anthropic Arena 1530",
+        "pair": [
+          "7589615",
+          "7589641"
+        ]
+      }
+    ],
+    "scope": "Check current rule and clarification versions in each direction. Both cases must remain outside pricing. Archive discovery read is local."
+  },
+  "browser": [
+    {
+      "id": "5adb57822ca346d0a3644bd370aca76a",
+      "pair": [
+        "7773996",
+        "7773995"
+      ],
+      "status": "needs_review",
+      "reason": "fed_threshold_review_pending",
+      "versions": [
+        "69e4d2f682778dfdb044a8a29fc432f6a297bc891446f34ec3c2c468cf041a87",
+        "fddcfd7232b6f9d22253c34aea246850f098899bf8e929aa568e9497f0f8390f"
+      ],
+      "code_id": "59f839a5c04da6545e5c9e4800a3a20cd38ece036303675eabda258084eb3af1",
+      "at": "2026-12-25T14:10:14.107869+00:00",
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "7773996",
+            "7773995"
+          ],
+          "started_at": "2026-12-25T14:10:10.316985+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 2.219
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7773996"
+          ],
+          "started_at": "2026-12-25T14:10:12.537029+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.569
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7773995"
+          ],
+          "started_at": "2026-12-25T14:10:12.537558+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.569
+        }
+      ],
+      "measurement": {
+        "event": "1550180",
+        "criterion": "FOMC effective upper bound of the federal funds target range",
+        "source": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+        "start": "2027-01-01T00:00:00-05:00",
+        "cutoff": "2027-12-31T23:59:00-05:00",
+        "operator": "<=",
+        "level_a": "3.25",
+        "level_b": "3.5",
+        "reverse_witness": {
+          "minimum_upper_bound_pct": "3.5",
+          "basket_payout": "0"
+        },
+        "review_status": "independent_business_review_pending"
+      },
+      "book_records": 0
+    },
+    {
+      "id": "749bcfd52c8b4ce9885302bebb737aa9",
+      "pair": [
+        "7773995",
+        "7773996"
+      ],
+      "status": "rejected",
+      "reason": "fed_threshold_reverse_direction",
+      "versions": [
+        "fddcfd7232b6f9d22253c34aea246850f098899bf8e929aa568e9497f0f8390f",
+        "69e4d2f682778dfdb044a8a29fc432f6a297bc891446f34ec3c2c468cf041a87"
+      ],
+      "code_id": "59f839a5c04da6545e5c9e4800a3a20cd38ece036303675eabda258084eb3af1",
+      "at": "2026-12-25T14:10:21.818873+00:00",
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "7773995",
+            "7773996"
+          ],
+          "started_at": "2026-12-25T14:10:18.470965+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.406
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7773996"
+          ],
+          "started_at": "2026-12-25T14:10:19.877088+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.314
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7773995"
+          ],
+          "started_at": "2026-12-25T14:10:19.876832+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.941
+        }
+      ],
+      "measurement": {
+        "event": "1550180",
+        "criterion": "FOMC effective upper bound of the federal funds target range",
+        "source": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+        "start": "2027-01-01T00:00:00-05:00",
+        "cutoff": "2027-12-31T23:59:00-05:00",
+        "operator": "<=",
+        "level_a": "3.5",
+        "level_b": "3.25",
+        "reverse_witness": {
+          "minimum_upper_bound_pct": "3.5",
+          "basket_payout": "0"
+        },
+        "review_status": "independent_business_review_pending"
+      },
+      "book_records": 0
+    },
+    {
+      "id": "9151beee33944e4e890bf67ab25e2818",
+      "pair": [
+        "7589615",
+        "7589641"
+      ],
+      "status": "needs_evidence",
+      "reason": "manual_deadline_start_unresolved",
+      "versions": [
+        "8a0b9b0eac44889df61a1f06d949ba91642fa450cffacbf83e47245373055953",
+        "2cdfc913e447c022aed67f0cda250db8a905daa211b040eef7675c67efe1d982"
+      ],
+      "code_id": "59f839a5c04da6545e5c9e4800a3a20cd38ece036303675eabda258084eb3af1",
+      "at": "2026-12-25T14:10:33.613998+00:00",
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "7589615",
+            "7589641"
+          ],
+          "started_at": "2026-12-25T14:10:30.373872+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.647
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7589615"
+          ],
+          "started_at": "2026-12-25T14:10:32.022168+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.361
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7589641"
+          ],
+          "started_at": "2026-12-25T14:10:32.023127+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.589
+        }
+      ],
+      "measurement": {
+        "event": "1508457",
+        "criterion": "At least 1530 displayed in the specified Text Arena Overall Score view by a qualifying Anthropic model.",
+        "source": "https://arena.ai/leaderboard/chat/text?scoring=raw",
+        "eligible_from": null,
+        "cutoff_a": "2027-03-31T23:59:00-04:00",
+        "cutoff_b": "2027-12-31T23:59:00-05:00",
+        "start_a": "2026-12-04T22:31:10Z",
+        "start_b": "2026-12-04T22:31:24Z",
+        "created_a": "2026-12-04T22:30:05.539265Z",
+        "created_b": "2026-12-04T22:30:11.691194Z",
+        "reverse_witness": "2027-06-01T12:00:00-04:00",
+        "review_status": "independent_business_review_pending",
+        "events": [
+          "1508457",
+          "1508458"
+        ],
+        "unmatched_start": [
+          "2026-12-04T22:30:05.539265Z",
+          "2026-12-04T22:30:11.691194Z"
+        ],
+        "unmatched_start_seconds": 6.151929
+      },
+      "book_records": 0
+    },
+    {
+      "id": "63148c314c2c461885ef78bb08dfbb8c",
+      "pair": [
+        "7589641",
+        "7589615"
+      ],
+      "status": "rejected",
+      "reason": "manual_deadline_reverse_direction",
+      "versions": [
+        "2cdfc913e447c022aed67f0cda250db8a905daa211b040eef7675c67efe1d982",
+        "8a0b9b0eac44889df61a1f06d949ba91642fa450cffacbf83e47245373055953"
+      ],
+      "code_id": "59f839a5c04da6545e5c9e4800a3a20cd38ece036303675eabda258084eb3af1",
+      "at": "2026-12-25T14:10:39.800115+00:00",
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "7589641",
+            "7589615"
+          ],
+          "started_at": "2026-12-25T14:10:36.670658+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.557
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7589641"
+          ],
+          "started_at": "2026-12-25T14:10:38.227817+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.571
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7589615"
+          ],
+          "started_at": "2026-12-25T14:10:38.228153+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.571
+        }
+      ],
+      "measurement": {
+        "event": "1508457",
+        "criterion": "At least 1530 displayed in the specified Text Arena Overall Score view by a qualifying Anthropic model.",
+        "source": "https://arena.ai/leaderboard/chat/text?scoring=raw",
+        "eligible_from": null,
+        "cutoff_a": "2027-12-31T23:59:00-05:00",
+        "cutoff_b": "2027-03-31T23:59:00-04:00",
+        "start_a": "2026-12-04T22:31:24Z",
+        "start_b": "2026-12-04T22:31:10Z",
+        "created_a": "2026-12-04T22:30:11.691194Z",
+        "created_b": "2026-12-04T22:30:05.539265Z",
+        "reverse_witness": "2027-06-01T12:00:00-04:00",
+        "review_status": "independent_business_review_pending",
+        "events": [
+          "1508457",
+          "1508458"
+        ],
+        "unmatched_start": [
+          "2026-12-04T22:30:05.539265Z",
+          "2026-12-04T22:30:11.691194Z"
+        ],
+        "unmatched_start_seconds": 6.151929
+      },
+      "book_records": 0
+    }
+  ],
+  "normal_entry_point": {
+    "imported": {
+      "imported_rows": 10000,
+      "source_run": "live-81316bff4593"
+    },
+    "stats": {
+      "searched_markets": 177,
+      "persisted_event_families": 12,
+      "by_topic": {
+        "business": 1,
+        "technology": 9,
+        "energy": 2
+      },
+      "by_status": {
+        "proven": 1,
+        "needs_evidence": 3,
+        "unreviewed": 8
+      },
+      "book_calls": 0,
+      "model_calls": 0
+    }
+  }
+}

@@ -135,23 +135,44 @@ def experiment(db, view, run, *, review_limit=120, now=None):
     return summary
 
 
+NUMBER=r'(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?'
 CUTOFF=re.compile(r'\b(above|below|at least|at most|more than|less than)\s+'
-                  r'(?P<currency>\$?)(?P<amount>(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?)')
+                  rf'(?P<currency>\$?)(?P<amount>{NUMBER})')
+SUFFIX_CUTOFF=re.compile(rf'\b(?P<amount>{NUMBER})%?\s+or\s+(?P<direction>higher|lower)\b')
+RANK_CUTOFF=re.compile(r'\btop\s+(?P<amount>[1-9][0-9]*)\b')
+FED_RATE=re.compile(r"will the fed's upper bound reach ([0-9.]+)% or (higher|lower) in 20[0-9]{2}\?")
 
 
-def threshold_nomination(market):
-    """Retrieve exact-rule, same-title threshold variants for human review only."""
+def threshold_nomination(market, *, expanded=False):
+    """Retrieve title threshold variants with matching rule structure for human review only."""
     from .expanded import signature
     title=' '.join(market.get('question','').casefold().split())
-    matches=list(CUTOFF.finditer(title))
+    matches=[(part,part[1] in ('below','at most','less than')) for part in CUTOFF.finditer(title)]
+    if expanded:
+        matches.extend((part,part['direction']=='lower') for part in SUFFIX_CUTOFF.finditer(title))
+        matches.extend((part,True) for part in RANK_CUTOFF.finditer(title))
     if len(matches)!=1 or not market.get('description'):
         return None
-    m=matches[0]
-    value=dec(m['amount'].replace(',',''))
-    rank=-value if m[1] in ('below','at most','less than') else value
-    search=title[:m.start('amount')]+'[cutoff]'+title[m.end('amount'):]
-    return (signature(market),search),rank
-
+    match,lower=matches[0]
+    value=dec(match['amount'].replace(',',''))
+    search=title[:match.start('amount')]+'[cutoff]'+title[match.end('amount'):]
+    terms=market
+    fed=FED_RATE.fullmatch(title) if expanded else None
+    if fed:
+        # Only the two comparator clauses vary within this retained rule family.
+        side='below' if lower else 'above'
+        description,count=re.subn(rf'\bat or {side} {re.escape(match["amount"])}%',f'at or {side} [cutoff]%',
+                                   market['description'])
+        if count!=2:
+            return None
+        terms={**market,'description':description}
+    if expanded:
+        context=[market.get(k) for k in ('resolutionMechanism','missingDataPolicy','voidPolicy',
+                 'cancellationPolicy','clarifications','additionalContext')]
+        key=digest([signature(terms),context])
+    else:
+        key=signature(terms)
+    return (key,search),-value if lower else value
 
 
 def deadline_nomination(market):
@@ -189,7 +210,25 @@ def frontier_pairs(groups):
             yield family_key,pattern,min(pairs,key=lambda item:item[:3])[3:]
 
 
-def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=False):
+def cross_event_deadlines(groups):
+    by_anchor=defaultdict(list)
+    for (key,anchor),members in groups.items():
+        by_anchor[anchor].extend((key,member) for member in members)
+    for anchor,members in sorted(by_anchor.items()):
+        ordered=sorted(members,key=lambda item:(item[1][0],str(item[1][1]['id'])))[:16]
+        choices=[(date[0]-early[0],str(early[1]['id']),str(date[1]['id']),date,early)
+                 for (left,early),(right,date) in combinations(ordered,2)
+                 if left!=right and early[0]<date[0]]
+        if choices:
+            later,earlier=min(choices,key=lambda item:item[:3])[3:]
+            yield family(earlier[1],later[1]),anchor,(later,earlier)
+
+
+def group_events(key):
+    return set(key[7:].split(',')) if key.startswith('events:') else set()
+
+
+def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=False, expand_retrieval=False):
     """Archive new representatives. Older catalog rules only nominate a refresh."""
     from .expanded import predicate
     from .research_explorer import exists
@@ -207,10 +246,11 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
     archive=db.execute("SELECT json_extract(body,'$.candidate.family'), "
                        "json_extract(body,'$.candidate.deadline_anchor') FROM nominations "
                        "WHERE json_extract(body,'$.candidate.retrieval') IN "
-                       "('verified_event_frontier','threshold_review_frontier','deadline_review_frontier')").fetchall()
+                       "('verified_event_frontier','threshold_review_frontier','deadline_review_frontier','cross_event_deadline_review_frontier')").fetchall()
     reviewed={row[0] for row in archive}
     known_anchors={row[1] for row in archive if row[1]}
-    quoted_events={event for key in quoted if key.startswith('events:') for event in key[7:].split(',')}
+    quoted_events={event for key in quoted for event in group_events(key)}
+    reviewed_events={event for key in reviewed for event in group_events(key)}
     candidates=defaultdict(list)
     nominations=defaultdict(list)
     deadlines=defaultdict(list)
@@ -240,15 +280,15 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
             anchor,close=deadline
             if ids & quoted_events:
                 known_anchors.add(anchor)
-            elif key not in reviewed:
+            elif key not in reviewed and (not expand_retrieval or not ids&reviewed_events):
                 deadlines[key,anchor].append((close,market,row['seen']))
-        if key in quoted or key in reviewed:
+        if key in quoted or key in reviewed or expand_retrieval and ids&(quoted_events|reviewed_events):
             excluded['existing_family']+=1
             continue
         if rule:
             candidates[key,rule.group].append((rule.rank,market,row['seen']))
         elif include_retained:
-            lead=threshold_nomination(market)
+            lead=threshold_nomination(market,expanded=expand_retrieval)
             if lead:
                 pattern,rank=lead
                 nominations[key,pattern].append((rank,market,row['seen']))
@@ -302,15 +342,18 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
                 staged[key]=dict(a=hi,b=lo,sector=topic,status=status)
             break
     deadline_pairs_ready=list(frontier_pairs(deadlines))
+    extra=list(cross_event_deadlines(deadlines)) if expand_retrieval else []
+    lead_sequences=zip_longest(frontier_pairs(nominations),deadline_pairs_ready,extra)
     # Share the existing archive cap across retrieval paths. Unused slots
     # are available to the other path. Rule-proved representatives go first.
-    for threshold,deadline in zip_longest(frontier_pairs(nominations),deadline_pairs_ready):
-        for kind,placement in (('threshold',threshold),('deadline',deadline)):
+    for leads in lead_sequences:
+        for kind,placement in zip(('threshold','deadline','cross_event_deadline'),leads):
             if not placement or len(staged)>=available:
                 continue
             key,anchor,(higher,lower)=placement
-            is_deadline=kind=='deadline'
-            if key in staged or is_deadline and anchor in known_anchors:
+            is_deadline=kind in ('deadline','cross_event_deadline')
+            staged_events={e for k in staged for e in group_events(k)} if expand_retrieval else set()
+            if key in staged or group_events(key)&staged_events or is_deadline and anchor in known_anchors:
                 continue
             first,second=(lower,higher) if is_deadline else (higher,lower)
             a,b=first[1],second[1]
@@ -328,6 +371,8 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
                 by_topic[topic]+=1
                 statuses['unreviewed']+=1
                 staged[key]=dict(a=left,b=right,sector=topic,status='unreviewed')
+                if expand_retrieval:
+                    staged[key]['retrieval']=c['retrieval']
                 if is_deadline:
                     known_anchors.add(anchor)
         if len(staged)>=available:
@@ -341,5 +386,7 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
                deadline_markets=sum(len(group) for group in deadlines.values()),
                deadline_anchors=len({anchor for _,anchor,_ in deadline_pairs_ready}),
                by_topic=dict(by_topic),by_status=dict(statuses),placements=staged,model_calls=0,book_calls=0)
+    if expand_retrieval:
+        stats.update(expanded_retrieval=True,cross_event_deadline_anchors=len(extra))
     put(db,'verified_frontier',stats)
     return stats

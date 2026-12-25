@@ -25,7 +25,11 @@ def main():
     parser.add_argument('--verified-frontier',action='store_true',
                         help='Archive new unquoted non-sports, non-crypto rule-proved event representatives')
     parser.add_argument('--include-retained',action='store_true',help='Include retained rules only in the pending-refresh frontier')
+    parser.add_argument('--expand-retrieval',action='store_true',
+                        help='explicitly enable the experimental suffix, ranking and cross-event nominations')
     args=parser.parse_args()
+    if args.expand_retrieval and not args.include_retained:
+        parser.error('--expand-retrieval requires --include-retained')
     if args.include_retained and not args.verified_frontier:
         parser.error('--include-retained requires --verified-frontier')
     src=args.source.resolve()
@@ -62,7 +66,8 @@ def main():
                 if not run or run.get('mode')!='LIVE_PUBLIC_DATA_PAPER_ONLY':
                     raise Blocked('catalog_needs_saved_live_config')
                 if args.verified_frontier:
-                    print(json.dumps(verified_frontier(db,view,run,include_retained=args.include_retained),ensure_ascii=False),flush=True)
+                    print(json.dumps(verified_frontier(db,view,run,include_retained=args.include_retained,
+                                                       expand_retrieval=args.expand_retrieval),ensure_ascii=False),flush=True)
                 if args.study:
                     print(json.dumps(experiment(db,view,run),ensure_ascii=False),flush=True)
 

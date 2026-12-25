@@ -9,7 +9,7 @@ import uuid
 
 from .certificates import checked_market, require_checked
 from .ledger import code_version
-from . import manual_deadlines
+from . import fed_rate_rules, manual_deadlines
 from .logic import deterministic_review
 from .markets import MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
@@ -129,6 +129,9 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
         if deadline_case:
             row['review']=manual_deadlines.evaluate(deadline_case,a,b,reviewed_at,cfg,row['review'])
             raise Blocked(row['review']['reason'])
+        if pair_ids==fed_rate_rules.PAIR:
+            row['review']=fed_rate_rules.evaluate(a,b,reviewed_at,cfg,row['review'])
+            raise Blocked(row['review']['reason'])
         if row['review']['status'] != 'proven':
             raise Blocked('no_current_independent_proof')
         sides = ((a, 'no'), (b, 'yes'))
@@ -224,4 +227,6 @@ class History:
                 verify_saved_push(result)
             if (result.get('review') or {}).get('reviewer')==manual_deadlines.REVIEWER:
                 manual_deadlines.verify_saved(result)
+            elif (result.get('review') or {}).get('reviewer')==fed_rate_rules.REVIEWER:
+                fed_rate_rules.verify_saved(result)
             return result

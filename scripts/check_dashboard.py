@@ -18,10 +18,12 @@ root=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
 p.add_argument('--chrome-pipe',action='store_true',help='use the isolated POSIX Chrome debugging pipe')
 p.add_argument('--deadline-frontier',action='store_true',help='open a real pending deadline candidate')
+p.add_argument('--cross-event-frontier',action='store_true',help='open a real pending pair across event IDs')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
+p.add_argument('--workbench-fed',choices=('forward','reverse'),help='verify the Fed rule evidence without pricing')
 p.add_argument('--workbench-document',action='store_true',help='verify a saved attachment review without pricing')
 p.add_argument('--workbench-metadata',action='store_true',help='verify recorded Gamma rule reads in the Workbench')
 p.add_argument('--workbench-push-study',action='store_true',help='compare captured push evidence and REST in Workbench')
@@ -32,12 +34,14 @@ p.add_argument('--market-search',nargs=2,metavar=('A_QUERY','B_QUERY'),help='cat
 p.add_argument('--workbench-saved-price',metavar='STUDY',help='verify the saved pricing table without requesting new books')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
-if args.deadline_frontier and not args.frontier_archive:
+if (args.deadline_frontier or args.cross_event_frontier) and not args.frontier_archive:
     p.error('--deadline-frontier requires --frontier-archive')
 if args.pending_frontier and not args.frontier_archive:
     p.error('--pending-frontier requires --frontier-archive')
 if args.market_search and not args.workbench_catalog:
     p.error('--market-search requires --workbench-catalog')
+if args.workbench_fed and not args.workbench_pair:
+    p.error('--workbench-fed requires --workbench-pair')
 if args.workbench_deadline and not args.workbench_pair:
     p.error('--workbench-deadline requires --workbench-pair')
 if args.workbench_document and not args.workbench_pair:
@@ -142,7 +146,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('#verifiedFrontierView').click()")
             until("!!document.querySelector('#researchResults [data-record]')")
             assert evaluate("document.querySelector('#researchFilters').elements.source.value==='offline'")
-            kind=('deadline_review_frontier' if args.deadline_frontier else
+            kind=('cross_event_deadline_review_frontier' if args.cross_event_frontier else
+                  'deadline_review_frontier' if args.deadline_frontier else
                   'threshold_review_frontier' if args.pending_frontier else 'verified_event_frontier')
             placement=json.dumps(f'#researchResults [data-kind="{kind}"]')
             until(f"!!document.querySelector({placement})")
@@ -150,10 +155,13 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until("!!document.querySelector('#researchResults #benchCandidate')")
             archive=evaluate("document.querySelector('#researchResults').textContent")
             assert '离线探索未请求盘口' in archive
-            if args.pending_frontier or args.deadline_frontier:
+            if args.cross_event_frontier:
+                assert '跨事件 ID' in archive and '须核对观察区间及方向' in archive
+            elif args.pending_frontier or args.deadline_frontier:
                 assert '待审核' in archive and '方向待审核' in archive
-            if args.deadline_frontier:
-                assert '早截止与晚截止' in archive
+            if args.deadline_frontier or args.cross_event_frontier:
+                if args.deadline_frontier:
+                    assert '早截止与晚截止' in archive
                 pinned=evaluate("Array.from(document.querySelectorAll('#researchResults details[open] summary'))"
                                 ".map(x=>x.textContent.split(' · ').at(-1))")
                 assert len(pinned)==2 and all(mid.isdecimal() for mid in pinned)
@@ -230,6 +238,14 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 document_details=evaluate("document.querySelector('#benchRuleDocument').textContent")
                 assert '美东' in document_details
                 assert '2027-07-04 23:59' in document_details and '2028-01-04 23:59' in document_details
+            if args.workbench_fed:
+                assert ('独立复审' if args.workbench_fed=='forward' else '反向关系') in outcome,outcome
+                until("!!document.querySelector('#benchFedThreshold')")
+                evaluate("document.querySelector('#benchFedThreshold').open=true")
+                fed_view=evaluate("document.querySelector('#benchFedThreshold').textContent")
+                assert '2027-01-01 00:00' in fed_view and '2027-12-31 23:59' in fed_view
+                assert '3.25%' in fed_view and '3.5%' in fed_view and '支付 0 美元' in fed_view
+                assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
             if args.workbench_deadline:
                 assert evaluate("!!document.querySelector('#benchDeadlineWindow')"),outcome
                 evaluate("document.querySelector('#benchDeadlineWindow').open=true")
@@ -273,6 +289,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             if args.workbench_document:
                 assert evaluate("document.querySelector('#benchRuleDocument code').textContent")==attachment_hash
                 evaluate("document.querySelector('#benchRuleDocument').open=true")
+            if args.workbench_fed:
+                assert evaluate("document.querySelector('#benchFedThreshold').textContent")==fed_view
             if args.workbench_deadline:
                 assert evaluate("document.querySelector('#benchDeadlineWindow').textContent")==deadline_view
             if args.workbench_push_study:
@@ -291,7 +309,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until("state?.mode==='demo'")
             assert not evaluate("!!document.querySelector('#openWorkbench')")
             assert not errors,errors
-            print('PASS: actual browser public quote attempt, stored evidence reopened after reload, mobile workbench, collector controls disabled.',
+            action='live rule check' if args.workbench_fed or args.workbench_deadline or args.workbench_document else 'public quote attempt'
+            print(f'PASS: actual browser {action}, stored evidence reopened after reload, mobile workbench, collector controls disabled.',
                   'Outcome:',outcome,'Study ID:',study,flush=True)
             raise SystemExit(0)
         if evaluate('!!state.run?.discovery'):

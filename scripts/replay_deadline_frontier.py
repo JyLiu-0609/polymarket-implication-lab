@@ -14,7 +14,7 @@ from polyarb.store import Store
 from polyarb.util import Blocked, digest, epoch, load_config, utc
 
 
-def replay(data, plan, directory=None):
+def replay(data, plan, directory=None, *, expand_retrieval=False):
     if digest(data)!=plan['catalog_digest'] or len(data['rules'])!=plan['catalog_records']:
         raise ValueError('catalog differs from the preregistered input')
     quota=plan['budget']['placement_slots_per_pass']
@@ -50,7 +50,7 @@ def replay(data, plan, directory=None):
             for received,markets in relevant.items():
                 save(db,markets,cfg,now,received,'collector_pool')
             passes=[verified_frontier(db,view,dict(id='sealed-heldout',config=cfg),limit=quota,
-                                      now=now,include_retained=True) for _ in range(attempts)]
+                                      now=now,include_retained=True,expand_retrieval=expand_retrieval) for _ in range(attempts)]
             rows=[]
             for kind,status,body in db.execute('SELECT sector,status,body FROM nominations ORDER BY key'):
                 stored=json.loads(body)
@@ -68,5 +68,6 @@ if __name__=='__main__':
     parser.add_argument('catalog',type=Path)
     parser.add_argument('plan',type=Path)
     parser.add_argument('--out',type=Path,help='Keep the replay index in a new directory for Orbit')
+    parser.add_argument('--expand-retrieval',action='store_true',help='compare new shortlists without authorizing pricing')
     args=parser.parse_args()
-    print(json.dumps(replay(json.loads(args.catalog.read_text()),json.loads(args.plan.read_text()),args.out),indent=2))
+    print(json.dumps(replay(json.loads(args.catalog.read_text()),json.loads(args.plan.read_text()),args.out,expand_retrieval=args.expand_retrieval),indent=2))

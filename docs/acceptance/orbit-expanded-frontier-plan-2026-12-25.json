@@ -1,0 +1,25 @@
+{
+  "scope": "Previously retained public metadata catalog. Exclude observed quote-family IDs and earlier fixed studies/placed candidates. Fixed twelve accepted queue positions per pass and four passes per strategy with the same snapshot and exclusions. Assess novel event-ID coverage and distinct normalized deadlines; tender no book requests and no model calls.",
+  "catalog_digest": "c477f843ea7764ed0c918fb95b2fa13ae00db26de07bf877749bdc33b7fb4e13",
+  "catalog_records": 21335,
+  "registered_at": "2026-12-25T14:06:04.927894+00:00",
+  "source_snapshot_at": "2026-12-25T14:06:01.429659+00:00",
+  "source_latest_run": "live-6db720d9b335",
+  "baseline": "844e0a6448913fc543b7259071c3214982daf1c8",
+  "budget": {
+    "placement_slots_per_pass": 12,
+    "passes": 4,
+    "book_calls": 0,
+    "model_calls": 0
+  },
+  "excluded_pilot_events": [],
+  "quoted_source_count": 296,
+  "prior_sources": {
+    "orbit-v1-shadow-S1-plan.json": 4,
+    "orbit-push-workbench-W2-plan.json": 3,
+    "orbit-gamma-recovery-plan-2026-12-25.json": 2,
+    "orbit-deadline-frontier-result-2026-12-25.json": 11,
+    "orbit-deadline-frontier-followup-2026-12-25.json": 20
+  },
+  "prior_source_events": 37
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "id": "7589615",
+    "question": "Will an Anthropic AI model reach 1530 Overall Arena Score by March 31, 2027?",
+    "description": "This market will resolve to “Yes” if any AI model owned by Anthropic reaches at least the specified score on the arena.ai Text Arena (Overall) leaderboard at any point between market creation and March 31, 2027, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nResults from the “Score” column at https://arena.ai/leaderboard/chat/text?scoring=raw, with the category set to “Overall”, the “Models” view selected, the “Adjustments” filter set to “None” (style control off), the “License” filter set to “All”, and all other filters at their default settings, will be used to resolve this market. Scores will be evaluated at the level of precision displayed in the “Score” column; unrounded or granular values shown elsewhere will not be considered.\n\nA model will be considered owned by Anthropic if it is developed by Anthropic or by an entity it wholly owns, as identified by the organization the leaderboard lists for the model (e.g., Claude models).\n\nModels marked “AutoEval” will not be considered, regardless of whether they display a score. Scores labeled preliminary, provisional or new will be considered.\n\nOnce a qualifying score has been displayed on the leaderboard, this market will resolve to “Yes” regardless of any later revision, recalculation or removal of that score.\n\nThe resolution source for this market is the arena.ai Text Arena (Overall) leaderboard. If this resolution source becomes permanently unavailable, this market will resolve based on another credible resolution source.",
+    "resolutionSource": "https://arena.ai/",
+    "endDate": "2027-04-01T03:59:00Z",
+    "startDate": "2026-12-04T22:31:10Z",
+    "createdAt": "2026-12-04T22:30:05.539265Z",
+    "conditionId": "0x015c2e152682d865920b3439ebf5f6bdb0000000000000000000000000000000",
+    "clobTokenIds": "[\"615180829089403840496575438190262132173515511399345066030668084429226770432\", \"615180829089403840496575438190262132173515511399345066030668084429226770433\"]",
+    "positionIds": [
+      "615180829089403840496575438190262132173515511399345066030668084429226770432",
+      "615180829089403840496575438190262132173515511399345066030668084429226770433"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x015c2e152682d865920b3439ebf5f6bdb0000000000000000000000000000000",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "913.7739",
+    "liquidityNum": 913.7739,
+    "orderMinSize": 5,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.25
+    },
+    "events": [
+      {
+        "id": "1508457",
+        "title": "Will an Anthropic AI model reach ___ Overall Arena Score by March 31, 2027?"
+      }
+    ],
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+    "_fetched_at": "2026-12-25T08:35:10.184588+00:00"
+  },
+  {
+    "id": "7589641",
+    "question": "Will an Anthropic AI model reach 1530 Overall Arena Score by December 31, 2027?",
+    "description": "This market will resolve to “Yes” if any AI model owned by Anthropic reaches at least the specified score on the arena.ai Text Arena (Overall) leaderboard at any point between market creation and December 31, 2027, 11:59 PM ET. Otherwise, this market will resolve to “No”.\n\nResults from the “Score” column at https://arena.ai/leaderboard/chat/text?scoring=raw, with the category set to “Overall”, the “Models” view selected, the “Adjustments” filter set to “None” (style control off), the “License” filter set to “All”, and all other filters at their default settings, will be used to resolve this market. Scores will be evaluated at the level of precision displayed in the “Score” column; unrounded or granular values shown elsewhere will not be considered.\n\nA model will be considered owned by Anthropic if it is developed by Anthropic or by an entity it wholly owns, as identified by the organization the leaderboard lists for the model (e.g., Claude models).\n\nModels marked “AutoEval” will not be considered, regardless of whether they display a score. Scores labeled preliminary, provisional or new will be considered.\n\nOnce a qualifying score has been displayed on the leaderboard, this market will resolve to “Yes” regardless of any later revision, recalculation or removal of that score.\n\nThe resolution source for this market is the arena.ai Text Arena (Overall) leaderboard. If this resolution source becomes permanently unavailable, this market will resolve based on another credible resolution source.",
+    "resolutionSource": "https://arena.ai/",
+    "endDate": "2028-01-01T04:59:00Z",
+    "startDate": "2026-12-04T22:31:24Z",
+    "createdAt": "2026-12-04T22:30:11.691194Z",
+    "conditionId": "0x01043dd7528805dac2b90e9b65d6b08771000000000000000000000000000000",
+    "clobTokenIds": "[\"459807048449632067113847751294331511860249851531325056957916440120749195264\", \"459807048449632067113847751294331511860249851531325056957916440120749195265\"]",
+    "positionIds": [
+      "459807048449632067113847751294331511860249851531325056957916440120749195264",
+      "459807048449632067113847751294331511860249851531325056957916440120749195265"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x01043dd7528805dac2b90e9b65d6b08771000000000000000000000000000000",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "1043.55583",
+    "liquidityNum": 1043.55583,
+    "orderMinSize": 5,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.05,
+      "takerOnly": true,
+      "rebateRate": 0.25
+    },
+    "events": [
+      {
+        "id": "1508458",
+        "title": "Will an Anthropic AI model reach ___ Overall Arena Score by December 31, 2027?"
+      }
+    ],
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds",
+    "_fetched_at": "2026-12-25T08:35:10.184588+00:00"
+  }
+]

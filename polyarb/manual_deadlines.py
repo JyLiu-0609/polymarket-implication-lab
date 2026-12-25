@@ -22,6 +22,7 @@ class DeadlineCase:
     eligible_from: str | None
     reverse_at: str
     counterexample_event: str
+    text_deadlines: tuple[str,str] | None = None
 
 
 _CASES = (
@@ -51,8 +52,30 @@ _CASES = (
         'Bloomberg completes a qualifying first public offering, subject to the acquisition exception.',
         'https://polymarket.com/event/bloomberg-ipo-byptptpt-20260729141424613',None,'2027-02-01T12:00:00-05:00',
         'Bloomberg remains independent and completes its first qualifying IPO on February 1, 2027.'),
+    DeadlineCase(
+        Leg('7589615','1508457','8a0b9b0eac44889df61a1f06d949ba91642fa450cffacbf83e47245373055953',
+            '2027-04-01T03:59:00Z'),
+        Leg('7589641','1508458','2cdfc913e447c022aed67f0cda250db8a905daa211b040eef7675c67efe1d982',
+            '2028-01-01T04:59:00Z'),
+        'At least 1530 displayed in the specified Text Arena Overall Score view by a qualifying Anthropic model.',
+        'https://arena.ai/leaderboard/chat/text?scoring=raw',None,'2027-06-01T12:00:00-04:00',
+        'The first qualifying score of 1530 is displayed on June 1, 2027.',
+        ('March 31, 2027','December 31, 2027')),
 )
 INDEX = {frozenset((case.early.market,case.late.market)):case for case in _CASES}
+
+
+def rule_texts(case, early, late):
+    descriptions=early['description'],late['description']
+    if not case.text_deadlines:
+        return descriptions
+    normalized=[]
+    for body,deadline in zip(descriptions,case.text_deadlines):
+        term=f'and {deadline}, 11:59 PM ET'
+        if body.count(term)!=1:
+            raise Blocked('manual_deadline_market_changed')
+        normalized.append(body.replace(term,'and [cutoff], 11:59 PM ET',1))
+    return normalized
 
 
 def evaluate(case, a, b, at, cfg, base):
@@ -60,9 +83,12 @@ def evaluate(case, a, b, at, cfg, base):
     forward = a['id']==case.early.market
     early,late=(a,b) if forward else (b,a)
     if (not case.early.matches(early) or not case.late.matches(late)
-            or early['conditionId']==late['conditionId'] or early['description']!=late['description']
+            or early['conditionId']==late['conditionId']
             or any(m.get(key) is not None for m in (a,b)
                    for key in ('missingDataPolicy','voidPolicy','cancellationPolicy'))):
+        raise Blocked('manual_deadline_market_changed')
+    text_a,text_b=rule_texts(case,early,late)
+    if text_a!=text_b:
         raise Blocked('manual_deadline_market_changed')
     for market in (a,b):
         tradable(market,at)
@@ -90,6 +116,12 @@ def evaluate(case, a, b, at, cfg, base):
         start_a=a['startDate'],start_b=b['startDate'],
         created_a=a['createdAt'],created_b=b['createdAt'],reverse_witness=case.reverse_at,
         review_status='independent_business_review_pending')
+    if case.text_deadlines:
+        starts=early['createdAt'],late['createdAt']
+        missing=epoch(starts[1])-epoch(starts[0])
+        measurement.update(events=[case.early.event,case.late.event],
+                           unmatched_start=list(starts) if missing>0 else None,
+                           unmatched_start_seconds=round(max(0,missing),6))
     review={**base,'reviewer':REVIEWER,'status':status,'reason':reason,
             'measurement':measurement,'counterexample_attempt':witness}
     return bind(review,a,b,known_at=at)

@@ -561,5 +561,24 @@
       "docs/acceptance/orbit-depth-attribution-2026-12-25.md",
       "docs/acceptance/orbit-depth-attribution-result-2026-12-25.json"
     ]
+  },
+  {
+    "id": "orbit-expanded-frontier-holdout-admission",
+    "branch": "codex/orbit-heldout",
+    "baseline": "844e0a6448913fc543b7259071c3214982daf1c8",
+    "priority": 1,
+    "stage": "frozen_metadata_comparison_and_browser_review_paths_verified_independent_review_pending",
+    "goal": "Widen research leads from retained metadata while preserving event identity and current rule gates.",
+    "acceptance": [
+      "Repeat both retrieval arms with the same frozen catalog, exclusions and placement cap.",
+      "Keep cross-market source/fallback or starting-window ambiguity outside pricing. Verify both public directions and matching saved records.",
+      "Separate novelty of public IDs, economic-family review and eligible pricing. Retain new candidates without changing the original collector settings."
+    ],
+    "next_action": "Review the Fed observation and normal binary assumption for the pinned current rule versions. Preserve the unmatched Anthropic creation interval unless independently documented. Select genuinely new economic drivers before the next separate, uninterrupted pricing comparison.",
+    "evidence": [
+      "docs/acceptance/orbit-expanded-frontier-2026-12-25.md",
+      "docs/acceptance/orbit-expanded-frontier-plan-2026-12-25.json",
+      "docs/acceptance/orbit-expanded-frontier-result-2026-12-25.json"
+    ]
   }
 ]
