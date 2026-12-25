@@ -46,6 +46,9 @@ def collect(view, run_id=None):
             ids.update(c.get(field,[]))
         meta.update(c.get('decision_metadata',[]))
         histories.add(c['review'].get('history_id'))
+        initial = c.get('initial_quote', {})
+        ids.update(initial.get('decision_books', []))
+        meta.update(initial.get('decision_metadata', []))
     for p in plans:
         ref = view.get('plan_digest',p['id'])
         if ref != digest(p):
@@ -97,6 +100,131 @@ def verify(bundle):
         raise Blocked('invalid_evidence_structure') from exc
 
 
+def check_publication(bundle):
+    """Tie the published attempt to its initial decisions and any stream upgrades."""
+    from collections import Counter
+    from .reconciliation import require
+
+    run = bundle['run']
+    rid = run['id']
+    require(run['publication'] == 'final', 'not_final')
+    events = bundle['timeline']
+    require(all(a['seq'] < b['seq'] for a,b in zip(events,events[1:])), 'unordered_run_events')
+    # Replaying the demo reuses its economic identity. Scope the summary to
+    # this attempt, while reconcile() still replays the complete cash ledger.
+    starts = [i for i,e in enumerate(events) if e['stage']=='started']
+    require(bool(starts), 'missing_run_start')
+    attempt = events[starts[-1]:]
+    finished = [e for e in attempt if e['stage']=='finished']
+    require(len(finished)==1, 'missing_or_duplicate_finish')
+    end = finished[0]
+    quotes = [e['body'] for e in attempt if e['stage']=='quoted']
+    by_id = {q['candidate']:q for q in quotes}
+    candidates = {c['id']:c for c in run['candidates']}
+    require(len(candidates)==len(run['candidates']) and len(quotes)==len(by_id),
+            'duplicate_candidate_or_quote')
+    discovered, reviewed = ([e for e in attempt if e['stage']==kind] for kind in ('discovered','reviewed'))
+    require(len(discovered)==len(reviewed)==1 and
+            discovered[0]['seq'] < reviewed[0]['seq'] < end['seq'], 'missing_population')
+    catalog = discovered[0]['body']
+    review = reviewed[0]['body']
+    require(type(catalog['candidates']) is int and catalog['candidates']==len(candidates)
+            and catalog['catalog_count']==run['catalog_count'] and catalog['eligible']==run['eligible_count']
+            and digest(review['counts'])==digest(run['review_counts'])
+            and review['population']==digest([[c['id'],c['a'],c['b'],c['review']['status']]
+                                             for c in run['candidates']]), 'wrong_review_population')
+    upgrades = {}
+    for event in attempt:
+        if event['stage']=='quoted':
+            require(reviewed[0]['seq'] < event['seq'] < end['seq'],'quote_outside_initial_phase')
+        if event['stage']=='stream_repriced':
+            require(event['seq']>end['seq'],'early_stream_event')
+            entry=event['body']
+            upgrades.setdefault(entry['candidate'],[]).append(entry)
+    require(upgrades.keys()=={cid for cid,c in candidates.items() if 'initial_quote' in c},
+            'missing_or_invented_stream_transition')
+    expected_ids = set()
+    for cid,c in candidates.items():
+        require(cid==digest([rid,c['a'],c['b']])[:16], 'wrong_candidate_identity')
+        if c['review']['status']=='proven' and c['status']!='deferred_by_book_budget':
+            expected_ids.add(cid)
+        if cid in by_id:
+            initial = c.get('initial_quote',c)
+            q = by_id[cid]
+            require(q['status']==initial['status'] and q.get('reason')==initial.get('quote_error')
+                    and digest(q.get('net_floor'))==digest(initial.get('curve',{}).get('best',{}).get('net_floor')),
+                    'initial_quote_event_mismatch')
+        if cid in upgrades:
+            prior = c['initial_quote']
+            changes = upgrades[cid]
+            prev = prior['status']
+            reason = prior.get('quote_error','')
+            require(run.get('stream_observation') and run['mode']=='LIVE_PUBLIC_DATA_PAPER_ONLY'
+                    and c.get('curve') and prior.get('decision_books')
+                    and ((prev=='no_positive_size' and prior.get('curve') and len(changes)==1
+                          and c['status']=='positive_conditional_quote')
+                         or (prev=='quote_blocked' and not prior.get('curve')
+                             and (reason in ('stale_book','asynchronous_books','empty_ask_book')
+                                  or reason.startswith('no_feasible_size:')))),
+                    'invalid_stream_transition')
+            last = changes[-1]
+            require(len(changes)<=2 and all(x['previous']==prev for x in changes)
+                    and (len(changes)==1 or (changes[0]['decision']=='no_positive_size'
+                         and changes[0]['tick']<last['tick'] and last['decision']=='positive_conditional_quote'))
+                    and last['books']==c['decision_books'] and last['tick']==c['stream_tick']
+                    and last['decision']==c['status'] and last['at']==c['stream_checked_at']==utc(c['decision_at'])
+                    and prior['decision_at']<=c['decision_at'], 'stream_event_mismatch')
+        else:
+            require('stream_tick' not in c and 'stream_checked_at' not in c,'unbound_stream_tick')
+        if c.get('curve'):
+            require(cid in by_id and c['decision_books']==c['book_ids'], 'unbound_curve')
+        else:
+            require(c['status']!='positive_conditional_quote', 'positive_without_curve')
+    require(expected_ids==by_id.keys(), 'unmatched_quote_events')
+    def count(row,key,expected):
+        require(type(row[key]) is int and row[key]==expected, 'wrong_count:'+key)
+    count(run,'quote_attempts',len(quotes))
+    count(run,'valid_quotes',sum(bool(c.get('curve')) for c in candidates.values()))
+    positive = 'positive_conditional_quote'
+    count(run,'positive_snapshot_quotes',sum(c['status']==positive for c in candidates.values()))
+    initial_valid = sum(q.get('net_floor') is not None for q in quotes)
+    initial_positive = sum(q['status']==positive for q in quotes)
+    count(end['body'],'valid_quotes',initial_valid)
+    count(end['body'],'positive_quotes',initial_positive)
+    if 'rest_valid_quotes' in run or 'rest_positive_quotes' in run:
+        count(run,'rest_valid_quotes',initial_valid)
+        count(run,'rest_positive_quotes',initial_positive)
+    reviews = Counter(c['review']['status'] for c in candidates.values())
+    reasons = Counter(c.get('quote_error',c['status']) for c in candidates.values())
+    require(digest(run['review_counts'])==digest(dict(reviews))
+            and digest(run['quote_reasons'])==digest(dict(reasons)), 'wrong_run_rollup')
+    for p in bundle['plans']:
+        if p['run']==rid:
+            c = candidates[p['candidate_id']]
+            require(c.get('curve') and (p['diagnostic'] or c['status']==positive)
+                    and [c['a'],c['b']]==[p['a'],p['b']]
+                    and c['decision_books']==[p['snapshot_a'],p['snapshot_b']], 'wrong_plan_candidate')
+    postings = [e for e in attempt if e['stage']=='ioc_inputs']
+    ids = {e['body']['trade_id'] for e in postings}
+    listed = set(run['trades_this_run'])
+    prior = {e['body']['trade_id'] for e in events[:starts[-1]] if e['stage']=='ioc_inputs'}
+    planned = set()
+    for event in attempt:
+        data = event['body']
+        if event['stage']=='planned':
+            planned.add(data['plan_id'])
+        elif event['stage']=='ioc_inputs':
+            require(data['plan_id'] in planned,'posting_without_prior_plan')
+        elif event['stage']=='paper_reuse':
+            tid = data['trade_id']
+            require(rid.startswith('demo-v1-') and tid in prior and tid not in ids
+                    and data['plan_id'] in planned and event['seq'] < end['seq']
+                    and tid == digest([data['plan_id'],data['scenario']]), 'invalid_paper_reuse')
+            ids.add(tid)
+    require(ids==listed, 'unmatched_trade_ids')
+    late = sum(e['seq']>end['seq'] for e in postings)
+    count(end['body'],'paper_trades',len(listed)-late)
+
 def _verify(bundle):
     if bundle.get('schema') != FORMAT:
         raise Blocked('incompatible_evidence_schema')
@@ -128,13 +256,20 @@ def _verify(bundle):
         proof = deterministic_review(a,b,cert['as_of'],history)
         if proof['status']!='proven' or proof['certificate_id']!=review['certificate_id']:
             raise Blocked('proof_does_not_reproduce')
+    check_publication(bundle)
     checked = blocked = 0
+    decisions = [(c,False) for c in r['candidates']]
     for c in r['candidates']:
+        if 'initial_quote' in c:
+            decisions.append((dict(c['initial_quote'],a=c['a'],b=c['b'],review=c['review']),True))
+    for c,initial in decisions:
         if not c.get('decision_books'):
             if c.get('curve'):
                 raise Blocked('missing_decision_evidence')
             continue
         a,b = (meta[k] for k in c['decision_metadata'])
+        if [c['a'],c['b']] != [str(a['id']),str(b['id'])]:
+            raise Blocked('wrong_decision_markets')
         check_proof(c['review'],a,b)
         x,y = c['decision_books']
         try:
@@ -142,11 +277,11 @@ def _verify(bundle):
         except Blocked as exc:
             if c.get('curve') or str(exc)!=c.get('quote_error'):
                 raise Blocked('block_does_not_reproduce') from exc
-            blocked += 1
+            blocked += int(not initial)
             continue
         if digest(curve)!=digest(c.get('curve')) or curve['decision']!=c['status']:
             raise Blocked('curve_does_not_reproduce')
-        checked += 1
+        checked += int(not initial)
     for p in bundle['plans']:
         if p.get('code_id')!=code_version():
             raise Blocked('incompatible_plan_version')

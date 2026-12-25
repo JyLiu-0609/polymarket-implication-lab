@@ -1,0 +1,620 @@
+{
+  "audited": {
+    "arms": {
+      "combined": {
+        "families": {
+          "control": 19,
+          "gained": 6,
+          "lost": 2,
+          "retained": 17,
+          "selected": 23
+        },
+        "pairs": {
+          "control": 60,
+          "gained": 24,
+          "lost": 24,
+          "retained": 36,
+          "selected": 60
+        },
+        "positive_requests": 0,
+        "priced_families": {
+          "control": 4,
+          "gained": 1,
+          "lost": 1,
+          "retained": 3,
+          "selected": 4
+        },
+        "priced_pairs": {
+          "control": 6,
+          "gained": 2,
+          "lost": 4,
+          "retained": 2,
+          "selected": 4
+        },
+        "priced_requests": {
+          "control": 6,
+          "gained": 2,
+          "lost": 4,
+          "retained": 2,
+          "selected": 4
+        },
+        "proof_directions": {
+          "control": 60,
+          "gained": 24,
+          "lost": 24,
+          "retained": 36,
+          "selected": 60
+        },
+        "proofs_outside_logged_pool": 0,
+        "repeat_requests": 0,
+        "requests": {
+          "control": 60,
+          "gained": 24,
+          "lost": 24,
+          "retained": 36,
+          "selected": 60
+        },
+        "unknown_family_requests": 0,
+        "unknown_proof_requests": 0
+      },
+      "family": {
+        "families": {
+          "control": 19,
+          "gained": 7,
+          "lost": 0,
+          "retained": 19,
+          "selected": 26
+        },
+        "pairs": {
+          "control": 60,
+          "gained": 22,
+          "lost": 22,
+          "retained": 38,
+          "selected": 60
+        },
+        "positive_requests": 0,
+        "priced_families": {
+          "control": 4,
+          "gained": 1,
+          "lost": 1,
+          "retained": 3,
+          "selected": 4
+        },
+        "priced_pairs": {
+          "control": 6,
+          "gained": 1,
+          "lost": 3,
+          "retained": 3,
+          "selected": 4
+        },
+        "priced_requests": {
+          "control": 6,
+          "gained": 1,
+          "lost": 3,
+          "retained": 3,
+          "selected": 4
+        },
+        "proof_directions": {
+          "control": 60,
+          "gained": 22,
+          "lost": 22,
+          "retained": 38,
+          "selected": 60
+        },
+        "proofs_outside_logged_pool": 0,
+        "repeat_requests": 0,
+        "requests": {
+          "control": 60,
+          "gained": 22,
+          "lost": 22,
+          "retained": 38,
+          "selected": 60
+        },
+        "unknown_family_requests": 0,
+        "unknown_proof_requests": 0
+      },
+      "liquidity": {
+        "families": {
+          "control": 19,
+          "gained": 2,
+          "lost": 7,
+          "retained": 12,
+          "selected": 14
+        },
+        "pairs": {
+          "control": 60,
+          "gained": 28,
+          "lost": 28,
+          "retained": 32,
+          "selected": 60
+        },
+        "positive_requests": 0,
+        "priced_families": {
+          "control": 4,
+          "gained": 1,
+          "lost": 2,
+          "retained": 2,
+          "selected": 3
+        },
+        "priced_pairs": {
+          "control": 6,
+          "gained": 6,
+          "lost": 5,
+          "retained": 1,
+          "selected": 7
+        },
+        "priced_requests": {
+          "control": 6,
+          "gained": 6,
+          "lost": 5,
+          "retained": 1,
+          "selected": 7
+        },
+        "proof_directions": {
+          "control": 60,
+          "gained": 28,
+          "lost": 28,
+          "retained": 32,
+          "selected": 60
+        },
+        "proofs_outside_logged_pool": 0,
+        "repeat_requests": 0,
+        "requests": {
+          "control": 60,
+          "gained": 28,
+          "lost": 28,
+          "retained": 32,
+          "selected": 60
+        },
+        "unknown_family_requests": 0,
+        "unknown_proof_requests": 0
+      },
+      "observed": {
+        "families": {
+          "control": 19,
+          "gained": 0,
+          "lost": 0,
+          "retained": 19,
+          "selected": 19
+        },
+        "pairs": {
+          "control": 60,
+          "gained": 0,
+          "lost": 0,
+          "retained": 60,
+          "selected": 60
+        },
+        "positive_requests": 0,
+        "priced_families": {
+          "control": 4,
+          "gained": 0,
+          "lost": 0,
+          "retained": 4,
+          "selected": 4
+        },
+        "priced_pairs": {
+          "control": 6,
+          "gained": 0,
+          "lost": 0,
+          "retained": 6,
+          "selected": 6
+        },
+        "priced_requests": {
+          "control": 6,
+          "gained": 0,
+          "lost": 0,
+          "retained": 6,
+          "selected": 6
+        },
+        "proof_directions": {
+          "control": 60,
+          "gained": 0,
+          "lost": 0,
+          "retained": 60,
+          "selected": 60
+        },
+        "proofs_outside_logged_pool": 0,
+        "repeat_requests": 0,
+        "requests": {
+          "control": 60,
+          "gained": 0,
+          "lost": 0,
+          "retained": 60,
+          "selected": 60
+        },
+        "unknown_family_requests": 0,
+        "unknown_proof_requests": 0
+      },
+      "stratified": {
+        "families": {
+          "control": 19,
+          "gained": 6,
+          "lost": 2,
+          "retained": 17,
+          "selected": 23
+        },
+        "pairs": {
+          "control": 60,
+          "gained": 20,
+          "lost": 20,
+          "retained": 40,
+          "selected": 60
+        },
+        "positive_requests": 0,
+        "priced_families": {
+          "control": 4,
+          "gained": 1,
+          "lost": 1,
+          "retained": 3,
+          "selected": 4
+        },
+        "priced_pairs": {
+          "control": 6,
+          "gained": 1,
+          "lost": 2,
+          "retained": 4,
+          "selected": 5
+        },
+        "priced_requests": {
+          "control": 6,
+          "gained": 1,
+          "lost": 2,
+          "retained": 4,
+          "selected": 5
+        },
+        "proof_directions": {
+          "control": 60,
+          "gained": 20,
+          "lost": 20,
+          "retained": 40,
+          "selected": 60
+        },
+        "proofs_outside_logged_pool": 0,
+        "repeat_requests": 0,
+        "requests": {
+          "control": 60,
+          "gained": 20,
+          "lost": 20,
+          "retained": 40,
+          "selected": 60
+        },
+        "unknown_family_requests": 0,
+        "unknown_proof_requests": 0
+      }
+    },
+    "budget": 60,
+    "per_round_cap": 4,
+    "pool": {
+      "families": 29,
+      "pairs": 155,
+      "priced_families": 6,
+      "priced_pairs": 22,
+      "priced_requests": 22,
+      "requests": 155
+    },
+    "pool_proof_directions": 155,
+    "rounds": 16
+  },
+  "broad": {
+    "arms": {
+      "family": {
+        "families": {
+          "control": 119,
+          "gained": 12,
+          "lost": 0,
+          "retained": 119,
+          "selected": 131
+        },
+        "pairs": {
+          "control": 768,
+          "gained": 293,
+          "lost": 293,
+          "retained": 475,
+          "selected": 768
+        },
+        "positive_requests": 0,
+        "priced_families": {
+          "control": 89,
+          "gained": 16,
+          "lost": 5,
+          "retained": 84,
+          "selected": 100
+        },
+        "priced_pairs": {
+          "control": 210,
+          "gained": 81,
+          "lost": 77,
+          "retained": 133,
+          "selected": 214
+        },
+        "priced_requests": {
+          "control": 210,
+          "gained": 81,
+          "lost": 77,
+          "retained": 133,
+          "selected": 214
+        },
+        "proof_directions": null,
+        "proofs_outside_logged_pool": null,
+        "repeat_requests": 0,
+        "requests": {
+          "control": 768,
+          "gained": 293,
+          "lost": 293,
+          "retained": 475,
+          "selected": 768
+        },
+        "unknown_family_requests": 0,
+        "unknown_proof_requests": 768
+      },
+      "observed": {
+        "families": {
+          "control": 119,
+          "gained": 0,
+          "lost": 0,
+          "retained": 119,
+          "selected": 119
+        },
+        "pairs": {
+          "control": 768,
+          "gained": 0,
+          "lost": 0,
+          "retained": 768,
+          "selected": 768
+        },
+        "positive_requests": 0,
+        "priced_families": {
+          "control": 89,
+          "gained": 0,
+          "lost": 0,
+          "retained": 89,
+          "selected": 89
+        },
+        "priced_pairs": {
+          "control": 210,
+          "gained": 0,
+          "lost": 0,
+          "retained": 210,
+          "selected": 210
+        },
+        "priced_requests": {
+          "control": 210,
+          "gained": 0,
+          "lost": 0,
+          "retained": 210,
+          "selected": 210
+        },
+        "proof_directions": null,
+        "proofs_outside_logged_pool": null,
+        "repeat_requests": 0,
+        "requests": {
+          "control": 768,
+          "gained": 0,
+          "lost": 0,
+          "retained": 768,
+          "selected": 768
+        },
+        "unknown_family_requests": 0,
+        "unknown_proof_requests": 768
+      },
+      "stratified": {
+        "families": {
+          "control": 119,
+          "gained": 27,
+          "lost": 1,
+          "retained": 118,
+          "selected": 145
+        },
+        "pairs": {
+          "control": 768,
+          "gained": 406,
+          "lost": 409,
+          "retained": 359,
+          "selected": 765
+        },
+        "positive_requests": 0,
+        "priced_families": {
+          "control": 89,
+          "gained": 19,
+          "lost": 16,
+          "retained": 73,
+          "selected": 92
+        },
+        "priced_pairs": {
+          "control": 210,
+          "gained": 100,
+          "lost": 115,
+          "retained": 95,
+          "selected": 195
+        },
+        "priced_requests": {
+          "control": 210,
+          "gained": 100,
+          "lost": 115,
+          "retained": 95,
+          "selected": 195
+        },
+        "proof_directions": null,
+        "proofs_outside_logged_pool": null,
+        "repeat_requests": 3,
+        "requests": {
+          "control": 768,
+          "gained": 409,
+          "lost": 409,
+          "retained": 359,
+          "selected": 768
+        },
+        "unknown_family_requests": 0,
+        "unknown_proof_requests": 768
+      }
+    },
+    "budget": 768,
+    "per_round_cap": 12,
+    "pool": {
+      "families": 172,
+      "pairs": 8995,
+      "priced_families": 132,
+      "priced_pairs": 2506,
+      "priced_requests": 2506,
+      "requests": 9008
+    },
+    "pool_proof_directions": null,
+    "rounds": 64
+  },
+  "limitations": [
+    "Already-seen development subset. Retention is selective. No unseen validation.",
+    "Broad uses recorded order and final prices. Audited uses receipt order and initial REST.",
+    "Family IDs are event-group proxies in broad and conservative risk proxies in audited.",
+    "Request budget counts logged selections. Actual network or proof costs are unknown.",
+    "Proof gains reflect truncation within the logged pool. Independent discovery is unmeasured."
+  ],
+  "quality": {
+    "initial_clock_by_later_trigger_count": {
+      "multiple": {
+        "clock": {
+          "exchange_skew_only": 20,
+          "old_exchange_recent_receipts": 24,
+          "within_time_limits": 16
+        },
+        "comparable": 56,
+        "depth_comparison_missing": 0,
+        "empty_at_comparison": 4,
+        "median_exchange_skew_seconds": 8.867,
+        "requests": 60,
+        "rest_priced": 12,
+        "same_asks": 24,
+        "skew_observations": 60,
+        "trigger_checks": 867,
+        "trigger_recoveries": 13
+      },
+      "no_window": {
+        "clock": {
+          "exchange_skew_only": 10,
+          "old_exchange_recent_receipts": 16,
+          "unknown": 14,
+          "within_time_limits": 17
+        },
+        "comparable": 0,
+        "depth_comparison_missing": 57,
+        "empty_at_comparison": 0,
+        "median_exchange_skew_seconds": 4.478,
+        "requests": 57,
+        "rest_priced": 10,
+        "same_asks": null,
+        "skew_observations": 43,
+        "trigger_checks": null,
+        "trigger_recoveries": null
+      },
+      "one": {
+        "clock": {
+          "exchange_skew_only": 3,
+          "old_exchange_recent_receipts": 32,
+          "within_time_limits": 3
+        },
+        "comparable": 30,
+        "depth_comparison_missing": 0,
+        "empty_at_comparison": 8,
+        "median_exchange_skew_seconds": 44.411,
+        "requests": 38,
+        "rest_priced": 0,
+        "same_asks": 30,
+        "skew_observations": 38,
+        "trigger_checks": 38,
+        "trigger_recoveries": 0
+      }
+    },
+    "limitations": [
+      "No common request key across quality and receipt orders. Slot totals agree.",
+      "Bounds count possible overlaps within slot and initial pricing label, per group independently.",
+      "Clock failures exclude unknown timing. Timing within limits alone cannot establish a price.",
+      "Highest available includes ties and sole ranks. Broad liquidity is unavailable.",
+      "Coalesced checks reflect later updates and window availability. Trade activity is unknown.",
+      "Depth comparisons cover first paired push versus REST. No raw size or duration estimate."
+    ],
+    "liquidity_vs_initial_priceability": {
+      "highest_available": {
+        "clock_failure_bounds": [
+          6,
+          15
+        ],
+        "clock_unknown_bounds": [
+          0,
+          2
+        ],
+        "requests": 15,
+        "rest_priced": 0
+      },
+      "other_known": {
+        "clock_failure_bounds": [
+          69,
+          84
+        ],
+        "clock_unknown_bounds": [
+          0,
+          3
+        ],
+        "requests": 107,
+        "rest_priced": 21
+      },
+      "unknown": {
+        "clock_failure_bounds": [
+          10,
+          21
+        ],
+        "clock_unknown_bounds": [
+          11,
+          14
+        ],
+        "requests": 33,
+        "rest_priced": 1
+      }
+    },
+    "position_mismatches": 30,
+    "prior_trade_activity": null,
+    "raw_ask_quantities": null,
+    "request_timing_by_liquidity": null
+  },
+  "scope": {
+    "as_of": "2026-12-23T01:49:38.606102+00:00",
+    "before": 1797990000.0,
+    "day": "2026-12-23",
+    "included": [
+      0,
+      3,
+      4,
+      6,
+      11,
+      15,
+      43,
+      66,
+      79,
+      85,
+      93,
+      97,
+      100,
+      101,
+      102,
+      103
+    ],
+    "last_slot": 103,
+    "rotated": [
+      1,
+      2,
+      5,
+      7,
+      8,
+      9,
+      10,
+      22,
+      30,
+      36,
+      46,
+      50,
+      56
+    ],
+    "unpublished": [
+      12,
+      76
+    ]
+  }
+}

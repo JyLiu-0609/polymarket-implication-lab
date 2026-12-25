@@ -1,0 +1,71 @@
+{
+  "budget_including_fees_and_buffer": 100,
+  "excluded_from_sizing": {
+    "asynchronous_books": 32,
+    "empty_ask_book": 1,
+    "market_expired_or_unknown_end": 2,
+    "orderbook_unavailable": 14,
+    "request_latency_exceeded": 6,
+    "stale_book": 70
+  },
+  "fixture_reconciled": true,
+  "initial_size_checks": 30,
+  "joined_priced_mismatches": 0,
+  "liquidity_by_round": {
+    "other": {
+      "clock": {
+        "exchange_skew_only": 20,
+        "old_exchange_recent_receipts": 27,
+        "within_time_limits": 19
+      },
+      "positive": 0,
+      "priced": 14,
+      "requests": 66
+    },
+    "top4": {
+      "clock": {
+        "exchange_skew_only": 8,
+        "old_exchange_recent_receipts": 30,
+        "unknown": 2,
+        "within_time_limits": 16
+      },
+      "positive": 0,
+      "priced": 7,
+      "requests": 56
+    },
+    "unknown": {
+      "clock": {
+        "exchange_skew_only": 5,
+        "old_exchange_recent_receipts": 15,
+        "unknown": 12,
+        "within_time_limits": 1
+      },
+      "positive": 0,
+      "priced": 1,
+      "requests": 33
+    }
+  },
+  "matched": 155,
+  "minimum_lot_by_cause": {
+    "budget": {
+      "above_20_shares": 7,
+      "median_minimum_shares": 333.34,
+      "requests": 7,
+      "unknown_exposure": 0
+    },
+    "common_depth": {
+      "above_20_shares": 1,
+      "median_minimum_shares": 675.0,
+      "requests": 1,
+      "unknown_exposure": 0
+    },
+    "feasible": {
+      "above_20_shares": 4,
+      "median_minimum_shares": 11.025,
+      "requests": 22,
+      "unknown_exposure": 0
+    }
+  },
+  "positional_key_mismatches": 123,
+  "positional_priced_mismatches": 30
+}

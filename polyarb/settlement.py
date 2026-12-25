@@ -73,6 +73,22 @@ def interpret(original,m,book,now,cfg):
                 yes=value,issue=issue,observed_at=utc(now),checked_at=now,metadata_ttl=cfg["catalog_ttl_seconds"])
 
 
+def check_terminal_times(trade, data):
+    """A later posting cannot make either leg of a past observation new."""
+    at = epoch(data['at'])
+    prior = trade.get('settlement')
+    if prior and epoch(prior['at']) >= at:
+        raise Blocked('non_monotonic_settlement')
+    for record in data['records'].values():
+        checked = record['checked_at']
+        if (type(checked) not in (int, float) or not 0 <= checked <= at + 1e-6
+                or record['observed_at'] != utc(checked)
+                or ('execution_at_b' in trade and checked < epoch(trade['execution_at_b']))):
+            raise Blocked('terminal_time_mismatch')
+        if prior and epoch(record['observed_at']) <= epoch(prior['at']):
+            raise Blocked('stale_terminal_observation')
+
+
 def settle(store, client, trade_id):
     """Caller holds scan.lock. Unreachable sources cannot reverse an existing result."""
     trade=next((t for t in store.trades() if t['id']==trade_id),None)
@@ -103,8 +119,7 @@ def settle(store, client, trade_id):
         previous=current.get('settlement') or {}
         if previous.get('signature')==signature:
             return dict(current,duplicate_ignored=True)
-        if previous and epoch(previous['at'])>=epoch(data['at']):
-            raise Blocked('non_monotonic_settlement')
+        check_terminal_times(current, data)
         qa,qb=(dec(current['fills_'+k]['filled']) for k in 'ab')
         final=state=='settled_public'
         payout=qa*(1-a)+qb*b if final else dec(0)

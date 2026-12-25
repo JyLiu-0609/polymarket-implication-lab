@@ -1,0 +1,358 @@
+{
+  "control": {
+    "eligible_directions": 0,
+    "families_absent_from_full": 0,
+    "incremental_directions": 0,
+    "incremental_families": 0,
+    "incremental_positive": 0,
+    "incremental_priceable": 0,
+    "incremental_priceable_rate": null,
+    "incremental_pricing_attempts": 0,
+    "nominations": 9,
+    "pricing_attempts": 2,
+    "reviewed": 9,
+    "rows": [
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          160,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": "positive_conditional_quote",
+        "review": "proven"
+      },
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": 100,
+        "direction": [
+          100,
+          150
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "rejected"
+      },
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          161,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": "positive_conditional_quote",
+        "review": "proven"
+      },
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          162,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      },
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          163,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      },
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          164,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      },
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          165,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      },
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          166,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      },
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          167,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      }
+    ]
+  },
+  "fixed": {
+    "eligible_directions": 5,
+    "families_absent_from_full": 0,
+    "incremental_directions": 2,
+    "incremental_families": 1,
+    "incremental_positive": 1,
+    "incremental_priceable": 1,
+    "incremental_priceable_rate": 0.5,
+    "incremental_pricing_attempts": 2,
+    "nominations": 9,
+    "pricing_attempts": 2,
+    "reviewed": 9,
+    "rows": [
+      {
+        "budget_hit": null,
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          180,
+          100
+        ],
+        "eligible": true,
+        "family": "synthetic-BTC-2026",
+        "full_hit": null,
+        "incremental_proof": true,
+        "quote": "positive_conditional_quote",
+        "review": "proven"
+      },
+      {
+        "budget_hit": null,
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          181,
+          100
+        ],
+        "eligible": true,
+        "family": "synthetic-BTC-2026",
+        "full_hit": null,
+        "incremental_proof": true,
+        "quote": "stale_book",
+        "review": "proven"
+      },
+      {
+        "budget_hit": "reverse",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          150,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "reverse",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      },
+      {
+        "budget_hit": null,
+        "budget_only_omission": true,
+        "counterexample": null,
+        "direction": [
+          170,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      },
+      {
+        "budget_hit": null,
+        "budget_only_omission": true,
+        "counterexample": null,
+        "direction": [
+          171,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "reverse",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      },
+      {
+        "budget_hit": null,
+        "budget_only_omission": false,
+        "counterexample": 100,
+        "direction": [
+          100,
+          180
+        ],
+        "eligible": true,
+        "family": "synthetic-BTC-2026",
+        "full_hit": null,
+        "incremental_proof": false,
+        "quote": null,
+        "review": "rejected"
+      },
+      {
+        "budget_hit": null,
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          182,
+          100
+        ],
+        "eligible": true,
+        "family": "synthetic-BTC-2026",
+        "full_hit": null,
+        "incremental_proof": false,
+        "quote": null,
+        "review": "unknown"
+      },
+      {
+        "budget_hit": null,
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          183,
+          100
+        ],
+        "eligible": true,
+        "family": "synthetic-BTC-2026",
+        "full_hit": null,
+        "incremental_proof": false,
+        "quote": null,
+        "review": "late"
+      },
+      {
+        "budget_hit": "direct",
+        "budget_only_omission": false,
+        "counterexample": null,
+        "direction": [
+          160,
+          100
+        ],
+        "eligible": false,
+        "family": "synthetic-BTC-2026",
+        "full_hit": "direct",
+        "incremental_proof": false,
+        "quote": null,
+        "review": "proven"
+      }
+    ]
+  },
+  "full_control": [
+    [
+      160,
+      100
+    ],
+    [
+      100,
+      150
+    ],
+    [
+      161,
+      100
+    ],
+    [
+      162,
+      100
+    ],
+    [
+      163,
+      100
+    ],
+    [
+      164,
+      100
+    ],
+    [
+      165,
+      100
+    ],
+    [
+      166,
+      100
+    ],
+    [
+      167,
+      100
+    ],
+    [
+      170,
+      100
+    ],
+    [
+      100,
+      171
+    ]
+  ],
+  "manifest_sha256": "2b19af165300053c6218da1d7e16934e7a2b5aaf51def305e0355f41dc67977d",
+  "model_calls": 0,
+  "not_co_visible": [
+    [
+      184,
+      100
+    ]
+  ],
+  "real_increment": null,
+  "source": "synthetic_fixed_nominations"
+}
