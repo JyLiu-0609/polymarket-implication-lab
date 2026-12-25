@@ -78,6 +78,89 @@
     ]
   },
   {
+    "id": "core-quote-review",
+    "baseline": "697eff69b1dc19e2002be8c4a03e5e052774ce42",
+    "candidate": "2075ae8d08e6be5591ee94f9dcd101d3f16f2346",
+    "branch": "codex/core-market-research",
+    "priority": 1,
+    "stage": "implemented_offline_review_pending",
+    "prerequisites": [
+      "integrity: independently accepted",
+      "workday: acceptance complete and rollout authorized"
+    ],
+    "goal": "Review the existing decision-time quote guard and recorded follow-up study. Preserve the patch and its evidence. No new collection, production changes or M5.",
+    "review_route": "Use an approved independently reviewed business route after takeover. The legacy dispatch has no typed target for this ID. Do not simulate acceptance.",
+    "acceptance": [
+      "Freeze the actual business candidate. Match the independent verdict, source evidence and deterministic results to its full SHA. Revalidate the integrated candidate if business controls or dependencies change.",
+      "Verify red regressions on the baseline. Reject late local receipt, invalid decision time and exchange time more than two seconds beyond receipt. Preserve the valid receipt cutoff, two-second remote tolerance, synchronized positive control and existing economic constraints.",
+      "Reproduce the frozen 155-request replay. Full coverage is 35 priced and 13 recovered, while the 30-second cutoff loses five recoveries. Disclose missing observations, report zero qualified results and distinguish simulated trigger checks from periodic captures."
+    ],
+    "allow": [
+      "polyarb/pricing.py",
+      "scripts/quote_window_study.py"
+    ],
+    "deliverables": [
+      "polyarb/pricing.py",
+      "scripts/quote_window_study.py",
+      "tests/test_quote_causality.py",
+      "tests/test_follow.py",
+      "tests/test_quote_window_study.py",
+      "docs/acceptance/core-quote-research-2026-12-24.md",
+      "docs/acceptance/quote-windows-2026-12-24.json"
+    ],
+    "evidence": [
+      "docs/acceptance/core-quote-research-2026-12-24.md",
+      "docs/acceptance/quote-windows-2026-12-24.json"
+    ],
+    "reproduce": [
+      [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_quote*.py",
+        "-v"
+      ],
+      [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      [
+        "python",
+        "-B",
+        "scripts/quote_window_study.py"
+      ],
+      [
+        "python",
+        "-B",
+        "scripts/review_ir.py"
+      ],
+      [
+        "python",
+        "-B",
+        "scripts/check_studies.py"
+      ],
+      [
+        "python",
+        "-B",
+        "scripts/check_wheel.py"
+      ]
+    ],
+    "compare_stdout": {
+      "scripts/quote_window_study.py": "docs/acceptance/quote-windows-2026-12-24.json"
+    }
+  },
+  {
     "id": "diagnostics",
     "baseline": "2639347214e7c263458117646685b4e5614ea4a5",
     "goal": "Validate the paired receipt depth diagnostic and synthetic incremental counting calibration only. No real LLM market calls, validation cohort, production changes, new observation or M5.",
@@ -96,6 +179,37 @@
       "tests/test_increment_calibration.py",
       "docs/acceptance/increment-calibration.json",
       "docs/acceptance/receipt-diagnostic.json"
+    ]
+  },
+  {
+    "id": "core-quote-paired-preflight",
+    "baseline": "2075ae8d08e6be5591ee94f9dcd101d3f16f2346",
+    "branch": "codex/core-market-research",
+    "priority": 3,
+    "stage": "planned_offline_preflight",
+    "prerequisites": [
+      "integrity: independently accepted",
+      "workday: acceptance complete and rollout authorized",
+      "core-quote-review: independently accepted"
+    ],
+    "goal": "Prepare an offline, matched equal-budget test for unseen event families. First implement a preflight checker with the retained development evidence and negative control fixtures.",
+    "next_action": "Build and test the input pairing and evidence coverage checks in an isolated business tree. Use only retained inputs or explicitly marked synthetic controls. Do not start a collector.",
+    "acceptance": [
+      "Reject missing and duplicate request keys, unequal per-arm request budgets, overlapping development and held-out families, post-decision data, cross-connection quote mixing and changed economic or proof thresholds.",
+      "Keep initial rejection, unavailable quotes and outcomes separate. Report paired gains and losses in priceable requests, event family proxies, qualified quotes and gross-before-fee results, plus denominators and missing fields. Zero or unknown remains valid.",
+      "Freeze design and test input references. The offline preflight does not authorize a new observation, establish M4, or constitute M5 evidence."
+    ],
+    "allow": [
+      "scripts/quote_pair_preflight.py"
+    ],
+    "deliverables": [
+      "scripts/quote_pair_preflight.py",
+      "tests/test_quote_pair_preflight.py"
+    ],
+    "evidence": [
+      "docs/acceptance/core-quote-research-2026-12-24.md",
+      "docs/acceptance/quote-windows-2026-12-24.json",
+      "docs/acceptance/BC-study.md"
     ]
   }
 ]
