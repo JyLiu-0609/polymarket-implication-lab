@@ -791,6 +791,78 @@ function followTone(code){
   if(code==='asynchronous_books')return 'apart';
   return 'other';
 }
+function followClocks(body,r,observed){
+  const button=body.querySelector('#readFollowClock');
+  if(!button)return;
+  const out=body.querySelector('#followClock');
+  button.onclick=async()=>{
+    if(button.disabled)return;
+    button.disabled=true;
+    out.textContent='正在核对原始盘口时间…';
+    out.dataset.state='reading';
+    try{
+      const query=new URLSearchParams({mode:'live',round:r.id,pin:r.clock_pin});
+      const d=await api('/api/research/follow?'+query);
+      if(!out.isConnected)return;
+      if(d.run!==r.id||d.pin!==r.clock_pin)throw Error('wrong_clock_round');
+      if(d.state==='unknown'){
+        out.dataset.state='unknown';
+        out.textContent=d.reason==='round_changed'?'本轮版本已变化，请重开补价回放。':
+          '原始推送已轮换、缺失或无法与这轮记录核对。时间原因未知。';
+        return;
+      }
+      const keys=['old_on_receipt','aged_after_receipt','exchange_only','arrival_only','both','within_limits'];
+      const counts=keys.map(k=>d.counts?.[k]??0);
+      const [old,wait,market,local,both,ok]=counts;
+      const unique=keys.map(k=>d.first_pair_reference?.[k]??0);
+      const different=unique.reduce((a,b)=>a+b,0);
+      if(d.state!=='matched'||!d.counts||!d.first_pair_reference||d.at!==r.at||d.requests!==observed.length||
+         unique.some((x,i)=>x>counts[i])||d.leg_old>d.distinct_leg_refs||d.distinct_leg_refs>2*different||
+         ![d.without_clock,...counts,...unique,d.distinct_leg_refs,d.leg_old].every(x=>Number.isInteger(x)&&x>=0)||
+         counts.reduce((a,b)=>a+b,d.without_clock)!==30*d.requests||
+         ok!==observed.reduce((sum,e)=>sum+e.diagnosis.synchronized_ticks.length,0))
+        throw Error('clock_count_mismatch');
+      out.dataset.state='matched';
+      out.innerHTML=`<b>原始推送复算 · ${d.requests} 对 × 30 次</b>
+        <p>过旧 ${old+wait} 次。至少一腿收到时已超 ${number(d.max_age)} 秒的有 <b>${old}</b> 次，收到后才超龄的有 <b>${wait}</b> 次。</p>
+        <p>未过旧但不同步 ${market+local+both} 次。仅交易所时差超 ${number(d.max_skew)} 秒 ${market} 次，仅本机接收差超限 ${local} 次，两者均超限 ${both} 次。</p>
+        <p id="distinctClocks">${different?`相同双腿引用只看首次，共 ${different} 组，其中 ${unique[0]+unique[1]} 组过旧。按单腿记录去重，${d.distinct_leg_refs} 份中有 ${d.leg_old} 份收到时已旧。`:'没有可核对的双腿引用。'}</p>
+        <small>通过时效检查 ${ok} 次，未核对双腿时钟 ${d.without_clock} 次。一次检查可重复读到同一笔更新。交易所时间较早不代表网络传输慢。</small>`;
+    }catch{
+      if(out.isConnected){
+        out.dataset.state='error';
+        out.textContent='时间证据读取失败或与当前轮次不符。请稍后重试。';
+      }
+    }finally{
+      button.disabled=false;
+    }
+  };
+}
+
+function followBarriers(observed){
+  if(!observed.length)return '';
+  if(!observed.every(e=>e.diagnosis))return '<p>未留存足够的双腿检查信息，后续受阻原因未知。</p>';
+  const aligned=observed.filter(x=>x.diagnosis.stage==='synchronized_unpriced');
+  const apart=observed.filter(x=>x.diagnosis.stage==='no_sync');
+  return `<div class="follow-barriers" id="followBarriers">
+    <span>仍未定价</span>
+    ${[['synchronized_unpriced','曾同步',aligned],['no_sync','未见同步',apart]].map(([key,label,rows])=>
+      `<button type="button" data-blocked-stage="${key}" ${rows.length?'':'disabled'}>${label} · ${rows.length}</button>`).join('')}
+    <small>点击逐条查看</small>
+  </div>`;
+}
+
+function followDiagnosis(d){
+  if(!d)return '';
+  const {synchronized_ticks:ticks,after_sync:failures,changes,comparable}=d;
+  const title={priced:'后来可定价',no_sync:'30 次检查中未见双腿同步',synchronized_unpriced:'曾经同步，仍未定价'}[d.stage];
+  const activity=changes?`在 ${comparable} 段可比的相邻记录中，A 否的盘口引用变化 ${changes[0]} 次，B 是变化 ${changes[1]} 次。`:'没有可比较的连续双腿记录，无法判断更新。';
+  return `<div id="followBarrier" data-stage="${esc(d.stage)}">
+    <b>${esc(title)}</b> · 同步 ${ticks.length} / 30 次
+    ${Object.entries(failures).map(([k,count])=>`<span>${esc(followStatus(k))} · ${count} 次</span>`).join('')}
+    <small>${activity}只比较同一连接下的记录，引用变化不代表价格变化。检查间隔内的情况未知。</small></div>`;
+}
+
 function followCalculator(box,r,e){
   const cost=e.cost;
   if(!state.deployment?.cost_receipts||!state.actions.workbench||!cost?.receipt_pin||cost.state!=='cost_matched')return;
@@ -985,11 +1057,15 @@ async function openFollow(target=null){
         <div><small>全部 30 次</small><strong id="hitsFull">${priced.length} / ${observed.length}</strong></div></div>
         <p class="smallcopy">对同一批受阻请求，数一数有多少曾经可以定价。前段查第 2、3、4、5 次，分散查第 2、10、20、30 次，后者等待更久。</p>`:''}
       ${timing.length>observed.length?`<p>另有 ${timing.length-observed.length} 次未留存对应观察，结果未知。</p>`:''}
+      ${followBarriers(observed)}
+      ${observed.length&&r.clock_pin&&state.deployment?.follow_clocks?
+        '<button class="link" id="readFollowClock">复算这轮过旧与不同步的原因</button><div id="followClock" role="status"></div>':''}
       ${followAllocation(r)}
       ${start?`<label>选择组合<select id="followPick">${r.entries.map((e,i)=>`<option value="${i}">${esc(e.a)} → ${esc(e.b)} · ${esc(followStatus(e.initial))}${e.priced_ticks?.length?' · 有定价':''}</option>`).join('')}</select></label>
         <div id="followPair"></div>`:'本轮没有可查看的请求。'}
       <small>来源 ${esc(r.id)} · 观察结束 ${esc(stampTime(r.ended))}。颜色表示原采集器的历史判断，未逐次复算，也不代表当前报价或成交。</small>`;
     if(!start)return;
+    followClocks(body,r,observed);
     const pick=$('#followPick');
     function choosePair(){
       const e=r.entries[Number(pick.value)], box=$('#followPair');
@@ -1002,6 +1078,7 @@ async function openFollow(target=null){
         <b>初始 · ${esc(followStatus(e.initial))}</b>
         ${!e.observations?'<p>未找到这对合约的推送记录，后续状态未知。</p>':`
           <p>${first?'推送观察开始后 '+r.elapsed[first-1].toFixed(2)+' 秒首次可定价。':'这 30 次记录中未见可定价状态。'}</p>
+          ${followDiagnosis(e.diagnosis)}
           <div class="follow-key">${[['priced','可定价'],['old','过旧'],['apart','不同步'],['other','其他']].map(([cls,name])=>`<span class="${cls}">${name}</span>`).join('')}</div>
           <div class="follow-strip" aria-label="逐次查看盘口状态">${e.observations.map((code,k)=>`<button class="${followTone(code)}" aria-label="${esc(label(k))}" title="${esc(label(k))}">${k+1}</button>`).join('')}</div>
           <output id="followSample"></output>`}
@@ -1013,12 +1090,20 @@ async function openFollow(target=null){
         buttons.forEach(item=>item.setAttribute('aria-pressed',String(node===item)));
         $('#followSample').textContent=label(k);
       });
-      buttons[first?first-1:0]?.click();
+      const selected=first||e.diagnosis?.synchronized_ticks[0]||1;
+      buttons[selected-1]?.click();
       if($('#followTransfer'))$('#followTransfer').onclick=()=>{
         for(const side of ['a','b'])benchMarketNames.set(e[side],e['question_'+side]||'');
         openWorkbench(e.a,e.b);
       };
     }
+    body.querySelectorAll('[data-blocked-stage]').forEach(node=>node.onclick=()=>{
+      const indices=r.entries.flatMap((entry,i)=>entry.diagnosis?.stage===node.dataset.blockedStage?[i]:[]);
+      if(!indices.length)return;
+      pick.value=String(indices[(indices.indexOf(Number(pick.value))+1)%indices.length]);
+      choosePair();
+      $('#followBarrier')?.scrollIntoView({block:'center'});
+    });
     body.querySelectorAll('[data-follow-row]').forEach(node=>node.onclick=()=>{
       pick.value=node.dataset.followRow;choosePair();pick.focus();
       pick.scrollIntoView({block:'center'});

@@ -1,0 +1,534 @@
+{
+  "plan": {
+    "at": "2026-12-26T09:09:39.690794+00:00",
+    "base": "65ff424b12e3d7f83d74b6eebb3bd77bffbf9753",
+    "purpose": "Read-only historical diagnostics, no subscription or policy changes. Can activity in early sampled depth references improve the yield of four continued checks?",
+    "scope": "Exploratory first, confirm and later archives already inspected. Separate check on the first four rounds of the existing broad sampler whose survey starts after this timestamp, even if unusable. No replacement.",
+    "baseline": "Pairs initially blocked by time with the 30-tick trace. All observe ticks 1 through 5. Preserve any early price. Keep first four remaining in recorded request order (or fewer if not available) for ticks 6 through 30.",
+    "alternative": "Same effort. Stable sort remaining candidates by number of legs with a changed reference within the same uninterrupted connection across adjacent sampled observations in ticks 1 to 5, descending, then original order. Do not use subsequent outcomes. Unknown activity earns no preference. No retroactive admission.",
+    "endpoints": "Report eligible, missing traces, direct, recovered, synchronized without pricing, never synchronized, and observed update patterns. Both policies count a request once. Show total hits, different unordered pairs, known recorded groups, unknown groups, new vs lost and number of assigned checks. Compare with full observed coverage. No network cost or causal claim. Do not change production on this evidence."
+  },
+  "scope": "Historical sampler decisions at originally recorded checks. No fresh data pulled or clocks extended. Groups are recording labels, not independent economic events. Block-local anonymous labels.",
+  "columns": [
+    "pair",
+    "group",
+    "initial",
+    "legs_with_changed_ref_by_tick_5",
+    "first_priced_tick",
+    "outcome",
+    "first_block_after_sync",
+    "legs_with_changed_ref_all_checks"
+  ],
+  "blocks": {
+    "archive_1": {
+      "local_source_digest": "2e1266004dc05ada06cbb07a8991075c3e64c5bc5bcbd61e2632e9ff92f9c358",
+      "rows_checked": 8,
+      "rounds": [
+        {
+          "at": "2026-12-26T04:38:20.707070+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[1,2,"stale_book",0,null,"no_sync",null,"both"],[3,4,"no_positive_size",null,null,"direct",null,null],[5,6,"stale_book",0,null,"no_sync",null,"neither"],[7,8,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[9,10,"stale_book",0,null,"no_sync",null,"one"],[11,12,"stale_book",0,null,"no_sync",null,"neither"],[13,14,"stale_book",0,null,"no_sync",null,"both"],[15,16,"asynchronous_books",0,null,"no_sync",null,"both"],[17,18,"asynchronous_books",0,25,"priced",null,"both"],[19,20,"stale_book",0,null,"no_sync",null,"one"],[21,22,"stale_book",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[23,24,"stale_book",0,null,"no_sync",null,"neither"]],
+          "covered": 56.526
+        },
+        {
+          "at": "2026-12-26T04:36:37.356565+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[25,12,"asynchronous_books",0,null,"no_sync",null,"neither"],[26,18,"stale_book",1,2,"priced",null,"both"],[27,28,"stale_book",1,null,"synchronized_unpriced","empty_ask_book","both"],[29,16,"stale_book",0,null,"no_sync",null,"neither"],[30,31,"stale_book",0,13,"priced",null,"both"],[32,22,"stale_book",0,null,"no_sync",null,"one"],[33,10,"no_feasible_size:below_minimum_cash",null,null,"other",null,null],[34,24,"stale_book",0,null,"no_sync",null,"one"],[35,14,"stale_book",0,25,"priced",null,"both"],[36,20,"no_positive_size",null,null,"direct",null,null],[37,8,"stale_book",1,null,"no_sync",null,"one"],[38,6,"stale_book",0,null,"no_sync",null,"neither"]],
+          "covered": 56.562
+        },
+        {
+          "at": "2026-12-26T04:34:59.064562+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[39,24,"stale_book",0,null,"no_sync",null,"one"],[40,20,"asynchronous_books",0,12,"priced",null,"both"],[41,22,"stale_book",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[42,43,"stale_book",0,null,"no_sync",null,"neither"],[44,45,"asynchronous_books",1,null,"synchronized_unpriced","empty_ask_book","both"],[46,47,"stale_book",0,null,"no_sync",null,"neither"],[48,8,"asynchronous_books",1,null,"no_sync",null,"one"],[49,6,"stale_book",0,null,"no_sync",null,"neither"],[50,14,"stale_book",0,null,"no_sync",null,"neither"],[51,10,"stale_book",0,null,"no_sync",null,"one"],[52,53,"stale_book",0,null,"no_sync",null,"both"],[54,31,"stale_book",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"]],
+          "covered": 56.469
+        },
+        {
+          "at": "2026-12-26T04:33:14.961898+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[55,56,"stale_book",0,11,"priced",null,"both"],[57,14,"stale_book",0,null,"no_sync",null,"neither"],[58,53,"stale_book",0,null,"no_sync",null,"both"],[59,10,"stale_book",0,null,"no_sync",null,"both"],[60,31,"stale_book",0,null,"no_sync",null,"one"],[61,16,"stale_book",0,null,"no_sync",null,"neither"],[62,63,"asynchronous_books",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[64,65,"no_feasible_size:below_minimum_cash",null,null,"other",null,null],[66,6,"stale_book",0,null,"no_sync",null,"neither"],[67,47,"stale_book",0,null,"no_sync",null,"neither"],[68,69,"stale_book",0,null,"no_sync",null,"both"],[70,8,"asynchronous_books",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash","both"]],
+          "covered": 56.65
+        },
+        {
+          "at": "2026-12-26T04:31:19.790251+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[71,2,"no_positive_size",null,null,"direct",null,null],[72,47,"stale_book",0,null,"no_sync",null,"neither"],[73,74,"asynchronous_books",0,null,"no_sync",null,"both"],[75,8,"stale_book",0,null,"no_sync",null,"one"],[76,43,"stale_book",1,null,"no_sync",null,"one"],[77,69,"asynchronous_books",0,null,"synchronized_unpriced","empty_ask_book","both"],[78,79,"stale_book",0,null,"no_sync",null,"neither"],[80,81,"asynchronous_books",1,null,"no_sync",null,"both"],[82,83,"stale_book",0,null,"no_sync",null,"neither"],[84,45,"stale_book",0,7,"priced",null,"both"],[85,65,"stale_book",0,null,"no_sync",null,"neither"],[86,6,"stale_book",0,null,"no_sync",null,"one"]],
+          "covered": 56.619
+        },
+        {
+          "at": "2026-12-26T04:29:40.643906+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[87,20,"no_positive_size",null,null,"direct",null,null],[88,18,"stale_book",0,28,"priced",null,"neither"],[89,12,"no_positive_size",null,null,"direct",null,null],[90,65,"stale_book",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","one"],[91,81,"stale_book",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash","both"],[92,6,"stale_book",0,null,"no_sync",null,"neither"],[93,83,"stale_book",0,null,"no_sync",null,"neither"],[94,45,"asynchronous_books",1,null,"no_sync",null,"one"],[95,96,"stale_book",2,2,"priced",null,"both"],[97,79,"stale_book",0,null,"no_sync",null,"neither"],[98,69,"asynchronous_books",1,null,"no_sync",null,"one"],[99,100,"stale_book",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"]],
+          "covered": 50.532
+        },
+        {
+          "at": "2026-12-26T04:28:02.441344+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[101,45,"asynchronous_books",1,20,"priced",null,"both"],[102,69,"stale_book",0,null,"no_sync",null,"both"],[103,104,"stale_book",0,null,"no_sync",null,"one"],[105,16,"no_positive_size",null,null,"direct",null,null],[106,65,"asynchronous_books",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[107,108,"stale_book",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[109,6,"empty_ask_book",null,null,"other",null,null],[110,79,"stale_book",0,null,"no_sync",null,"one"],[111,83,"stale_book",0,null,"no_sync",null,"neither"],[112,96,"asynchronous_books",0,25,"priced",null,"both"],[113,14,"stale_book",0,null,"no_sync",null,"one"],[114,81,"asynchronous_books",1,null,"no_sync",null,"one"]],
+          "covered": 56.557
+        },
+        {
+          "at": "2026-12-26T04:26:27.560725+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[115,31,"stale_book",0,null,"no_sync",null,"both"],[116,43,"stale_book",0,null,"no_sync",null,"both"],[117,65,"asynchronous_books",0,null,"no_sync",null,"one"],[118,108,"asynchronous_books",1,null,"no_sync",null,"one"],[119,100,"asynchronous_books",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[120,8,"stale_book",0,null,"no_sync",null,"neither"],[121,6,"stale_book",0,null,"no_sync",null,"neither"],[122,81,"stale_book",0,null,"no_sync",null,"one"],[123,79,"stale_book",0,null,"no_sync",null,"one"],[124,83,"stale_book",0,null,"no_sync",null,"one"],[125,96,"asynchronous_books",0,null,"no_sync",null,"both"],[126,14,"asynchronous_books",0,null,"no_sync",null,"both"]],
+          "covered": 56.603
+        }
+      ],
+      "result": {
+        "requests": 96,
+        "eligible": 86,
+        "unknown": 0,
+        "recorded_seconds": 446.518,
+        "stages": {
+          "no_sync": 61,
+          "direct": 6,
+          "other": 4,
+          "priced": 11,
+          "synchronized_unpriced": 14
+        },
+        "first_block_after_sync": {
+          "no_feasible_size:below_minimum_cash,over_budget": 9,
+          "empty_ask_book": 3,
+          "no_feasible_size:below_minimum_cash": 2
+        },
+        "changed_legs_without_sync": {
+          "both": 14,
+          "neither": 24,
+          "one": 23
+        },
+        "early_hits": 2,
+        "assigned_per_arm": 1230,
+        "all_checks": 2580,
+        "only_activity": 0,
+        "only_ordered": 2,
+        "ordered": {
+          "hits": 7,
+          "pairs": 7,
+          "groups": 6,
+          "missing_group_hits": 0
+        },
+        "activity": {
+          "hits": 5,
+          "pairs": 5,
+          "groups": 5,
+          "missing_group_hits": 0
+        },
+        "full": {
+          "hits": 11,
+          "pairs": 11,
+          "groups": 7,
+          "missing_group_hits": 0
+        }
+      }
+    },
+    "archive_2": {
+      "local_source_digest": "d417c2dcd18cf8abe14276916a210d232ce7bf01ae18b6720946597f66f54497",
+      "rows_checked": 8,
+      "rounds": [
+        {
+          "at": "2026-12-26T04:40:07.064158+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[1,2,"stale_book",0,null,"no_sync",null,"both"],[3,4,"asynchronous_books",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","one"],[5,6,"stale_book",0,null,"no_sync",null,"one"],[7,8,"stale_book",1,null,"no_sync",null,"both"],[9,10,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[11,12,"stale_book",1,null,"no_sync",null,"one"],[13,14,"stale_book",0,null,"no_sync",null,"neither"],[15,16,"stale_book",1,null,"no_sync",null,"both"],[17,18,"stale_book",0,null,"no_sync",null,"neither"],[19,20,"stale_book",1,2,"priced",null,"one"],[21,22,"stale_book",1,null,"no_sync",null,"one"],[23,24,"stale_book",1,null,"no_sync",null,"both"]],
+          "covered": 56.546
+        },
+        {
+          "at": "2026-12-26T04:41:49.315600+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[25,26,"stale_book",0,8,"priced",null,"both"],[27,28,"stale_book",0,null,"no_sync",null,"neither"],[29,30,"no_positive_size",null,null,"direct",null,null],[31,32,"stale_book",0,null,"no_sync",null,"both"],[33,8,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[34,10,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[35,12,"stale_book",0,null,"no_sync",null,"one"],[36,16,"asynchronous_books",0,29,"priced",null,"both"],[37,14,"stale_book",0,null,"no_sync",null,"one"],[38,18,"stale_book",1,null,"no_sync",null,"one"],[39,20,"no_positive_size",null,null,"direct",null,null],[40,4,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null]],
+          "covered": 56.488
+        },
+        {
+          "at": "2026-12-26T04:43:31.878809+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[41,42,"stale_book",0,null,"no_sync",null,"both"],[43,44,"stale_book",0,null,"no_sync",null,"one"],[45,24,"no_positive_size",null,null,"direct",null,null],[46,8,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[47,16,"asynchronous_books",0,null,"no_sync",null,"neither"],[48,18,"stale_book",0,null,"no_sync",null,"one"],[49,14,"stale_book",2,3,"priced",null,"both"],[50,20,"stale_book",0,null,"no_sync",null,"one"],[51,28,"stale_book",0,null,"no_sync",null,"neither"],[52,10,"stale_book",1,null,"no_sync",null,"both"],[53,26,"stale_book",0,null,"no_sync",null,"neither"],[54,30,"asynchronous_books",1,null,"no_sync",null,"both"]],
+          "covered": 57.145
+        },
+        {
+          "at": "2026-12-26T04:45:32.517766+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[55,22,"stale_book",0,null,"no_sync",null,"one"],[56,6,"stale_book",2,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash","both"],[57,58,"stale_book",0,null,"no_sync",null,"one"],[59,10,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[60,26,"stale_book",0,null,"no_sync",null,"one"],[61,30,"stale_book",1,9,"priced",null,"both"],[62,16,"asynchronous_books",0,2,"priced",null,"neither"],[63,14,"stale_book",0,null,"no_sync",null,"neither"],[64,18,"asynchronous_books",0,20,"priced",null,"both"],[65,28,"stale_book",0,null,"no_sync",null,"one"],[66,20,"stale_book",0,null,"no_sync",null,"neither"],[67,42,"stale_book",1,null,"no_sync",null,"both"]],
+          "covered": 56.474
+        },
+        {
+          "at": "2026-12-26T04:47:25.937042+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[68,69,"asynchronous_books",0,null,"no_sync",null,"one"],[70,71,"stale_book",0,null,"no_sync",null,"both"],[72,73,"stale_book",0,null,"no_sync",null,"neither"],[74,32,"stale_book",0,null,"no_sync",null,"neither"],[75,24,"stale_book",0,null,"no_sync",null,"neither"],[76,42,"no_feasible_size:below_minimum_cash",null,null,"other",null,null],[77,28,"stale_book",1,null,"no_sync",null,"one"],[78,16,"no_positive_size",null,null,"direct",null,null],[79,22,"stale_book",0,10,"priced",null,"both"],[80,18,"stale_book",0,24,"priced",null,"both"],[81,44,"asynchronous_books",0,null,"no_sync",null,"neither"],[82,12,"stale_book",0,null,"no_sync",null,"neither"]],
+          "covered": 56.571
+        },
+        {
+          "at": "2026-12-26T04:49:13.519857+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[83,14,"stale_book",0,null,"no_sync",null,"neither"],[84,6,"stale_book",0,6,"priced",null,"both"],[85,20,"stale_book",1,null,"no_sync",null,"one"],[86,58,"stale_book",0,null,"no_sync",null,"neither"],[87,16,"asynchronous_books",1,2,"priced",null,"one"],[88,22,"stale_book",0,null,"no_sync",null,"one"],[89,18,"stale_book",0,null,"no_sync",null,"one"],[90,42,"stale_book",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[91,24,"no_positive_size",null,null,"direct",null,null],[92,73,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[93,26,"stale_book",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[94,28,"stale_book",0,null,"no_sync",null,"neither"]],
+          "covered": 56.367
+        },
+        {
+          "at": "2026-12-26T04:51:02.033447+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[95,26,"stale_book",0,null,"no_sync",null,"neither"],[96,44,"no_positive_size",null,null,"direct",null,null],[97,10,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[98,99,"stale_book",1,null,"no_sync",null,"one"],[100,28,"stale_book",1,null,"no_sync",null,"one"],[101,16,"stale_book",0,null,"no_sync",null,"neither"],[102,22,"asynchronous_books",1,null,"no_sync",null,"one"],[103,14,"stale_book",0,null,"no_sync",null,"one"],[104,18,"stale_book",0,null,"no_sync",null,"one"],[105,20,"stale_book",0,null,"no_sync",null,"neither"],[106,6,"stale_book",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash","both"],[107,42,"stale_book",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash","both"]],
+          "covered": 56.423
+        },
+        {
+          "at": "2026-12-26T04:52:45.865533+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[108,71,"no_positive_size",null,null,"direct",null,null],[109,42,"stale_book",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[110,58,"stale_book",1,null,"no_sync",null,"both"],[111,16,"asynchronous_books",0,null,"no_sync",null,"both"],[112,22,"asynchronous_books",0,null,"no_sync",null,"neither"],[113,14,"stale_book",0,null,"no_sync",null,"neither"],[114,44,"stale_book",1,null,"no_sync",null,"one"],[115,18,"stale_book",1,13,"priced",null,"both"],[116,20,"stale_book",0,null,"no_sync",null,"both"],[117,28,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[118,26,"stale_book",0,null,"no_sync",null,"one"],[119,6,"stale_book",0,null,"no_sync",null,"neither"]],
+          "covered": 56.438
+        }
+      ],
+      "result": {
+        "requests": 96,
+        "eligible": 79,
+        "unknown": 0,
+        "recorded_seconds": 452.452,
+        "stages": {
+          "no_sync": 60,
+          "synchronized_unpriced": 7,
+          "other": 10,
+          "priced": 12,
+          "direct": 7
+        },
+        "first_block_after_sync": {
+          "no_feasible_size:below_minimum_cash,over_budget": 4,
+          "no_feasible_size:below_minimum_cash": 3
+        },
+        "changed_legs_without_sync": {
+          "both": 13,
+          "one": 25,
+          "neither": 22
+        },
+        "early_hits": 4,
+        "assigned_per_arm": 1195,
+        "all_checks": 2370,
+        "only_activity": 2,
+        "only_ordered": 0,
+        "ordered": {
+          "hits": 6,
+          "pairs": 6,
+          "groups": 5,
+          "missing_group_hits": 0
+        },
+        "activity": {
+          "hits": 8,
+          "pairs": 8,
+          "groups": 7,
+          "missing_group_hits": 0
+        },
+        "full": {
+          "hits": 12,
+          "pairs": 12,
+          "groups": 8,
+          "missing_group_hits": 0
+        }
+      }
+    },
+    "recent": {
+      "local_source_digest": "51c067c844db8ffcebb98264fcf7805cc89b854958d96658c20f436f40ff75f8",
+      "rows_checked": 8,
+      "rounds": [
+        {
+          "at": "2026-12-26T09:07:15.830357+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[1,2,"asynchronous_books",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[3,4,"asynchronous_books",0,null,"no_sync",null,"both"],[5,6,"stale_book",0,null,"no_sync",null,"one"],[7,8,"stale_book",0,null,"no_sync",null,"both"],[9,10,"stale_book",0,null,"no_sync",null,"both"],[11,12,"stale_book",0,null,"no_sync",null,"both"],[13,14,"stale_book",1,null,"no_sync",null,"one"],[15,16,"stale_book",0,null,"no_sync",null,"one"],[17,18,"asynchronous_books",0,22,"priced",null,"both"],[19,20,"stale_book",0,null,"no_sync",null,"neither"],[21,22,"asynchronous_books",1,30,"priced",null,"both"],[23,24,"stale_book",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash","both"]],
+          "covered": 56.629
+        },
+        {
+          "at": "2026-12-26T09:05:34.565100+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[25,24,"stale_book",2,5,"priced",null,"both"],[26,27,"asynchronous_books",0,null,"no_sync",null,"both"],[28,8,"stale_book",0,27,"priced",null,"both"],[29,12,"stale_book",0,27,"priced",null,"both"],[30,10,"stale_book",0,27,"priced",null,"both"],[31,14,"stale_book",0,27,"priced",null,"both"],[32,16,"stale_book",0,27,"priced",null,"both"],[33,18,"no_positive_size",null,null,"direct",null,null],[34,20,"stale_book",0,27,"priced",null,"both"],[35,36,"stale_book",0,null,"no_sync",null,"one"],[37,22,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[38,6,"stale_book",0,27,"priced",null,"both"]],
+          "covered": 56.582
+        },
+        {
+          "at": "2026-12-26T09:03:49.966281+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[39,36,"asynchronous_books",0,6,"priced",null,"both"],[40,41,"stale_book",0,null,"synchronized_unpriced","empty_ask_book","both"],[42,22,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[43,14,"no_positive_size",null,null,"direct",null,null],[44,10,"no_positive_size",null,null,"direct",null,null],[45,6,"no_positive_size",null,null,"direct",null,null],[46,16,"asynchronous_books",1,null,"no_sync",null,"both"],[47,18,"stale_book",1,null,"no_sync",null,"both"],[48,20,"stale_book",0,null,"no_sync",null,"one"],[49,24,"stale_book",1,null,"no_sync",null,"both"],[50,12,"no_positive_size",null,null,"direct",null,null],[51,8,"stale_book",2,2,"priced",null,"both"]],
+          "covered": 56.487
+        },
+        {
+          "at": "2026-12-26T09:02:08.183616+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[52,53,"stale_book",2,5,"priced",null,"both"],[54,4,"asynchronous_books",0,null,"no_sync",null,"both"],[55,56,"stale_book",0,null,"no_sync",null,"one"],[57,12,"stale_book",1,12,"priced",null,"both"],[58,22,"asynchronous_books",2,2,"priced",null,"both"],[59,10,"stale_book",0,null,"no_sync",null,"neither"],[60,8,"stale_book",0,null,"no_sync",null,"both"],[61,14,"stale_book",1,19,"priced",null,"both"],[62,6,"stale_book",0,null,"no_sync",null,"one"],[63,16,"stale_book",0,20,"priced",null,"both"],[64,20,"stale_book",0,null,"no_sync",null,"neither"],[65,18,"asynchronous_books",0,null,"no_sync",null,"both"]],
+          "covered": 56.605
+        },
+        {
+          "at": "2026-12-26T09:00:23.171569+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[66,67,"asynchronous_books",1,null,"no_sync",null,"both"],[68,8,"stale_book",0,null,"no_sync",null,"one"],[69,14,"stale_book",0,null,"no_sync",null,"both"],[70,10,"stale_book",0,null,"no_sync",null,"both"],[71,6,"stale_book",0,null,"no_sync",null,"both"],[72,16,"stale_book",0,null,"no_sync",null,"both"],[73,20,"stale_book",0,null,"no_sync",null,"one"],[74,18,"stale_book",0,null,"no_sync",null,"one"],[75,12,"stale_book",1,null,"no_sync",null,"both"],[76,22,"no_feasible_size:below_minimum_cash,over_budget",null,null,"other",null,null],[77,41,"stale_book",0,null,"no_sync",null,"one"],[78,24,"stale_book",1,null,"no_sync",null,"both"]],
+          "covered": 56.614
+        },
+        {
+          "at": "2026-12-26T08:58:33.718268+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[79,24,"stale_book",1,null,"no_sync",null,"both"],[80,81,"stale_book",0,null,"no_sync",null,"one"],[82,10,"stale_book",0,17,"priced",null,"both"],[83,6,"no_positive_size",null,null,"direct",null,null],[84,20,"asynchronous_books",1,null,"no_sync",null,"both"],[85,16,"stale_book",0,9,"priced",null,"both"],[86,12,"asynchronous_books",2,2,"priced",null,"both"],[87,18,"stale_book",2,3,"priced",null,"both"],[88,8,"no_positive_size",null,null,"direct",null,null],[89,22,"stale_book",1,null,"no_sync",null,"both"],[90,53,"stale_book",0,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[91,14,"stale_book",0,null,"no_sync",null,"both"]],
+          "covered": 56.634
+        },
+        {
+          "at": "2026-12-26T08:56:47.408297+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[92,93,"asynchronous_books",1,null,"no_sync",null,"both"],[94,4,"stale_book",0,null,"no_sync",null,"both"],[95,6,"stale_book",0,null,"no_sync",null,"both"],[96,18,"no_positive_size",null,null,"direct",null,null],[97,53,"stale_book",0,null,"no_sync",null,"one"],[98,16,"asynchronous_books",0,6,"priced",null,"both"],[99,14,"asynchronous_books",2,5,"priced",null,"both"],[100,20,"asynchronous_books",0,null,"no_sync",null,"both"],[101,8,"stale_book",0,29,"priced",null,"both"],[102,12,"asynchronous_books",1,null,"no_sync",null,"both"],[103,22,"asynchronous_books",1,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash,over_budget","both"],[104,10,"stale_book",0,20,"priced",null,"both"]],
+          "covered": 56.56
+        },
+        {
+          "at": "2026-12-26T08:55:07.951663+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[105,81,"stale_book",0,null,"no_sync",null,"neither"],[106,22,"no_positive_size",null,null,"direct",null,null],[107,108,"asynchronous_books",2,null,"synchronized_unpriced","no_feasible_size:below_minimum_cash","both"],[109,14,"stale_book",0,10,"priced",null,"both"],[110,16,"stale_book",0,10,"priced",null,"both"],[111,53,"stale_book",0,null,"no_sync",null,"neither"],[112,10,"stale_book",0,10,"priced",null,"both"],[113,20,"stale_book",0,10,"priced",null,"both"],[114,8,"stale_book",0,10,"priced",null,"both"],[115,12,"no_positive_size",null,null,"direct",null,null],[38,6,"asynchronous_books",0,10,"priced",null,"both"],[116,18,"stale_book",0,10,"priced",null,"both"]],
+          "covered": 56.501
+        }
+      ],
+      "result": {
+        "requests": 96,
+        "eligible": 83,
+        "unknown": 0,
+        "recorded_seconds": 452.612,
+        "stages": {
+          "synchronized_unpriced": 6,
+          "no_sync": 45,
+          "priced": 32,
+          "direct": 10,
+          "other": 3
+        },
+        "first_block_after_sync": {
+          "no_feasible_size:below_minimum_cash,over_budget": 3,
+          "no_feasible_size:below_minimum_cash": 2,
+          "empty_ask_book": 1
+        },
+        "changed_legs_without_sync": {
+          "both": 27,
+          "one": 13,
+          "neither": 5
+        },
+        "early_hits": 7,
+        "assigned_per_arm": 1215,
+        "all_checks": 2490,
+        "only_activity": 2,
+        "only_ordered": 1,
+        "ordered": {
+          "hits": 15,
+          "pairs": 15,
+          "groups": 10,
+          "missing_group_hits": 0
+        },
+        "activity": {
+          "hits": 16,
+          "pairs": 16,
+          "groups": 10,
+          "missing_group_hits": 0
+        },
+        "full": {
+          "hits": 32,
+          "pairs": 31,
+          "groups": 12,
+          "missing_group_hits": 0
+        }
+      }
+    },
+    "subsequent": {
+      "local_source_digest": "5f8cd6c026bb330051cf5b9c478d3cc9fd9c53e874f827cf31b59aae621edc66",
+      "rows_checked": 4,
+      "rounds": [
+        {
+          "at": "2026-12-26T09:10:48.775771+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[1,2,"stale_book",0,null,"no_sync",null,"one"],[3,4,"stale_book",1,null,"no_sync",null,"one"],[5,6,"stale_book",1,7,"priced",null,"both"],[7,8,"stale_book",0,null,"no_sync",null,"neither"],[9,10,"stale_book",0,null,"no_sync",null,"one"],[11,12,"stale_book",0,null,"no_sync",null,"neither"],[13,14,"stale_book",0,null,"no_sync",null,"neither"],[15,16,"stale_book",0,null,"no_sync",null,"one"],[17,18,"stale_book",0,null,"no_sync",null,"neither"],[19,20,"asynchronous_books",0,null,"no_sync",null,"neither"],[21,22,"stale_book",1,null,"no_sync",null,"one"],[23,24,"stale_book",0,null,"no_sync",null,"neither"]],
+          "covered": 56.651,
+          "survey_started": "2026-12-26T09:10:05.216659+00:00"
+        },
+        {
+          "at": "2026-12-26T09:12:32.045541+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[25,26,"asynchronous_books",0,null,"no_sync",null,"one"],[27,28,"stale_book",0,null,"synchronized_unpriced","empty_ask_book","both"],[29,24,"stale_book",0,null,"no_sync",null,"neither"],[30,8,"stale_book",0,null,"no_sync",null,"one"],[31,10,"stale_book",0,null,"no_sync",null,"one"],[32,14,"stale_book",0,null,"no_sync",null,"one"],[33,12,"stale_book",0,null,"no_sync",null,"both"],[34,20,"stale_book",0,null,"no_sync",null,"one"],[35,22,"stale_book",0,null,"no_sync",null,"neither"],[36,37,"asynchronous_books",0,23,"priced",null,"both"],[38,16,"stale_book",0,null,"no_sync",null,"one"],[39,18,"stale_book",1,null,"no_sync",null,"both"]],
+          "covered": 56.702,
+          "survey_started": "2026-12-26T09:11:56.374553+00:00"
+        },
+        {
+          "at": "2026-12-26T09:14:41.061313+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[40,41,"asynchronous_books",2,5,"priced",null,"both"],[42,43,"stale_book",0,null,"no_sync",null,"one"],[44,16,"stale_book",0,7,"priced",null,"both"],[45,18,"asynchronous_books",0,null,"no_sync",null,"one"],[46,10,"stale_book",0,29,"priced",null,"both"],[47,20,"asynchronous_books",1,null,"no_sync",null,"both"],[48,22,"stale_book",0,null,"no_sync",null,"neither"],[49,24,"stale_book",0,null,"no_sync",null,"neither"],[50,28,"stale_book",1,null,"no_sync",null,"both"],[51,8,"stale_book",0,null,"no_sync",null,"one"],[52,12,"asynchronous_books",1,null,"no_sync",null,"one"],[53,14,"stale_book",0,null,"no_sync",null,"one"]],
+          "covered": 56.608,
+          "survey_started": "2026-12-26T09:13:38.529507+00:00"
+        },
+        {
+          "at": "2026-12-26T09:16:39.540195+00:00",
+          "requests": 12,
+          "state": "recorded",
+          "rows": [[54,55,"asynchronous_books",1,null,"no_sync",null,"both"],[56,26,"stale_book",0,null,"no_sync",null,"neither"],[57,14,"stale_book",0,null,"no_sync",null,"neither"],[58,12,"stale_book",0,null,"no_sync",null,"neither"],[59,16,"stale_book",1,null,"no_sync",null,"both"],[60,10,"stale_book",1,null,"no_sync",null,"one"],[61,18,"stale_book",0,null,"no_sync",null,"one"],[62,20,"stale_book",0,null,"no_sync",null,"both"],[63,22,"stale_book",1,null,"no_sync",null,"one"],[64,41,"asynchronous_books",1,23,"priced",null,"both"],[65,8,"asynchronous_books",0,null,"no_sync",null,"neither"],[66,43,"stale_book",0,null,"no_sync",null,"neither"]],
+          "covered": 56.658,
+          "survey_started": "2026-12-26T09:16:02.476976+00:00"
+        }
+      ],
+      "result": {
+        "requests": 48,
+        "eligible": 48,
+        "unknown": 0,
+        "recorded_seconds": 226.619,
+        "stages": {
+          "no_sync": 41,
+          "priced": 6,
+          "synchronized_unpriced": 1
+        },
+        "first_block_after_sync": {
+          "empty_ask_book": 1
+        },
+        "changed_legs_without_sync": {
+          "one": 19,
+          "neither": 15,
+          "both": 7
+        },
+        "early_hits": 1,
+        "assigned_per_arm": 640,
+        "all_checks": 1440,
+        "only_activity": 0,
+        "only_ordered": 2,
+        "ordered": {
+          "hits": 4,
+          "pairs": 4,
+          "groups": 4,
+          "missing_group_hits": 0
+        },
+        "activity": {
+          "hits": 2,
+          "pairs": 2,
+          "groups": 2,
+          "missing_group_hits": 0
+        },
+        "full": {
+          "hits": 6,
+          "pairs": 6,
+          "groups": 5,
+          "missing_group_hits": 0
+        }
+      }
+    }
+  },
+  "clock_audit": {
+    "rounds": [
+      {
+        "state": "matched",
+        "at": "2026-12-26T09:10:48.775771+00:00",
+        "requests": 12,
+        "without_clock": 13,
+        "counts": {
+          "old_on_receipt": 292,
+          "exchange_only": 5,
+          "both": 17,
+          "within_limits": 1,
+          "aged_after_receipt": 32
+        },
+        "first_pair_reference": {
+          "old_on_receipt": 23,
+          "exchange_only": 1,
+          "both": 3,
+          "within_limits": 1
+        },
+        "distinct_leg_refs": 41,
+        "leg_old": 15,
+        "max_age": 30,
+        "max_skew": 2
+      },
+      {
+        "state": "matched",
+        "at": "2026-12-26T09:12:32.045541+00:00",
+        "requests": 12,
+        "without_clock": 12,
+        "counts": {
+          "exchange_only": 21,
+          "old_on_receipt": 192,
+          "aged_after_receipt": 87,
+          "both": 31,
+          "within_limits": 17
+        },
+        "first_pair_reference": {
+          "exchange_only": 3,
+          "old_on_receipt": 17,
+          "both": 7,
+          "within_limits": 2,
+          "aged_after_receipt": 8
+        },
+        "distinct_leg_refs": 50,
+        "leg_old": 15,
+        "max_age": 30,
+        "max_skew": 2
+      },
+      {
+        "state": "matched",
+        "at": "2026-12-26T09:14:41.061313+00:00",
+        "requests": 12,
+        "without_clock": 15,
+        "counts": {
+          "exchange_only": 17,
+          "old_on_receipt": 180,
+          "aged_after_receipt": 83,
+          "both": 54,
+          "within_limits": 11
+        },
+        "first_pair_reference": {
+          "exchange_only": 5,
+          "old_on_receipt": 16,
+          "both": 25,
+          "aged_after_receipt": 10,
+          "within_limits": 7
+        },
+        "distinct_leg_refs": 79,
+        "leg_old": 13,
+        "max_age": 30,
+        "max_skew": 2
+      },
+      {
+        "state": "matched",
+        "at": "2026-12-26T09:16:39.540195+00:00",
+        "requests": 12,
+        "without_clock": 39,
+        "counts": {
+          "exchange_only": 4,
+          "old_on_receipt": 218,
+          "both": 55,
+          "aged_after_receipt": 41,
+          "within_limits": 3
+        },
+        "first_pair_reference": {
+          "exchange_only": 3,
+          "old_on_receipt": 18,
+          "both": 22,
+          "aged_after_receipt": 11,
+          "within_limits": 2
+        },
+        "distinct_leg_refs": 70,
+        "leg_old": 13,
+        "max_age": 30,
+        "max_skew": 2
+      }
+    ],
+    "total": {
+      "old_on_receipt": 882,
+      "exchange_only": 47,
+      "both": 157,
+      "within_limits": 32,
+      "aged_after_receipt": 243
+    }
+  },
+  "clock_scope": "Post hoc on subsequent rounds only. Counts are repeated timing checks of originally timing-blocked pairs. Distinct counts use the first check of each ordered pair of depth references per round and each leg once per token and reference. Included rows reconciled against retained depth tapes locally. Original messages are private. Public verification checks counts and assignment arithmetic only."
+}

@@ -1031,6 +1031,56 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             priced_index=next((i for i,r in enumerate(results['rounds']) if any(
                 e.get('cost',{}).get('state')=='cost_matched' for e in r.get('entries',[]))),None)
             assert priced_index is not None,'no retained stream cost to verify'
+            checked_gates=set()
+            for i,r in enumerate(results['rounds']):
+                if r['state']!='recorded':
+                    continue
+                observed=[e for e in r['entries'] if e['initial'] in ('stale_book','asynchronous_books') and e['observations']]
+                if not observed:
+                    continue
+                # Force the displayed round by ID. The live source may rotate during this check.
+                pick('#followRound',i)
+                shown=evaluate("document.querySelector('#followWindow').dataset.run")
+                r=next((x for x in results['rounds'] if x['id']==shown),None)
+                if not r or r['state']!='recorded':
+                    continue
+                for key in ['no_sync','synchronized_unpriced']:
+                    matches=[e for e in r['entries'] if (e.get('diagnosis') or {}).get('stage')==key]
+                    selector=json.dumps(f'[data-blocked-stage="{key}"]')
+                    assert evaluate(f"document.querySelector({selector}).textContent").endswith('· '+str(len(matches)))
+                    if not matches:
+                        assert evaluate(f"document.querySelector({selector}).disabled")
+                        continue
+                    evaluate(f"document.querySelector({selector}).click()")
+                    selected=r['entries'][int(evaluate("document.querySelector('#followPick').value"))]
+                    assert selected in matches
+                    detail=selected['diagnosis']
+                    assert evaluate("document.querySelector('#followBarrier').dataset.stage")==key
+                    if detail['changes']:
+                        assert '盘口引用变化' in evaluate("document.querySelector('#followBarrier').textContent")
+                    tick=(detail['synchronized_ticks'] or [1])[0]
+                    assert f'第 {tick} 次' in evaluate("document.querySelector('#followSample').textContent")
+                    if key not in checked_gates:
+                        screenshot('follow-'+key,False)
+                    checked_gates.add(key)
+                if len(checked_gates)==2:
+                    break
+            print('Retained failure groups opened:',sorted(checked_gates))
+            if evaluate("!!document.querySelector('#readFollowClock')"):
+                evaluate("document.querySelector('#readFollowClock').click()")
+                until("['matched','unknown','error'].includes(document.querySelector('#followClock')?.dataset.state)")
+                status=evaluate("document.querySelector('#followClock').dataset.state")
+                assert status!='error'
+                print('Clock replay:',status)
+                if status=='matched':
+                    text=evaluate("document.querySelector('#followClock').textContent")
+                    assert '收到时' in text and '超龄' in text and '仅本机' in text
+                    assert '单腿记录去重' in text or '没有可核对的双腿引用' in text
+                    evaluate("document.querySelector('#followClock').scrollIntoView({block:'center'})")
+                    screenshot('clock-source',False)
+                else:
+                    assert '未知' in evaluate("document.querySelector('#followClock').textContent")
+                assert not evaluate("document.querySelector('#readFollowClock').disabled")
             verified_history=0
             allocation_checked=0
             verified_costs=0

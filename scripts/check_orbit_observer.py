@@ -83,6 +83,12 @@ def serve_check(root, workbench=False):
                 assert code==200 and not reloaded['unchanged'] and reloaded['deployment']==state['deployment']
             assert state['deployment']['prerequisites'] is True and state['deployment']['follow_selection'] is True
             assert state['deployment']['cost_receipts'] is bool(workbench)
+            clocks='/api/research/follow?mode=live&round=live-'+'a'*12+'&pin='+'0'*64
+            assert state['deployment']['follow_clocks'] is True
+            for suffix in ('&mode=demo','&round=again','&file=test','&pin=','&mode=live'):
+                assert request(clocks+suffix)==(422,dict(error='invalid_follow_clock_query'))
+            code,absent=request(clocks)
+            assert code==200 and absent['state']=='unknown' and 'counts' not in absent
             prefix='/api/research/follow-cost?mode='
             evicted='&round=live-'+'0'*12+'&candidate='+'0'*16+'&pin='+'0'*64
             disabled=(422,dict(error='workbench_requires_live_local_observer'))

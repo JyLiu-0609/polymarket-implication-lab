@@ -473,3 +473,11 @@ main { padding-top:22px; }
 #deadlineOriginal{margin:12px 0}
 #deadlineOriginal summary{color:var(--blue);cursor:pointer}
 #deadlineBinding{font-size:14px;color:var(--muted)}
+
+.follow-barriers{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;font-size:14px}
+.follow-barriers button{padding:7px 12px;font-size:14px}
+#followBarrier{border-left:2px solid var(--blue);padding:3px 12px;font-size:14px;margin:12px 0}
+#followBarrier span,#followBarrier small{display:block;margin-top:6px;line-height:1.55;overflow-wrap:anywhere}
+#followClock:not(:empty){background:#f4f6fa;border-radius:12px;padding:16px;line-height:1.55;margin:10px 0;font-size:14px}
+#followClock p{margin:6px 0;font-size:14px}
+.follow-barriers button:not(:disabled){background:#eef4ff;color:var(--blue);border-radius:8px}

@@ -96,6 +96,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
     from .scout import Scout
     control_lock = threading.Lock()
     workbench_lock=threading.Lock()
+    clock_lock=threading.Lock()
     workbench_last=float('-inf')
     if workbench:
         from .workbench import History, inputs, public_client, sample
@@ -157,7 +158,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
                     'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
                     'prerequisites':observer,'components':observer,'domain_outcomes':observer,'deadline_windows':observer,
-                    'repeat_books':bool(workbench and observer),'follow_selection':observer,'archive_replay':bool(workbench and observer),
+                    'repeat_books':bool(workbench and observer),'follow_selection':observer,'follow_clocks':observer,'archive_replay':bool(workbench and observer),
                     'cost_receipts':bool(observer and workbench),
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
@@ -334,7 +335,23 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         if mode!='live' or not observer:
                             raise Blocked('coverage_requires_live_source')
                         from .observation_window import read_rounds
-                        self.send(200,read_rounds(store))
+                        parts=parse_qs(parsed.query,keep_blank_values=True)
+                        if parts=={'mode':['live']}:
+                            self.send(200,read_rounds(store))
+                        else:
+                            if (set(parts)!={'mode','round','pin'} or any(len(x)!=1 for x in parts.values())
+                                    or not re.fullmatch('live-[0-9a-f]{12}',parts['round'][0])
+                                    or not re.fullmatch('[a-f0-9]{64}',parts['pin'][0])):
+                                raise Blocked('invalid_follow_clock_query')
+                            from .follow_clocks import replay
+                            rid,pin=parts['round'][0],parts['pin'][0]
+                            if not clock_lock.acquire(blocking=False):
+                                raise Blocked('follow_clock_read_busy')
+                            try:
+                                detail=replay(store,rid,pin)
+                            finally:
+                                clock_lock.release()
+                            self.send(200,dict(detail,run=rid,pin=pin))
                     elif parsed.path in ('/api/research/markets','/api/research/candidates','/api/research/overview'):
                         # The source store stays query-only. The separately owned market index
                         # also opens read-only and must already have been built by the operator.

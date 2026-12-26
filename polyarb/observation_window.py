@@ -3,7 +3,7 @@ from collections import Counter
 import math
 
 from .health import coverage_interval, stream_live
-from .util import Blocked, epoch, utc
+from .util import Blocked, digest, epoch, utc
 
 TIMING = ('stale_book', 'asynchronous_books')
 PRICED = ('no_positive_size', 'positive_conditional_quote')
@@ -56,12 +56,55 @@ def validate_tick(row, candidate, clock):
     require(('best' in row)==priced, 'price_status_conflict')
     if status in TIMING or row['synchronized'] or priced:
         validate_stream_refs(row,candidate,clock)
-    if status in TIMING:
+    if status=='empty_ask_book' or status.startswith('no_feasible_size:'):
+        require(row['synchronized'], 'size_without_sync')
+    if status in (*TIMING,'waiting_for_depth','stale_metadata','connection_mismatch'):
         require(not row['synchronized'], 'clock_status_conflict')
     if priced:
         require(row['synchronized'] and float(row['best']['quantity'])>0
                 and math.isfinite(float(row['best']['quantity'])), 'missing_price_evidence')
     return status
+
+
+def _diagnose(rows,ticks):
+    """Summarize retained checks. A changed tape pointer is not a new price or a clock."""
+    if not rows:
+        return None
+    aligned=[]
+    blocked=Counter()
+    changes=[0,0]
+    comparable=0
+    previous=None
+    last={}
+    for k,(row,tick) in enumerate(zip(rows,ticks,strict=True),1):
+        status=row['status']
+        if row['synchronized']:
+            aligned.append(k)
+            if status not in PRICED:
+                blocked[status]+=1
+        # Count only validated references. Missing depth, a long gap or a new
+        # connection cannot be interpreted as an update of either leg.
+        current=None
+        if row['synchronized'] or status in TIMING:
+            refs=row['refs']
+            session=tick['stream']['connection_session']
+            current=(session,refs[0]['tape_session'])
+            seq=[ref['seq'] for ref in refs]
+            if current in last:
+                old=last[current]
+                require(all(n>=o for n,o in zip(seq,old)), 'backwards_depth_reference')
+                if previous==current and coverage_interval(ticks[k-2],tick,2)[0]>0:
+                    comparable+=1
+                    for i in (0,1):
+                        changes[i]+=seq[i]>old[i]
+            last[current]=seq
+        previous=current
+        if k==5:
+            early=changes.copy() if comparable else None
+    return dict(stage='priced' if len(aligned)>sum(blocked.values()) else
+                'synchronized_unpriced' if aligned else 'no_sync',
+                synchronized_ticks=aligned,after_sync=dict(blocked),
+                changes=changes if comparable else None,comparable=comparable,early=early)
 
 
 def audit(summary, run, ticks):
@@ -95,6 +138,7 @@ def _audit(summary, run, ticks):
             'inconsistent_requests')
     require(not any(c.get('proof_withdrawn') for c in candidates), 'withdrawn_proof')
     series = {}
+    evidence = {}
     seen = Counter()
     times = []
     synchronized = set()
@@ -115,6 +159,7 @@ def _audit(summary, run, ticks):
             cid = row['id']
             status = validate_tick(row,by_id[cid],tick)
             series.setdefault(cid,[]).append(status)
+            evidence.setdefault(cid,[]).append(row)
             seen[status]+=1
             if row['synchronized']:
                 synchronized.add(cid)
@@ -135,8 +180,11 @@ def _audit(summary, run, ticks):
                 require(k in slots and statuses[k-1]==c['status']
                         and utc(ticks[k-1]['at'])==c['stream_checked_at'], 'wrong_upgrade_tick')
         entries.append(dict(id=c['id'],a=c['a'],b=c['b'],group=c['family'],initial=why,final=c['status'],
+                            diagnosis=_diagnose(evidence.get(c['id']),ticks) if why in TIMING else None,
                             observations=statuses,priced_ticks=slots if statuses else None))
-    return dict(state='recorded',id=run['id'],at=summary['at'],started=s['started_at'],ended=s['finished_at'],
+    limits=[run.get('config',{}).get(key) for key in ('max_book_age_seconds','max_book_skew_seconds')]
+    pin=digest([run['id'],limits,summary['checks'],entries,ticks])
+    return dict(state='recorded',clock_pin=pin,id=run['id'],at=summary['at'],started=s['started_at'],ended=s['finished_at'],
                 requests=len(candidates),elapsed=times,covered=round(covered,3),entries=entries)
 
 
