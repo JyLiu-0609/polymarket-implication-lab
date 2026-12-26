@@ -433,3 +433,9 @@ main { padding-top:22px; }
 #componentStudy .sectionhead{padding-right:42px;flex-wrap:wrap;gap:6px}
 #componentStudy table{table-layout:fixed}
 #componentStudy :is(th,td):last-child{width:46%}
+#domainList .link{text-align:left;white-space:normal;line-height:1.55;padding-left:0}
+#domainStudy details{margin:12px 0}
+#domainStudy summary{cursor:pointer;color:var(--blue)}
+#domainDetail{scroll-margin-top:68px}
+#domainDetail:not(:empty){padding-top:18px;margin-top:14px;border-top:1px solid var(--line)}
+#domainStudy h3{margin-top:12px}

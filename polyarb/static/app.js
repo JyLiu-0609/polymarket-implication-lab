@@ -694,6 +694,10 @@ function home() {
     $('#marketExplorer').onclick=()=>openResearchExplorer('markets');
     $('#candidateExplorer').onclick=()=>openResearchExplorer('candidates');
     $('#coverageLedger').onclick=openCoverageLedger;
+    if(state.deployment?.domain_outcomes){
+      $('#coverageLedger').insertAdjacentHTML('afterend','<button class="link" id="openDomainStudy">六领域选样对照</button>');
+      $('#openDomainStudy').onclick=openDomainStudy;
+    }
     if(state.deployment?.price_paths){
       $('#followReplay').insertAdjacentHTML('beforebegin','<button class="link" id="priceAttribution">事件首次有价</button>');
       $('#priceAttribution').onclick=()=>openPricePaths(state.daily?.date||new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date()));
@@ -1723,12 +1727,78 @@ function prerequisiteDetail(x){
     按入档时的本地记录比较，不能据此认定为独立新事件。尚未证明，未请求行情。</small></section>`;
 }
 
-function researchRecord(body, result, type, back, picker) {
-  function rules(m){
-    return m?`<details open><summary>${esc(m.question||m.id)} · ${esc(m.id)}</summary>
-      <p>结算来源字段 ${esc(m.resolutionSource||'未填写，请参阅完整规则')} · 抓取 ${stamp(m._fetched_at)} · 目录截止 ${stamp(m.endDate,{year:true})}（台北）</p>
-      <pre class="rule">${esc(m.description||'没有留存完整规则。')}</pre></details>`:'<p>冻结规则不可用。</p>';
+async function openDomainStudy(){
+  sheet('<h2>六领域选样对照</h2><div id="domainStudy" aria-live="polite">正在校对留存的两腿版本…</div>');
+  const body=$('#domainStudy');
+  try{
+    const d=await api('/api/research/domain-outcomes?mode=live');
+    if(!body.isConnected)return;
+    const f=d.funnel,arms=d.arms;
+    const names={ordinary:'原顺序',portfolio:'分领域选样'};
+    const topic=k=>({economy:'经济',tech:'科技',science:'科学',unknown:'分类未决'}[k]||labelTopic(k));
+    const available=d.rows.filter(r=>r.markets).length;
+    const stages=Object.entries(d.by_tag).map(([k,t])=>[topic(k),{outside_topic:0,...t}]);
+    const groups=Object.entries(arms).map(([k,t])=>[names[k],t]);
+    body.innerHTML=`<small>历史真实样本 · ${stamp(d.at,{year:true})} 台北 · 本机版本核对 ${stamp(d.read_at)}</small>
+      <p>从六个官方标签各取两页，去重后 ${number(f.retained)} 份。Negative Risk 为是 ${number(f.negative_risk)} 份，状态未知 ${number(f.negative_risk_unknown)} 份，流动性不足 ${number(f.below_liquidity_filter)} 份。</p>
+      <p>合格 ${number(f.eligible)} 份，另排除 ${number(f.outside_topic)} 份按标题归为加密的市场。进入检索的 ${number(f.searched)} 份中，${number(f.unlabeled_searched)} 份无法按标题分类。</p>
+      <details id="domainTags"><summary>各标签在哪一步被排除？</summary>
+        ${coverageTable(stages,[['结构或未知','negative_risk_or_unknown_unsupported'],['流动性','below_liquidity_filter'],['范围外','outside_topic'],['检索','searched']],'官方标签')}
+        <small>同一市场可有多个标签，各行不能直接相加。这里只统计这批样本。</small>
+      </details>
+      <h3>同样的审核名额，能看到多少不同的对象？</h3>
+      ${coverageTable(groups,[['名额','slots'],['事件组','groups'],['归并后','subjects'],['领域','topics'],['待核查','unknown']],'顺序')}
+      <p>先排除已研究的事件编号。再把同一年度美国国债日收益率曲线的不同期限合并统计。其余沿用事件组，仍可能重复。原顺序有 4 个名额落在同一条已研究的曲线上。两种选样都覆盖 5 个可识别领域，依据是标题或双方的共同标签。</p>
+      <p>两组均未取价，可定价数量未知。原始记录均待审，离线模板复算未能确认或否定这些方向，且缺独立澄清回执。</p>
+      <div class="actions"><select id="domainArm" aria-label="对照组">
+        <option value="">全部方向</option><option value="new">仅分领域选入</option><option value="lost">仅原顺序选入</option><option value="both">双方都选入</option>
+      </select><select id="domainTopic" aria-label="领域"><option value="">所有领域</option>
+        ${[...new Set(d.rows.map(r=>r.topic))].sort().map(k=>`<option value="${esc(k)}">${esc(topic(k))}</option>`).join('')}
+      </select></div>
+      <p>去重方向 ${number(d.rows.length)} 对 · 本机两腿原版齐全 ${number(available)} 对</p>
+      <div id="domainList"></div><section id="domainDetail"></section>
+      <details><summary>历史样本指纹</summary><pre class="rule">${esc(d.source)}</pre></details>`;
+    const arm=body.querySelector('#domainArm'),category=body.querySelector('#domainTopic');
+    const list=body.querySelector('#domainList'),detail=body.querySelector('#domainDetail');
+    const membership=r=>r.slots.ordinary?(r.slots.portfolio?'both':'lost'):'new';
+    function show(r){
+      const labels={missing:'未留存',different:'版本或时间不匹配',exact:'原版相符'};
+      detail.innerHTML=`<h3>${esc(r.a)} → ${esc(r.b)}</h3>
+        <p>${r.known?'命中此前已见的国债曲线。同源不能推出不同期限同步触及。':'未命中已标记的国债曲线，仍需核实经济独立性。'}</p>
+        <p>事件 ID ${esc(r.events.join('、'))} · ${esc(topic(r.topic))} · ${r.basis==='confirmed_topic_tag'?'共同官方标签':r.basis==='title_bucket'?'标题归类':'领域未确定'}</p>
+        <p>超出现有精确规则模板。未验证、未取价。A ${labels[r.states[0]]} · B ${labels[r.states[1]]}</p>
+        ${r.markets?(state.actions?.workbench?'<button class="link" id="domainBench">带入研究台核查当前规则</button>':'')+
+          r.markets.map(renderResearchRules).join(''):'<p>本机缺少对应时间及版本的双腿原文，无法复核，未代入较晚规则。</p>'}`;
+      const send=detail.querySelector('#domainBench');
+      if(send)send.onclick=()=>{
+        for(const m of r.markets)benchMarketNames.set(m.id,m.question);
+        openWorkbench(r.a,r.b);
+      };
+      detail.scrollIntoView({block:'start'});
+    }
+    function draw(){
+      detail.replaceChildren();
+      const rows=d.rows.filter(r=>(!arm.value||membership(r)===arm.value)&&(!category.value||category.value===r.topic));
+      list.innerHTML=rows.length?`<div class="tablewrap"><table><thead><tr><th>方向 · 点击查看两腿</th><th>原顺序</th><th>分领域</th></tr></thead>
+        <tbody>${rows.map(r=>`<tr><td><button class="link" data-domain="${esc(r.a)}">A · ${esc(r.markets?.[0].question||r.a)}<br>B · ${esc(r.markets?.[1].question||r.b)}</button><br><small>${esc(topic(r.topic))}</small></td>
+        <td>${r.slots.ordinary||'—'}</td><td>${r.slots.portfolio||'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p>这组筛选没有对应方向。</p>';
+      list.querySelectorAll('[data-domain]').forEach((button,i)=>button.onclick=()=>show(rows[i]));
+    }
+    arm.onchange=category.onchange=draw;
+    draw();
+  }catch(error){
+    if(body.isConnected)body.textContent='无法核对选样证据 · '+actionMessage(error);
   }
+}
+
+function renderResearchRules(m){
+  return m?`<details open><summary>${esc(m.question||m.id)} · ${esc(m.id)}</summary>
+    <p>结算来源字段 ${esc(m.resolutionSource||'未填写，请参阅完整规则')} · 抓取 ${stamp(m._fetched_at)} · 目录截止 ${stamp(m.endDate,{year:true})}（台北）</p>
+    <pre class="rule">${esc(m.description||'没有留存完整规则。')}</pre></details>`:'<p>冻结规则不可用。</p>';
+}
+
+function researchRecord(body, result, type, back, picker) {
+  const rules=renderResearchRules;
   const returnButton='<button class="link" id="researchBack">返回列表</button>';
   if(type==='markets'){
     body.innerHTML=returnButton+`<h3>${esc(result.title)}</h3>

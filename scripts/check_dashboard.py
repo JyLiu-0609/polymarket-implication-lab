@@ -32,6 +32,7 @@ p.add_argument('--observer-features',choices=['current','limited'],help='check t
 p.add_argument('--portable-cost',action='store_true',help='download one local cost receipt and replay it offline')
 p.add_argument('--retained-examples',action='store_true',help='open a later retained pair from price paths on an observer')
 p.add_argument('--archive-evidence',action='store_true',help='check Dec 25–26 archived clock decisions in a populated read-only observer')
+p.add_argument('--domain-outcomes',action='store_true',help='inspect fixed domain outcomes with the corresponding catalog')
 p.add_argument('--components',action='store_true',help='inspect archived compound conditions on the frozen observer')
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
@@ -102,7 +103,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -161,7 +162,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
+                if (args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -462,6 +463,46 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('slow-response',False)
             assert not errors,errors
             print('PASS: delayed filter, bound REST clocks and independent stale/skew checks',clocks)
+            raise SystemExit(0)
+        if args.domain_outcomes:
+            command('Network.enable')
+            evaluate("document.querySelector('#openDomainStudy').click()")
+            until("!!document.querySelector('#domainArm')")
+            summary=evaluate("document.querySelector('#domainStudy').innerText")
+            assert '535' in summary and '466' in summary and '可定价数量未知' in summary
+            assert evaluate("document.querySelectorAll('[data-domain]').length")==18
+            evaluate("document.querySelector('#domainTags summary').click()")
+            assert evaluate("document.querySelectorAll('#domainTags tbody tr').length")==6
+            assert '157' in evaluate("document.querySelector('#domainTags').innerText")
+            screenshot('domain-sample',False)
+            def filter_domain(arm,topic,count):
+                for key,value in [('Arm',arm),('Topic',topic)]:
+                    evaluate(f"var selector=document.querySelector('#domain{key}');"
+                             f"selector.value='{value}';selector.dispatchEvent(new Event('change'))")
+                assert evaluate("document.querySelectorAll('[data-domain]').length")==count
+                assert not evaluate("!!document.querySelector('#domainBench')")
+            filter_domain('both','',6)
+            filter_domain('lost','economy',4)
+            evaluate("document.querySelector('[data-domain]').click()")
+            assert '命中此前已见的国债曲线' in evaluate("document.querySelector('#domainDetail').innerText")
+            filter_domain('new','economy',0)
+            assert '没有对应方向' in evaluate("document.querySelector('#domainList').innerText")
+            filter_domain('new','',6)
+            filter_domain('new','politics',1)
+            evaluate("document.querySelector('[data-domain=\"8013996\"]').click()")
+            assert evaluate("document.querySelectorAll('#domainDetail pre.rule').length")==2
+            assert '8013995' in evaluate("document.querySelector('#domainDetail').innerText")
+            assert evaluate("document.querySelector('[data-domain]').innerText.includes('B · FY2027')")
+            screenshot('domain-laws',False)
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#domainDetail').scrollIntoView({block:'start'})")
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            screenshot('domain-mobile',False)
+            evaluate("document.querySelector('#domainBench').click()")
+            until("!!document.querySelector('#benchRulesOnly')")
+            assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==['8013996','8013995']
+            assert requests and all(r['method']=='GET' for r in requests) and not errors,errors
+            print('PASS: frozen six-tag losses, 18 ordered rule pairs, 6/6/6 overlaps, filtering and NDAA handoff, GET only.')
             raise SystemExit(0)
         if args.components:
             command('Network.enable')
