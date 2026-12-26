@@ -1219,5 +1219,24 @@
       "Check per-market and batch retry positives, missing receipt scopes, older observer and read-only browser behavior."
     ],
     "next_action": "Independent confirmation when authorized. Separately verify the discovery collector's per-decision evidence across publication and reload."
+  },
+  {
+    "id": "orbit-tick-metadata",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "ab33e4c08de58db00ee12c85aaa9c31aaec884b9",
+    "implementation": "26813b2d783e32b7317fb5d77a60cfc8082a889d",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Bind recovered costs to their saved tick, frozen configuration, rule decision and original book and market references. Preserve reduced claims for pre-ledger data.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_published_clock.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Replicate scan, 30 follow ticks, publication and reopen in isolation. Reject mixed references, later or modified proofs and missing decision data. Preserve legacy spend only under explicit limitations.",
+      "Compare old and new cost on a common archived read. Show metadata provenance on inspection, without promoting any legacy review."
+    ],
+    "next_action": "Independent validation of the pinned decisions and browser. Real post-upgrade confirmation awaits suitable authorized source records. Keep existing collector unchanged."
   }
 ]
