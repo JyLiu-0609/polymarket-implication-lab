@@ -20,6 +20,33 @@ class TimingTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.store=Store(tmp.name)
 
+
+    def test_rest_size_check_distinguishes_depth_and_limit_without_a_quote(self):
+        # The retained example is asynchronous, irrespective of available size.
+        def report(left,cap='1000',step='0.01'):
+            right=self.rb
+            refs=[self.store.evidence('book',r) for r in (left,right)]
+            c=dict(a=self.a['id'],b=self.b['id'],constraint_ids=refs,
+                   rule_hash_a=rule_hash(self.a),rule_hash_b=rule_hash(self.b))
+            markets={m['id']:m for m in (self.a,self.b)}
+            cfg=dict(self.cfg,max_shares=cap,quantity_step=step)
+            data=timing.rest_capacity(self.store,c,markets,cfg)
+            self.assertIsNone(timing.rest_capacity(self.store,dict(c,rule_hash_a='other'),markets,cfg))
+            self.store.put('book',refs[0],self.rb)
+            self.assertIsNone(timing.rest_capacity(self.store,c,markets,cfg))
+            return data
+        self.assertEqual(report(self.ra)['limits'],[])
+        self.assertEqual(report(self.ra,cap='1')['limits'],['share_cap'])
+        self.assertEqual(self.evaluate()['strict'],'asynchronous_books')
+        tiny=dict(self.ra,raw=dict(self.ra['raw'],asks=[dict(price='0.5',size='0.019')]))
+        narrow=report(tiny,cap='1')
+        self.assertEqual(narrow['limits'],['a','share_cap'])
+        self.assertEqual(dec(narrow['depth'][0]),dec('0.01'))
+        self.assertNotIn('net_floor',narrow)
+        self.assertIsNone(report(dict(self.ra,raw={k:v for k,v in self.ra['raw'].items() if k!='asks'})))
+        self.assertEqual(report(dict(self.ra,raw=dict(self.ra['raw'],asks=[])))['limits'],['a'])
+        self.assertIsNone(report(self.ra,step='0'))
+
     def evaluate(self):
         return timing.evaluate(self.a,self.b,self.ra,self.rb,self.cfg)
 
