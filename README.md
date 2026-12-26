@@ -2,6 +2,8 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
+Open **补价回放** on a local observer to [compare two four-check schedules](docs/acceptance/orbit-follow-windows-2026-12-26.md), inspect each recorded tick and check saved cost evidence. Run `python3 scripts/replay_follow_windows.py` for the anonymous comparison. A cost match alone cannot establish a valid implication.
+
 Use **目录与覆盖** to [check queue capacity and expired candidates](docs/acceptance/orbit-queue-coverage-2026-12-26.md). Run `python3 scripts/check_queue_capacity.py` for the anonymous coverage comparison.
 
 Open **双腿研究台 → 研究历史 → 只看有报价的记录** to [replay a saved quote](docs/acceptance/orbit-archived-sizing-2026-12-26.md) at another quantity. Orbit recomputes the stored decision before showing the archived price. This action leaves the original history intact and requires no external requests.

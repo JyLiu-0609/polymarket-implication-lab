@@ -932,5 +932,29 @@
       "Recompute both 48-slot allocations and the separate 984 reverse checks. Test ordered rule identity against S1. Keep unsupported outcomes unknown and approvals separate."
     ],
     "next_action": "Independent review when authorized. Keep existing ranking. Evaluate fresh-pair timing on subsequent completed dates under the frozen policy. Require separate rule admission before prospective trial."
+  },
+  {
+    "id": "orbit-follow-windows",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "bf68e828e8421f9ed343f121fa71ac46a843731b",
+    "implementation": "be16d87e6660f42175e378eebdb731b388e89d10",
+    "stage": "browser_and_two_windows_replayed_independent_pending",
+    "goal": "Separate early snapshots and archived follow-up. Check pricing evidence at the original time, on the shown version and quantity. Quantify coverage under equal check counts.",
+    "evidence": [
+      "docs/acceptance/orbit-follow-windows-2026-12-26.md",
+      "docs/acceptance/orbit-follow-windows-2026-12-26.json",
+      "scripts/replay_follow_windows.py",
+      "tests/test_observation_window.py",
+      "tests/test_follow.py",
+      "scripts/check_orbit_observer.py",
+      "scripts/smoke_web.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Independently verify old HTTP and edited quantity failures, stale response suppression, both clock reconstruction and rejection, missing receipts and interrupted windows.",
+      "Reconcile the preselected summaries and review slots without replacement. Confirm the user can inspect the 30 statuses, check costs separately from rule evidence and transfer to the Workbench without network pricing."
+    ],
+    "next_action": "Independent review of the current draft. Do not change production timing. Keep the six forward cases gated. Review exposure time and gaps before any independent current-rule timing validation. Continue the separately frozen later-day replay on completed dates only."
   }
 ]
