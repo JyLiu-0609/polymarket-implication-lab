@@ -901,6 +901,32 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('#reviewContrast summary').click()")
             assert evaluate("document.querySelectorAll('#reviewContrast tbody tr').length")==2
             screenshot('review-overview',False)
+            if evaluate("!!document.querySelector('#pairSupply')"):
+                evaluate("document.querySelector('#pairSupply summary').click()")
+                evaluate("document.querySelector('#pairSupply').scrollIntoView({block:'center'})")
+                screenshot('pair-supply',False)
+                keys=evaluate("Array.from(document.querySelectorAll('[data-pair-stage]'),n=>[n.dataset.pairStage,Number(n.dataset.versions)])")
+                assert len(keys)==5
+                for key,count in keys:
+                    selector=json.dumps('[data-pair-stage="'+key+'"]')
+                    evaluate(f"document.querySelector({selector}).click()")
+                    assert evaluate("document.querySelector('#reviewFilter').value")==key
+                    assert evaluate("document.querySelector('#reviewTotal').textContent").startswith(f'{count:,} ')
+                    if count and key in ('pending_gap','proof_seen','proof_gap'):
+                        evaluate("document.querySelector('.review-row').click()")
+                        until("!!document.querySelector('#transferReview')")
+                        label=evaluate(f"document.querySelector({selector}+' span').textContent")
+                        assert label in evaluate("document.querySelector('#eventTrajectory').textContent")
+                        if key=='proof_gap':
+                            print('First look',evaluate("document.querySelector('#eventTrajectory').textContent")[:140])
+                        assert evaluate("document.querySelectorAll('#reviewProof pre').length")>=2
+                        evaluate("document.querySelector('#eventTrajectory').scrollIntoView({block:'center'})")
+                        screenshot('pair-'+key,False)
+                        evaluate("document.querySelector('#reviewBack').click()")
+                evaluate("document.querySelector('#pairSupply summary').click()")
+                evaluate("document.querySelector('#reviewFilter').value='all';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
+                print('Earlier pair requests: filters checked',keys)
+
             evaluate("document.querySelector('#reviewPending summary').click()")
             assert '未审不代表不成立' in evaluate("document.querySelector('#reviewPending').innerText")
             evaluate("document.querySelector('#reviewFilter').value='pending';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")

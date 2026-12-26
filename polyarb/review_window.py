@@ -227,7 +227,7 @@ def event_ids(label):
     return tuple(parts) if len(parts)==len(set(parts)) else ()
 
 
-def earlier_requests(db, cutoff):
+def earlier_requests(db, cutoff, *, include_pairs=False):
     """Count only published surveys preceding the entire review window."""
     from .price_paths import attribute
     from .survey import TAIPEI
@@ -248,11 +248,65 @@ def earlier_requests(db, cutoff):
         if not records:
             return dict(meta,state='empty')
         report=attribute(records)
+        if include_pairs:
+            meta['prior_pairs']={tuple(sorted(check[:2])) for row,_ in records for check in row['checks']}
         prior=[(x['group'],x['kind']!='never') for x in report['items']]
         return dict(meta,state='recorded',prior=prior,unclassified=report['unclassified'],
                     missing_days=[d for d in days if d not in report['rounds_by_day']])
     except (KeyError,ValueError,OverflowError,OSError,TypeError,AttributeError,IndexError):
         return dict(state='unknown')
+
+
+def group_marks(candidates,count):
+    """Report the collector's group flag only on first pairs with reconciled totals."""
+    marks=[]
+    groups=set()
+    for c in candidates:
+        if 'first_quote' in c:
+            flag=c.get('first_group')
+            if type(flag) is not bool or flag and (not c.get('family') or
+                    c['family']=='unclassified' or c['family'] in groups):
+                return [None]*len(candidates)
+            if flag:
+                groups.add(c['family'])
+        marks.append(c.get('first_group') if c.get('first_quote') is True and
+                     c.get('family') not in (None,'','unclassified') else None)
+    return marks if type(count) is int and len(groups)==count else [None]*len(candidates)
+
+
+def pair_supply(prior,rounds,positions):
+    """Use earlier published requests only. An unrequested proof cannot age into a revisit."""
+    require(isinstance(prior,set) and len(rounds)==len(positions),'missing_prior_request_history')
+    seen=prior.copy()
+    labels=[]
+    stats={key:dict(visits=0,pairs=set(),requested=0,versions=set())
+           for key in ('proof_seen','proof_gap','pending_gap','other_gap','other_seen')}
+    for pool,missing in zip(rounds,positions):
+        waiting=set(missing)
+        require(len(waiting)==len(missing) and all(type(i) is int and 0<=i<len(pool)
+                and not pool[i][4] for i in waiting),'invalid_missing_slots')
+        current=set()
+        batch=[]
+        for i,(key,pair,group,temporary,proof,stage) in enumerate(pool):
+            require(stage in STAGES and (stage=='unrequested' or proof),'invalid_pair_stage')
+            require(not (stage.startswith('first_') and pair in seen),'contradictory_first')
+            if proof:
+                kind='proof_seen' if pair in seen else 'proof_gap'
+            elif pair in seen:
+                kind='other_seen'
+            else:
+                kind='pending_gap' if i in waiting else 'other_gap'
+            batch.append(kind)
+            data=stats[kind]
+            data['visits']+=1
+            data['versions'].add(key)
+            data['pairs'].add(pair)
+            if stage!='unrequested':
+                data['requested']+=1
+                current.add(pair)
+        seen.update(current)
+        labels.append(batch)
+    return {k:dict(v,versions=len(v['versions']),pairs=len(v['pairs'])) for k,v in stats.items()},labels
 
 
 def event_reach(prior, rounds, positions):
@@ -359,20 +413,31 @@ def read_history(store):
                 pool=checked(dict(s,started=s['survey']['started'],published=published,run=body))
                 positions.append(without_slot(body))
                 rounds.append(pool)
-                for item,c in zip(pool,r['candidates']):
+                marks=group_marks(r['candidates'],s.get('first_groups'))
+                for item,c,mark in zip(pool,r['candidates'],marks,strict=True):
                     key=item[0]
                     series=details.setdefault(key,dict(key=key,a=c['a'],b=c['b'],group=item[2],
                         title_a=c.get('question_a'),title_b=c.get('question_b'),visits=[]))
                     series['visits'].append(dict(run=rid,id=c['id'],at=s['at'],temporary=item[3],
-                        index=len(rounds)-1,group=item[2],
+                        index=len(rounds)-1,group=item[2],first_group=mark,
                         decision=c['review']['status'],stage=item[5],reason=c['review']['reason'],
                         delay_block=item[5] in ('first_blocked','repeat_blocked') and c.get('quote_error')=='request_latency_exceeded'))
             except (KeyError,IndexError,TypeError,ValueError,OverflowError,AttributeError,OSError) as exc:
                 return dict(state='unknown',rounds=len(summaries),run=rid,
                             reason=str(exc) if isinstance(exc,Blocked) else 'missing_review_evidence')
-        reach=earlier_requests(db,cutoff)
+        reach=earlier_requests(db,cutoff,include_pairs=True)
         supply=supply_record(view.get('rotation','wide_supply'),view.get('rotation','last_wide_probe'),time.time())
+    pair_history=dict(state='unknown')
+    by_visit={}
     if reach['state']=='recorded':
+        seen=reach.pop('prior_pairs')
+        try:
+            stats,labels=pair_supply(seen,rounds,positions)
+            pair_history=dict(state='recorded',stats=stats)
+            by_visit={(i,row[0]):tag for i,batch in enumerate(rounds)
+                      for row,tag in zip(batch,labels[i],strict=True)}
+        except Blocked as exc:
+            pair_history.update(reason=str(exc))
         prior=reach.pop('prior')
         reach['unparsed_prior']=sum(not event_ids(g) for g,_ in prior)
         reach.update(event_reach(prior,rounds,positions))
@@ -382,8 +447,9 @@ def read_history(store):
     for version in details.values():
         version['deadline_hint']=deadline_hint(version['title_a'],version['title_b'])
         for visit in version['visits']:
+            visit['pair_history']=by_visit.get((visit['index'],version['key']))
             visit['pending_group']=visit['group'] in only
             visit['events']=event_ids(visit['group'])
             visit['contribution']=trace.get((visit.pop('index'),version['key']))
     return dict(state='recorded',rounds=len(rounds),slots=SLOTS,from_at=summaries[0][1],
-                through=summaries[-1][1],scan_calls=dict(scan_counts),supply=supply,reach=reach,pending=pending,results=results,versions=list(details.values()))
+                through=summaries[-1][1],pair_history=pair_history,scan_calls=dict(scan_counts),supply=supply,reach=reach,pending=pending,results=results,versions=list(details.values()))

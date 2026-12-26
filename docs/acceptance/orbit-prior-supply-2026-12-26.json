@@ -1,0 +1,106 @@
+{
+  "implementation": "pair_supply in polyarb/review_window.py",
+  "comparison": "Post hoc inspection of the subsequent four rounds already frozen in orbit-follow-diagnosis-2026-12-26.json. Only requests published before the scan count. Prior requests count in either direction and do not establish rule identity or a valid price.",
+  "from_day": "2026-12-23",
+  "prior_missing_dates": [],
+  "records": {
+    "2026-12-26T09:10:48.775771+00:00": {
+      "retrieved": 3149,
+      "not_admitted": 2887,
+      "reviewed": 262,
+      "prior_published_rounds": 1565,
+      "review_visits": {
+        "proof_seen": 128,
+        "pending_gap": 117,
+        "other_seen": 11,
+        "other_gap": 6
+      },
+      "requests": 12,
+      "revisits": 12
+    },
+    "2026-12-26T09:12:32.045541+00:00": {
+      "retrieved": 3364,
+      "not_admitted": 3092,
+      "reviewed": 272,
+      "prior_published_rounds": 1566,
+      "review_visits": {
+        "proof_seen": 131,
+        "pending_gap": 125,
+        "other_seen": 10,
+        "other_gap": 6
+      },
+      "requests": 12,
+      "revisits": 12
+    },
+    "2026-12-26T09:14:41.061313+00:00": {
+      "retrieved": 3188,
+      "not_admitted": 2949,
+      "reviewed": 239,
+      "prior_published_rounds": 1567,
+      "review_visits": {
+        "proof_seen": 120,
+        "pending_gap": 97,
+        "other_seen": 14,
+        "other_gap": 8
+      },
+      "requests": 12,
+      "revisits": 12
+    },
+    "2026-12-26T09:16:39.540195+00:00": {
+      "retrieved": 3703,
+      "not_admitted": 3457,
+      "reviewed": 246,
+      "prior_published_rounds": 1568,
+      "review_visits": {
+        "proof_seen": 112,
+        "pending_gap": 112,
+        "other_seen": 14,
+        "other_gap": 8
+      },
+      "requests": 12,
+      "revisits": 12
+    }
+  },
+  "stats": {
+    "proof_seen": {
+      "visits": 491,
+      "pairs": 262,
+      "requested": 48,
+      "versions": 262
+    },
+    "proof_gap": {
+      "visits": 0,
+      "pairs": 0,
+      "requested": 0,
+      "versions": 0
+    },
+    "pending_gap": {
+      "visits": 451,
+      "pairs": 206,
+      "requested": 0,
+      "versions": 243
+    },
+    "other_gap": {
+      "visits": 28,
+      "pairs": 6,
+      "requested": 0,
+      "versions": 8
+    },
+    "other_seen": {
+      "visits": 49,
+      "pairs": 16,
+      "requested": 0,
+      "versions": 16
+    }
+  },
+  "gap_outcomes": {
+    "model_budget_exhausted": 451,
+    "historical_AI_review_replay_not_live_AI": 8,
+    "extra_A_interval_requires_complete_original_exchange_history": 18,
+    "predicate_source_metric_or_threshold_mismatch": 2
+  },
+  "unseen_pairs_in_prefix": 212,
+  "all_pairs": 474,
+  "all_versions": 529,
+  "limits": "Derived totals only. The catalog, retained source audits and detailed review observations are local. The scan call cap is separate from advisor and engineering budgets. Gaps are relative to the retained prefix, not lifetime firsts."
+}

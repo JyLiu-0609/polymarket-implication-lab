@@ -481,3 +481,13 @@ main { padding-top:22px; }
 #followClock:not(:empty){background:#f4f6fa;border-radius:12px;padding:16px;line-height:1.55;margin:10px 0;font-size:14px}
 #followClock p{margin:6px 0;font-size:14px}
 .follow-barriers button:not(:disabled){background:#eef4ff;color:var(--blue);border-radius:8px}
+
+.pair-stats button{display:grid;grid-template-columns:1fr 82px 210px;align-items:baseline;width:100%;
+  padding:10px 4px;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-size:14px}
+.pair-stats button span{color:var(--blue)}
+.pair-stats :is(b,small){text-align:right}
+.pair-stats button:hover{background:#f5f8ff}
+@media(max-width:710px){
+  .pair-stats button{grid-template-columns:1fr auto;gap:4px}
+  .pair-stats button small{grid-column:1/-1;text-align:left}
+}

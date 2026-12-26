@@ -2345,6 +2345,22 @@ async function openReviewWindow(){
   const stages={unrequested:'未取价',first_priced:'首次取价 · 有价',first_blocked:'首次取价 · 受阻',
     repeat_priced:'回访 · 有价',repeat_blocked:'回访 · 受阻'};
   const reach=data.reach,prior=reach?.state==='recorded';
+  const pairStats=data.pair_history?.state==='recorded'?data.pair_history.stats:null;
+  const pairLabels={proof_gap:'有证明 · 此前未见取价请求',proof_seen:'有证明 · 以前请求过',
+    pending_gap:'缺审核名额 · 此前未见取价请求',other_gap:'其余未证 · 此前未见取价请求',other_seen:'未证 · 以前请求过'};
+  const pairSupply=()=>{
+    if(!pairStats)return '<p class="smallcopy">此前的市场对请求无法核清，不能判断可供首次取价的组合数量。</p>';
+    const before=pairStats.proof_gap,seen=pairStats.proof_seen;
+    return `<details id="pairSupply"><summary>有证明、此前未见取价请求的市场对 · ${number(before.pairs)} 对</summary>
+      <p>原记录确认 ${number(before.visits+seen.visits)} 次方向证明。其中 ${number(seen.visits)} 次在本轮开始前已见这个市场对的取价请求。</p>
+      <div class="pair-stats">${Object.entries(pairLabels).map(([key,label])=>{
+        const v=pairStats[key];
+        return `<button type="button" data-pair-stage="${key}" data-versions="${v.versions}">
+          <span>${esc(label)}</span><b>${number(v.pairs)} 对</b>
+          <small>${number(v.visits)} 次审核 · ${number(v.requested)} 次取价</small></button>`;
+      }).join('')}</div>
+      <p class="smallcopy">点击查看对应方向与规则。逐轮对照 ${esc(reach.begin)} 起、该轮开始前已发布的记录，含此前轮次，未覆盖日期 ${esc(reach.missing_days.join('、')||'无')}。未见不代表首次。两方向按同一对统计，换版需重新核验。同一对可跨行，不要相加。</p></details>`;
+  };
   const priorText={unseen:'未见请求',attempted:'请求过、未见有价',priced:'已有价'};
   const furthest={no_slot:'全缺审核名额',other:'其他未证',unquoted:'有证明未取价',blocked:'已取价受阻',priced:'有价'};
   const events=t=>(t.events||[]).filter(id=>prior&&reach.by_id[id]);
@@ -2378,6 +2394,7 @@ async function openReviewWindow(){
     <div class="follow-stats" id="reviewCounts">${statTiles([['审核次数',number(x.reviews)],['方向和版本去重',number(x.versions)],['重复审核',number(x.reviews-x.versions)]])}</div>
     <p>涉及 ${number(x.pairs)} 个无向市场对，${number(x.groups)} 个已知事件组。临时审核 ${number(x.temporary)} 次，去重后 ${number(x.temporary_versions)} 个方向版本。</p>
     <p class="smallcopy">反向或规则版本不同会分开计数。同一版本也需要复核最新状态。窗口内第一次出现不代表首次发现，事件组按原标签统计。</p>
+    ${pairSupply()}
     ${wideSupply(data.supply)}
     ${reachView()}
     ${data.scan_calls?`<p class="smallcopy" id="scanCallScope">扫描内审核 · ${number(data.scan_calls.zero||0)} 轮上限为 0，${number(data.scan_calls.used||0)} 轮用完正额度，${number(data.scan_calls.remaining||0)} 轮有余量，${number(data.scan_calls.unconfigured||0)} 轮未配置，${number(data.scan_calls.unknown||0)} 轮记录不足。后台每日审核另行调度，不能从扫描内名额推断每日额度已用完。</p>`:''}
@@ -2390,6 +2407,7 @@ async function openReviewWindow(){
       <p>分散选样多覆盖 ${data.results.proof_groups_gained} 个有条件证明的组，漏掉 ${data.results.proof_groups_lost} 个。只比较留存的已审方向和历史报价交集。未取价的结果未知，未重跑盘口、复核当前规则或更改线上排序。</p></details>
     <div class="review-tools"><input id="reviewQuery" type="search" maxlength="120" placeholder="合约标题、市场 ID 或事件组" aria-label="筛选审核记录">
       <select id="reviewFilter" aria-label="核查范围"><option value="all">全部方向</option><option value="repeat">重复审核</option>
+      ${pairStats?Object.entries(pairLabels).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join(''):''}
       ${prior?'<option value="absent">涉及未见取价的事件</option><option value="awaiting">未见取价且全缺名额</option><option value="noPriorPrice">曾取价但未见有价</option><option value="already">此前已有价</option>':''}
       ${data.pending?'<option value="pending">整组缺模型审核名额</option><option value="date">缺名额 · 同标题不同截止日</option>':''}<option value="gain">分散选样多覆盖的证明组</option><option value="lost">分散选样漏掉的证明组</option><option value="temporary">有临时审核</option><option value="requested">有取价记录</option><option value="delayed">请求耗时超限</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
     <div id="reviewList"></div><section id="reviewTrace" hidden></section>`;
@@ -2399,7 +2417,7 @@ async function openReviewWindow(){
     request++;trace.hidden=true;list.hidden=false;
     const q=$('#reviewQuery').value.trim().toLowerCase(),f=$('#reviewFilter').value;
     const selected=rows.filter(v=>(!q||[v.a,v.b,...v.visits.map(t=>t.group),v.title_a,v.title_b].join(' ').toLowerCase().includes(q))&&
-      (f==='all'||v.visits.some(t=>t.contribution===f||fits(t,f))||(f==='date'&&missingDate(v))||(f==='pending'&&v.visits.some(t=>t.pending_group))||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
+      (f==='all'||v.visits.some(t=>t.pair_history===f||t.contribution===f||fits(t,f))||(f==='date'&&missingDate(v))||(f==='pending'&&v.visits.some(t=>t.pending_group))||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
       (f==='delayed'&&v.visits.some(t=>t.delay_block))||(f==='requested'&&v.visits.some(t=>t.stage!=='unrequested'))||(f==='first'&&v.visits.some(t=>t.stage.startsWith('first_')))||(f==='noQuote'&&v.visits.every(t=>t.stage==='unrequested'))));
     const part=selected.slice(page*8,page*8+8);
     list.innerHTML=`<div class="sectionhead"><small id="reviewTotal">${number(selected.length)} 个方向版本 · 第 ${page+1} 页</small>
@@ -2423,7 +2441,8 @@ async function openReviewWindow(){
     steps.forEach((btn,i)=>btn.onclick=async()=>{
       const t=v.visits[i],ticket=++request,body=$('#reviewProof');
       steps.forEach(item=>item.setAttribute('aria-pressed',String(btn===item)));
-      $('#eventTrajectory').textContent=eventNote(t);
+      const first=t.stage.startsWith('first_')?(t.first_group===true?'采集器标记为首次取价组':t.first_group===false?'新市场对，已有取价组':'首次取价组标记未知'):'';
+      $('#eventTrajectory').textContent=[first,t.pair_history?'当轮市场对 · '+pairLabels[t.pair_history]:'',eventNote(t)].filter(Boolean).join('。');
       body.textContent='正在核对原规则…';
       try{
         const p=new URLSearchParams({mode:'live',run:t.run,id:t.id,review_key:v.key});
@@ -2453,10 +2472,16 @@ async function openReviewWindow(){
       if(selectedFilter==='requested')return t.stage!=='unrequested';
       if(selectedFilter==='first')return t.stage.startsWith('first_');
       if(selectedFilter==='temporary')return t.temporary;
-      return t.contribution===selectedFilter||fits(t,selectedFilter);
+      return t.pair_history===selectedFilter||t.contribution===selectedFilter||fits(t,selectedFilter);
     });
     (steps[chosen]||steps.at(-1)).click();
   }
+  host.querySelectorAll('[data-pair-stage]').forEach(node=>node.onclick=()=>{
+    $('#reviewQuery').value='';
+    $('#reviewFilter').value=node.dataset.pairStage;
+    page=0;draw();
+    $('#reviewFilter').scrollIntoView({block:'center'});
+  });
   if($('#findAwaiting'))$('#findAwaiting').onclick=()=>{
     $('#reviewQuery').value='';$('#reviewFilter').value='awaiting';page=0;draw();
     $('#reviewFilter').scrollIntoView({block:'center'});
