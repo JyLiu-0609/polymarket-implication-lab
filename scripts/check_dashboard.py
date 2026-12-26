@@ -274,6 +274,15 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             response=measure(cost['quantity'])
             assert '含费支出 $'+cost['spend'] in response,response
             assert '最低份额' in measure('0.01')
+            assert evaluate("!document.querySelector('#followLimits').hidden")
+            endpoints={}
+            for edge in ('first','last'):
+                evaluate(f"document.querySelector('#followLimits [data-bound={edge}]').click()")
+                until("!document.querySelector('#followShares').disabled")
+                assert '含费支出' in evaluate("document.querySelector('#followAnswer').textContent")
+                endpoints[edge]=evaluate("document.querySelector('#followShares').value")
+            bounds=evaluate("document.querySelector('#followLimits').innerText")
+            assert '少一档' in bounds and '多一档' in bounds
             trial=measure('12')
             assert '12 组' in trial,trial
             evaluate("document.querySelector('#followSize').scrollIntoView({block:'center'})")
@@ -282,7 +291,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 command('Page.setDownloadBehavior',{'behavior':'allow','downloadPath':path})
                 evaluate("document.querySelector('#saveFollow').click()")
                 until("!document.querySelector('#saveFollow').disabled")
-                answer=evaluate("document.querySelector('#followAnswer').textContent")
+                assert evaluate("document.querySelector('#followAnswer').textContent")==trial
+                answer=evaluate("document.querySelector('#followDownload').textContent")
                 assert '已请求下载' in answer,answer
                 expected=Path(path)/f"orbit-cost-{r['id']}-{entry['id']}.json"
                 for _ in range(100):
@@ -293,6 +303,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 v=json.loads(subprocess.check_output(argv,cwd=path))
                 assert v['run']==r['id'] and (v['a'],v['b'])==(entry['a'],entry['b'])
                 assert v['spend']==cost['spend'] and v['tick']==cost['tick'] and not v['execution_ready']
+                assert all(v['limits'][k]==q and q in bounds for k,q in endpoints.items())
+                print('Verified both historical bounds',endpoints,flush=True)
                 alt=v['alternative']
                 if 'spend' in alt:
                     assert '含费支出 $'+alt['spend'] in trial

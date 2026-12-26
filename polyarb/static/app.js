@@ -761,13 +761,24 @@ function followCalculator(box,r,e){
       <button type="submit">复算成本</button>
       <button type="button" class="link" id="saveFollow">保存单笔证据</button>
     </form><output id="followAnswer" role="status"></output>
+    <div id="followLimits" hidden>
+      <strong></strong>
+      <div><button class="link" type="button" data-bound="first">试算下限</button><span></span></div>
+      <div><button class="link" type="button" data-bound="last">试算上限</button><span></span></div>
+    </div>
+    <output id="followDownload" role="status"></output>
     <small>只用原时点的盘口。文件保存原份额和双腿依据，不含账户。仅供本地复核。</small>`);
   const form=box.querySelector('#followSize'),input=form.querySelector('input');
   const answer=box.querySelector('#followAnswer'),save=form.querySelector('#saveFollow');
   const explanations={below_minimum_cash:'未达到单腿最低金额',below_minimum_shares:'未达到最低份额',
     over_budget:'超出当时的资金上限',above_share_limit:'超出当时的份额上限',
     insufficient_ask_depth:'卖盘深度不足',invalid_share_precision_or_quantity:'份额不符合当时精度'};
-  let busy=false;
+  const range=box.querySelector('#followLimits');
+  const buttons=[...range.querySelectorAll('button')];
+  let busy=false,limits=null;
+  for(const btn of buttons)btn.onclick=()=>{
+    if(!busy&&limits){input.value=limits[btn.dataset.bound];read(false);}
+  };
   input.oninput=()=>{answer.textContent='';};
   async function read(download){
     if(busy)return;
@@ -778,8 +789,11 @@ function followCalculator(box,r,e){
     const params=new URLSearchParams({mode:'live',round:r.id,candidate:e.id,pin:cost.receipt_pin});
     if(!download)params.set('quantity',amount);
     busy=true;
-    for(const control of form.elements)control.disabled=true;
-    answer.textContent='正在按原记录复核…';
+    for(const control of [...form.elements,...buttons])control.disabled=true;
+    const saved=box.querySelector('#followDownload');
+    if(!download)saved.textContent='';
+    const message=download?saved:answer;
+    message.textContent='正在按原记录复核…';
     try{
       const x=await api('/api/research/follow-cost?'+params);
       if(!form.isConnected||!$('#sheet').open||mode!=='live')return;
@@ -794,20 +808,29 @@ function followCalculator(box,r,e){
         a.download='orbit-cost-'+r.id+'-'+e.id+'.json';
         document.body.append(a);a.click();a.remove();
         setTimeout(()=>URL.revokeObjectURL(url),30000);
-        answer.textContent='已请求下载原始份额证据。可用 scripts/replay_saved_quote.py 离线复算。';
+        saved.textContent='已请求下载原始份额证据。可用 scripts/replay_saved_quote.py 离线复算。';
       }else{
         const v=x.result;
         if(v.run!==r.id||v.a!==e.a||v.b!==e.b||v.tick!==cost.tick||v.spend!==cost.spend)
           throw Error('saved_price_changed');
+        limits=v.limits;
+        range.querySelector('strong').textContent='历史可试算 '+limits.first+'–'+limits.last+' 组 · 每档 '+limits.step;
+        for(const btn of buttons){
+          const low=btn.dataset.bound==='first',why=low?limits.lower:limits.upper;
+          btn.nextElementSibling.textContent=(low?'少一档':'多一档')+' · '+(explanations[why]||why);
+        }
+        range.hidden=false;
         const q=v.alternative;
         answer.textContent=q.reason?amount+' 组 · '+(explanations[q.reason]||q.reason):
           q.quantity+' 组 · 含费支出 $'+q.spend+' · 其中 A 费用 $'+q.fees_a+'，B 费用 $'+q.fees_b+' · 另预留 $'+q.buffer+' · 资金占用 $'+q.capital;
       }
     }catch(err){
-      if(form.isConnected)answer.textContent=actionMessage(err);
+      range.hidden=true;
+      limits=null;
+      if(form.isConnected){saved.textContent='';answer.textContent=actionMessage(err);}
     }finally{
       busy=false;
-      for(const control of form.elements)control.disabled=false;
+      for(const control of [...form.elements,...buttons])control.disabled=false;
     }
   }
   form.onsubmit=event=>{event.preventDefault();read(false);};

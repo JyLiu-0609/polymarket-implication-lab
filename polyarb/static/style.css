@@ -410,4 +410,7 @@ main { padding-top:22px; }
 #followSize label{font-weight:500;font-size:13px}
 #followShares{width:88px}
 #followAnswer{display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-#followAnswer:not(:empty){margin-top:10px}
+#followAnswer:not(:empty),#followDownload:not(:empty){display:block;margin-top:10px;overflow-wrap:anywhere}
+#followLimits{font-size:13px;margin-top:12px;padding:10px 12px;background:white;border-radius:8px;font-variant-numeric:tabular-nums}
+#followLimits>div{display:flex;gap:12px;align-items:baseline;margin-top:5px}
+#followLimits button{flex:none;padding:3px 0;font-size:13px}

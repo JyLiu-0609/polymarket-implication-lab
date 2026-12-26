@@ -7,7 +7,7 @@ patterns=[re.compile(rb'gh[pousr]_[A-Za-z0-9]{20,}'),re.compile(rb'sk-[A-Za-z0-9
 errors=[];checked=0
 for name in filter(None,files):
  p=root/name
- if name.startswith(('runtime/','local/','.venv/')) or name=='.env' or (name.startswith('.env.') and name!='.env.example'):
+ if p.match('orbit-cost-*.json') or name.startswith(('runtime/','local/','.venv/')) or name=='.env' or (name.startswith('.env.') and name!='.env.example'):
   errors.append(name+':private_path_in_index');continue
  if not p.is_file():continue
  raw=p.read_bytes();checked+=1

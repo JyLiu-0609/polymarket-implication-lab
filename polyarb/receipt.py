@@ -110,6 +110,50 @@ class _Books:
         return self.books.get(key)
 
 
+def size_limits(a,b,ba,bb,at,cfg,anchor):
+    """Find the feasible grid around a known fill. Both boundaries use the original gates."""
+    step=dec(cfg['quantity_step'])
+    limit=dec(cfg['max_shares'])
+    require(0<step<=limit and 0<anchor<=limit and limit/step<=10**15,'invalid_size_bounds')
+
+    def gate(units):
+        quantity=units*step
+        if units<1:
+            return 'below_minimum_shares'
+        if quantity>limit:
+            return 'above_share_limit'
+        try:
+            quote(a,b,ba,bb,quantity,at,cfg)
+        except Blocked as exc:
+            if str(exc) not in ('below_minimum_shares','below_minimum_cash','insufficient_ask_depth','over_budget'):
+                raise
+            return str(exc)
+        return None
+
+    # Under fixed asks, quantities and cash only increase. Costs including
+    # per-level fee ceilings are nondecreasing, so each side has one transition.
+    center=int(anchor/step)
+    require(center*step==anchor and gate(center) is None,'invalid_size_anchor')
+    left,right=1,center
+    while left<right:
+        mid=(left+right)//2
+        if gate(mid) is None:
+            right=mid
+        else:
+            left=mid+1
+    first=left
+    left,right=center,int(limit//step)
+    while left<right:
+        mid=(left+right+1)//2
+        if gate(mid) is None:
+            left=mid
+        else:
+            right=mid-1
+    last=left
+    return dict(first=first*step,last=last*step,step=step,
+                lower=gate(first-1),upper=gate(last+1))
+
+
 def verify(data,quantity=None):
     """Always replay the recorded size first. A different size is a separate offline scenario."""
     try:
@@ -149,6 +193,7 @@ def verify(data,quantity=None):
         result=dict(amount(original),state='cost_matched',run=x['run'],tick=tick['number'],
                     a=c['a'],b=c['b'],at=utc(at),metadata_source=x['metadata_source'],
                     rule_reproduced=proof is not None,conditions_recorded='conditions' in saved,execution_ready=False)
+        result['limits']=size_limits(a,b,*books,at,cfg,original['quantity'])
         if quantity is not None:
             require(re.fullmatch(r'[0-9]{1,12}(?:\.[0-9]{1,8})?',quantity) and dec(quantity)>0,
                     'invalid_receipt_quantity')
