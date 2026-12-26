@@ -2,6 +2,8 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
+In **审核去重**, expand the market-pair breakdown. Filter to directions with no earlier request in the retained lookback and open the matching review. A first pair can belong to an existing event. [Four recorded rounds](docs/acceptance/orbit-prior-supply-2026-12-26.json) illustrate the difference between missing review capacity and missing price evidence.
+
 In **补价回放**, open either group of unpriced pairs and select an individual check. Use **复算这轮过旧与不同步的原因** on a local observer to audit the original exchange and arrival clocks while the tapes are retained. Missing evidence stays unknown. `python3 scripts/replay_follow_diagnosis.py` reproduces the [assignment comparison](docs/acceptance/orbit-follow-diagnosis-2026-12-26.json) from anonymous historical data. Repeated checks can reuse the same depth.
 
 In **候选档案 → 截止日核查**, search for one event or a market ID. Compare both rules, filter out directions with retained nominations and toggle distinct events first. The [equal-slot replay](docs/acceptance/orbit-deadline-windows-2026-12-26.json) measures review coverage only. A shorter historical gap still needs evidence. Open a pair in Workbench and use the rules-only action to keep the selected versions with the result. In [three public readings](docs/acceptance/orbit-deadline-handoff-2026-12-26.json), the compared fields matched but all three implications still required review.

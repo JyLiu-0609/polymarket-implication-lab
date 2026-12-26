@@ -1425,5 +1425,24 @@
     ],
     "next_action": "Independently replay admission, clock binding and prefix-only selection. Do not adopt the activity ranking. Check the same 48 repeat requests against the retained new-direction queue, distinguishing eligibility, prior reviews, active rules and scheduling capacity before proposing changes.",
     "implementation": "db69be8d3dc053679a9ed29226f89ca66469d37d"
+  },
+  {
+    "id": "orbit-prior-supply",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "2f189e09eb3b1b61ebcf09387b03774d9936f2e6",
+    "implementation": "57b7e659fb6d25d45370cad690fd95812a73d219",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Show whether previously unrequested pairs had a proof in each round and let users inspect the matching decision.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-prior-supply-2026-12-26.json",
+      "tests/test_prior_supply.py",
+      "scripts/check_dashboard.py --review-window"
+    ],
+    "acceptance": [
+      "Check the pre-scan publication cutoffs, mixed directions, missing groups, first request vs first group, missing histories and per-visit filter. Reproduce the underlying pair counts separately from event counts. Never infer daily budget remaining or market absence from a zero scan limit."
+    ],
+    "next_action": "Inspect the not-admitted population using same-version retrieval inputs, if preserved. Isolate any unreviewed non-template families outside the selected candidates before considering an allocation change."
   }
 ]
