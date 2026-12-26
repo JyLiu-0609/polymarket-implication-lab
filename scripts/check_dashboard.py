@@ -24,6 +24,7 @@ p.add_argument('--pending-frontier',action='store_true',help='expect a pending, 
 p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
 p.add_argument('--workspace-archive',metavar='PRICED_STUDY',help='verify a combined workspace and reopen a priced record by ID')
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
+p.add_argument('--quote-timestamps',action='store_true',help='verify real observer book receipts and market timestamps')
 p.add_argument('--decision-delay-study',action='store_true',help='compare the historical price timing panel with its JSON receipt')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','creation-start','reverse'),
@@ -161,6 +162,19 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.quote_timestamps:
+            evidence=evaluate("({received:state.source.book_receipt_at,exchange:state.source.book_exchange_at})")
+            assert evidence['received'] and evidence['exchange'],evidence
+            assert evaluate("document.querySelector('#bookReceiptAt').textContent===stamp(state.source.book_receipt_at)")
+            assert evaluate("document.querySelector('#bookExchangeAt').textContent===stamp(state.source.book_exchange_at)")
+            assert evaluate("document.querySelector('#bookExchangeAt').previousElementSibling.textContent.includes('交易所')")
+            evaluate("document.querySelector('#refreshSource').click()")
+            until("!!state.manualReceipt && !activeRead")
+            assert evaluate("document.querySelector('#bookReceiptAt').textContent===stamp(state.source.book_receipt_at)")
+            assert not errors,errors
+            screenshot('live-quote-timestamps',False)
+            print('PASS: real observer book receipt and exchange timestamps are distinct from scan age;',evidence)
+            raise SystemExit(0)
         if args.latest_listing:
             ident=json.dumps(args.latest_listing)
             marker=json.dumps(f'#researchResults [data-record="{args.latest_listing}"]')

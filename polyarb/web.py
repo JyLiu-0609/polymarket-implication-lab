@@ -15,6 +15,15 @@ from .pipeline import latest
 from .pricing import Book,quote
 
 
+def book_time(value):
+    if isinstance(value, bool):
+        return None
+    try:
+        return utc(epoch(value))
+    except (Blocked, OverflowError, OSError, ValueError):
+        return None
+
+
 def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,observe_dir=None,workbench=False):
     from .__main__ import run_scan
     from .ledger import code_version
@@ -154,6 +163,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             progress=json.loads(marker['body']) if marker else None
                             published=r.get('published_at') if r else None
                             completed=r.get('finished_at') if r else None
+                            book=view.get('connection','last_book_success') if mode=='live' else None
+                            book=book if isinstance(book,dict) else {}
                             now=time.time()
                             scan_age=max(0,now-epoch(published or completed)) if published or completed else None
                             control_reason=('collector_owned_elsewhere' if observer else 'dashboard_is_read_only'
@@ -164,6 +175,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                         'last_success':published or completed,'snapshot_at':completed,
                                         'published_at':published,'catalog_at':r.get('catalog_at') if r else None,
                                         'run_id':r.get('id') if r else None,'age_seconds':scan_age,
+                                        'book_receipt_at':book_time(book.get('at')),
+                                        'book_exchange_at':book_time(book.get('latest_exchange_at')),
                                         'stale':scan_age>300 if scan_age is not None and mode=='live' else None,
                                         'progress_at':utc(marker['updated']) if marker else None,
                                         'progress_recent':0<=now-marker['updated']<=300 if marker and mode=='live' else None,

@@ -435,13 +435,15 @@ function home() {
     (actions.watch?'<button class="link" id="watch" '+(worker.pausing?'disabled':'')+'>'+(active?'暂停持续扫描':'开始持续扫描')+'</button>':'')+
     '<button class="link" id="activity">运行详情 '+right+'</button>';
   $('#decision').innerHTML=`<div class="terminal panel">
-    <div class="terminal-body"><div class="status"><i class="${src.stale||issue?'warn':active||busy?'on':''}"></i>${label}${!demo&&src.stale?' · 数据已超过 5 分钟':''}</div>
+    <div class="terminal-body"><div class="status"><i class="${src.stale||issue?'warn':active||busy?'on':''}"></i>${label}${!demo&&src.stale?' · 最近轮次已超过 5 分钟':''}</div>
     <h1>${headline}</h1><p>${summary}</p><div class="actions">${button}</div><p id="sourceReadStatus" class="smallcopy read-status" role="status"></p>${demo?'':`<p class="smallcopy">${policy}</p>`}</div>
     <dl class="terminal-meta"><div><dt>最近成功扫描 · 台北</dt><dd data-run="${esc(r?.id||'')}">${stamp(src.snapshot_at||r?.finished_at)}</dd></div>
     <div><dt>目录采集 · 台北</dt><dd>${stamp(src.catalog_at||r?.catalog_at)}</dd></div>
     <div><dt>结果发布时间 · 台北</dt><dd>${src.published_at?stamp(src.published_at):'未留存'}</dd></div>
-    <div><dt>本轮有效盘口 · 台北</dt><dd>${stamp(r?.latest_valid_pair_at)}</dd></div>
-    <div><dt>数据新鲜度</dt><dd>${demo?'固定演示':src.age_seconds==null?'未知':esc(duration(src.age_seconds))+(src.stale?' · 超过 5 分钟':'')}</dd></div>
+    <div><dt>本轮可定价双腿 · 台北</dt><dd>${stamp(r?.latest_valid_pair_at)}</dd></div>
+    ${demo?'':`<div><dt>最近盘口接收 · 台北</dt><dd id="bookReceiptAt">${src.book_receipt_at?stamp(src.book_receipt_at):'未知'}</dd></div>
+    <div><dt>该批盘口交易所时间 · 台北</dt><dd id="bookExchangeAt">${src.book_exchange_at?stamp(src.book_exchange_at):'未知'}</dd></div>`}
+    <div><dt>最近轮次距今</dt><dd>${demo?'固定演示':src.age_seconds==null?'未知':esc(duration(src.age_seconds))+(src.stale?' · 超过 5 分钟':'')}</dd></div>
     <div><dt>数据源</dt><dd>${demo?'独立演示库':isExternal?'广域采集库 · 只读':'本机研究库'}</dd></div>
     <div><dt>页面读取 · 台北</dt><dd id="readAt">${stamp(state.clientReadAt)}</dd></div></dl></div>`;
   const today=!demo && state.daily?.rounds>0;

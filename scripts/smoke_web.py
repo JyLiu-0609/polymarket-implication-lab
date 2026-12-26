@@ -64,6 +64,20 @@ with tempfile.TemporaryDirectory(prefix='implication-web-') as directory:
   from polyarb.discovery import select
   from polyarb.util import load_config
   ss=Store(directory)
+  # A recent receipt and an older exchange timestamp say nothing about paired pricing.
+  ss.put('connection','last_book_success',{'at':'2026-12-25T01:20:00+00:00',
+       'latest_exchange_at':'1798161470000'})
+  source=read('/api/state?mode=live')['source']
+  assert source['book_receipt_at']=='2026-12-25T01:20:00+00:00'
+  assert source['book_exchange_at']=='2026-12-25T01:17:50+00:00'
+  assert source['snapshot_at'] is None
+  demo_source=read('/api/state?mode=demo')['source']
+  assert demo_source['book_receipt_at'] is None and demo_source['book_exchange_at'] is None
+  ss.put('connection','last_book_success',{'at':'2026-12-25T01:20:00+00:00',
+       'latest_exchange_at':'unusable'})
+  source=read('/api/state?mode=live')['source']
+  assert source['book_receipt_at']=='2026-12-25T01:20:00+00:00'
+  assert source['book_exchange_at'] is None
   selected,_=select([{'a':'a','b':'b','retrieval':'topic','priority':5}],[],
        [{'id':'a','description':'Original A rules'},{'id':'b','description':'Original B rules'}],load_config(),ss)
   queued=read('/api/discovery/queue?mode=live&status=unreviewed')
