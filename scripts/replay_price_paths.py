@@ -159,4 +159,4 @@ if __name__=='__main__':
         sample=json.loads((args.source_dir/'cohort.local.json').read_text())
         if project(sample)!=data:
             raise ValueError('different source projection')
-    print(json.dumps(replay(data,sample),indent=2))
+    print(json.dumps(replay(data,sample),indent=2,sort_keys=True))

@@ -66,3 +66,15 @@ class Subjects(unittest.TestCase):
                          dict(subjects=101,priced=98,groups=125,repeated=[4,6,8,10]))
         self.assertEqual(rows['2026-12-23']['title_subjects']['subjects'],101)
         self.assertEqual(rows['2026-12-25']['title_subjects']['subjects'],4)
+
+    def test_projection_bytes_are_stable_across_hash_seeds(self):
+        import os
+        from pathlib import Path
+        import subprocess
+        import sys
+        script=Path(__file__).resolve().parents[1]/'scripts'/'replay_price_paths.py'
+        def run(n):
+            return subprocess.check_output([sys.executable,str(script)],env=dict(os.environ,PYTHONHASHSEED=str(n)))
+        base=run(1)
+        for n in (2,3,4):
+            self.assertTrue(base==run(n),'unstable JSON byte order at seed '+str(n))
