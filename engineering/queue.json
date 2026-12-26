@@ -871,5 +871,24 @@
       "scripts/check_workbench_grid.py"
     ],
     "next_action": "Review the frozen draft head. Preserve the six independent rule gates and the untouched future revisit cohort. Skip this implementation on resume."
+  },
+  {
+    "id": "orbit-unquoted-coverage",
+    "branch": "codex/orbit-heldout",
+    "baseline": "e39d404bc8348766887738d85ff27d0ec7b1077c",
+    "implementation": "1678334bdb659145a307a7dc191bdb3c777eb938",
+    "priority": 1,
+    "stage": "real_queue_browser_and_frozen_allocations_verified_independent_review_pending",
+    "goal": "Separate repeated or expired directions from the reviewable supply. Test whether unseen event selection improves deterministic proof yield.",
+    "evidence": [
+      "docs/acceptance/orbit-queue-coverage-2026-12-26.md",
+      "docs/acceptance/orbit-queue-coverage-2026-12-26.json",
+      "data/orbit-queue-projection-2026-12-26.json"
+    ],
+    "acceptance": [
+      "Recompute the frozen anonymous allocation and inspect unchanged proof, timing and budget gates.",
+      "Validate the queue controls, uncertain evidence, time boundaries, group history, pagination and return from rules. Independent review required."
+    ],
+    "next_action": "Review the extra 35 selected directions from the frozen allocation against settlement conditions and counterexamples before considering any template. Keep production unchanged."
   }
 ]

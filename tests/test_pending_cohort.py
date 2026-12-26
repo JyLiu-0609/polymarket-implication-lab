@@ -80,3 +80,30 @@ class PendingCohort(unittest.TestCase):
         self.assertEqual(self.query(pending='baseline')['total'],0)
         self.assertEqual(self.query(pending='baseline')['backlog']['counts']['past_end'],22)
         self.assertEqual(self.query(category='other')['backlog']['pairs'],0)
+
+
+class QueueCapacityTests(unittest.TestCase):
+    def test_keep_missing_ids_out_of_exploration_pass_and_fill_in_order(self):
+        from scripts.check_queue_capacity import unseen_first
+        markets = {k:dict(events=[dict(id=v)] if v else []) for k,v in
+                   [('a','1'),('b','2'),('c','2'),('d','3'),('e','4'),('f',None)]}
+        rows = [dict(a=x,b=y) for x,y in [('a','d'),('b','f'),('b','c'),('b','e'),('d','e')]]
+        self.assertEqual(unseen_first(rows,markets,['1'],2), [rows[2],rows[4]])
+        self.assertEqual(unseen_first(rows,markets,['1'],4), [rows[2],rows[4],rows[0],rows[1]])
+        self.assertEqual(unseen_first(rows,markets,['1'],0), [])
+
+    def test_public_reproduction_and_complete_denominators(self):
+        from scripts.check_queue_capacity import check_projection
+        root = Path(__file__).resolve().parents[1]
+        doc = json.loads((root/'docs/acceptance/orbit-queue-coverage-2026-12-26.json').read_text())
+        sample = json.loads((root/'data/orbit-queue-projection-2026-12-26.json').read_text())
+        r = doc['allocation']
+        check_projection(sample,r)
+        for name in ('prefix','unseen_first'):
+            self.assertEqual(sum(r[name]['verdicts'].values()),r[name]['directions'])
+            self.assertEqual(sum(r[name]['title_category'].values()),r[name]['directions'])
+        self.assertIsNone(r['pricing'])
+        self.assertEqual(sum(r['scope']['excluded'].values())+r['scope']['eligible'],r['scope']['catalog_size'])
+        sample['rows'].pop()
+        with self.assertRaisesRegex(ValueError,'wrong projection'):
+            check_projection(sample,r)
