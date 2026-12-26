@@ -1078,5 +1078,25 @@
       "Compare real API and Chrome results. Drill into directions lacking a slot. Do not infer the background quota, reason for advisor inactivity or success of an unattempted review."
     ],
     "next_action": "In the next eligible review, independently verify the join, missing-slot gate and daily-limit distinction. Keep opposite directions separate. Determine whether unpriced event IDs are eligible for the existing advisor selector without running a model or altering the live collector. Preserve prospective dates and the six separate decisions."
+  },
+  {
+    "id": "orbit-advisor-supply",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "ce65035664761d54a77da4c3c8d69bc7977f6093",
+    "implementation": "3806acb899539da7d75f08bb237fae0d63a37eb3",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Distinguish actual cross-domain supply shortfall from a disabled or depleted model budget. Compare archive expansion and order sensitivity before any live refresh.",
+    "evidence": [
+      "docs/acceptance/orbit-advisor-supply-2026-12-26.md",
+      "scripts/replay_advisor_supply.py",
+      "tests/test_discovery_supply.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Require a paired probe start and result. Preserve missing, unmatched and invalid cases. Never infer model usage from count sufficiency.",
+      "Reconcile the anonymous eligibility projection to the locally frozen rows. Verify actual retained probe in Chrome. No new rules, lower threshold, model calls or collector changes."
+    ],
+    "next_action": "Check independently. Reassess only on newly published supply, when a matched probe changes or additional approved metadata exists. Preserve the 50 representative minimum and six independent rule gates. Do not sum repeated samples."
   }
 ]
