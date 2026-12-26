@@ -1806,6 +1806,90 @@ function prerequisiteDetail(x){
     按入档时的本地记录比较，不能据此认定为独立新事件。尚未证明，未请求行情。</small></section>`;
 }
 
+async function openDeadlineWindows(){
+  sheet('<h2>截止日核查</h2><div id="deadlineView" aria-live="polite">正在比对本机合格市场的正文和时区…</div>');
+  const box=$('#deadlineView');
+  const labels={read_terms:'核查附加条款',history_needed:'补查早期区间',nested_time_only:'仅时间窗包含',
+    date_mismatch:'日期或时区待查',different_subject:'标题替换不一致',policy_mismatch:'其他条款不同',unknown_start:'起点未知',unknown_policy:'结算政策缺失'};
+  try{
+    const d=await api('/api/research/deadline-windows?mode=live');
+    if(!box.isConnected)return;
+    const name=r=>labels[r.state]||'未知';
+    const text=r=>[r.event,r.a,r.b,d.markets[r.a].question,d.markets[r.b].question].join(' ').toLowerCase();
+    const inspect=r=>r.reverse_counterexample_payout===0;
+    const leads=d.rows.filter(inspect);
+    const distinct=rows=>new Set(rows.map(r=>r.event)).size;
+    const seen=r=>Object.keys(r.nominations).length>0;
+    const archived=record=>Object.entries(record).map(([state,n])=>(explorerStatus[state]||state)+' × '+n).join('、')||'未见';
+    box.innerHTML=`<button id="deadlinesBack" class="link">返回候选档案</button>
+      <p>本机留存 · 读取于 ${stamp(d.read_at,{year:true})}。共 ${number(d.total)} 份，入库时合格 ${number(d.eligible)} 份，其中 ${number(d.skipped)} 份缺少可用正文或唯一事件等依据。</p>
+      <p>按两类美东截止短语检索，命中片段仍需核对上下文。同一事件、正文完全相同、截止字段不同的有 ${number(d.rows.length)} 对，涉及 ${number(d.events)} 个事件编号。不同编号可能对应同一个经济事实。</p>
+      <p>日期、标题与例外等初筛后，${number(leads.length)} 个方向待查，涉及 ${number(distinct(leads))} 个事件编号，其中 ${number(leads.filter(seen).length)} 个方向出现在离线提名。按编号比对，不继承提名结论。此处不授予证明或取价资格。</p>
+      <div class="actions">
+      <input type="search" id="deadlineSearch" aria-label="查找截止日方向" placeholder="标题、市场或事件 ID" maxlength="100">
+      <select id="deadlineGate" aria-label="时间与条件"><option value="screen">初筛后待查</option><option value="">全部市场对</option>
+      ${Object.entries(d.states).map(([k,n])=>`<option value="${esc(k)}">${esc(labels[k]||k)} · ${number(n)}</option>`).join('')}</select>
+      <label><input type="checkbox" id="deadlineFresh"> 同向未见提名</label></div>
+      <div class="actions"><label><input type="checkbox" checked id="eventPriority"> 优先不同事件</label>
+      <small id="deadlineCount"></small></div><div id="deadlineList"></div>
+      <div class="actions"><button id="deadlinePrev">上一页</button><span id="deadlinePage"></span><button id="deadlineNext">下一页</button></div>
+      <section id="deadlineDetail"></section>`;
+    const el=k=>box.querySelector('#'+k),list=el('deadlineList'),detail=el('deadlineDetail'),gate=el('deadlineGate');
+    el('deadlinesBack').onclick=()=>openResearchExplorer('candidates');
+    function show(r){
+      const [a,b]=[d.markets[r.a],d.markets[r.b]];
+      const extra=r.gap?`<p>假如符合条件的事件仅发生在 A 独有的早期区间，买入 A 否和 B 是的支付为 0。请核查该区间的官方历史及边界。尚未证明发生或未发生。</p>
+        <p>待核查区间（按原记录时区）<br>${esc(r.gap[0])} 至 ${esc(r.gap[1])}</p>`:
+        r.state==='nested_time_only'?'<p>按创建时刻起算，A 的时间窗落在 B 内。仍需核对事件定义、例外、来源与澄清。</p>':
+        r.state==='read_terms'?'<p>未识别明确的创建日起算条款。请核对实际起点、法律生效或公告条件及截止日后的更正。</p>':
+        '<p>暂不推断时间包含。'+esc((r.changed||[]).join('、'))+'</p>';
+      detail.innerHTML=`<h3>${esc(name(r))} · 事件 ${esc(r.event)}</h3>
+        <p>A · ${esc(a.question)}<br>B · ${esc(b.question)}</p>
+        <p>离线提名 A → B · ${esc(archived(r.nominations))}　B → A · ${esc(archived(r.opposite))}</p>
+        ${extra}${inspect(r)?'<p>反向假设检验 · 若 A 否、B 是，例如事件只在两截止日之间生效，则买入 B 否和 A 是每组支付 0 美元。此情景是否可能仍需查规则。</p>':''}
+        <div class="tablewrap"><table><thead><tr><th>市场</th><th>原截止时间</th><th>回退条款</th></tr></thead>
+        <tbody>${[a,b].map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.endDate||'未知')}</td><td>${esc(m.fallbackResolutionType||'未知')}</td></tr>`).join('')}</tbody></table></div>
+        ${state.actions?.workbench&&inspect(r)?'<button id="deadlineBench" class="link">带入研究台核查当前规则</button>':''}
+        ${renderResearchRules(a)}${renderResearchRules(b)}`;
+      if(el('deadlineBench'))el('deadlineBench').onclick=()=>{
+        for(const m of [a,b])benchMarketNames.set(m.id,m.question);
+        openWorkbench(r.a,r.b);
+      };
+      detail.scrollIntoView({block:'start'});
+    }
+    let page=0;
+    function draw(){
+      detail.replaceChildren();
+      const q=el('deadlineSearch').value.trim().toLowerCase();
+      let rows=d.rows.filter(r=>(!q||text(r).includes(q))&&(!el('deadlineFresh').checked||!seen(r))&&
+        (gate.value==='screen'?inspect(r):!gate.value||gate.value===r.state));
+      if(el('eventPriority').checked){
+        const events=new Set(),first=[],rest=[];
+        for(const r of rows){
+          (events.has(r.event)?rest:first).push(r);
+          events.add(r.event);
+        }
+        rows=first.concat(rest);
+      }
+      const subset=rows.slice(page*12,page*12+12);
+      el('deadlineCount').textContent=number(rows.length)+' 对 · 本页 '+number(distinct(subset))+' 个事件编号';
+      el('deadlinePage').textContent=rows.length?(page+1)+' / '+Math.ceil(rows.length/12):'没有结果';
+      el('deadlinePrev').disabled=!page;
+      el('deadlineNext').disabled=(page+1)*12>=rows.length;
+      list.innerHTML=!subset.length?'<p>未找到符合筛选条件的市场对。</p>':`<div class="tablewrap"><table><tbody>
+        ${subset.map(r=>`<tr><td><button class="link" data-dates="${esc(r.a+'-'+r.b)}">${esc(d.markets[r.a].question)}<br>${esc(d.markets[r.b].question)}</button></td>
+        <td>${esc(name(r))}<br><small>${esc(r.event)}</small></td></tr>`).join('')}</tbody></table></div>`;
+      list.querySelectorAll('[data-dates]').forEach((button,i)=>button.onclick=()=>show(subset[i]));
+    }
+    el('deadlinePrev').onclick=()=>{page--;draw();};
+    el('deadlineNext').onclick=()=>{page++;draw();};
+    for(const field of [gate,el('deadlineFresh'),el('deadlineSearch'),el('eventPriority')])field.oninput=()=>{page=0;draw();};
+    draw();
+  }catch(error){
+    if(box.isConnected)box.textContent='截止日对照不可用 · '+workbenchReason(error.message);
+  }
+}
+
 async function openDomainStudy(){
   sheet('<h2>六领域选样对照</h2><div id="domainStudy" aria-live="polite">正在校对留存的两腿版本…</div>');
   const body=$('#domainStudy');
@@ -1959,6 +2043,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
   let page=0,sequence=0,pendingState='';
   sheet(`<h2>${title}</h2>${picker?'<button id="benchBackFromCatalog" class="link">返回双腿研究台</button>':''}<p>${isMarket?'按标题、市场 ID 或事件 ID 查询。记录仅反映入库时点。':
     market?'按市场 ID '+esc(market)+' 查找已归档候选。':'可查询采集器保存的规则队列及独立离线提名。分类依据见各条记录。'}</p>
+    ${!isMarket&&!market&&state.deployment?.deadline_windows?'<button class="link" id="openDeadlines">截止日核查 · 比较同事件规则</button>':''}
     <form id="researchFilters" class="explorer-filters">
       <label>搜索 <input name="q" maxlength="100" placeholder="合约标题或 ID"></label>
       <label>领域 <select name="category"><option value="">全部</option></select></label>
@@ -1970,6 +2055,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
       <button type="submit">查询</button>
     </form><div id="researchResults" aria-live="polite"></div>`);
   const body=$('#researchResults'),form=$('#researchFilters');
+  if($('#openDeadlines'))$('#openDeadlines').onclick=openDeadlineWindows;
   if(picker)$('#benchBackFromCatalog').onclick=picker.back;
   if(form.elements.source)form.elements.source.value=source;
   if(initialStatus)form.elements.status.value=initialStatus;

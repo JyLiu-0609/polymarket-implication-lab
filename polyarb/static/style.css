@@ -455,3 +455,13 @@ main { padding-top:22px; }
   #repeatDetail{scroll-margin-top:164px}
   #benchRepeats :is(td,th){padding-inline:4px;line-height:1.5}
 }
+
+#deadlineView .actions{gap:12px;flex-wrap:wrap;margin:14px 0}
+#deadlineView :is(select,input[type=search]){border:1px solid var(--line);border-radius:9px;padding:9px;background:white;color:var(--ink);max-width:100%}
+#deadlineView label{font-size:14px}
+#deadlineView :is(p,td){font-size:14px;line-height:1.55;overflow-wrap:anywhere;white-space:normal}
+#deadlineList button{text-align:left;white-space:normal;height:auto;line-height:1.5}
+#deadlineView :is(td,th){padding:9px 7px}
+#deadlineView td:last-child{min-width:80px}
+#deadlineDetail{scroll-margin-top:36px}
+#deadlineDetail details{margin:14px 0}

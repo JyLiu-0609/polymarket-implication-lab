@@ -155,7 +155,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
                     'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
-                    'prerequisites':observer,'components':observer,'domain_outcomes':observer,
+                    'prerequisites':observer,'components':observer,'domain_outcomes':observer,'deadline_windows':observer,
                     'repeat_books':bool(workbench and observer),'follow_selection':observer,'archive_replay':bool(workbench and observer),
                     'cost_receipts':bool(observer and workbench),
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
@@ -310,6 +310,14 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         else:
                             # Preserve the original JSON number representations across a JS download.
                             self.send(200,dict(pin=pin,file=dumps(data)))
+                    elif parsed.path=='/api/research/deadline-windows':
+                        if not observer or parse_qs(parsed.query,keep_blank_values=True)!={'mode':['live']}:
+                            raise Blocked('research_explorer_requires_live_observer')
+                        from .market_catalog import FILE, connection as catalog_connection
+                        from .deadline_windows import scan as scan_deadlines
+                        with catalog_connection(storage/FILE,readonly=True) as index:
+                            result=scan_deadlines(index)
+                        self.send(200,result)
                     elif parsed.path=='/api/research/domain-outcomes':
                         if mode!='live' or not observer:
                             raise Blocked('research_explorer_requires_live_observer')

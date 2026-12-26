@@ -94,6 +94,8 @@ def serve_check(root, workbench=False):
             else:
                 assert request(prefix+'live'+evicted)==disabled
             assert state['scout'] is None and state['source']['watch_requested'] is True
+            for query in ('mode=demo','mode=live&mode=demo','mode=live&id=test'):
+                assert request('/api/research/deadline-windows?'+query)[0]==422
             actions=dict(scan=False,watch=False,reason='collector_owned_elsewhere',refresh=True)
             assert state['actions']==(dict(actions,workbench=True) if workbench else actions)
             comparison='/api/research/workbench?mode='

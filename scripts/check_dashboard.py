@@ -32,6 +32,7 @@ p.add_argument('--observer-features',choices=['current','limited'],help='check t
 p.add_argument('--portable-cost',action='store_true',help='download one local cost receipt and replay it offline')
 p.add_argument('--retained-examples',action='store_true',help='open a later retained pair from price paths on an observer')
 p.add_argument('--archive-evidence',action='store_true',help='check Dec 25–26 archived clock decisions in a populated read-only observer')
+p.add_argument('--deadline-windows',action='store_true',help='inspect the retained deadline pairs on the fixed observer')
 p.add_argument('--repeat-books',action='store_true',help='inspect archived W1 and W2 on combined observer')
 p.add_argument('--domain-outcomes',action='store_true',help='inspect fixed domain outcomes with the corresponding catalog')
 p.add_argument('--components',action='store_true',help='inspect archived compound conditions on the frozen observer')
@@ -104,7 +105,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -163,7 +164,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
+                if (args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -464,6 +465,52 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('slow-response',False)
             assert not errors,errors
             print('PASS: delayed filter, bound REST clocks and independent stale/skew checks',clocks)
+            raise SystemExit(0)
+        if args.deadline_windows:
+            command('Network.enable')
+            evaluate("document.querySelector('#candidateExplorer').click()")
+            until("!!document.querySelector('#openDeadlines')")
+            evaluate("document.querySelector('#openDeadlines').click()")
+            until("!!document.querySelector('#deadlineGate')")
+            def count():
+                return evaluate("document.querySelector('#deadlineCount').innerText")
+            def enter(field,value):
+                evaluate(f"var f=document.querySelector('#deadline{field}');f.value='{value}';f.dispatchEvent(new Event('input'))")
+            def inspect(pair):
+                evaluate(f"""document.querySelector('[data-dates="{pair}"]').click()""")
+                assert evaluate("document.querySelectorAll('#deadlineDetail pre.rule').length")==2
+                return evaluate("document.querySelector('#deadlineDetail').innerText")
+            assert '283 对' in count() and '12 个事件编号' in count(),count()
+            evaluate("document.querySelector('#eventPriority').click()")
+            assert '7 个事件编号' in count(),count()
+            evaluate("document.querySelector('#deadlineNext').click()")
+            assert evaluate("document.querySelector('#deadlinePage').innerText")=='2 / 24'
+            evaluate("document.querySelector('#deadlinePrev').click()")
+            evaluate("document.querySelector('#deadlineFresh').click()")
+            assert '272 对' in count()
+            enter('Search','7560696')
+            assert '0 对' in count()
+            evaluate("document.querySelector('#deadlineFresh').click()")
+            text=inspect('7560696-7560697')
+            assert '00.87258Z' in text and '01.515432Z' in text and '支付为 0' in text,text[:330]
+            screenshot('deadline-gap',False)
+            enter('Search','NDAA')
+            enter('Gate','policy_mismatch')
+            assert '3 对' in count() and 'fallbackResolutionType' in inspect('7592464-8013995')
+            assert not evaluate("!!document.querySelector('#deadlineBench')")
+            enter('Gate','screen')
+            evaluate("document.querySelector('#deadlineSearch').scrollIntoView({block:'center'})")
+            screenshot('deadline-search',False)
+            assert '反向假设检验' in inspect('8013996-8013995')
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#deadlineDetail').scrollIntoView({block:'start'})")
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            screenshot('deadline-mobile',False)
+            evaluate("document.querySelector('#deadlineBench').click()")
+            until("!!document.querySelector('#benchRulesOnly')")
+            assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==['8013996','8013995']
+            assert requests and all(r['method']=='GET' for r in requests) and not errors,errors
+            print('PASS: 7 vs 12 IDs, paging, archived-ID filter, gap, differing fallback, mobile, NDAA review handoff. GET only.')
             raise SystemExit(0)
         if args.repeat_books:
             command('Network.enable')
