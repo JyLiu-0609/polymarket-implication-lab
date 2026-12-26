@@ -190,7 +190,11 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             def pick(selector,index):
                 evaluate(f"document.querySelector('{selector}').value='{index}';document.querySelector('{selector}').dispatchEvent(new Event('change'))")
             visited=[]
-            for i in [1,0]:
+            priced_index=next((i for i,r in enumerate(results['rounds']) if any(
+                e.get('cost',{}).get('state')=='cost_matched' for e in r.get('entries',[]))),None)
+            assert priced_index is not None,'no retained stream cost to verify'
+            verified_costs=0
+            for i in [int(priced_index==0),priced_index]:
                 pick('#followRound',i)
                 rid=evaluate("document.querySelector('#followWindow').dataset.run")
                 r=next(x for x in results['rounds'] if x['id']==rid)
@@ -212,6 +216,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert f'第 {j+1} 次' in evaluate("document.querySelector('#followSample').textContent")
                     assert evaluate(f"document.querySelectorAll('.follow-strip button')[{j}].getAttribute('aria-pressed')")=='true'
                 if chosen.get('cost',{}).get('state')=='cost_matched':
+                    verified_costs+=1
                     cost=chosen['cost']
                     assert '$'+cost['spend'] in evaluate("document.querySelector('.follow-cost').textContent")
                     evaluate("document.querySelector('.follow-cost summary').click()")
@@ -221,7 +226,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                         assert '缺少有效规则证书' in text
                     evaluate("document.querySelector('.follow-cost summary').click()")
                 visited.append((rid,chosen['a'],chosen['b']))
-            assert visited and visited[-1][0]==evaluate("document.querySelector('#followWindow').dataset.run")
+            assert verified_costs>0 and visited and visited[-1][0]==evaluate("document.querySelector('#followWindow').dataset.run")
+            print('Saved cost panels checked:',verified_costs)
             screenshot('follow-window',False)
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")

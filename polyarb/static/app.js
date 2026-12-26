@@ -619,9 +619,9 @@ function savedFollowCost(x){
   const rule=x.certificate==='bound'?'证书与历史规则相符':'缺少有效规则证书';
   const notices=x.clarifications==='checked_empty'?'已核查无澄清':'澄清核查未通过或缺证';
   return `<div class="follow-cost"><b>第 ${number(x.tick)} 次 · 历史成本复算相符</b>
-    <p>${esc(x.quantity)} 组 · 含费支出 ${esc(x.spend)} · 另预留 ${esc(x.buffer)}</p>
+    <p>${esc(x.quantity)} 组 · 含费支出 $${esc(x.spend)} · 另预留 $${esc(x.buffer)}</p>
     <details><summary>查看两腿金额与费用</summary>
-      <p>A 否 · ${esc(x.a)} ＋ 手续费 ${esc(x.fee_a)}<br>B 是 · ${esc(x.b)} ＋ 手续费 ${esc(x.fee_b)}</p>
+      <p>A 否 · $${esc(x.a)} ＋ 手续费 $${esc(x.fee_a)}<br>B 是 · $${esc(x.b)} ＋ 手续费 $${esc(x.fee_b)}</p>
       <small>使用归档时的两份推送卖盘、订单约束和指定份额。${x.conditions_recorded?'':'旧档未单独留存定价条件清单。'}仅核算已保存的一次补价。</small>
     </details><small>${esc(rule)} · ${esc(notices)}。未据此确认可交易或盈利。</small></div>`;
 }
