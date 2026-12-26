@@ -1058,5 +1058,25 @@
       "Check the topic breakdown against observer data and transfer both original legs in order. No new pricing authority, reclassification of missing data or collector changes."
     ],
     "next_action": "Independent review of the frozen version in an eligible window. Locate unpriced new non-sports and non-crypto labels in retained review evidence, distinguishing unavailable evidence from an excluded market. Keep the six rule reviews and subsequent held-out dates separate."
+  },
+  {
+    "id": "orbit-event-reach",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "cf0fde80010cab542b68732cfb84926c9379c062",
+    "implementation": "12e1448036b36da00a46598e5e3a4e95c9169676",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Identify where candidate event IDs without prior price requests stop progressing. Preserve the difference between an in-scan limit and an unknown daily allowance.",
+    "evidence": [
+      "docs/acceptance/orbit-event-reach-2026-12-26.md",
+      "tests/test_event_reach.py",
+      "scripts/replay_event_reach.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Bind both historical windows to prior publications only. Verify event membership under multiple directions, composite groups, unknowns and absent history. Reproduce the event reach matrix from both sources.",
+      "Compare real API and Chrome results. Drill into directions lacking a slot. Do not infer the background quota, reason for advisor inactivity or success of an unattempted review."
+    ],
+    "next_action": "In the next eligible review, independently verify the join, missing-slot gate and daily-limit distinction. Keep opposite directions separate. Determine whether unpriced event IDs are eligible for the existing advisor selector without running a model or altering the live collector. Preserve prospective dates and the six separate decisions."
   }
 ]
