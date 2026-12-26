@@ -40,6 +40,7 @@ p.add_argument('--deadline-windows',action='store_true',help='inspect the retain
 p.add_argument('--repeat-books',action='store_true',help='inspect archived W1 and W2 on combined observer')
 p.add_argument('--domain-outcomes',action='store_true',help='inspect fixed domain outcomes with the corresponding catalog')
 p.add_argument('--components',action='store_true',help='inspect archived compound conditions on the frozen observer')
+p.add_argument('--admission-cases',action='store_true',help='verify both pinned Dec 26 saturation snapshots')
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
 p.add_argument('--event-reach',action='store_true',help='verify event-ID coverage and missing model slots on a populated local observer')
@@ -113,7 +114,7 @@ if args.read_deadline_rules and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) fo
     p.error('two market IDs required')
 if args.reopen_deadline and not re.fullmatch(r'[a-f0-9]{32}',args.reopen_deadline):
     p.error('invalid stored study ID')
-if (args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -172,7 +173,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
+                if (args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -744,6 +745,57 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate('window.stubCalls')==2 and all(r['method']=='GET' for r in requests)
             assert not errors,errors
             print('PASS: synthetic 429 and 409 remain distinct, controls recover, no automatic retries.')
+            raise SystemExit(0)
+        if args.admission_cases:
+            command('Network.enable')
+            evaluate("document.querySelector('#candidateExplorer').click()")
+            until("!!document.querySelector('#researchFilters')")
+            evaluate("var f=document.querySelector('#researchFilters'), rs=document.querySelector('#researchResults');"
+                     "f.elements.source.value='admission';f.elements.source.dispatchEvent(new Event('change'))")
+            until("!!rs.querySelector('#admissionScope')")
+            assert evaluate("rs.innerText.replace(/,/g,'').includes('10291') && rs.querySelectorAll('[data-case]').length===4")
+            evaluate("rs.querySelector('[data-audit=fresh]').click()")
+            until("rs.querySelectorAll('[data-record]').length===3")
+            assert evaluate("Array.from(rs.querySelectorAll('[data-record]')).every(el=>el.innerText.includes('Anthropic'))")
+            assert evaluate("rs.querySelector('#admissionEarlier').innerText.includes('3 条涉及早期实验')")
+            evaluate("rs.querySelector('[data-record]').click()")
+            until("!!rs.querySelector('#admissionNote')")
+            assert evaluate("rs.querySelector('#admissionNote').innerText.includes('H4')")
+            evaluate("rs.querySelector('#researchBack').click()")
+            until("!!rs.querySelector('#admissionEarlier')")
+            evaluate("rs.querySelector('[data-audit=focus]').click()")
+            until("rs.querySelectorAll('[data-record]').length===20")
+            evaluate("rs.querySelector('#researchNext').click()")
+            until("rs.querySelectorAll('[data-record]').length===7")
+            evaluate("f.elements.q.value='7928698';f.requestSubmit()")
+            until("rs.querySelectorAll('[data-record]').length===1")
+            evaluate("rs.querySelector('#auditCases').open=true;f.scrollIntoView({block:'start'})")
+            screenshot('admission-search',False)
+            evaluate("rs.querySelector('[data-record]').click()")
+            until("!!rs.querySelector('#admissionNote')")
+            for label in ('航运','地震','立法','外汇'):
+                if label!='航运':
+                    evaluate("rs.querySelector('#researchBack').click()")
+                    until("!!rs.querySelector('#auditCases')")
+                    evaluate("rs.querySelector('#auditCases').open=true;Array.from(rs.querySelectorAll('[data-case]'))"
+                             ".find(x=>x.innerText.includes("+json.dumps(label)+")).click()")
+                    until("!!rs.querySelector('#admissionNote')")
+                assert evaluate("rs.querySelectorAll('pre.rule').length===4 && rs.querySelectorAll('#admissionNote pre.rule').length===1 && "
+                                "Array.from(rs.querySelectorAll('details[open] pre.rule')).filter(x=>x.textContent.length>800).length===2")
+                assert evaluate("rs.querySelector('#clauseTriage').innerText.split('支付 0 美元').length===3")
+                evaluate("rs.querySelector('#admissionNote').scrollIntoView({block:'start'})")
+                if label=='航运':
+                    screenshot('admission-shipping',False)
+                    command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+                    until("rs.scrollWidth<=rs.clientWidth+1")
+                    screenshot('admission-mobile',False)
+                    command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
+            evaluate("rs.querySelector('#benchCandidate').click()")
+            until("!!document.querySelector('#benchA')")
+            assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==['1343087','7994996']
+            assert requests and all(r['method']=='GET' for r in requests)
+            assert not errors,errors
+            print('PASS: two actual saturated snapshots, pagination, search, four pinned readings, mobile, ordered handoff;',len(requests),'GETs.')
             raise SystemExit(0)
         if args.prerequisite_cases:
             command('Network.enable')

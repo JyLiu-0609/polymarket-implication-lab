@@ -157,6 +157,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
                     'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
+                    'admission':observer and (storage/'admission.sqlite3').is_file(),
                     'prerequisites':observer,'components':observer,'domain_outcomes':observer,'deadline_windows':observer,
                     'repeat_books':bool(workbench and observer),'follow_selection':observer,'follow_clocks':observer,'archive_replay':bool(workbench and observer),
                     'cost_receipts':bool(observer and workbench),
@@ -366,6 +367,12 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             if parsed.path=='/api/research/markets' and param('feed')=='pool':
                                 from .research_explorer import pool_list
                                 result=pool_list(db,**query,market_id=param('id') or None,expected=param('version'))
+                            elif parsed.path=='/api/research/candidates' and param('source')=='admission':
+                                from .admission import FILE as audit_file, search
+                                if not (storage/audit_file).is_file() or (storage/audit_file).is_symlink():
+                                    raise Blocked('missing_admission_snapshot')
+                                with catalog_connection(storage/audit_file,readonly=True) as archive:
+                                    result=search(archive,**query,key=param('id') or None,stage=param('stage'))
                             elif parsed.path=='/api/research/candidates' and param('source') not in ('offline','challenges','prerequisites'):
                                 result=candidate_list(db,**query,market_id=param('market') or None,
                                                       key=param('id') or None,pending=param('pending'))
