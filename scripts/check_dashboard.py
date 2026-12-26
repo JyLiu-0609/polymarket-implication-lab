@@ -193,6 +193,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             priced_index=next((i for i,r in enumerate(results['rounds']) if any(
                 e.get('cost',{}).get('state')=='cost_matched' for e in r.get('entries',[]))),None)
             assert priced_index is not None,'no retained stream cost to verify'
+            verified_history=0
             verified_costs=0
             for i in [int(priced_index==0),priced_index]:
                 pick('#followRound',i)
@@ -210,6 +211,20 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 index=next((j for j,e in enumerate(r['entries']) if e in cohort and e['priced_ticks']),r['entries'].index(cohort[0]))
                 pick('#followPick',index)
                 chosen=r['entries'][index]
+                prior=chosen.get('prior')
+                if prior is not None:
+                    evaluate("document.querySelector('#priorPair summary').click()")
+                    detail=evaluate("document.querySelector('#priorPair').textContent")
+                    assert f"共取价 {prior['attempts']:,} 次" in detail and f"曾可定价 {prior['priced']:,} 次" in detail
+                    assert f"其中本日 {prior['today']:,} 次" in detail and f"{r['history']['rounds']:,} 轮" in detail
+                    if prior['group_priced'] is not None:
+                        assert ('同组已有定价' if prior['group_priced'] else '同组未见定价') in detail
+                    verified_history+=1
+                    if verified_history==1:
+                        screenshot('prior-pair',False)
+                    evaluate("document.querySelector('#priorPair summary').click()")
+                else:
+                    assert evaluate("document.querySelector('#priorPair').textContent.includes('未知')")
                 assert evaluate("document.querySelectorAll('.follow-strip button').length")==30
                 for j in [0,29,(chosen['priced_ticks'] or [2])[0]-1]:
                     evaluate(f"document.querySelectorAll('.follow-strip button')[{j}].click()")
@@ -227,6 +242,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     evaluate("document.querySelector('.follow-cost summary').click()")
                 visited.append((rid,chosen['a'],chosen['b']))
             assert verified_costs>0 and visited and visited[-1][0]==evaluate("document.querySelector('#followWindow').dataset.run")
+            assert verified_history>0,'no auditable prefix to check'
+            print('Retained history panels checked:',verified_history)
             print('Saved cost panels checked:',verified_costs)
             screenshot('follow-window',False)
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})

@@ -213,6 +213,98 @@ def replay_cost(view,run,candidate,markets,ticks):
         return dict(out,reason='incomplete_saved_cost')
 
 
+def _prior_date(view, date, targets):
+    """One forward pass per Taipei date. Never use later publication as feedback."""
+    from datetime import datetime, timedelta
+    import json
+    from .survey import day, TAIPEI
+
+    begin = datetime.fromisoformat(date).replace(tzinfo=TAIPEI) - timedelta(days=3)
+    wanted = {tuple(sorted((e['a'],e['b']))) for r in targets for e in r['entries']}
+    attempts, priced, today = Counter(), Counter(), Counter()
+    last_price = {}
+    groups = set()
+    n = 0
+    earliest = None
+    last = None
+    end = max(epoch(r['scan_start']) for r in targets)
+    with view.connect() as db:
+        rows = db.execute("""SELECT key,updated,body FROM objects
+            WHERE kind='scout_round' AND updated>=? AND updated<? ORDER BY updated,key""",
+            (begin.timestamp(),end))
+        record = next(rows,None)
+        for target in sorted(targets,key=lambda r:epoch(r['scan_start'])):
+            cutoff = epoch(target['scan_start'])
+            while record and record[1]<cutoff:
+                key,published,body = record
+                record = next(rows,None)
+                item = json.loads(body)
+                at = epoch(item['at'])
+                if at<begin.timestamp():
+                    continue
+                survey = item['survey']
+                issued = epoch(survey['started'])
+                require(item['id']==key and key!=target['id'] and issued<=at
+                        and at<=epoch(item.get('stream',{}).get('finished_at',at))<=published
+                        and (last is None or issued>last), 'invalid_prior_time')
+                require(survey['day']==day(at) and len(survey['rows'])==len(item['checks'])==
+                        item['first']+item['repeat'] and item['valid']==sum(r[5] for r in survey['rows']),
+                        'invalid_prior_counts')
+                seen = set()
+                for (a,b,_,g,first,ok,positive,_),check in zip(survey['rows'],item['checks']):
+                    pair = tuple(sorted((a,b)))
+                    require(pair==tuple(sorted(check[:2])) and check[2:4]==[g,first]
+                            and pair not in seen and len(check)==5 and type(ok) is bool
+                            and check[4] in (*PRICED,'quote_blocked')
+                            and ok==(check[4] in PRICED) and positive==(check[4]==PRICED[1]),
+                            'invalid_prior_pair')
+                    seen.add(pair)
+                    if ok and g and g!='unclassified':
+                        groups.add(g)
+                    if pair in wanted:
+                        attempts[pair]+=1
+                        if ok:
+                            priced[pair]+=1
+                            today[pair]+=int(survey['day']==date)
+                            last_price[pair]=item['at']
+                earliest = earliest or item['at']
+                last = published
+                n += 1
+            if not n:
+                continue
+            target['history'] = dict(state='recorded',rounds=n,from_day=begin.date().isoformat(),
+                                     day=date,earliest=earliest,through=utc(last))
+            for e in target['entries']:
+                pair = tuple(sorted((e['a'],e['b'])))
+                g = e['group']
+                e['prior'] = dict(attempts=attempts[pair],priced=priced[pair],today=today[pair],
+                                  last_price=last_price.get(pair),
+                                  group_priced=(g in groups) if g and g!='unclassified' else None)
+
+
+def add_prior(view, rounds):
+    """Summaries alone show previous recorded prices, never a lifetime first."""
+    from .survey import day
+    by_date = {}
+    for r in rounds:
+        if r['state']!='recorded':
+            continue
+        r['history'] = dict(state='unknown')
+        for e in r['entries']:
+            e.pop('prior',None)
+        try:
+            if epoch(r['scan_start'])<=epoch(r['at']):
+                by_date.setdefault(day(r['at']),[]).append(r)
+        except (KeyError,ValueError,TypeError,OverflowError,OSError):
+            continue
+    for date,targets in by_date.items():
+        try:
+            _prior_date(view,date,targets)
+        except (KeyError,ValueError,TypeError,IndexError,AttributeError,OverflowError,OSError):
+            # Do not turn a missing or contradictory summary into zero prior prices.
+            continue
+
+
 def read_rounds(store):
     from .pipeline import latest
     with store.snapshot() as view:
@@ -224,6 +316,7 @@ def read_rounds(store):
             ticks = [view.get('discovery_tick',f'{rid}/{i+1}') for i in range(30)] if run and count==30 else []
             result = audit(summary,run,ticks)
             if result['state']=='recorded':
+                result['scan_start']=run.get('started_at')
                 labels = {c['id']:c for c in run['candidates']}
                 markets = view.get('run_markets',rid,{})
                 for row in result['entries']:
@@ -232,6 +325,7 @@ def read_rounds(store):
                         row['cost']=replay_cost(view,run,c,markets,ticks)
                     row.update({k:c.get(k) for k in ('question_a','question_b')})
             rounds.append(result)
+        add_prior(view,rounds)
     if not rounds:
         return dict(state='empty',rounds=[])
     return dict(state='available',rounds=rounds,windows=WINDOWS)

@@ -625,6 +625,16 @@ function savedFollowCost(x){
       <small>使用归档时的两份推送卖盘、订单约束和指定份额。${x.conditions_recorded?'':'旧档未单独留存定价条件清单。'}仅核算已保存的一次补价。</small>
     </details><small>${esc(rule)} · ${esc(notices)}。未据此确认可交易或盈利。</small></div>`;
 }
+function priorCoverage(r,e){
+  const h=r.history,p=e.prior;
+  if(!p||h?.state!=='recorded')return '<small id="priorPair">无法核对本轮前的留存记录，既往定价未知。</small>';
+  const family=p.group_priced==null?'事件组未知':p.group_priced?'同组已有定价':'同组未见定价';
+  const pair=p.priced?'此组合已有定价':p.attempts?'此前只见受阻请求':'此前未见此组合';
+  return `<details id="priorPair"><summary>${pair} · ${family}</summary>
+    <p>本轮前，对这两份合约共取价 ${number(p.attempts)} 次，曾可定价 ${number(p.priced)} 次，其中本日 ${number(p.today)} 次。${p.last_price?'最近有价轮次 '+esc(stamp(p.last_price))+'。':''}</p>
+    <small>台北 ${esc(stamp(h.earliest))} 至 ${esc(stamp(h.through))} · ${number(h.rounds)} 轮。只查当天和前三天中本轮开始前已写入的轮次，按无向合约对和采集器的事件组标签统计。留存空档、规则变化和更早历史未核查。</small></details>`;
+}
+
 async function openFollow(){
   if(mode!=='live'||!state.deployment.observer)return;
   sheet('<small>广域采集器 · 历史数据</small><h2>补价回放</h2><div id="followWindow" aria-live="polite">正在核对最近 8 轮记录…</div>');
@@ -674,6 +684,7 @@ async function openFollow(){
       const label=k=>'第 '+(k+1)+' 次 · '+r.elapsed[k].toFixed(2)+' 秒 · '+followStatus(e.observations[k]);
       const first=e.priced_ticks?.[0];
       box.innerHTML=`<p><b>A</b> ${esc(e.question_a||e.a)}<br><b>B</b> ${esc(e.question_b||e.b)}</p>
+        ${priorCoverage(r,e)}
         <b>初始 · ${esc(followStatus(e.initial))}</b>
         ${!e.observations?'<p>未找到这对合约的推送记录，后续状态未知。</p>':`
           <p>${first?'推送观察开始后 '+r.elapsed[first-1].toFixed(2)+' 秒首次可定价。':'这 30 次记录中未见可定价状态。'}</p>

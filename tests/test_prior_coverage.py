@@ -73,3 +73,26 @@ class PriorCoverageTests(unittest.TestCase):
         self.put('past',399800)
         self.target.pop('scan_start')
         self.assertEqual(self.read()['history']['state'],'unknown')
+
+    def test_delayed_publication_or_conflicting_pair_is_unknown(self):
+        self.put('wrong',399990,checks=[['2','7','g',False,'no_positive_size']])
+        self.assertEqual(self.read()['history']['state'],'unknown')
+        self.put('wrong',399990,stream=dict(finished_at=utc(400001)))
+        self.assertEqual(self.read()['history']['state'],'unknown')
+
+    def test_published_inputs_and_missing_history(self):
+        import json
+        from scripts.replay_prior_prices import PRIOR,REPORT,summarize
+        from polyarb.util import Blocked,digest
+        data=json.loads(REPORT.read_text())
+        evidence=json.loads(PRIOR.read_text())
+        self.assertEqual(evidence['windows'],digest(data))
+        rows=evidence['rows']
+        self.assertEqual(summarize(rows,data),evidence['results'])
+        selected=next(r for r in rows if r['matches'])
+        selected['matches'][0][4]=1000
+        with self.assertRaises(Blocked):
+            summarize(rows,data)
+        selected['matches'].pop()
+        with self.assertRaises(Blocked):
+            summarize(rows,data)
