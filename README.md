@@ -2,6 +2,8 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
+In **事件首次有价**, expand **新组里有哪些重复标的？** to inspect how many archived first requests concern the same assets or matchups. Click an asset to see the actual dates and ordered pairs. `python3 scripts/replay_price_paths.py` recounts the frozen, anonymous memberships. The original titles stay local. **审核去重 → 有取价记录** shows whether the original REST depth could satisfy both minimum cash requirements, even when a timing gate rejected the quote.
+
 In **候选档案**, select **跨事件前置条件** to inspect [cross-event leads](docs/acceptance/orbit-prerequisites-2026-12-26.md), read the settlement caveats and open the ordered pair in the workbench. Preview a rolling collector with `python3 scripts/discover_prerequisites.py --collector "$COLLECTOR"`. This step never requests a quote.
 
 Open **补价回放** on a local observer to [compare two four-check schedules](docs/acceptance/orbit-follow-windows-2026-12-26.md), inspect each recorded tick and check saved cost evidence. Run `python3 scripts/replay_follow_windows.py` for the anonymous comparison. A cost match alone cannot establish a valid implication.

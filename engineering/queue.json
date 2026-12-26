@@ -1279,5 +1279,45 @@
       "Check costs after source eviction without network or account data. Separate legacy rule gaps, approvals, other quantities and execution."
     ],
     "next_action": "Review frozen source and reproduce in isolation at the next authorized window. Keep live retention policy unchanged."
+  },
+  {
+    "id": "orbit-subject-reach",
+    "implementation": "cbb50ae659eb43117b704553274bd87d334cc4b1",
+    "goal": "Check whether new first-request group labels add new subjects within the same archived window.",
+    "evidence": [
+      "STATUS.md",
+      "scripts/replay_price_paths.py",
+      "tests/test_subject_reach.py",
+      "scripts/check_dashboard.py --price-paths"
+    ],
+    "acceptance": [
+      "Check all original memberships, day boundaries, misses, unknown titles, repeated dates and matchups.",
+      "Verify the projection under multiple hash seeds and ordered browser drill-down. Keep certified reach separate."
+    ],
+    "next_action": "Independently review the frozen memberships. Trace unquoted non-sports, non-crypto subjects into rule-level checks without opening a live trial.",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "1d7709ec311657c36c8eb4ae80120e5f41b22663",
+    "revision": "305d91b1b34623f6b85b05e75cf9e023d27bd11d",
+    "stage": "browser_verified_independent_pending"
+  },
+  {
+    "id": "orbit-rest-money",
+    "implementation": "1466d17869ed61bb67575102c2a0ab136dc5d43f",
+    "goal": "Measure overlapping share and cash failures on both original REST asks even if timing failed first.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_rest_minimum.py",
+      "scripts/check_dashboard.py --review-window"
+    ],
+    "acceptance": [
+      "Check per-level grid rounding, cash minima before fees, both market hashes, original policy, missing fields and first feasible quantity. Preserve the original timing decision."
+    ],
+    "next_action": "Recount the archived 95 in isolation, keeping the other 15 unknown. Review at the next authorized window.",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "1d7709ec311657c36c8eb4ae80120e5f41b22663",
+    "revision": "305d91b1b34623f6b85b05e75cf9e023d27bd11d",
+    "stage": "browser_verified_independent_pending"
   }
 ]
