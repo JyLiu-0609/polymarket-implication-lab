@@ -75,6 +75,13 @@ def serve_check(root, workbench=False):
             assert code==200 and compact.get('unchanged') is True and 'run' not in compact
             assert compact['source']['run_id']=='record-one'
             assert state['deployment']['api_version']==3 and state['deployment']['observer']
+            # A still-open tab must receive the new server capabilities even
+            # when no new collector publication has occurred.
+            data_revision=':'.join(state['revision'].split(':')[:3])
+            for old in (data_revision,data_revision+':older:0',data_revision+':'+state['deployment']['code_id']+':'+str(int(not workbench))):
+                code,reloaded=request('/api/state?mode=live&revision='+old)
+                assert code==200 and not reloaded['unchanged'] and reloaded['deployment']==state['deployment']
+            assert state['deployment']['prerequisites'] is True and state['deployment']['follow_selection'] is True
             assert state['scout'] is None and state['source']['watch_requested'] is True
             actions=dict(scan=False,watch=False,reason='collector_owned_elsewhere',refresh=True)
             assert state['actions']==(dict(actions,workbench=True) if workbench else actions)

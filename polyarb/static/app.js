@@ -121,7 +121,12 @@ function readFeedback(){
   if(!output)return;
   output.textContent=activeRead?.mode===mode&&activeRead.manual?'正在读取研究库…':
     readError?'读取失败 · '+actionMessage(readError)+' · 可重试':
-    state?.manualReceipt?'已刷新 · '+stamp(state.manualReceipt):'';
+    state?.manualReceipt?'已刷新快照 · '+stamp(state.manualReceipt):'';
+  if(mode==='live'&&!readError&&!(activeRead?.mode===mode&&activeRead.manual)){
+    const phase=dailyRead?'日内汇总读取中':dailyError?'日内汇总读取失败':
+      state?.manualReceipt&&dailyFetchedAt?'日内汇总读取于 '+stamp(new Date(dailyFetchedAt).toISOString()):'';
+    output.textContent=[output.textContent,phase].filter(Boolean).join(' · ');
+  }
 }
 function refresh(manual=false) {
   if(activeRead?.mode===mode){
@@ -513,6 +518,8 @@ function statTiles(items) {
 }
 function runMetrics(r, daily) {
   const hasDaily = daily?.rounds > 0;
+  const pending=!daily&&!!dailyRead;
+  const unavailable=!daily&&!!dailyError;
   const valid = r?.valid_quotes, attempts = r?.quote_attempts;
   const rate = attempts > 0 && valid != null ? (100 * valid / attempts).toFixed(1)+'%' : '未知';
   const counts = r?.candidates?.reduce((all,candidate)=>{
@@ -524,12 +531,12 @@ function runMetrics(r, daily) {
   const max = Math.max(1,...items.map(([,row])=>row.unique));
   const categories = items.length ? items.slice(0,8).map(([label,count])=>
     `<div><span>${esc(names[label]||label)}</span><progress aria-label="${esc(names[label]||label)}组合" value="${esc(count.unique)}" max="${max}"></progress><b>${displayCount(count.unique)}</b></div>`).join(''):
-    '<p>暂无可归类的日内组合记录。</p>';
+    pending?'<p>日内汇总读取中…</p>':unavailable?'<p>未读到日内汇总，覆盖范围未知。</p>':'<p>暂无可归类的日内组合记录。</p>';
   const errors = Object.entries(r?.quote_reasons||{}).filter(([code])=>!['no_positive_size','positive_conditional_quote'].includes(code)).sort((a,b)=>b[1]-a[1]);
   const blockers = errors.length ? errors.slice(0,6).map(([code,count])=>`<div><dt>${esc(statusLabels[code]||({not_sampled_in_this_round:'本轮未取价'}[code])||reasonText(code)[0])}</dt><dd>${displayCount(count)}</dd></div>`).join(''):
     '<div><dt>已记录的排除原因</dt><dd>未知</dd></div>';
   return `<div class="research-grid">
-    <section class="panel padded"><h3>今日市场覆盖</h3><small>${esc(daily?.date||'台北日期未知')} · 有逐对明细的完成轮次</small>
+    <section class="panel padded"><h3>今日市场覆盖</h3><small>${esc(daily?.date||(pending?'读取中':'台北日期未知'))} · 有逐对明细的完成轮次</small>
       <button class="link" id="coverageFunnel">查看研究漏斗 ${right}</button>
       <div class="compact-stats">${statTiles([
         ['新见合约',displayCount(hasDaily ? daily.new_markets : null)],
@@ -547,6 +554,14 @@ function runMetrics(r, daily) {
       <p class="smallcopy">规则结论 ${Object.keys(counts).length ? Object.entries(counts).map(([key,count])=>esc(statusLabels[key]||key)+' '+displayCount(count)).join(' · ') : '未知'}</p>
       <dl class="fact-list compact-list">${blockers}</dl></section></div>`;
 }
+function observerCompatibility(deployment){
+  if(!deployment?.observer)return '';
+  const missing=[];
+  if(deployment.prerequisites!==true)missing.push('跨事件前置条件');
+  if(deployment.follow_selection!==true)missing.push('补价选样');
+  return missing.length?`<p id="observerCompatibility" role="status"><b>观察服务功能受限</b> · 当前未提供${missing.join('、')}。刷新只会重读数据。请打开配套的新版观察面板，无需重启采集器。</p>`:'';
+}
+
 function home() {
   const r=state.run, demo=mode==='demo', worker=state.scout||{}, src=state.source||{}, actions=state.actions||{};
   const results=checks(), positive=results.filter(c=>c.status==='positive_conditional_quote'), valid=results.filter(c=>c.curve);
@@ -576,7 +591,7 @@ function home() {
     '<button class="link" id="activity">运行详情 '+right+'</button>';
   $('#decision').innerHTML=`<div class="terminal panel">
     <div class="terminal-body"><div class="status"><i class="${src.stale||issue?'warn':active||busy?'on':''}"></i>${label}${!demo&&src.stale?' · 最近轮次已超过 5 分钟':''}</div>
-    <h1>${headline}</h1><p>${summary}</p>${phase?'<small id="quoteStage">'+esc(phase)+(src.follow_finished_at?' · '+esc(stamp(src.follow_finished_at))+' 台北':'')+'</small>':''}<div class="actions">${button}</div><p id="sourceReadStatus" class="smallcopy read-status" role="status"></p>${demo?'':`<p class="smallcopy">${policy}</p>`}</div>
+    <h1>${headline}</h1><p>${summary}</p>${phase?'<small id="quoteStage">'+esc(phase)+(src.follow_finished_at?' · '+esc(stamp(src.follow_finished_at))+' 台北':'')+'</small>':''}<div class="actions">${button}</div><p id="sourceReadStatus" class="smallcopy read-status" role="status"></p>${demo?'':`<p class="smallcopy">${policy}</p>${observerCompatibility(state.deployment)}`}</div>
     <dl class="terminal-meta"><div><dt>初始快照 · 台北</dt><dd data-run="${esc(r?.id||'')}">${stamp(src.snapshot_at||r?.finished_at)}</dd></div>
     <div><dt>目录采集 · 台北</dt><dd>${stamp(src.catalog_at||r?.catalog_at)}</dd></div>
     <div><dt>结果发布时间 · 台北</dt><dd>${src.published_at?stamp(src.published_at):'未留存'}</dd></div>
@@ -587,12 +602,13 @@ function home() {
     <div><dt>数据源</dt><dd>${demo?'独立演示库':isExternal?'广域采集库 · 只读':'本机研究库'}</dd></div>
     <div><dt>页面读取 · 台北</dt><dd id="readAt">${stamp(state.clientReadAt)}</dd></div></dl></div>`;
   const today=!demo && state.daily?.rounds>0;
+  const dailyValue=value=>dailyRead&&!state.daily?'读取中':displayCount(today?value:null);
   $('#metrics').innerHTML=statTiles(demo?[
     ['示例合约',displayCount(r?.catalog_count)],['跨市场组合',displayCount(r?results.length:null)],
     ['可计算成本',displayCount(r?valid.length:null)],['达标快照',displayCount(r?positive.length:null)]
   ]:[
-    ['首次取价',displayCount(today?state.daily.first:null)],['新增事件组',displayCount(today?state.daily.new_groups:null)],
-    ['首轮可定价',displayCount(today?state.daily.request_quality?.first.priced:null)],['达标合约对',displayCount(today?state.daily.positive:null)]
+    ['首次取价',dailyValue(state.daily?.first)],['新增事件组',dailyValue(state.daily?.new_groups)],
+    ['首轮可定价',dailyValue(state.daily?.request_quality?.first?.priced)],['达标合约对',dailyValue(state.daily?.positive)]
   ]);
   if(today){
     $('#metrics').insertAdjacentHTML('afterbegin',`<button id="dailyReport"><b>每日记录</b><span>趋势与历史日期 ${right}</span></button>`);
@@ -2002,7 +2018,7 @@ function render() {
   $('#notice').hidden=!demo && !state.dailyError && !readError;
   $('#notice').textContent=demo?'演示模式 · 全部行情与成交均为合成示例':
     readError?'读取研究库失败 · '+actionMessage(readError)+' · 保留上次结果':
-    state.dailyError?'日报读取失败 · '+actionMessage(Error(state.dailyError))+' · 保留上次可用汇总':'';
+    state.dailyError?'日报读取失败 · '+actionMessage(Error(state.dailyError))+(state.daily?' · 保留上次可用汇总':' · 暂无可用汇总'):'';
   $('#metrics').hidden=!landing;
   $('#tools').hidden=landing||tab==='portfolio';
   document.querySelectorAll('[data-tab]').forEach(b=>{

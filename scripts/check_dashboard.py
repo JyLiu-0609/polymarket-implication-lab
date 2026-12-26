@@ -28,6 +28,7 @@ p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='v
 p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
 p.add_argument('--slow-response',action='store_true',help='check a retained slow REST attempt against the detail API')
+p.add_argument('--observer-features',choices=['current','limited'],help='check the actual observer capabilities and read-only refresh')
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
 p.add_argument('--event-reach',action='store_true',help='verify event-ID coverage and missing model slots on a populated local observer')
@@ -156,7 +157,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.pool_thresholds or args.prerequisite_cases) and r.get('method')=='Network.requestWillBeSent':
+                if (args.pool_thresholds or args.prerequisite_cases or args.observer_features) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -178,11 +179,37 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
+        if args.observer_features:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.observer_features:
+            assert args.url and evaluate("state.deployment?.observer===true && state.deployment?.read_only===true")
+            def check_features():
+                found=evaluate("['prerequisites','follow_selection'].map(k=>state.deployment[k]===true)")
+                text=evaluate("document.querySelector('#observerCompatibility')?.textContent||''")
+                print('Observer flags:',found,'compatibility note:',bool(text),flush=True)
+                assert all(found)==(args.observer_features=='current')
+                assert bool(text)==(not all(found)),'missing or misleading observer capabilities warning'
+                for flag,label in zip(found,['跨事件前置条件','补价选样']):
+                    assert (label in text)==(not flag)
+                assert evaluate("!document.querySelector('#watch,#scan') && !!document.querySelector('#refreshSource')")
+            check_features()
+            before=evaluate("state.clientReadAt")
+            evaluate("document.querySelector('#refreshSource').click()")
+            until(f"!!state.manualReceipt && state.clientReadAt!=={json.dumps(before)}")
+            until("!dailyRead && !!state.daily && !state.dailyError",checks=220)
+            assert '汇总读取中' not in evaluate("document.querySelector('#sourceReadStatus').textContent")
+            check_features()
+            screenshot('observer-'+args.observer_features,False)
+            evaluate("document.querySelector('#candidateExplorer').click()")
+            until("!!document.querySelector('#researchFilters')")
+            assert evaluate("!!document.querySelector('option[value=prerequisites]')===(state.deployment.prerequisites===true)")
+            assert not errors and requests and all(q['method']=='GET' for q in requests)
+            print('PASS: read-only refresh, capabilities, actual candidate source selector, GETs',len(requests))
+            raise SystemExit(0)
         if args.price_paths:
             until("!!document.querySelector('#priceAttribution')")
             evaluate("document.querySelector('#priceAttribution').click()")

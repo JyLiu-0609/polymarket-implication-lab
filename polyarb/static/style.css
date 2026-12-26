@@ -403,3 +403,5 @@ main { padding-top:22px; }
 #followAllocation summary{cursor:pointer;font-weight:550}
 .follow-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px;margin-bottom:10px}
 .follow-options button.link{display:block;font-size:12px;text-align:left;padding:5px 0;white-space:normal;overflow-wrap:anywhere}
+
+#observerCompatibility{max-width:64ch;background:#fff7e6;color:#744716;border-radius:10px;font-size:13px;line-height:1.6;padding:10px 12px;margin:10px 0 0}

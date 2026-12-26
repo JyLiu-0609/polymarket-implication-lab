@@ -155,7 +155,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
                     'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
-                    'prerequisites':observer,
+                    'prerequisites':observer,'follow_selection':observer,
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
@@ -188,7 +188,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                     UNION ALL SELECT updated FROM scout_cache WHERE kind='run' AND key=?
                                     LIMIT 1""",(rid,rid)).fetchone()
                                 token_time=observed['updated'] if observed else 0
-                                revision=f"{rid}:{token_time}:{row['updated'] if row else 0}"
+                                # A backend or workbench switch can change available
+                                # controls without changing the collector's latest run.
+                                revision=f"{rid}:{token_time}:{row['updated'] if row else 0}:{build}:{int(bool(workbench))}"
                                 marker=db.execute("SELECT body,updated FROM objects WHERE kind='status' AND key='scan'").fetchone()
                             requested_revision=q.get('revision',[None])[0]
                             unchanged=observer and requested_revision==revision
