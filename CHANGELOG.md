@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- Assemble a unified local Orbit workspace from read-only research archives and search retained Workbench receipts by market or record ID.
+
 - Added a sealed cross-event retrieval comparison and an Orbit rule archive for title-disjoint leads and evidence-bound hypothetical counterexamples.
 
 - Added a preregistered prospective rule-gated re-capture mode with actual timing measurements and separately auditable cue and pricing snapshots.

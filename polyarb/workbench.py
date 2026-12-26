@@ -183,6 +183,36 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
     return row
 
 
+SAMPLES_SCHEMA = ('CREATE TABLE IF NOT EXISTS samples (seq INTEGER PRIMARY KEY, id TEXT UNIQUE, '
+                  'summary TEXT, body TEXT)')
+ARCHIVE_SCHEMA = ('CREATE TABLE IF NOT EXISTS workspace_history_sources '
+                  '(id TEXT, label TEXT, PRIMARY KEY(id,label))')
+
+
+def history_summary(row):
+    return {key: row.get(key) for key in ('id', 'a', 'b', 'quantity', 'status', 'reason', 'finished_at')}
+
+
+def verify_history_row(result):
+    if 'rule_document' in result:
+        verify_saved_document(result)
+    elif (result.get('review') or {}).get('reviewer') in DOCUMENT_REVIEWERS:
+        raise Blocked('rule_document_history_mismatch')
+    if 'push_study' in result:
+        verify_saved_push(result)
+    if (result.get('review') or {}).get('reviewer')==manual_deadlines.REVIEWER:
+        manual_deadlines.verify_saved(result)
+    elif (result.get('review') or {}).get('reviewer')==fed_rate_rules.REVIEWER:
+        fed_rate_rules.verify_saved(result)
+    elif (result.get('review') or {}).get('reviewer')==benchmark_rules.REVIEWER:
+        benchmark_rules.verify_saved(result)
+    elif (result.get('review') or {}).get('reviewer')==treasury_rules.REVIEWER:
+        treasury_rules.verify_saved(result)
+    if result.get('rules_only') or result.get('status')=='rules_reviewed':
+        verify_rules_only(result)
+    return result
+
+
 class History:
     def __init__(self, path):
         if path.is_symlink():
@@ -198,10 +228,34 @@ class History:
         if len(raw.encode())>512*1024:
             raise Blocked('workbench_evidence_too_large')
         with closing(sqlite3.connect(self.path, timeout=3)) as db, db:
-            db.execute('CREATE TABLE IF NOT EXISTS samples (seq INTEGER PRIMARY KEY, id TEXT UNIQUE, summary TEXT, body TEXT)')
-            summary = {key: row.get(key) for key in ('id', 'a', 'b', 'quantity', 'status', 'reason', 'finished_at')}
-            db.execute('INSERT INTO samples (id, summary, body) VALUES (?, ?, ?)', (row['id'], dumps(summary), raw))
-            db.execute('DELETE FROM samples WHERE seq IN (SELECT seq FROM samples ORDER BY seq DESC LIMIT -1 OFFSET 100)')
+            db.execute(SAMPLES_SCHEMA)
+            db.execute(ARCHIVE_SCHEMA)
+            db.execute('INSERT INTO samples (id, summary, body) VALUES (?, ?, ?)',
+                       (row['id'], dumps(history_summary(row)), raw))
+            db.execute('''DELETE FROM samples WHERE seq IN (
+                SELECT seq FROM samples WHERE NOT EXISTS (
+                    SELECT 1 FROM workspace_history_sources AS old WHERE old.id=samples.id)
+                ORDER BY seq DESC LIMIT -1 OFFSET 100)''')
+
+    def browse(self, search='', page=0):
+        if not isinstance(search,str) or len(search)>32 or type(page) is not int or not 0<=page<=200:
+            raise Blocked('invalid_workbench_history_query')
+        if not self.path.is_file():
+            return dict(total=0,page=page,size=20,rows=[])
+        with closing(sqlite3.connect(self.path.as_uri()+'?mode=ro', uri=True, timeout=3)) as db, db:
+            db.execute('BEGIN')
+            archived=db.execute("SELECT 1 FROM sqlite_master WHERE name='workspace_history_sources'").fetchone()
+            labels=("(SELECT group_concat(label) FROM workspace_history_sources AS old WHERE old.id=samples.id)"
+                    if archived else 'NULL')
+            where=(" WHERE id=? OR json_extract(summary,'$.a')=? OR json_extract(summary,'$.b')=?" if search else '')
+            params=(search,search,search) if search else ()
+            total=db.execute('SELECT count(*) FROM samples'+where,params).fetchone()[0]
+            rows=db.execute(f"SELECT summary,{labels} FROM samples"+where+
+                            " ORDER BY json_extract(summary,'$.finished_at') DESC,seq DESC LIMIT 20 OFFSET ?",
+                            (*params,page*20))
+            return dict(total=total,page=page,size=20,rows=[
+                dict(json.loads(summary),archive_sources=sorted(sources.split(',')) if sources else [])
+                for summary,sources in rows])
 
     def read(self, ident=None):
         if not self.path.is_file():
@@ -216,24 +270,7 @@ class History:
             row = db.execute('SELECT body FROM samples WHERE id = ?', (ident,)).fetchone()
             if not row:
                 raise Blocked('workbench_observation_not_found')
-            result=json.loads(row[0])
-            if 'rule_document' in result:
-                verify_saved_document(result)
-            elif (result.get('review') or {}).get('reviewer') in DOCUMENT_REVIEWERS:
-                raise Blocked('rule_document_history_mismatch')
-            if 'push_study' in result:
-                verify_saved_push(result)
-            if (result.get('review') or {}).get('reviewer')==manual_deadlines.REVIEWER:
-                manual_deadlines.verify_saved(result)
-            elif (result.get('review') or {}).get('reviewer')==fed_rate_rules.REVIEWER:
-                fed_rate_rules.verify_saved(result)
-            elif (result.get('review') or {}).get('reviewer')==benchmark_rules.REVIEWER:
-                benchmark_rules.verify_saved(result)
-            elif (result.get('review') or {}).get('reviewer')==treasury_rules.REVIEWER:
-                treasury_rules.verify_saved(result)
-            if result.get('rules_only') or result.get('status')=='rules_reviewed':
-                verify_rules_only(result)
-            return result
+            return verify_history_row(json.loads(row[0]))
 
 
 def verify_rules_only(row):

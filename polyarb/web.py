@@ -187,7 +187,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         if not workbench or mode!='live':
                             raise Blocked('workbench_requires_live_local_observer')
                         ident=q.get('id',[None])[0]
-                        self.send(200,workbench_history.read(ident))
+                        if ident is None and q.get('archive',['0'])[0]=='1':
+                            self.send(200,workbench_history.browse(q.get('q',[''])[0].strip(),
+                                                                   int(q.get('page',['0'])[0])))
+                        else:
+                            self.send(200,workbench_history.read(ident))
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
                     elif parsed.path in ('/api/research/markets','/api/research/candidates','/api/research/overview'):

@@ -239,6 +239,9 @@ MIT applies to original project code. Third-party rules, prices, documentation a
 
 ### Orbit manual research
 
+Use the [unified local workspace](docs/acceptance/orbit-unified-workspace-2026-12-26.md) to open existing catalog and Workbench history alongside fresh public rule and quote checks.
+
+
 Use an existing public-market collector data directory and a distinct local dashboard directory.
 
 ```sh

@@ -638,6 +638,7 @@ const researchNames={existing_retrieval:'既有检索',event_first:'事件优先
 const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
 const workbenchError={...statusLabels,
   market_metadata_unavailable:'无法取得完整的当前规则或澄清',
+  invalid_workbench_history_query:'历史筛选超出范围',
   no_current_independent_proof:'当前规则未能证明 A ⇒ B',
   outside_supported_exact_rule_templates:'规则超出确定性校验范围，需独立核查',
   rule_document_review_pending:'外链规则和截止日期已核对，待独立复审后取价',
@@ -867,25 +868,48 @@ function openWorkbench(a=benchA,b=benchB){
             · 价格档距 ${esc(c.tick)} · 费用来源 ${esc(c.source)}</dd></div>`).join('')}</dl></details>`:''}
       <details><summary>完整证据及参数 · ${esc(row.id)}</summary><pre class="rule">${esc(JSON.stringify(row,(key,value)=>['pdf_base64','trace'].includes(key)?undefined:value,2))}</pre></details>`;
   }
+  let historyPage=0,historyQuery='',historyRequest=0,historyDetail=0;
   async function history(){
+    const request=++historyRequest;
     try{
-      const entries=await api('/api/research/workbench?mode=live');
-      if(!visible())return;
-      list.innerHTML='<h3>最近研究</h3>'+(entries.length?entries.map(row=>
-        `<p><button type="button" class="link" data-study="${esc(row.id)}">${esc(row.a)} → ${esc(row.b)}</button> · ${stamp(row.finished_at)} · ${esc(workbenchReason(row.reason||row.status))}</p>`).join('')
-        :'<p>暂无保存的研究记录。</p>');
+      const params=new URLSearchParams({mode:'live',archive:'1',page:String(historyPage),q:historyQuery});
+      const data=await api('/api/research/workbench?'+params);
+      if(!visible()||request!==historyRequest)return;
+      list.innerHTML=`<h3>研究历史</h3><form id="benchHistorySearch" class="actions">
+        <label for="benchHistoryQuery">查找已保存的研究</label>
+        <input id="benchHistoryQuery" maxlength="32" value="${esc(historyQuery)}" placeholder="市场 ID 或研究记录 ID">
+        <button>查询</button></form><p id="benchHistoryCount">${displayCount(data.total)} 条记录</p>`+
+        (data.rows.length?data.rows.map(row=>
+        `<p><button type="button" class="link" data-study="${esc(row.id)}">${esc(row.a)} → ${esc(row.b)}</button>
+        · ${stamp(row.finished_at)} · ${esc(workbenchReason(row.reason||row.status))}
+        ${row.archive_sources?.length?' · 归档 '+esc(row.archive_sources.join('、')):''}</p>`).join('')
+        :'<p>没有符合条件的研究记录。</p>')+
+        (data.total>data.size?`<div class="actions"><button type="button" data-history-page="prev"
+          ${historyPage===0?'disabled':''}>上一页</button><button type="button" data-history-page="next"
+          ${(historyPage+1)*data.size>=data.total?'disabled':''}>下一页</button></div>`:'');
+      list.querySelector('form').onsubmit=event=>{
+        event.preventDefault();
+        historyQuery=list.querySelector('input').value.trim();
+        historyPage=0;
+        history();
+      };
+      list.querySelectorAll('[data-history-page]').forEach(button=>button.onclick=()=>{
+        historyPage+=button.dataset.historyPage==='next'?1:-1;
+        history();
+      });
       list.querySelectorAll('[data-study]').forEach(button=>button.onclick=async()=>{
         if(pending)return;
+        const detail=++historyDetail;
         try{
           const row=await api('/api/research/workbench?mode=live&id='+encodeURIComponent(button.dataset.study));
-          if(visible()&&!pending){
+          if(visible()&&!pending&&detail===historyDetail){
             aField.value=row.a;bField.value=row.b;quantityField.value=row.quantity;
             saveDraft();
             show(row,true);
           }
-        }catch(error){if(visible())status.textContent=workbenchReason(error.message);}
+        }catch(error){if(visible()&&detail===historyDetail)status.textContent=workbenchReason(error.message);}
       });
-    }catch(error){if(visible())list.textContent='历史记录不可用 · '+workbenchReason(error.message);}
+    }catch(error){if(visible()&&request===historyRequest)list.textContent='历史记录不可用 · '+workbenchReason(error.message);}
   }
   form.onsubmit=async event=>{
     event.preventDefault();
@@ -894,6 +918,7 @@ function openWorkbench(a=benchA,b=benchB){
     const rules_only=event.submitter?.id==='benchRulesOnly';
     const quantity=benchQuantity,synchronize=!rules_only&&synchronizeOption.checked,compare_push=!rules_only&&pushOption.checked;
     pending=true;
+    ++historyDetail;
     const submitButtons=form.querySelectorAll('button[type=submit]');
     submitButtons.forEach(button=>button.disabled=true);
     searchButtons.forEach(search=>search.disabled=true);
@@ -946,6 +971,7 @@ function researchRecord(body, result, type, back, picker) {
     const triage=result.developer_triage;
     const clauseLead=result.retrieval==='outcome_clause_bridge';
     body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(clauseLead?'结算条款线索':result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
+      ${result.archive_sources?.length?`<p>归档来源 ${esc(result.archive_sources.map(s=>s.label).join('、'))}</p>`:''}
       ${result.topic_source?`<p>研究分类 ${esc(labelTopic(result.category))} ·
         ${esc(({title_bucket:'两份标题的分类一致',confirmed_topic_tag:'两份合约共同的已核对官方标签',unclassified:'主题依据不足或有多个标签'})[result.topic_source]||result.topic_source)}</p>`:''}
       ${result.portfolio_subject?.startsWith('us_treasury_daily_curve:')?`<p>研究分组 美国国债日度收益率曲线 · ${esc(result.portfolio_subject.split(':')[1])}。分组用于安排审核名额。</p>`:''}
@@ -1058,11 +1084,14 @@ async function openCoverageLedger(){
   try{
     const d=await api('/api/research/overview?mode=live');
     const r=d.run, gamma=d.gamma, latest=d.gamma_latest, day=d.daily, ex=d.experiment, front=d.verified_frontier;
-    const timing=d.decision_delay_replay, bridges=d.clause_bridge_comparison;
+    const timing=d.decision_delay_replay, bridges=d.clause_bridge_comparison, workspace=d.workspace;
     const hasTiming=timing?.kind==='archived_real_quote_timing'&&Array.isArray(timing.rows);
     const marketRows=Object.entries(d.market_reasons).map(([key,counts])=>[key,{count:Object.values(counts).reduce((a,b)=>a+b,0),eligible:counts.eligible||0}]);
     const dayRows=Object.entries(day?.by_topic||{}).map(([key,counts])=>[key,{...counts,first:counts.first||0,priced:counts.priced||0}]);
-    body.innerHTML=`<div class="compact-stats">${statTiles([['全市场开放',gamma?.exhausted&&!gamma.evicted_this_cycle?displayCount(gamma.retained_this_cycle)+'（游标遍历）':'未知'],
+    body.innerHTML=`${workspace?`<p id="orbitWorkspaceReceipt">本机整合档案 · ${displayCount(workspace.catalog_rows)} 个市场 ·
+      ${displayCount(workspace.candidate_records)} 条候选版本 · ${displayCount(workspace.history_records)} 条原始研究记录。
+      整合时间 ${stamp(workspace.assembled_at)}。实时采集进度以本页下方的正常轮次为准。</p>`:''}
+      <div class="compact-stats">${statTiles([['全市场开放',gamma?.exhausted&&!gamma.evicted_this_cycle?displayCount(gamma.retained_this_cycle)+'（游标遍历）':'未知'],
       ['历史见过 ID',displayCount(d.historical_seen)],['滚动保留',displayCount(d.rolling_retained)],['独立索引',displayCount(d.catalog_rows)],
       ['本轮目录',displayCount(r?.catalog_count)],['本轮合格',displayCount(r?.eligible_count)]])}</div>
       <p>读取 ${stamp(d.at)} · 目录同步 ${stamp(d.sync?.as_of)} · 正常轮次 ${stamp(r?.finished_at)}。历史见过 ID 无开放状态保证。独立索引保留旧记录和来源。</p>

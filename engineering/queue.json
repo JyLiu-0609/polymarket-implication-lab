@@ -800,5 +800,23 @@
       "docs/acceptance/orbit-rule-clause-bridges-2026-12-26.md",
       "docs/acceptance/orbit-rule-clause-bridges-2026-12-26.json"
     ]
+  },
+  {
+    "id": "orbit-unified-local-workspace",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "68756079f2e7e1d6f0c0a965efeae7608ab0d57b",
+    "stage": "unified_workspace_and_live_same_market_chrome_verified_cross_market_pending",
+    "goal": "Use one Orbit entry point to discover markets, audit archive evidence and run a current quote check.",
+    "acceptance": [
+      "Preserve named upstream sources, original evidence and candidate variants.",
+      "Reopen historical records and complete a bounded real control quote in Chrome.",
+      "Keep independent approval and cross-market qualification separate from the same-market control."
+    ],
+    "next_action": "Independently verify the product candidate and rule proposal. After admission, use the unified observer and the measured re-capture plan for a fresh realistic paired window.",
+    "evidence": [
+      "docs/acceptance/orbit-unified-workspace-2026-12-26.md",
+      "docs/acceptance/orbit-unified-workspace-2026-12-26.json"
+    ]
   }
 ]

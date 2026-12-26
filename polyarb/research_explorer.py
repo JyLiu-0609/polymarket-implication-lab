@@ -122,13 +122,18 @@ def nominations(db, *, search='', category='', status='', page=0, key=None):
         if not row:raise Blocked('discovery_candidate_not_found')
         item=json.loads(row['body'])
         c=item['candidate']
+        archive_sources=[]
+        if exists(db,'workspace_candidate_sources'):
+            archive_sources=[dict(label=label,original_key=original) for label,original in db.execute(
+                'SELECT label,original_key FROM workspace_candidate_sources WHERE id=? ORDER BY label',(key,))]
         return dict(id=key,a=item['markets'][0],b=item['markets'][1],review=item['review'],
                     family=c['family'],retrieval=c['retrieval'],status=row['status'],
                     reason=item['review'].get('reason'),last_review=item['as_of'],
                     last_request=None,scope='offline_nominations',official_tags=c.get('official_tags',[]),
                     category=row['sector'],topic_source=c.get('topic_source'),
                     portfolio_subject=c.get('portfolio_subject'),shared_phrases=c.get('shared_phrases',[]),
-                    comparison_arm=c.get('comparison_arm'),developer_triage=item['review'].get('developer_triage'))
+                    comparison_arm=c.get('comparison_arm'),developer_triage=item['review'].get('developer_triage'),
+                    archive_sources=archive_sources)
     where=' WHERE 1=1'
     args=[]
     if category:
@@ -170,7 +175,8 @@ def overview(index, db, run, daily):
     def count(table):
         return db.execute('SELECT count(*) FROM '+table).fetchone()[0] if exists(db,table) else None
     ai={k:daily.get(k) for k in ('codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
-    return dict(at=utc(),ai=ai,decision_delay_replay=get(index,'decision_delay_replay'),
+    return dict(at=utc(),ai=ai,workspace=get(index,'workspace_compilation'),
+                decision_delay_replay=get(index,'decision_delay_replay'),
                 clause_bridge_comparison=get(index,'clause_bridge_comparison'),historical_seen=count('discovery_seen'),rolling_retained=count('discovery_pool'),
                 catalog_rows=index.execute('SELECT count(*) FROM markets').fetchone()[0],
                 gamma=gamma,gamma_latest=latest_scopes,sync=get(index,'sync'),verified_frontier=get(index,'verified_frontier'),

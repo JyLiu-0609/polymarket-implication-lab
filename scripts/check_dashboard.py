@@ -22,6 +22,7 @@ p.add_argument('--cross-event-frontier',action='store_true',help='open a real pe
 p.add_argument('--portfolio-frontier',metavar='ARCHIVE_KEY',help='verify theme provenance for a saved deadline candidate')
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
+p.add_argument('--workspace-archive',metavar='PRICED_STUDY',help='verify a combined workspace and reopen a priced record by ID')
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
 p.add_argument('--decision-delay-study',action='store_true',help='compare the historical price timing panel with its JSON receipt')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
@@ -77,7 +78,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.workbench_pair or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -181,6 +182,38 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until(f"document.querySelector('#benchA')?.value==={ident}")
             assert not errors,errors
             print('PASS: actual newest-ID sample, current market details, and Workbench selection.',args.latest_listing)
+            raise SystemExit(0)
+        if args.workspace_archive:
+            overview=evaluate("fetch('/api/research/overview?mode=live').then(r=>r.json())")
+            assert overview['workspace']['kind']=='local_orbit_workspace'
+            assert overview['workspace']['catalog_rows']>100
+            assert overview['decision_delay_replay']['kind']=='archived_real_quote_timing'
+            assert overview['clause_bridge_comparison']['eligible_count']>0
+            assert overview['verified_frontier']['persisted_event_families']>0
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#orbitWorkspaceReceipt')")
+            assert '原始研究记录' in evaluate("document.querySelector('#orbitWorkspaceReceipt').textContent")
+            screenshot('integrated-research-workspace',False)
+            evaluate("document.querySelector('#closeSheet').click()")
+            selector=json.dumps(f'[data-study="{args.workspace_archive}"]')
+            for _ in range(2):
+                evaluate("document.querySelector('#openWorkbench').click()")
+                until("!!document.querySelector('#benchHistorySearch')")
+                evaluate("document.querySelector('#benchHistoryQuery').value="+json.dumps(args.workspace_archive)+";"
+                         "document.querySelector('#benchHistorySearch').requestSubmit()")
+                until("document.querySelector('#benchHistoryCount')?.textContent==='1 条记录'")
+                until(f"!!document.querySelector({selector})")
+                assert evaluate(f"document.querySelector({selector}).closest('p').textContent.includes('归档')")
+                evaluate(f"document.querySelector({selector}).click()")
+                until("document.querySelector('#benchResult h3')?.textContent==='历史研究记录'")
+                headers=evaluate("[...document.querySelectorAll('#benchResult table th')].map(x=>x.textContent)")
+                assert {'份额','含费成本','其中费用','最低支付','净下界'}.issubset(headers),headers
+                assert '卖盘证据' in evaluate("document.querySelector('#benchResult').textContent")
+                screenshot('integrated-workspace-archived-quote',False)
+                command('Page.navigate',{'url':url})
+                until("!!document.querySelector('#openWorkbench')")
+            assert not errors,errors
+            print('PASS: combined read-only data, history search and archived quote after reload.',flush=True)
             raise SystemExit(0)
         if args.clause_bridge_case:
             record,a,b=args.clause_bridge_case
