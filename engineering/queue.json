@@ -1444,5 +1444,26 @@
       "Check the pre-scan publication cutoffs, mixed directions, missing groups, first request vs first group, missing histories and per-visit filter. Reproduce the underlying pair counts separately from event counts. Never infer daily budget remaining or market absence from a zero scan limit."
     ],
     "next_action": "Inspect the not-admitted population using same-version retrieval inputs, if preserved. Isolate any unreviewed non-template families outside the selected candidates before considering an allocation change."
+  },
+  {
+    "id": "orbit-admission-audit",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "d79f42cd5eb5a0fd0c8836d431d6c7baaf4fc37b",
+    "implementation": "4096785ca0b5e55521c6abface6d9c269b871bb9",
+    "stage": "browser_verified_independent_pending",
+    "goal": "复算两个饱和采集池的全部常规检索方向和同源跨事件线索，区分首次组合与此前实验",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-admission-audit-2026-12-26.json",
+      "scripts/replay_admission.py",
+      "tests/test_admission_audit.py"
+    ],
+    "acceptance": [
+      "对照生产选择器的准入集合，区分未选中与未准入，不复造历史审核或价格",
+      "明确先前实验、审核假设与反例，实测手机、筛选、规则及研究台顺序",
+      "独立复核相同时间、版本方向、分母及事件复用限制"
+    ],
+    "next_action": "待批准的独立审查先核对两个样本，平行检查推送在时钟间隔内是否存在有证据支持的同步时点。"
   }
 ]
