@@ -791,6 +791,46 @@ function followTone(code){
   if(code==='asynchronous_books')return 'apart';
   return 'other';
 }
+function showSizeBarriers(out,records,observed,r){
+  const blocked=observed.filter(e=>e.diagnosis.stage==='synchronized_unpriced');
+  if(!blocked.length)return;
+  const host=out.querySelector('#sizeBarriers');
+  host.textContent='首次同步后的订单限制未知，缺少匹配的原始依据。';
+  if(!Array.isArray(records)||records.length!==blocked.length)return;
+  const links=[];
+  for(const e of blocked){
+    const matches=records.filter(x=>x.id===e.id);
+    if(matches.length!==1||matches[0].tick!==e.diagnosis.synchronized_ticks[0])return;
+    const x=matches[0];
+    const link=`<button class="link" data-size-pair="${r.entries.indexOf(e)}" data-size-tick="${x.tick}">${esc(e.a)} → ${esc(e.b)} · 第 ${x.tick} 次</button>`;
+    if(x.state!=='arithmetic_matched'||e.observations[x.tick-1]!==x.original){
+      links.push(`<p>${link} · 无法从留存证据复算</p>`);continue;
+    }
+    const leg=i=>i===0?'NO(A)':'YES(B)';
+    const why=()=>{
+      if(x.cause==='empty')return x.depth.flatMap((v,i)=>Number(v)===0?[leg(i)+' 无可用卖盘']:[]).join('、');
+      if(x.cause==='dust')return '可用量低于份额步长';
+      if(x.cause==='shares')return '至少需配对 '+esc(x.minimum_shares)+' 份';
+      if(x.cause==='budget')return `同时达到两腿最低订单需要 ${esc(x.min_order)} 份，含费用与预留共需 $${esc(x.capital)}，上限 $${esc(x.budget)}`;
+      if(x.cause==='cash')return x.shortfall.flatMap((v,i)=>Number(v)>0?[
+        `${leg(i)} 买到上限仅 $${esc(x.cash_at_cap[i])}，距最低 $${esc(x.minimum_cash[i])} 还差 $${esc(v)}`]:[]).join('、');
+      return '原因未知';
+    };
+    links.push(`<p>${link}<br>同量上限 ${esc(x.quantity_cap)} 份 · ${why()}</p>
+      <small>NO(A) 卖量 ${esc(x.depth[0])}，YES(B) 卖量 ${esc(x.depth[1])}，研究上限 ${esc(x.max_shares)} 份。
+      ${x.ask_sum==null?'缺少两腿卖价。':'最低卖价之和 $'+esc(x.ask_sum)+' / 对，未扣费。'}</small>`);
+  }
+  host.innerHTML=`<details id="blockedOrders"><summary>已同步仍未定价 · 展开 ${links.length} 对的订单限制</summary>
+    <p>仅核对各对首次同步时的历史卖盘。按原研究口径同时要求份额和金额达标，未确认交易所会接受订单。点击编号可查看原始检查。</p>
+    ${links.join('')}</details>`;
+  host.querySelectorAll('[data-size-pair]').forEach(b=>b.onclick=()=>{
+    const picker=$('#followPick');
+    picker.value=b.dataset.sizePair;picker.onchange();
+    $('#followPair').querySelectorAll('.follow-strip button')[Number(b.dataset.sizeTick)-1].click();
+    $('#followSample').scrollIntoView({block:'center'});
+  });
+}
+
 function betweenTicks(out,data,r,observed){
   const box=out.querySelector('#betweenTicks');
   if(!data||data.state!=='matched'){
@@ -881,8 +921,9 @@ function followClocks(body,r,observed){
         <p>未过旧但不同步 ${market+local+both} 次。仅交易所时差超 ${number(d.max_skew)} 秒 ${market} 次，仅本机接收差超限 ${local} 次，两者均超限 ${both} 次。</p>
         <p id="distinctClocks">${different?`相同双腿引用只看首次，共 ${different} 组，其中 ${unique[0]+unique[1]} 组过旧。按单腿记录去重，${d.distinct_leg_refs} 份中有 ${d.leg_old} 份收到时已旧。`:'没有可核对的双腿引用。'}</p>
         <small>通过时效检查 ${ok} 次，未核对双腿时钟 ${d.without_clock} 次。一次检查可重复读到同一笔更新。交易所时间较早不代表网络传输慢。</small>
-        <section id="betweenTicks" class="researchnote"></section>`;
+        <section id="betweenTicks" class="researchnote"></section><section id="sizeBarriers"></section>`;
       betweenTicks(out,d.between,r,observed);
+      showSizeBarriers(out,d.barriers,observed,r);
     }catch{
       if(out.isConnected){
         out.dataset.state='error';

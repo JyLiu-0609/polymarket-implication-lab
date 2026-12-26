@@ -1168,6 +1168,15 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     if evaluate("!!document.querySelector('#intervalExamples')"):
                         evaluate("document.querySelector('#betweenTicks').scrollIntoView({block:'center'})")
                         screenshot('between-ticks',False)
+                        if evaluate("!!document.querySelector('#blockedOrders')"):
+                            evaluate("document.querySelector('#blockedOrders').open=true;"
+                                     "document.querySelector('#blockedOrders').scrollIntoView({block:'center'})")
+                            screenshot('order-barriers',False)
+                            print('Size constraints:',evaluate("document.querySelector('#blockedOrders').innerText.slice(0,325)"))
+                            pair,k=evaluate("var sizeLink=document.querySelector('[data-size-pair]');"
+                                            "sizeLink.click();[sizeLink.dataset.sizePair,sizeLink.dataset.sizeTick]")
+                            assert evaluate("document.querySelector('#followPick').value")==pair
+                            assert evaluate("document.querySelector('#followSample').textContent").startswith('第 '+k+' 次')
                         print('Interval replay:',evaluate("document.querySelector('#betweenTicks').innerText.slice(0,160)"))
                         evaluate("document.querySelector('#intervalExamples').open=true")
                         if evaluate("!!document.querySelector('[data-interval-pair]')"):

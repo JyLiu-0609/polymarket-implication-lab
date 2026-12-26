@@ -29,7 +29,7 @@ def classify(times,now,age,skew):
     return ('within_limits',*SKEW)[2*exchange+arrival]
 
 
-def receipts(directory):
+def receipts(directory, depth=None):
     """Replay only local, completed tapes. No paths are taken from the row references."""
     require(directory.is_dir() and not directory.is_symlink(),'no_saved_tape')
     files=sorted(directory.glob('*.jsonl.gz'))
@@ -64,11 +64,15 @@ def receipts(directory):
                     state.ingest(entry['events'],entry['received_at'],seq)
                     for tid,ref in state.refs.items():
                         if ref==seq:
-                            trace[conn,path.name,session,seq,tid]=(state.last_exchange[tid],state.receipts[tid])
+                            key=(conn,path.name,session,seq,tid)
+                            trace[key]=(state.last_exchange[tid],state.receipts[tid])
+                            if depth is not None and key in depth:
+                                from copy import deepcopy
+                                depth[key]=deepcopy(state.cache[tid])
     return trace
 
 
-def inputs(view,rid):
+def inputs(view,rid,*, saved=None):
     summary=view.get('scout_round',rid)
     require(summary,'round_not_retained')
     run=view.get('run',rid)
@@ -78,10 +82,13 @@ def inputs(view,rid):
     markets=view.get('run_markets',rid)
     selected={x['id'] for x in report['entries'] if x['initial'] in TIMING and x['observations']}
     pairs={}
+    blocked={e['id'] for e in report['entries']
+             if (e.get('diagnosis') or {}).get('stage')=='synchronized_unpriced'}
     for c in run['candidates']:
         if c['id'] not in selected:
             continue
         legs=[]
+        sources=[]
         for key,side,ref in zip('ab',('no','yes'),c['constraint_ids'],strict=True):
             m=markets[c[key]]
             tid=token(m,side)
@@ -89,14 +96,26 @@ def inputs(view,rid):
             require(m['id']==c[key] and rec and rec['origin']=='live' and digest(rec)==ref and
                     str(rec['raw']['asset_id'])==tid and rec['raw']['market']==m['conditionId'],'bad_leg')
             legs.append(tid)
+            sources.append(rec)
+        if saved is not None and c['id'] in blocked:
+            saved[c['id']]=([markets[c[x]] for x in 'ab'],c['review'],sources)
         require(len(set(legs))==2,'duplicate_token')
         pairs[c['id']]=legs
     require(set(pairs)==selected,'missing_pair')
     return report,run['config'],ticks,pairs
 
 
-def measure(directory,report,cfg,ticks,pairs):
-    trace=receipts(directory)
+def measure(directory,report,cfg,ticks,pairs,saved=None):
+    from .size_barriers import breakdown
+    depth={}
+    for e in report.get('entries',[]):
+        if e['id'] not in (saved or {}):
+            continue
+        tick=ticks[e['diagnosis']['synchronized_ticks'][0]-1]
+        row=next(r for r in tick['rows'] if r['id']==e['id'])
+        for ref,tid in zip(row['refs'],pairs[e['id']],strict=True):
+            depth[tick['stream']['connection_session'],ref['file'],ref['tape_session'],ref['seq'],tid]=None
+    trace=receipts(directory,depth) if depth else receipts(directory)
     totals=Counter()
     first=Counter()
     seen=set()
@@ -131,7 +150,7 @@ def measure(directory,report,cfg,ticks,pairs):
         timing = compare(trace,ticks,pairs,cfg['max_book_age_seconds'],cfg['max_book_skew_seconds'])
     except (Blocked,KeyError,TypeError,ValueError,ArithmeticError,IndexError):
         timing = dict(state='unknown',reason='unverified_interval')
-    return dict(between=timing,state='matched',at=report['at'],requests=len(pairs),without_clock=skipped,counts=dict(totals),
+    return dict(barriers=breakdown(report,ticks,pairs,saved or {},trace,depth,cfg),between=timing,state='matched',at=report['at'],requests=len(pairs),without_clock=skipped,counts=dict(totals),
                 first_pair_reference=dict(first),distinct_leg_refs=len(legs),leg_old=sum(legs.values()),
                 max_age=cfg['max_book_age_seconds'],max_skew=cfg['max_book_skew_seconds'])
 
@@ -143,9 +162,10 @@ def replay(store,rid,pin=None):
         require(directory.resolve().is_relative_to(store.directory.resolve()) and
                 not any(p.is_symlink() for p in directory.parents[:3]),'invalid_tape_directory')
         with store.snapshot() as view:
-            data=inputs(view,rid)
+            saved={}
+            data=inputs(view,rid,saved=saved)
             require(pin is None or pin==data[0]['clock_pin'],'round_changed')
-        return measure(directory,*data)
+        return measure(directory,*data,saved=saved)
     except Blocked as exc:
         return dict(state='unknown',reason=str(exc))
     except (KeyError,IndexError,TypeError,AttributeError,ValueError,ArithmeticError,EOFError,OSError,zlib.error,RecursionError):
