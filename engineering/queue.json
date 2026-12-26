@@ -1257,5 +1257,27 @@
       "Check late eviction, earlier missing witness, reversed direction, different markets and mobile. Keep the source's coverage unchanged."
     ],
     "next_action": "Review at the authorized window. Measure the space needed for first-event evidence in an offline copy before considering any change to retention policy. No changes to live retention."
+  },
+  {
+    "id": "orbit-portable-price",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "2fa4f54d02df455054bee7f438e490f983fbf93d",
+    "implementation": "fef5465e945d4a66fc470d46fcfe833fb0587c04",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Keep one historical price reproducible after eviction. Explain the feasible size interval using the same asks and original constraints.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_portable_quote.py",
+      "tests/test_archived_size.py",
+      "tests/test_published_clock.py",
+      "scripts/check_dashboard.py --portable-cost",
+      "scripts/replay_saved_quote.py"
+    ],
+    "acceptance": [
+      "Download from a local observer. Match both size boundaries and the failed steps immediately outside. Refuse a changed or evicted source before download.",
+      "Check costs after source eviction without network or account data. Separate legacy rule gaps, approvals, other quantities and execution."
+    ],
+    "next_action": "Review frozen source and reproduce in isolation at the next authorized window. Keep live retention policy unchanged."
   }
 ]

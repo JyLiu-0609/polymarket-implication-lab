@@ -6,6 +6,8 @@ In **候选档案**, select **跨事件前置条件** to inspect [cross-event le
 
 Open **补价回放** on a local observer to [compare two four-check schedules](docs/acceptance/orbit-follow-windows-2026-12-26.md), inspect each recorded tick and check saved cost evidence. Run `python3 scripts/replay_follow_windows.py` for the anonymous comparison. A cost match alone cannot establish a valid implication.
 
+In **补价回放**, open a matched cost and click **复算成本** to inspect both size limits. **保存单笔证据** saves the original decision locally. Run `python3 scripts/replay_saved_quote.py FILE.json --shares 12` from this checkout with the downloaded file. It checks the original cost before repricing the same historical asks. Keep these private files out of Git. Old snapshots can lack rule evidence even when costs match.
+
 Use **目录与覆盖** to [check queue capacity and expired candidates](docs/acceptance/orbit-queue-coverage-2026-12-26.md). Run `python3 scripts/check_queue_capacity.py` for the anonymous coverage comparison.
 
 Open **双腿研究台 → 研究历史 → 只看有报价的记录** to [replay a saved quote](docs/acceptance/orbit-archived-sizing-2026-12-26.md) at another quantity. Orbit recomputes the stored decision before showing the archived price. This action leaves the original history intact and requires no external requests.
