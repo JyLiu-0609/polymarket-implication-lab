@@ -40,6 +40,7 @@ p.add_argument('--deadline-windows',action='store_true',help='inspect the retain
 p.add_argument('--repeat-books',action='store_true',help='inspect archived W1 and W2 on combined observer')
 p.add_argument('--domain-outcomes',action='store_true',help='inspect fixed domain outcomes with the corresponding catalog')
 p.add_argument('--components',action='store_true',help='inspect archived compound conditions on the frozen observer')
+p.add_argument('--interval-at',help='with --follow-replay, require a specific retained round and a clock difference')
 p.add_argument('--admission-cases',action='store_true',help='verify both pinned Dec 26 saturation snapshots')
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
@@ -1144,11 +1145,18 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 if len(checked_gates)==2:
                     break
             print('Retained failure groups opened:',sorted(checked_gates))
+            if args.interval_at:
+                wanted=next(i for i,r in enumerate(results['rounds']) if r['at']==args.interval_at)
+                pick('#followRound',wanted)
+                assert evaluate("document.querySelector('#followWindow').dataset.run")==results['rounds'][wanted]['id']
+                assert evaluate("!!document.querySelector('#readFollowClock')")
             if evaluate("!!document.querySelector('#readFollowClock')"):
                 evaluate("document.querySelector('#readFollowClock').click()")
                 until("['matched','unknown','error'].includes(document.querySelector('#followClock')?.dataset.state)")
                 status=evaluate("document.querySelector('#followClock').dataset.state")
                 assert status!='error'
+                if args.interval_at:
+                    assert status=='matched' and evaluate("!!document.querySelector('[data-interval-pair]')")
                 print('Clock replay:',status)
                 if status=='matched':
                     text=evaluate("document.querySelector('#followClock').textContent")
@@ -1156,6 +1164,21 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert '单腿记录去重' in text or '没有可核对的双腿引用' in text
                     evaluate("document.querySelector('#followClock').scrollIntoView({block:'center'})")
                     screenshot('clock-source',False)
+                    assert evaluate("!!document.querySelector('#betweenTicks')")
+                    if evaluate("!!document.querySelector('#intervalExamples')"):
+                        evaluate("document.querySelector('#betweenTicks').scrollIntoView({block:'center'})")
+                        screenshot('between-ticks',False)
+                        print('Interval replay:',evaluate("document.querySelector('#betweenTicks').innerText.slice(0,160)"))
+                        evaluate("document.querySelector('#intervalExamples').open=true")
+                        if evaluate("!!document.querySelector('[data-interval-pair]')"):
+                            pair,k=evaluate("var link=document.querySelector('[data-interval-pair]');"
+                                            "link.click();[link.dataset.intervalPair,link.dataset.endpoint]")
+                            assert evaluate("document.querySelector('#followPick').value")==pair
+                            assert evaluate("document.querySelector('#followSample').textContent").startswith('第 '+k+' 次')
+                            screenshot('selected-endpoint',False)
+                            print('Pair and original endpoint selected.')
+                    else:
+                        assert '未知' in evaluate("document.querySelector('#betweenTicks').textContent")
                 else:
                     assert '未知' in evaluate("document.querySelector('#followClock').textContent")
                 assert not evaluate("document.querySelector('#readFollowClock').disabled")

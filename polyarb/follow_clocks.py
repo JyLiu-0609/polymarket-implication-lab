@@ -37,6 +37,7 @@ def receipts(directory):
     trace={}
     used=seq=0
     state=session=None
+    subscriptions=set()
     for path in files:
         match=re.fullmatch(r'[0-9]{8}T[0-9]{2}-([0-9a-f]{32})\.jsonl\.gz',path.name)
         require(match and not path.is_symlink() and path.is_file(),'invalid_tape')
@@ -52,6 +53,8 @@ def receipts(directory):
                 require(conn and type(entry['seq']) is int and entry['seq']==seq and
                         entry['tape_session']==match[1]==session,'tape_discontinuity')
                 if entry['kind']=='subscription':
+                    require(conn not in subscriptions,'reused_connection_identity')
+                    subscriptions.add(conn)
                     state=DepthState(entry['tokens'],check_sequences=True)
                     state.reset(conn)
                 elif entry['kind']=='gap':
@@ -123,7 +126,12 @@ def measure(directory,report,cfg,ticks,pairs):
                 for leg,(ex,rx) in zip(keys,times):
                     legs[leg]=rx-ex>cfg['max_book_age_seconds']
     require(sum(totals.values())+skipped==30*len(pairs),'missing_observations')
-    return dict(state='matched',at=report['at'],requests=len(pairs),without_clock=skipped,counts=dict(totals),
+    from .between_ticks import compare
+    try:
+        timing = compare(trace,ticks,pairs,cfg['max_book_age_seconds'],cfg['max_book_skew_seconds'])
+    except (Blocked,KeyError,TypeError,ValueError,ArithmeticError,IndexError):
+        timing = dict(state='unknown',reason='unverified_interval')
+    return dict(between=timing,state='matched',at=report['at'],requests=len(pairs),without_clock=skipped,counts=dict(totals),
                 first_pair_reference=dict(first),distinct_leg_refs=len(legs),leg_old=sum(legs.values()),
                 max_age=cfg['max_book_age_seconds'],max_skew=cfg['max_book_skew_seconds'])
 

@@ -791,6 +791,59 @@ function followTone(code){
   if(code==='asynchronous_books')return 'apart';
   return 'other';
 }
+function betweenTicks(out,data,r,observed){
+  const box=out.querySelector('#betweenTicks');
+  if(!data||data.state!=='matched'){
+    box.textContent='检查间隔回放未知 · 缺少连续、可核对的双腿记录。';
+    return;
+  }
+  const x=data;
+  const matched=x.rows.filter(row=>row.checks.length);
+  const measured=x.rows.flatMap(row=>row.checks);
+  const prior=matched.filter(row=>row.checks.some(c=>c[1]));
+  const early=matched.filter(row=>row.checks.some(c=>c[2]));
+  if(x.delay_ms!==100||x.possible!==29*observed.length||x.intervals!==measured.length||
+     x.matched_requests!==matched.length||x.periodic_requests!==prior.length||x.earlier_requests!==early.length||
+     x.rows.length!==observed.length||new Set(x.rows.map(row=>row.id)).size!==observed.length||
+     x.added_requests!==early.filter(row=>!prior.includes(row)).length||x.lost_requests!==prior.filter(row=>!early.includes(row)).length||
+     x.periodic!==measured.filter(c=>c[1]).length||x.earlier!==measured.filter(c=>c[2]).length||
+     x.wins!==measured.filter(c=>!c[1]&&c[2]).length||x.losses!==measured.filter(c=>c[1]&&!c[2]).length||
+     x.advanced!==measured.filter(c=>c[4]).length||x.triggered!==measured.filter(c=>c[3]).length||
+     Object.values(x.excluded).reduce((a,b)=>a+b,0)+x.intervals!==x.possible)throw Error('interval_mismatch');
+  const links=[];
+  for(const row of x.rows){
+    const entry=observed.find(e=>e.id===row.id);
+    const seen=new Set();
+    if(!entry)throw Error('unknown_pair');
+    for(const [tick,endpoint,alternative,fired,moved] of row.checks){
+      if(!Number.isInteger(tick)||tick<2||tick>30||seen.has(tick)||
+         ![endpoint,alternative,fired,moved].every(b=>typeof b==='boolean')||
+         (moved&&!fired)||(!moved&&endpoint!==alternative)||
+         entry.diagnosis.synchronized_ticks.includes(tick)!==endpoint)throw Error('interval_endpoint_changed');
+      seen.add(tick);
+      if(endpoint===alternative)continue;
+      links.push(`<p><button class="link" data-interval-pair="${r.entries.indexOf(entry)}" data-endpoint="${tick}">${alternative?'新增':'漏掉'} · 第 ${tick-1}–${tick} 次 · ${esc(entry.a)} → ${esc(entry.b)}</button></p>`);
+    }
+  }
+  box.innerHTML=`<h3>提前检查，能覆盖更多请求吗？</h3>
+    <div class="follow-stats">
+     <div><small>原时点通过时效</small><strong id="periodicHits">${x.periodic_requests} / ${matched.length}</strong></div>
+     <div><small>改用推送触发</small><strong id="earlyHits">${x.earlier_requests} / ${matched.length}</strong></div>
+     <div><small>新增 / 漏掉请求</small><strong>+${x.added_requests} / −${x.lost_requests}</strong></div>
+    </div>
+    <p>同一请求的多个通过时点只计一次。可比区间 ${x.intervals} / ${x.possible}，合计 ${x.advanced} 次提前。按区间计通过次数从 ${x.periodic} 到 ${x.earlier}，新增 ${x.wins} 次、漏掉 ${x.losses} 次。</p>
+    <small>只核对两条腿的时效。首次同步推送后等待 100 毫秒，再检查当时的盘口。最迟在原时点检查。每个可比区间仍只做一次最终判断，监听和筛选消息会增加计算量。没有重新定价。</small>
+    <details id="intervalExamples"><summary>查看差异与排除原因</summary>
+      <p>无可比区间的请求 ${observed.length-matched.length} 个。缺少两端时钟或引用不符 ${x.excluded.missing_or_unmatched_endpoint||0} 个区间，连接或采样中断 ${x.possible-x.intervals-(x.excluded.missing_or_unmatched_endpoint||0)} 个。</p>
+      ${links.length?'点选后查看右端点的原始记录。'+links.join(''):'可比区间内无变化。'}</details>`;
+  box.querySelectorAll('[data-interval-pair]').forEach(link=>link.onclick=()=>{
+    const picker=$('#followPick');
+    picker.value=link.dataset.intervalPair;picker.onchange();
+    $('#followPair').querySelectorAll('.follow-strip button')[Number(link.dataset.endpoint)-1].click();
+    $('#followSample').scrollIntoView({block:'center'});
+  });
+}
+
 function followClocks(body,r,observed){
   const button=body.querySelector('#readFollowClock');
   if(!button)return;
@@ -827,7 +880,9 @@ function followClocks(body,r,observed){
         <p>过旧 ${old+wait} 次。至少一腿收到时已超 ${number(d.max_age)} 秒的有 <b>${old}</b> 次，收到后才超龄的有 <b>${wait}</b> 次。</p>
         <p>未过旧但不同步 ${market+local+both} 次。仅交易所时差超 ${number(d.max_skew)} 秒 ${market} 次，仅本机接收差超限 ${local} 次，两者均超限 ${both} 次。</p>
         <p id="distinctClocks">${different?`相同双腿引用只看首次，共 ${different} 组，其中 ${unique[0]+unique[1]} 组过旧。按单腿记录去重，${d.distinct_leg_refs} 份中有 ${d.leg_old} 份收到时已旧。`:'没有可核对的双腿引用。'}</p>
-        <small>通过时效检查 ${ok} 次，未核对双腿时钟 ${d.without_clock} 次。一次检查可重复读到同一笔更新。交易所时间较早不代表网络传输慢。</small>`;
+        <small>通过时效检查 ${ok} 次，未核对双腿时钟 ${d.without_clock} 次。一次检查可重复读到同一笔更新。交易所时间较早不代表网络传输慢。</small>
+        <section id="betweenTicks" class="researchnote"></section>`;
+      betweenTicks(out,d.between,r,observed);
     }catch{
       if(out.isConnected){
         out.dataset.state='error';
