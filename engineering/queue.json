@@ -1119,5 +1119,24 @@
       "Verify Chrome can retrieve both sources, block a stale peer, inspect both rules and hand off in the right order. Test changed wording, early resolution and fallback conflicts."
     ],
     "next_action": "Independently review the candidate and the six pending trial rules. Only trace queue losses in rounds with actual pre-admission records. Treat absent history as unknown. No live policy changes."
+  },
+  {
+    "id": "orbit-latency-overlap",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "a526aa7a5dda25a7b74a63a9e30bbfede9559ff7",
+    "goal": "Separate slow requests from concurrent stale or asynchronous snapshots. Require consistent archived rule identifiers.",
+    "evidence": [
+      "docs/acceptance/orbit-latency-2026-12-26.md",
+      "tests/test_timing.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Verify clock boundaries, omitted latency markers, exact versions and changed-rule counterexamples. Preserve unmeasured status and existing pricing thresholds.",
+      "Independently reconstruct 10 retained attempts with simultaneous latency, age and skew checks. Check both the review filter and raw snapshot link. Keep this incident out of forward estimates."
+    ],
+    "next_action": "Recheck independently. Confirm whether the same pattern recurs across future distinct batches before considering a transport change. Keep the first-attempt denominator, quality gates and equal-budget control.",
+    "implementation": "561d56aa387780d7ac6e03f51f80e369fb9e255b",
+    "stage": "handler_and_render_verified_browser_and_independent_pending"
   }
 ]
