@@ -55,6 +55,48 @@ class WorkbenchTests(TestCase):
             self.history.read(row['id'])
 
     @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
+    def test_failed_rule_receipt_cannot_claim_proof_or_suppress_a_changed_rule(self, stamp):
+        original = self.run_sample('101','100',rules_only=True)
+        self.assertEqual(original['reason'],'no_current_independent_proof')
+        self.history.save(original)
+        self.assertEqual(self.history.read(original['id'])['review']['status'],'rejected')
+        for index, change in enumerate((
+                lambda row: row['review'].update(status='proven'),
+                lambda row: row['review'].update(certificate_id='0'*64),
+                lambda row: row['markets']['101'].update(description='Replacement condition'),
+                lambda row: row.update(reason='not_accepting_orders'),
+                lambda row: row.update(a='100',b='101'),
+                lambda row: row.update(started_at='2099-01-01T12:00:00Z'),
+                lambda row: row.update(metadata_errors={'100':'timeout'}),
+                lambda row: row.pop('rules_only'),
+                lambda row: row['markets']['101'].update(groupItemTitle='Different team'),
+                lambda row: row.update(status='positive_conditional_quote'))):
+            with self.subTest(change=index):
+                row=copy.deepcopy(original)
+                row['id']=str(index)*32
+                change(row)
+                self.history.save(row)
+                with self.assertRaisesRegex(Blocked,'workbench_rule_only_history_mismatch'):
+                    self.history.read(row['id'])
+        self.assertEqual(self.client.book_requests,0)
+
+    @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
+    def test_unknown_metadata_and_current_clarifications_stay_blocked(self, stamp):
+        self.a['additionalContext']='Material clarification'
+        context=self.run_sample(rules_only=True)
+        self.history.save(context)
+        self.assertEqual(self.history.read(context['id'])['reason'],'clarification_requires_manual_reaudit')
+        with patch.object(self.client,'refresh',side_effect=Blocked('timeout')):
+            missing=self.run_sample(rules_only=True)
+        self.history.save(missing)
+        self.assertEqual(self.history.read(missing['id'])['reason'],'market_metadata_unavailable')
+        missing.update(id='a'*32,review=context['review'])
+        self.history.save(missing)
+        with self.assertRaisesRegex(Blocked,'workbench_rule_only_history_mismatch'):
+            self.history.read(missing['id'])
+        self.assertEqual(self.client.book_requests,0)
+
+    @patch('polyarb.certificates.utc', return_value=DEMO_NOW)
     def test_proof_allows_strict_quote_and_reproducible_history(self, stamp):
         row = self.run_sample()
         self.assertEqual(row['status'], 'positive_conditional_quote')
