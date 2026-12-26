@@ -57,22 +57,46 @@ def gaps(store,candidate,markets=None,cfg=None):
         sent=[r['sent_at'] for r in records]
         received=[r['received_at'] for r in records]
         exchange=[epoch(r['raw']['timestamp']) for r in records]
-        if (not all(math.isfinite(x) for x in sent+received)
+        if (not all(type(x) in (float,int) and math.isfinite(x) for x in sent+received)
+                or any(isinstance(r['raw']['timestamp'],bool) for r in records)
                 or any(t<s or e-t>2 for s,t,e in zip(sent,received,exchange))):
             return None
         exchange_gap=abs(exchange[0]-exchange[1])
         arrival_gap=abs(received[0]-received[1])
+        measured=all(r.get('request_latency_measured',True) is True for r in records)
+        durations=[t-s for t,s in zip(received,sent)]
         result=dict(exchange=round(exchange_gap,6),arrival=round(arrival_gap,6),
-                    request=round(max(t-s for t,s in zip(received,sent)),6))
+                    request=round(max(durations),6) if measured else None)
         if markets is None or cfg is None:
             return result
+        versions=[]
         for r,key,side in zip(records,'ab',('no','yes')):
             if r.get('origin')!='live' or r.get('method') not in ('POST /books','GET /book'):
                 return None
-            Book.parse(r,markets[candidate[key]],side)
-        ttl,skew=cfg['max_book_age_seconds'],cfg['max_book_skew_seconds']
-        if not all(math.isfinite(x) and x>=0 for x in (ttl,skew)):
+            m=markets[candidate[key]]
+            actual=rule_hash(m)
+            if str(m.get('id'))!=candidate[key]:
+                return None
+            field='rule_hash_'+key
+            review=candidate.get('review',{})
+            if (not isinstance(review,dict) or key in review and review[key]!=candidate[key]
+                    or field in candidate and candidate[field]!=actual
+                    or field in review and review[field]!=actual
+                    or candidate.get('quote_error') and field not in candidate and field not in review):
+                return None
+            versions.append(actual)
+            Book.parse(r,m,side)
+        if 'queue_key' in candidate and digest([candidate['a'],candidate['b'],*versions])!=candidate['queue_key']:
             return None
+        ttl,skew=cfg['max_book_age_seconds'],cfg['max_book_skew_seconds']
+        if not all(type(x) in (int,float) and math.isfinite(x) and x>=0 for x in (ttl,skew)):
+            return None
+        limit=cfg.get('max_request_latency_seconds')
+        if type(limit) not in (int,float) or not math.isfinite(limit) or limit<0:
+            limit=None
+        # Compare raw clocks. Never infer two independent slow requests from a shared batch.
+        slow=[leg for leg,d in zip('ab',durations) if d>limit] if measured and limit is not None else None
+        old=[leg for leg,s,e in zip('ab',sent,exchange) if s-e>ttl]
         at_send=max(t-e for t,e in zip(sent,exchange))
         at_receipt=max(t-min(s,e) for s,t,e in zip(sent,received,exchange))
         at_pair=max(received)-min(exchange+sent)
@@ -86,7 +110,8 @@ def gaps(store,candidate,markets=None,cfg=None):
             stage='within_at_pair'
         skew_sources={(True,True):'both',(True,False):'exchange_only',
                       (False,True):'receipt_only',(False,False):'neither'}
-        return dict(**result,age_stage=stage,
+        return dict(**result,age_stage=stage,stale_before_send=old,slow_legs=slow,latency_limit=limit,
+                    request_durations=durations if measured else None,
                     skew_source=skew_sources[exchange_gap>skew,arrival_gap>skew],
                     same_response=all(r['method']=='POST /books' for r in records)
                         and sent[0]==sent[1] and received[0]==received[1],

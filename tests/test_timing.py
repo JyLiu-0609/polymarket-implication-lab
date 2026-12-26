@@ -151,3 +151,48 @@ class TimingTests(unittest.TestCase):
         self.ra['raw']['timestamp']=self.ra['received_at']
         self.ra['sent_at']=self.ra['received_at']+1
         self.assertIsNone(self.diagnose())
+
+    def test_delay_limit_and_other_clock_blocks_are_independent(self):
+        self.cfg.update(max_book_age_seconds=30,max_book_skew_seconds=2,max_request_latency_seconds=5)
+        for row in self.ra,self.rb:
+            row.update(sent_at=100,received_at=105)
+            row['raw']['timestamp']=99
+        self.assertEqual(self.diagnose()['slow_legs'],[])
+        self.ra['received_at']=105.0000001
+        result=self.diagnose()
+        self.assertEqual(result['slow_legs'],['a'])
+        self.assertEqual(result['latency_limit'],5)
+        self.assertEqual(result['age_stage'],'within_at_pair')
+        self.assertEqual(result['skew_source'],'neither')
+        self.rb['received_at']=106
+        self.rb['raw']['timestamp']=69
+        result=self.diagnose()
+        self.assertEqual(result['slow_legs'],['a','b'])
+        self.assertEqual(result['stale_before_send'],['b'])
+        self.assertEqual(result['skew_source'],'exchange_only')
+        self.rb['request_latency_measured']=False
+        self.assertIsNone(self.diagnose()['slow_legs'])
+        self.assertIsNone(self.diagnose()['request'])
+
+    def test_archived_diagnostic_requires_consistent_pair_and_version(self):
+        from polyarb.util import digest
+        refs=[self.store.evidence('book',r) for r in (self.ra,self.rb)]
+        a,b=self.a['id'],self.b['id']
+        ha,hb=rule_hash(self.a),rule_hash(self.b)
+        c=dict(a=a,b=b,constraint_ids=refs,rule_hash_a=ha,rule_hash_b=hb,
+               quote_error='request_latency_exceeded',queue_key=digest([a,b,ha,hb]))
+        m={a:self.a,b:self.b}
+        self.assertIsNotNone(timing.gaps(self.store,c,m,self.cfg))
+        for bad in [dict(c,queue_key='old'),dict(c,rule_hash_b='other'),
+                    dict(c,review=dict(rule_hash_a='other')),dict(c,review=dict(a=b)),
+                    dict(c,review=dict(b=a)),dict(c,review=['not a record'])]:
+            self.assertIsNone(timing.gaps(self.store,bad,m,self.cfg))
+        for field in ['description','id']:
+            self.assertIsNone(timing.gaps(self.store,c,{a:{**self.a,field:'changed'},b:self.b},self.cfg))
+
+    def test_unmeasured_and_invalid_limits_never_report_pass(self):
+        for value in [False,float('nan'),-1,None]:
+            self.cfg['max_request_latency_seconds']=value
+            self.assertIsNone(self.diagnose()['slow_legs'])
+        self.ra['sent_at']=True
+        self.assertIsNone(self.diagnose())

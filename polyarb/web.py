@@ -385,7 +385,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             extra['deadline_hint']=deadline_detail(markets[c['a']],markets[c['b']])
                         from .timing import gaps
                         self.send(200,{**extra,'run_id':r['id'],'version':snapshot_version(r,c,markets),'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
-                            'timing':gaps(store,c,markets,r.get('config')) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,
+                            'timing':gaps(store,c,markets,r.get('config')) if c.get('quote_error') in ('stale_book','asynchronous_books','request_latency_exceeded') else None,
                             'books':[store.get('book',key) for key in c.get('book_ids',[])],
                             'plans':[p for p in store.all('plan') if p['candidate_id']==cid]})
                     elif parsed.path=='/api/quote':

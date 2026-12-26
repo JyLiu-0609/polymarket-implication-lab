@@ -817,10 +817,15 @@ function quoteTimingExplanation(t){
     waiting_for_pair:'等待另一腿时越过年龄上限',within_at_pair:'两腿收齐时仍在年龄上限内'};
   const skew={exchange_only:'只有交易所时间差超限',receipt_only:'只有本地接收时间差超限',
     both:'两种时间差均超限',neither:'两种时间差均在限值内'};
-  const seconds=value=>n(value).toFixed(3)+' 秒';
+  const seconds=value=>value==null?'未知':n(value).toFixed(3)+' 秒';
+  const legs=keys=>keys.map(x=>x==='a'?'NO(A)':'YES(B)').join('、');
+  const latency=t.slow_legs==null?'请求耗时或上限未知':t.slow_legs.length?legs(t.slow_legs)+' 请求耗时超限':'两腿请求耗时均在限值内';
+  const ageAtSend=t.max_exchange_age_at_send<0?'两腿交易所时间均晚于发出时点':'发出时最大盘口年龄 '+seconds(t.max_exchange_age_at_send);
   return `<div id="quoteOrigin" class="researchnote"><b>${esc(age[t.age_stage])} · ${esc(skew[t.skew_source])}</b>
-    <p>${t.same_response?'同一批次返回。':''}发出时最大盘口年龄 ${seconds(t.max_exchange_age_at_send)}，两腿收齐时 ${seconds(t.max_age_at_pair)}，上限 ${seconds(t.age_limit)}。</p>
-    <p>交易所时间差 ${seconds(t.exchange)}，本地接收差 ${seconds(t.arrival)}，差值上限 ${seconds(t.skew_limit)}。最长请求耗时 ${seconds(t.request)}。</p>
+    <p id="latencyTrace">${esc(latency)}。最长耗时 ${seconds(t.request)}，上限 ${seconds(t.latency_limit)}。${t.same_response?'两腿批量请求的收发时点一致。':''}</p>
+    <p>${ageAtSend}，两腿收齐时 ${seconds(t.max_age_at_pair)}，上限 ${seconds(t.age_limit)}。</p>
+    <p>交易所时间差 ${seconds(t.exchange)}，本地接收差 ${seconds(t.arrival)}，差值上限 ${seconds(t.skew_limit)}。</p>
+    ${t.stale_before_send?.length?`<p>按留存时钟，发出前已超龄的腿为 ${esc(legs(t.stale_before_send))}。只缩短本次请求不能消除这一项。</p>`:''}
     <small>根据原始 REST 快照复核。报价时间和实际决策时间可能不同，无法据此推断成交。</small></div>`;
 }
 async function openCase(c){
@@ -837,7 +842,7 @@ async function openCase(c){
     const help=q?`<details id="costHelp"><summary>怎么算才达标</summary>
       <p>两边都买齐，按规则正常结算。含费成本最多 ${money(n(q.conditional_payout_floor)-n(q.buffer)-n(cfg.min_net_profit))}，整笔才能在预留后至少剩 ${money(cfg.min_net_profit)}。预留前，最低支付减去含费成本为 ${money(n(q.conditional_payout_floor)-n(q.spend))}。</p>
       <p>风险预留为每笔 ${money(cfg.fixed_cost)} 加每组 ${money(cfg.buffer_per_pair)}。用来给临时变价等误差留余量，尚未按实盘损失校准。模拟账户保留这笔资金，实际手续费已另计。只成交一边的损失可能更大。</p></details>`:
-      ['stale_book','asynchronous_books'].includes(c.quote_error)?quoteTimingExplanation(t):'';
+      ['stale_book','asynchronous_books','request_latency_exceeded'].includes(c.quote_error)?quoteTimingExplanation(t):'';
     const text=q?`买入 ${esc(q.quantity)} 组，含费成本 ${money(q.spend)}，最低支付 ${money(q.conditional_payout_floor)}。预留 ${money(q.buffer)} 后，净下界为 ${money(q.net_floor)}。${n(q.quantity)>n(cfg.max_unhedged_shares)?'该规模超过单腿敞口上限。':''}`:esc(why[1]);
     sheet('<small>'+(mode==='demo'?'合成演示':(c.stream_tick?'同步补价 · ':'报价快照 · ')+esc(stamp(c.stream_checked_at||frozen.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p>'+help+'<div id="detail"></div>');
     renderDetail();
@@ -1664,7 +1669,7 @@ async function openReviewWindow(){
     <div class="review-tools"><input id="reviewQuery" type="search" maxlength="120" placeholder="合约标题、市场 ID 或事件组" aria-label="筛选审核记录">
       <select id="reviewFilter" aria-label="核查范围"><option value="all">全部方向</option><option value="repeat">重复审核</option>
       ${prior?'<option value="absent">涉及未见取价的事件</option><option value="awaiting">未见取价且全缺名额</option><option value="noPriorPrice">曾取价但未见有价</option><option value="already">此前已有价</option>':''}
-      ${data.pending?'<option value="pending">整组缺模型审核名额</option><option value="date">缺名额 · 同标题不同截止日</option>':''}<option value="gain">分散选样多覆盖的证明组</option><option value="lost">分散选样漏掉的证明组</option><option value="temporary">有临时审核</option><option value="requested">有取价记录</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
+      ${data.pending?'<option value="pending">整组缺模型审核名额</option><option value="date">缺名额 · 同标题不同截止日</option>':''}<option value="gain">分散选样多覆盖的证明组</option><option value="lost">分散选样漏掉的证明组</option><option value="temporary">有临时审核</option><option value="requested">有取价记录</option><option value="delayed">请求耗时超限</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
     <div id="reviewList"></div><section id="reviewTrace" hidden></section>`;
   const list=$('#reviewList'),trace=$('#reviewTrace');
   let page=0,request=0;
@@ -1673,7 +1678,7 @@ async function openReviewWindow(){
     const q=$('#reviewQuery').value.trim().toLowerCase(),f=$('#reviewFilter').value;
     const selected=rows.filter(v=>(!q||[v.a,v.b,...v.visits.map(t=>t.group),v.title_a,v.title_b].join(' ').toLowerCase().includes(q))&&
       (f==='all'||v.visits.some(t=>t.contribution===f||fits(t,f))||(f==='date'&&missingDate(v))||(f==='pending'&&v.visits.some(t=>t.pending_group))||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
-      (f==='requested'&&v.visits.some(t=>t.stage!=='unrequested'))||(f==='first'&&v.visits.some(t=>t.stage.startsWith('first_')))||(f==='noQuote'&&v.visits.every(t=>t.stage==='unrequested'))));
+      (f==='delayed'&&v.visits.some(t=>t.delay_block))||(f==='requested'&&v.visits.some(t=>t.stage!=='unrequested'))||(f==='first'&&v.visits.some(t=>t.stage.startsWith('first_')))||(f==='noQuote'&&v.visits.every(t=>t.stage==='unrequested'))));
     const part=selected.slice(page*8,page*8+8);
     list.innerHTML=`<div class="sectionhead"><small id="reviewTotal">${number(selected.length)} 个方向版本 · 第 ${page+1} 页</small>
       <div><button class="link" id="reviewPrev" ${page?'':'disabled'}>上一页</button>
@@ -1706,6 +1711,7 @@ async function openReviewWindow(){
         if(r.run_id!==t.run||c.id!==t.id||c.queue_key!==v.key||c.a!==v.a||c.b!==v.b||
            c.review.status!==t.decision||c.review.reason!==t.reason)throw Error('saved_review_changed');
         body.innerHTML=`<p><b>${esc(statusLabels[t.decision]||t.decision)}</b> · ${esc(reasonText(t.reason)[0])}</p>
+          ${['stale_book','asynchronous_books','request_latency_exceeded'].includes(c.quote_error)?quoteTimingExplanation(r.timing):''}
           ${reviewDeadline(r.deadline_hint)}
           ${t.stage==='unrequested'?'':reviewCapacity(r.rest_capacity)}
           <details><summary>核查依据与记录编号</summary><p>${esc(t.reason)}<br>${esc(t.group||'事件组未知')} · ${esc(t.run)}</p>
@@ -1721,6 +1727,7 @@ async function openReviewWindow(){
     const selectedFilter=$('#reviewFilter').value;
     const chosen=v.visits.findIndex(t=>{
       if(['date','pending'].includes(selectedFilter))return t.pending_group;
+      if(selectedFilter==='delayed')return t.delay_block;
       if(selectedFilter==='requested')return t.stage!=='unrequested';
       if(selectedFilter==='first')return t.stage.startsWith('first_');
       if(selectedFilter==='temporary')return t.temporary;

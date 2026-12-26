@@ -27,6 +27,7 @@ p.add_argument('--queue-challenges',action='store_true',help='exercise the seale
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
 p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
+p.add_argument('--slow-response',action='store_true',help='check a retained slow REST attempt against the detail API')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
 p.add_argument('--event-reach',action='store_true',help='verify event-ID coverage and missing model slots on a populated local observer')
 p.add_argument('--price-paths',action='store_true',help='cross-check populated one-day and four-day event histories on a local observer')
@@ -240,6 +241,33 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate("[document.querySelector('#benchA').value,document.querySelector('#benchB').value]")==[w['a'],w['b']]
             assert not errors,errors
             print('PASS: archived price contribution, timing, filters, rapid window changes, source and ordered transfer')
+            raise SystemExit(0)
+        if args.slow_response:
+            until("!!document.querySelector('#reviewLedger')")
+            evaluate("document.querySelector('#reviewLedger').click()")
+            until("!!document.querySelector('#reviewFilter')",checks=300)
+            evaluate("var f=document.querySelector('#reviewFilter');f.value='delayed';f.dispatchEvent(new Event('change'))")
+            assert evaluate("f.value")=='delayed'
+            reviews=json.loads(urllib.request.urlopen(args.url.rstrip('/')+'/api/research/reviews?mode=live',timeout=18).read())
+            delayed=[row for row in reviews['versions'] if any(t['delay_block'] for t in row['visits'])]
+            print('Historical delayed direction versions',len(delayed))
+            assert delayed and int(evaluate("document.querySelector('#reviewTotal').textContent.split(' ')[0]"))==len(delayed)
+            evaluate("document.querySelector('#reviewList .review-row').click()")
+            until("!!document.querySelector('#reviewProof #latencyTrace')")
+            path=evaluate("performance.getEntriesByType('resource').filter(x=>x.name.includes('/api/detail?')).at(-1).name")
+            assert path.startswith(args.url.rstrip('/')+'/api/detail?') and '&review_key=' in path
+            detail=json.loads(urllib.request.urlopen(path,timeout=10).read())
+            clocks=detail['timing']
+            actual=evaluate("document.querySelector('#quoteOrigin').innerText")
+            assert detail['candidate']['quote_error']=='request_latency_exceeded'
+            assert clocks['slow_legs'] and '请求耗时超限' in actual
+            for k in ('request','latency_limit','exchange','arrival'):
+                assert f"{clocks[k]:.3f} 秒" in actual
+            assert bool(clocks['stale_before_send'])==('发出前已超龄' in actual)
+            evaluate("document.querySelector('#quoteOrigin').scrollIntoView()")
+            screenshot('slow-response',False)
+            assert not errors,errors
+            print('PASS: delayed filter, bound REST clocks and independent stale/skew checks',clocks)
             raise SystemExit(0)
         if args.pool_thresholds:
             command('Network.enable')

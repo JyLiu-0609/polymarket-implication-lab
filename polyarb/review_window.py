@@ -365,7 +365,8 @@ def read_history(store):
                         title_a=c.get('question_a'),title_b=c.get('question_b'),visits=[]))
                     series['visits'].append(dict(run=rid,id=c['id'],at=s['at'],temporary=item[3],
                         index=len(rounds)-1,group=item[2],
-                        decision=c['review']['status'],stage=item[5],reason=c['review']['reason']))
+                        decision=c['review']['status'],stage=item[5],reason=c['review']['reason'],
+                        delay_block=item[5] in ('first_blocked','repeat_blocked') and c.get('quote_error')=='request_latency_exceeded'))
             except (KeyError,IndexError,TypeError,ValueError,OverflowError,AttributeError,OSError) as exc:
                 return dict(state='unknown',rounds=len(summaries),run=rid,
                             reason=str(exc) if isinstance(exc,Blocked) else 'missing_review_evidence')
