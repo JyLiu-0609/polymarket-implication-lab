@@ -1403,6 +1403,23 @@ function archivedTimingStudy(body,study){
   scope.onchange=render;
   render();
 }
+function reviewDeadline(d){
+  if(!d)return '';
+  const reason={
+    contained:'按创建时间与标明截止日，A 的时间范围在 B 内。仍需核查事件定义、例外、来源及最新澄清。',
+    earlier_start:'A 更早开始。需补查 A 独有的早段是否触发，即使相差不足一秒也不自动忽略。',
+    ends_later:'A 更晚截止。请检验只在 B 截止后发生的情形，不能仅凭日期推出 B。',
+    exception:'正文提及例外结算，先核查相关条款和对支付的影响。',
+    unbound:'未定位到明确的从市场创建起至指定日期的美东时间条款。请阅读完整规则。',
+    check_rules:'规则、事件身份、时间口径或字段未通过一致性核查，请逐条比对原文。'
+  };
+  return `<section id="reviewDates" class="smallcopy"><b>截止日核查 · 仅线索</b>
+    <p>标题所列日期 A ${esc(d.dates[0])} → B ${esc(d.dates[1])}</p>
+    ${d.starts?`<p>创建时间 A ${esc(d.starts[0])}<br>创建时间 B ${esc(d.starts[1])}</p>`:''}
+    ${d.gap_us>0?`<p>A 比 B 早开始 ${esc((d.gap_us/1000000).toFixed(6))} 秒</p>`:''}
+    <p>${esc(reason[d.window]||'缺少时间核查依据。')} 此提示不提供定价许可。</p></section>`;
+}
+
 async function openReviewWindow(){
   if(mode!=='live'||!state.deployment?.review_window)return;
   sheet('<small>广域采集器 · 已归档轮次</small><h2>审核去重</h2><div id="reviewWindow" aria-live="polite">正在核对方向、规则版本和取价记录…</div>');
@@ -1422,6 +1439,7 @@ async function openReviewWindow(){
   const rows=data.versions.slice().sort((a,b)=>b.visits.length-a.visits.length);
   const stages={unrequested:'未取价',first_priced:'首次取价 · 有价',first_blocked:'首次取价 · 受阻',
     repeat_priced:'回访 · 有价',repeat_blocked:'回访 · 受阻'};
+  const missingDate=v=>v.deadline_hint&&v.visits.some(t=>t.pending_group);
   host.dataset.through=String(data.through);
   host.innerHTML=`<small>${stamp(1000*data.from_at)} 至 ${stamp(1000*data.through)} · 台北 · ${data.rounds} 轮</small>
     <div class="follow-stats" id="reviewCounts">${statTiles([['审核次数',number(x.reviews)],['方向和版本去重',number(x.versions)],['重复审核',number(x.reviews-x.versions)]])}</div>
@@ -1429,14 +1447,14 @@ async function openReviewWindow(){
     <p class="smallcopy">反向或规则版本不同会分开计数。同一版本也需要复核最新状态。窗口内第一次出现不代表首次发现，事件组按原标签统计。</p>
     ${data.pending?`<details id="reviewPending"><summary>整个窗口都缺模型审核名额 · ${number(data.pending.only_groups)} 组</summary>
       <p>共 ${number(data.pending.visits)} 次记录缺名额，涉及 ${number(data.pending.versions)} 个方向版本和 ${number(data.pending.groups)} 个已知组。其中 ${number(data.pending.only_groups)} 组的每次审核都缺名额，共 ${number(data.pending.only_versions)} 个方向版本。</p>
-      <p class="smallcopy">只统计本窗口留存的审核。未审不代表不成立，也不能推断提高额度会得到证明。</p></details>`:''}
+      <p class="smallcopy">只统计本窗口留存的审核。未审不代表不成立，也不能推断提高额度会得到证明。${number(rows.filter(missingDate).length)} 个方向版本的标题仅截止日不同，可从下方筛选。</p></details>`:''}
     <details id="reviewContrast"><summary>相同审核名额下，分散选样有用吗？</summary>
       <p>每轮最多 ${data.slots} 个方向。两组保留前一半名额，实验组优先选择本轮未选、较早轮次未选的已知事件组，再考虑未选版本。</p>
       ${coverageTable([['原顺序',a],['分散选样',b]],[['审核','reviews'],['事件组','groups'],['有条件证明的组','proved_groups'],['有报价记录','priced'],['未取价','unrequested']],'离线回放')}
       <p>分散选样多覆盖 ${data.results.proof_groups_gained} 个有条件证明的组，漏掉 ${data.results.proof_groups_lost} 个。只比较留存的已审方向和历史报价交集。未取价的结果未知，未重跑盘口、复核当前规则或更改线上排序。</p></details>
     <div class="review-tools"><input id="reviewQuery" type="search" maxlength="120" placeholder="合约标题、市场 ID 或事件组" aria-label="筛选审核记录">
       <select id="reviewFilter" aria-label="核查范围"><option value="all">全部方向</option><option value="repeat">重复审核</option>
-      ${data.pending?'<option value="pending">整组缺模型审核名额</option>':''}<option value="gain">分散选样多覆盖的证明组</option><option value="lost">分散选样漏掉的证明组</option><option value="temporary">有临时审核</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
+      ${data.pending?'<option value="pending">整组缺模型审核名额</option><option value="date">缺名额 · 同标题不同截止日</option>':''}<option value="gain">分散选样多覆盖的证明组</option><option value="lost">分散选样漏掉的证明组</option><option value="temporary">有临时审核</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
     <div id="reviewList"></div><section id="reviewTrace" hidden></section>`;
   const list=$('#reviewList'),trace=$('#reviewTrace');
   let page=0,request=0;
@@ -1444,7 +1462,7 @@ async function openReviewWindow(){
     request++;trace.hidden=true;list.hidden=false;
     const q=$('#reviewQuery').value.trim().toLowerCase(),f=$('#reviewFilter').value;
     const selected=rows.filter(v=>(!q||[v.a,v.b,...v.visits.map(t=>t.group),v.title_a,v.title_b].join(' ').toLowerCase().includes(q))&&
-      (f==='all'||v.visits.some(t=>t.contribution===f)||(f==='pending'&&v.visits.some(t=>t.pending_group))||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
+      (f==='all'||v.visits.some(t=>t.contribution===f)||(f==='date'&&missingDate(v))||(f==='pending'&&v.visits.some(t=>t.pending_group))||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
       (f==='first'&&v.visits.some(t=>t.stage.startsWith('first_')))||(f==='noQuote'&&v.visits.every(t=>t.stage==='unrequested'))));
     const part=selected.slice(page*8,page*8+8);
     list.innerHTML=`<div class="sectionhead"><small id="reviewTotal">${number(selected.length)} 个方向版本 · 第 ${page+1} 页</small>
@@ -1477,6 +1495,7 @@ async function openReviewWindow(){
         if(r.run_id!==t.run||c.id!==t.id||c.queue_key!==v.key||c.a!==v.a||c.b!==v.b||
            c.review.status!==t.decision||c.review.reason!==t.reason)throw Error('saved_review_changed');
         body.innerHTML=`<p><b>${esc(statusLabels[t.decision]||t.decision)}</b> · ${esc(reasonText(t.reason)[0])}</p>
+          ${reviewDeadline(r.deadline_hint)}
           <details><summary>核查依据与记录编号</summary><p>${esc(t.reason)}<br>${esc(t.group||'事件组未知')} · ${esc(t.run)}</p>
             <p>${esc(c.review.counterexample_attempt||'未留存反例检查')}</p></details>
           ${c.quote_error?'<p>'+esc(reasonText(c.quote_error)[0])+'</p>':''}
@@ -1488,7 +1507,7 @@ async function openReviewWindow(){
       }catch(error){if(current()&&ticket===request)body.textContent='本次证据不可用，记录可能已滚动移出或规则版本不符。'+actionMessage(error);}
     });
     const selectedFilter=$('#reviewFilter').value;
-    const chosen=v.visits.findIndex(t=>selectedFilter==='pending'?t.pending_group:t.contribution===selectedFilter);
+    const chosen=v.visits.findIndex(t=>['date','pending'].includes(selectedFilter)?t.pending_group:t.contribution===selectedFilter);
     (steps[chosen]||steps.at(-1)).click();
   }
   $('#reviewQuery').oninput=$('#reviewFilter').onchange=()=>{page=0;draw();};

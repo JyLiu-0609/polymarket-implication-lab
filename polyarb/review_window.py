@@ -1,11 +1,73 @@
 """Read-only review history and a paired replay on logged candidate sets."""
 from collections import Counter
+from datetime import datetime
+import re
+from zoneinfo import ZoneInfo
 
 from .observation_window import PRICED, require
 from .util import Blocked, digest, epoch
 
 SLOTS = 48
 STAGES = ('unrequested','first_priced','first_blocked','repeat_priced','repeat_blocked')
+
+
+# A title is a search hint. These checks never feed the proof or price pipeline.
+_MONTHS = 'January February March April May June July August September October November December'.split()
+_BY = re.compile(r'(.+) by ([A-Za-z]+) ([0-9]{1,2}), ([0-9]{4})\?')
+_CLOCK = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})')
+
+
+def _dates(a,b):
+    matches=[_BY.fullmatch(q) if isinstance(q,str) else None for q in (a,b)]
+    if not all(matches) or matches[0][1]!=matches[1][1]:
+        return None
+    try:
+        dates=[datetime(int(m[4]),_MONTHS.index(m[2])+1,int(m[3]),23,59,
+                        tzinfo=ZoneInfo('America/New_York')) for m in matches]
+    except ValueError:
+        return None
+    return dates if dates[0]!=dates[1] else None
+
+
+def deadline_hint(a,b):
+    d=_dates(a,b)
+    if d:
+        return 'earlier' if d[0]<d[1] else 'later'
+
+
+def deadline_detail(a,b):
+    """Compare only stated creation-to-deadline intervals, never event truth."""
+    dates=_dates(a.get('question'),b.get('question'))
+    if not dates:
+        return None
+    def clock(x):
+        if not isinstance(x,str) or not _CLOCK.fullmatch(x):
+            raise ValueError('unknown_instant')
+        return datetime.fromisoformat(x)
+    answer=dict(window='check_rules',dates=[d.date().isoformat() for d in dates])
+    try:
+        text=a['description']
+        if (not isinstance(text,str) or not text.strip() or text!=b.get('description')
+                or not a['id'] or not b['id'] or str(a['id'])==str(b['id'])
+                or any(a.get(k)!=b.get(k) for k in ('resolutionSource','fallbackResolutionType','resolutionMechanism'))
+                or any(m.get('negRisk') is not False or m.get('additionalContext') or m.get('clarifications')
+                       or len(m['events'])!=1 or not m['events'][0]['id'] for m in (a,b))
+                or str(a['events'][0]['id'])!=str(b['events'][0]['id'])):
+            return answer
+        begins=[clock(m['createdAt']) for m in (a,b)]
+        if any(clock(m['endDate'])!=end or start>=end for m,start,end in zip((a,b),begins,dates)):
+            return answer
+        if re.search(r'fair market price|50/50|cancelled|canceled|\bvoid\b|invalid market',text,re.I):
+            return dict(answer,window='exception')
+        if not re.search(r'\bbetween market creation and the (?:listed|specified) date, 11:59 PM ET\b',text):
+            return dict(answer,window='unbound')
+        diff=begins[1]-begins[0]
+        us=(diff.days*86400+diff.seconds)*1000000+diff.microseconds
+        return dict(answer,starts=[a['createdAt'],b['createdAt']],gap_us=max(0,us),
+                    window='ends_later' if dates[0]>dates[1] else
+                           'earlier_start' if us>0 else 'contained')
+    except (KeyError,IndexError,ValueError,TypeError,OverflowError):
+        return answer
 
 
 def compact(run):
@@ -188,6 +250,7 @@ def read_history(store):
     results=compare(rounds,trace)
     pending,only=pending_groups(rounds,positions)
     for version in details.values():
+        version['deadline_hint']=deadline_hint(version['title_a'],version['title_b'])
         for visit in version['visits']:
             visit['pending_group']=visit['group'] in only
             visit['contribution']=trace.get((visit.pop('index'),version['key']))

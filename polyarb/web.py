@@ -358,14 +358,17 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         markets=store.get('run_markets',r['id'],{})
                         if c['a'] not in markets or c['b'] not in markets:
                             raise Blocked('saved_market_evidence_unavailable')
+                        extra={}
                         if 'review_key' in q:
                             from .markets import rule_hash
                             key=digest([c['a'],c['b'],rule_hash(markets[c['a']]),rule_hash(markets[c['b']])])
                             if (q['review_key']!=[key] or c.get('queue_key')!=key
                                     or q.get('run')!=[r['id']] or c.get('proof_withdrawn')):
                                 raise Blocked('saved_review_changed')
+                            from .review_window import deadline_detail
+                            extra['deadline_hint']=deadline_detail(markets[c['a']],markets[c['b']])
                         from .timing import gaps
-                        self.send(200,{'run_id':r['id'],'version':snapshot_version(r,c,markets),'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
+                        self.send(200,{**extra,'run_id':r['id'],'version':snapshot_version(r,c,markets),'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
                             'timing':gaps(store,c,markets,r.get('config')) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,
                             'books':[store.get('book',key) for key in c.get('book_ids',[])],
                             'plans':[p for p in store.all('plan') if p['candidate_id']==cid]})

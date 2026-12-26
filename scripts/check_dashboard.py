@@ -202,6 +202,19 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             else:
                 assert '0 组' in evaluate("document.querySelector('#reviewPending summary').innerText")
             evaluate("document.querySelector('#reviewPending summary').click()")
+            evaluate("document.querySelector('#reviewFilter').value='date';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
+            if evaluate("!!document.querySelector('.review-row')"):
+                evaluate("document.querySelector('.review-row').click()")
+                until("!!document.querySelector('#reviewDates')")
+                note=evaluate("document.querySelector('#reviewDates').textContent")
+                assert '不提供定价许可' in note and '标题所列日期' in note
+                assert '本轮无可用模型审核名额' in evaluate("document.querySelector('#reviewProof').textContent")
+                evaluate("document.querySelector('#reviewDates').scrollIntoView({block:'center'})")
+                screenshot('review-date',False)
+                print('Recorded deadline hint', evaluate("document.querySelector('#reviewTotal').textContent"),note[:270])
+                evaluate("document.querySelector('#reviewBack').click()")
+            else:
+                assert '0 个方向版本' in evaluate("document.querySelector('#reviewTotal').textContent")
             for scope in ['gain','lost']:
                 evaluate(f"document.querySelector('#reviewFilter').value='{scope}';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
                 if evaluate("!!document.querySelector('.review-row')"):
