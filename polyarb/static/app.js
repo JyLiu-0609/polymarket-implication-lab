@@ -737,6 +737,33 @@ function priorCoverage(r,e){
     <small>台北 ${esc(stamp(h.earliest))} 至 ${esc(stamp(h.through))} · ${number(h.rounds)} 轮。只查当天和前三天中本轮开始前已写入的轮次，按无向合约对和采集器的事件组标签统计。留存空档、规则变化和更早历史未核查。</small></details>`;
 }
 
+function followAllocation(r){
+  const s=r.selection;
+  if(!s)return '';
+  const latency=r.requests-s.latency_unknown;
+  const stats=s.known?`<p>原始盘口时间可核对 ${s.known} / ${r.requests}。发出前已旧 ${s.stale}，交易所时差超限 ${s.exchange}，两者重合 ${s.stale_and_exchange}。两腿到达时差超限 ${s.arrival}。请求耗时超限 ${latency?s.slow+' / '+latency:'未知'}。</p>
+    <small>${s.intervals==null?'无法核对同批收发时间。':s.shared_pairs+' 对的两腿同批返回，共 '+s.intervals+' 组不同收发时间。相同时间只算一组，不能据此确定实际请求数。'}</small>`
+    :'<p>原始盘口时钟无法核对。排序依据未知。</p>';
+  const arm=(key,label)=>{
+    const rows=s[key].map(i=>r.entries[i]);
+    const quotes=rows.filter(x=>x.priced_ticks?.length);
+    const hits=quotes.length;
+    const costs=quotes.filter(x=>x.cost?.state==='cost_matched');
+    const bound=costs.filter(x=>x.cost.certificate==='bound'&&x.cost.clarifications==='checked_empty');
+    return `<div><b>${label} · 可定价 <span data-arm="${key}">${hits} / ${rows.length}</span></b>
+      ${hits?`<div><small data-evidence="${key}">成本相符 ${costs.length} · 同时有证书和澄清核验 ${bound.length}</small></div>`:''}
+      <div>${s[key].map((i,j)=>{
+        const e=rows[j],age=e.clock?e.clock.age.toFixed(2)+' 秒':'年龄未知';
+        return `<button class="link" data-follow-row="${i}">${esc(e.a)} → ${esc(e.b)} · ${age} · ${e.priced_ticks?.length?'有价':'未见'}</button>`;
+      }).join('')}</div></div>`;
+  };
+  const canCompare=s.eligible>0&&s.clock_missing<s.eligible;
+  return `<details id="followAllocation"><summary>初始盘口与补价选样 · ${canCompare?'每组 '+s.ordered.length+' 对':'对照未知'}</summary>
+    ${stats}${canCompare?`<p>只比较已跟踪的 ${s.eligible} 次时效受阻请求。按原记录顺序或两腿收齐时较旧一腿的年龄选至多 4 对。年龄未知 ${s.clock_missing} 对，排在末尾。点击任一组合查看原观察。</p>
+      <div class="follow-options">${arm('ordered','原顺序')}${arm('freshest','较新优先')}</div>
+      <small>按原始 30 次记录计数，曾可定价即计一次。成本相符仅指已保存的补价计算。两组可重叠，不能推算实际收益或网络成本。</small>`:''}</details>`;
+}
+
 async function openFollow(){
   if(mode!=='live'||!state.deployment.observer)return;
   sheet('<small>广域采集器 · 历史数据</small><h2>补价回放</h2><div id="followWindow" aria-live="polite">正在核对最近 8 轮记录…</div>');
@@ -776,6 +803,7 @@ async function openFollow(){
         <div><small>全部 30 次</small><strong id="hitsFull">${priced.length} / ${observed.length}</strong></div></div>
         <p class="smallcopy">对同一批受阻请求，数一数有多少曾经可以定价。前段查第 2、3、4、5 次，分散查第 2、10、20、30 次，后者等待更久。</p>`:''}
       ${timing.length>observed.length?`<p>另有 ${timing.length-observed.length} 次未留存对应观察，结果未知。</p>`:''}
+      ${followAllocation(r)}
       ${start?`<label>选择组合<select id="followPick">${r.entries.map((e,i)=>`<option value="${i}">${esc(e.a)} → ${esc(e.b)} · ${esc(followStatus(e.initial))}${e.priced_ticks?.length?' · 有定价':''}</option>`).join('')}</select></label>
         <div id="followPair"></div>`:'本轮没有可查看的请求。'}
       <small>来源 ${esc(r.id)} · 观察结束 ${esc(stampTime(r.ended))}。颜色表示原采集器的历史判断，未逐次复算，也不代表当前报价或成交。</small>`;
@@ -787,6 +815,7 @@ async function openFollow(){
       const first=e.priced_ticks?.[0];
       box.innerHTML=`<p><b>A</b> ${esc(e.question_a||e.a)}<br><b>B</b> ${esc(e.question_b||e.b)}</p>
         ${priorCoverage(r,e)}
+        ${e.clock?`<p id="followRestAge">初始收齐时最大年龄 ${e.clock.age.toFixed(2)} 秒 · ${e.clock.stale?'发送前已旧':'发送前未超龄'} · ${e.clock.exchange?'交易所时差超限':'交易所时差未超限'}</p>`:e.clock===null?'<p>初始盘口时间未知</p>':''}
         <b>初始 · ${esc(followStatus(e.initial))}</b>
         ${!e.observations?'<p>未找到这对合约的推送记录，后续状态未知。</p>':`
           <p>${first?'推送观察开始后 '+r.elapsed[first-1].toFixed(2)+' 秒首次可定价。':'这 30 次记录中未见可定价状态。'}</p>
@@ -806,6 +835,10 @@ async function openFollow(){
         openWorkbench(e.a,e.b);
       };
     }
+    body.querySelectorAll('[data-follow-row]').forEach(node=>node.onclick=()=>{
+      pick.value=node.dataset.followRow;choosePair();pick.focus();
+      pick.scrollIntoView({block:'center'});
+    });
     pick.value=String(r.entries.indexOf(start));pick.onchange=choosePair;choosePair();
   }
   $('#followRound').onchange=chooseRound;chooseRound();

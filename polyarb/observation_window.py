@@ -305,6 +305,48 @@ def add_prior(view, rounds):
             continue
 
 
+def first_clock(view, run, candidate, markets):
+    """Original REST constraints, never a later decision or a replacement quote."""
+    from .timing import gaps
+    try:
+        review = candidate['review']
+        if review['status']!='proven' or not all(review['rule_hash_'+k] for k in 'ab'):
+            return None
+        result = gaps(view,candidate,markets,run['config'])
+        if result is None:
+            return None
+        left,right = [view.get('book',k) for k in candidate['constraint_ids']]
+        start,end = epoch(run['started_at']),epoch(run['finished_at'])
+        if not all(start<=r['sent_at']<=r['received_at']<=end for r in (left,right)):
+            return None
+        shared = result['same_response'] and result['request_durations'] is not None
+        slow = result['slow_legs']
+        return dict(age=result['max_age_at_pair'],interval=[left['sent_at'],left['received_at']] if shared else None,
+                    stale=bool(result['stale_before_send']),exchange=result['skew_source'] in ('exchange_only','both'),
+                    arrival=result['skew_source'] in ('receipt_only','both'),slow=None if slow is None else bool(slow))
+    except (KeyError, ValueError, TypeError, AttributeError, ArithmeticError):
+        return None
+
+
+def follow_selection(entries):
+    """Retrospective four-pair budgets. Do not sort on follow-up results."""
+    clocks = [e['clock'] for e in entries if e.get('clock') is not None]
+    intervals = [tuple(x['interval']) for x in clocks if x['interval'] is not None]
+    timing = [i for i,e in enumerate(entries) if e['initial'] in TIMING]
+    observed = [i for i in timing if entries[i]['observations'] is not None]
+    def age(i):
+        clock = entries[i].get('clock')
+        return clock['age'] if clock else math.inf
+    return dict(ordered=observed[:4],freshest=sorted(observed,key=age)[:4],
+                eligible=len(observed),unobserved=len(timing)-len(observed),
+                clock_missing=sum(not entries[i].get('clock') for i in observed),
+                known=len(clocks),shared_pairs=len(intervals),intervals=len(set(intervals)) if intervals else None,
+                stale=sum(x['stale'] for x in clocks),exchange=sum(x['exchange'] for x in clocks),
+                stale_and_exchange=sum(x['stale'] and x['exchange'] for x in clocks),
+                arrival=sum(x['arrival'] for x in clocks),slow=sum(x['slow'] is True for x in clocks),
+                latency_unknown=len(entries)-sum(x['slow'] is not None for x in clocks))
+
+
 def read_rounds(store):
     from .pipeline import latest
     with store.snapshot() as view:
@@ -321,9 +363,11 @@ def read_rounds(store):
                 markets = view.get('run_markets',rid,{})
                 for row in result['entries']:
                     c=labels[row['id']]
+                    row['clock']=first_clock(view,run,c,markets)
                     if row['initial'] in TIMING and row['priced_ticks']:
                         row['cost']=replay_cost(view,run,c,markets,ticks)
                     row.update({k:c.get(k) for k in ('question_a','question_b')})
+                result['selection']=follow_selection(result['entries'])
             rounds.append(result)
         add_prior(view,rounds)
     if not rounds:

@@ -398,3 +398,8 @@ main { padding-top:22px; }
   #ruleBoundaries :is(th,td){padding:.6rem .3rem;font-size:12px}
   #ruleBoundaries h3{min-height:2.5rem}
 }
+
+#followAllocation{margin:15px 0;padding:12px;background:#f5f7fa;border-radius:12px;font-size:14px}
+#followAllocation summary{cursor:pointer;font-weight:550}
+.follow-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px;margin-bottom:10px}
+.follow-options button.link{display:block;font-size:12px;text-align:left;padding:5px 0;white-space:normal;overflow-wrap:anywhere}

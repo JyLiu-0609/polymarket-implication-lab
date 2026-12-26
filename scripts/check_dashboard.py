@@ -542,6 +542,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 e.get('cost',{}).get('state')=='cost_matched' for e in r.get('entries',[]))),None)
             assert priced_index is not None,'no retained stream cost to verify'
             verified_history=0
+            allocation_checked=0
             verified_costs=0
             for i in [int(priced_index==0),priced_index]:
                 pick('#followRound',i)
@@ -556,6 +557,25 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 for selector,slots in (('#hitsEarly',[2,3,4,5]),('#hitsSpread',[2,10,20,30]),('#hitsFull',range(1,31))):
                     hits=sum(any(e['observations'][j-1] in ('no_positive_size','positive_conditional_quote') for j in slots) for e in cohort)
                     assert evaluate(f"document.querySelector('{selector}').textContent")==f'{hits} / {len(cohort)}'
+                selectable=[j for j,e in enumerate(r['entries']) if e in cohort]
+                fresh=sorted(selectable,key=lambda j:(r['entries'][j].get('clock') or {}).get('age',float('inf')))
+                assert r['selection']['ordered']==selectable[:4] and r['selection']['freshest']==fresh[:4]
+                if r['entries'][fresh[0]].get('clock'):
+                    evaluate("document.querySelector('#followAllocation summary').click()")
+                    for arm,indices in [('ordered',selectable[:4]),('freshest',fresh[:4])]:
+                        hits=sum(bool(r['entries'][j]['priced_ticks']) for j in indices)
+                        assert evaluate(f"document.querySelector('[data-arm={arm}]').textContent")==f'{hits} / {len(indices)}'
+                        if hits:
+                            costs=[r['entries'][j]['cost'] for j in indices if r['entries'][j].get('cost',{}).get('state')=='cost_matched']
+                            bound=sum(c['certificate']=='bound' and c['clarifications']=='checked_empty' for c in costs)
+                            assert evaluate(f"document.querySelector('[data-evidence={arm}]').textContent")==f'成本相符 {len(costs)} · 同时有证书和澄清核验 {bound}'
+                    evaluate("document.querySelector('#followAllocation').scrollIntoView({block:'center'})")
+                    screenshot('follow-allocation-'+str(allocation_checked),False)
+                    evaluate("document.querySelectorAll('[data-follow-row]')[document.querySelectorAll('[data-follow-row]').length/2].click()")
+                    assert evaluate("document.querySelector('#followPick').value")==str(fresh[0])
+                    assert '初始收齐时' in evaluate("document.querySelector('#followRestAge').textContent")
+                    allocation_checked+=1
+                    evaluate("document.querySelector('#followAllocation summary').click()")
                 index=next((j for j,e in enumerate(r['entries']) if e in cohort and e['priced_ticks']),r['entries'].index(cohort[0]))
                 pick('#followPick',index)
                 chosen=r['entries'][index]
@@ -589,6 +609,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                         assert '缺少有效规则证书' in text
                     evaluate("document.querySelector('.follow-cost summary').click()")
                 visited.append((rid,chosen['a'],chosen['b']))
+            assert allocation_checked>0,'no bound initial clocks in checked rounds'
             assert verified_costs>0 and visited and visited[-1][0]==evaluate("document.querySelector('#followWindow').dataset.run")
             assert verified_history>0,'no auditable prefix to check'
             print('Retained history panels checked:',verified_history)
