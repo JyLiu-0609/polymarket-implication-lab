@@ -20,6 +20,15 @@
         "priced_groups": 70,
         "requests": 2400
       },
+      "breadth": {
+        "baseline_groups": 174,
+        "baseline_pairs": 4775,
+        "first_priced_pairs": 4402,
+        "gained": 0,
+        "lost": 24,
+        "policy_groups": 174,
+        "policy_pairs": 4751
+      },
       "first_requests": 14970,
       "policy": {
         "groups": 101,
@@ -63,6 +72,15 @@
         "priced_groups": 85,
         "requests": 3328
       },
+      "breadth": {
+        "baseline_groups": 91,
+        "baseline_pairs": 917,
+        "first_priced_pairs": 158,
+        "gained": 0,
+        "lost": 14,
+        "policy_groups": 91,
+        "policy_pairs": 903
+      },
       "first_requests": 707,
       "policy": {
         "groups": 107,
@@ -103,6 +121,15 @@
         },
         "priced_groups": 54,
         "requests": 1668
+      },
+      "breadth": {
+        "baseline_groups": 61,
+        "baseline_pairs": 368,
+        "first_priced_pairs": 49,
+        "gained": 0,
+        "lost": 3,
+        "policy_groups": 61,
+        "policy_pairs": 365
       },
       "first_requests": 137,
       "policy": {

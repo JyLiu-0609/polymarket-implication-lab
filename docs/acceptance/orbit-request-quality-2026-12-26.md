@@ -27,6 +27,18 @@ The [selection plan](orbit-revisit-plan-2026-12-26.json) was frozen after readin
 
 The alternative priced 1,730/7,396 (23.39%) versus 1,671/7,396 (22.59%). Classified requests outside sports and crypto rose from 518 to 569 priced. Summed daily event-group counts rose from 292 to 294 and daily distinct pairs fell by 97. Neither arm had a qualifying outcome. The logged pool depends on the original policy. The comparison holds selection count fixed, and leaves network cost and outcomes of unobserved pairs unknown. The collector continues to use the existing order. Require a separate untouched comparison with coverage and cost controls before adoption.
 
+## Did more priced visits expand coverage?
+
+An exploratory follow-up after viewing the initial replay joins each arm's selected revisits to all first requests. A priced unordered market pair counts once per day. Neither selection logic nor the original frozen sample changed.
+
+| Taipei day | Priced pairs with baseline | With alternative | Gained | Lost | Priced group proxies in each arm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dec 23 | 4,775 | 4,751 | 0 | 24 | 174 |
+| Dec 24 | 917 | 903 | 0 | 14 | 91 |
+| Dec 25 | 368 | 365 | 0 | 3 | 61 |
+
+The alternative covered 6,019 priced pair-days against 6,060 for the baseline. Each arm covered 326 priced group-days. These sums allow repeats on different dates. Further optimizing for request success alone would reward revisiting already priced pairs. Preserve the current policy. On subsequent dates, compare the gained and lost sets before considering any ranking change. The daily drawer reports both outcomes. The 4,775 baseline total includes pairs first seen on previous days, whereas 4,765 above refers only to the first-seen cohort over all recorded visits.
+
 ## Reproduce
 
 ```sh

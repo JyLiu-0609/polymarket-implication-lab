@@ -207,6 +207,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('#revisitStudy summary').click()")
             verify_table('#revisitStudy',[comparison['baseline'],comparison['policy']],
                          ('requests','priced','pairs','groups','other_classified_priced','positive'))
+            breadth=comparison['breadth']
+            title=evaluate("document.querySelector('#revisitStudy summary').textContent")
+            assert f"去重有价对 {breadth['baseline_pairs']:,} → {breadth['policy_pairs']:,}" in title, title
+            detail=evaluate("document.querySelector('#revisitBreadth').textContent")
+            assert f"多覆盖 {breadth['gained']:,} 对，少覆盖 {breadth['lost']:,} 对" in detail, detail
+            assert f"可定价事件组 {breadth['baseline_groups']:,} → {breadth['policy_groups']:,}" in detail
             evaluate("document.querySelector('#requestQuality').scrollIntoView()")
             screenshot('revisit-comparison',False)
             evaluate("document.querySelector('#quoteCauses summary').click()")

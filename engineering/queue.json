@@ -829,7 +829,7 @@
     "goal": "Attribute failed book timing and compare priceability without conflating discovery and later revisits.",
     "acceptance": [
       "Verify both clock sources and the unknown-evidence path. Recompute initial and recovered counts in a consistent snapshot.",
-      "Reproduce anonymous selections on all three days, including reduced pair breadth and priceable requests by domain. Verify Chrome historical navigation.",
+      "Reproduce anonymous selections on all three days, including reduced pair breadth, gained/lost priced sets after union with first requests and priceable requests by domain. Verify Chrome historical navigation.",
       "Require independent review of the frozen candidate. Keep production ranking separate."
     ],
     "evidence": [
@@ -847,7 +847,7 @@
     "goal": "Determine whether the observed selection gain persists without sacrificing distinct pairs on previously unseen dates.",
     "acceptance": [
       "Use the first three fully elapsed Taipei dates starting 2026-12-27. Retain empty and interrupted days, published order and the same six-slot policy with no tuning.",
-      "Compare all recorded first requests unchanged. Report equal revisit counts, distinct pairs and groups, priceable requests, classified non-sports non-crypto outcomes, missing intervals and positives by day.",
+      "Compare all recorded first requests unchanged. Report equal revisit counts, distinct pairs and groups, gains and losses in day-level priced pairs including first requests, priceable requests, classified non-sports non-crypto outcomes, missing intervals and positives by day.",
       "Preserve current collector policy pending independent review and evidence on coverage and real-world cost."
     ],
     "next_action": "Read completed daily ledgers after midnight Taipei, pin the cohort digest before scoring, and record each elapsed day once. No new sampling or model calls."

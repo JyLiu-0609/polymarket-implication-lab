@@ -36,6 +36,7 @@ def metrics(rows):
 def compare(rounds):
     recent = {}
     baseline, policy = [], []
+    first_pairs, first_groups = set(), set()
     total_first = 0
     for index, rows in enumerate(rounds):
         if len({r['pair'] for r in rows}) != len(rows):
@@ -43,6 +44,11 @@ def compare(rounds):
         first = [r for r in rows if r['first']]
         revisits = [r for r in rows if not r['first']]
         total_first += len(first)
+        for r in first:
+            if r['priced']:
+                first_pairs.add(r['pair'])
+                if r['group']:
+                    first_groups.add(r['group'])
         baseline.extend(revisits[:LIMIT])
         picked = choose(revisits, recent)
         policy.extend(picked)
@@ -52,7 +58,21 @@ def compare(rounds):
                 recent[r['pair']] = index
             else:
                 recent.pop(r['pair'], None)
-    return dict(first_requests=total_first, baseline=metrics(baseline), policy=metrics(policy))
+
+    # Count each covered pair once across both first requests and selected revisits.
+    def covered(rows):
+        pairs = first_pairs.union(r['pair'] for r in rows if r['priced'])
+        groups = first_groups.union(r['group'] for r in rows if r['priced'] and r['group'])
+        return pairs, len(groups)
+
+    original, old_groups = covered(baseline)
+    alternative, new_groups = covered(policy)
+    breadth = dict(first_priced_pairs=len(first_pairs),
+                   baseline_pairs=len(original), policy_pairs=len(alternative),
+                   gained=len(alternative - original), lost=len(original - alternative),
+                   baseline_groups=old_groups, policy_groups=new_groups)
+    return dict(first_requests=total_first, baseline=metrics(baseline), policy=metrics(policy),
+                breadth=breadth)
 
 
 def daily_comparison(rounds, published):

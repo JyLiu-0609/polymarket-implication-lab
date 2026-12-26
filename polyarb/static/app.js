@@ -351,12 +351,15 @@ function qualityBreakdown(q){
 function revisitStudy(study){
   if(!study)return '<p>无法核对轮次先后顺序或逐对记录，回访对照未知。</p>';
   if(!study.baseline.requests)return '<p>当天没有可比较的回访记录。</p>';
-  const {baseline,policy}=study;
+  const {baseline,policy,breadth:b}=study;
+  const pairs=b?`去重有价对 ${number(b.baseline_pairs)} → ${number(b.policy_pairs)}`:'去重覆盖未知';
   const rate=row=>(100*row.priced/row.requests).toFixed(1)+'%';
-  return `<details id="revisitStudy"><summary>回访排序对照 · ${rate(baseline)} → ${rate(policy)} 可定价</summary>
+  return `<details id="revisitStudy"><summary>回访可定价率 ${rate(baseline)} → ${rate(policy)} · ${pairs}</summary>
     <p>用已记录的回访做历史回放，每轮最多取 6 次。候选排序保留前两次，再优先选不同事件组和上次有价的组合。首次取价全部保留，单独统计。</p>
     ${coverageTable([['原顺序',baseline],['候选排序',policy]],[['回访','requests'],['可定价','priced'],['去重对','pairs'],['事件组','groups'],['其他领域有价','other_classified_priced'],['达标','positive']],'顺序')}
-    <p>其他领域仅计已分类且排除体育与加密的请求。历史记录无法推断未尝试组合的价格，实际采集继续使用原排序。</p></details>`;
+    ${b?`<div id="revisitBreadth"><b>哪些组合真正增加了覆盖？</b>
+      <p>首次请求已定价 ${number(b.first_priced_pairs)} 对。计入回访后，同一市场对当天只算一次。候选排序比原顺序多覆盖 <b>${number(b.gained)}</b> 对，少覆盖 <b>${number(b.lost)}</b> 对。可定价事件组 ${number(b.baseline_groups)} → ${number(b.policy_groups)}，排除未知组。</p></div>`:''}
+    <p>其他领域仅计已分类且排除体育与加密的请求。回放限于已记录的组合，实际采集继续使用原排序。</p></details>`;
 }
 function showDay(d){
   const p=d.price_stages;
