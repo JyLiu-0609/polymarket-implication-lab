@@ -2,6 +2,8 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
+Under **补价回放 → 复算这轮过旧与不同步的原因**, expand **已同步仍未定价** to inspect both legs at the first synchronized rejection. The [five archived results](docs/acceptance/orbit-size-barriers-2026-12-26.json) separate empty asks, insufficient cash at shared depth and capital above the research cap. These figures describe the strict local order policy only.
+
 In **补价回放**, replay the original feed clocks to compare two checks on the same saved intervals. Click a difference to inspect the original endpoint. This tests timing only. Recount the [anonymous records](docs/acceptance/orbit-between-ticks-2026-12-26.json) with `python3 scripts/replay_between_ticks.py --verify docs/acceptance/orbit-between-ticks-2026-12-26.json`. Each character represents one interval. A dash means excluded, a dot means neither passed, `=` means both, `+` means earlier only and `x` means periodic only.
 
 On an observer with a local audit archive, choose **候选档案 → 来源 → 满队回放** to search even the directions left outside a saturated queue. Compare original settlement rules, open four counterexamples and transfer the ordered IDs to the Workbench. The [aggregate replay](docs/acceptance/orbit-admission-audit-2026-12-26.json) separates prior collector requests from earlier study membership. Rebuild locally with `python3 scripts/replay_admission.py --help`. Raw inputs stay private.

@@ -1486,5 +1486,26 @@
       "独立复核截止、参考顺序、重连与同时更新。Chrome 能从差异回看原右端点"
     ],
     "next_action": "待独立复验。补齐按请求首次有效时点的定价证据前，不替换轮询。"
+  },
+  {
+    "id": "orbit-size-barriers",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "fa0588df2147e808103843fe76017564fba0eec7",
+    "implementation": "31f9820425761162e503881fd78ffdb4118fe1fa",
+    "stage": "browser_verified_independent_pending",
+    "goal": "逐腿量化首次同步但整轮未定价的订单约束和经济性，保留缺证",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-size-barriers-2026-12-26.json",
+      "polyarb/size_barriers.py",
+      "tests/test_size_barriers.py"
+    ],
+    "acceptance": [
+      "约束与首次同步原始帧和版本一致，原拦截原因复现才给出数字",
+      "独立穷举验证最小份额、每腿现金与含费用预留的预算，不把敏感性当成可执行报价",
+      "仅在观察端展示，浏览器可查原时点，证据不全标为未知"
+    ],
+    "next_action": "待独立复核。下一项优先对照留存样本中缺同步的请求有多少收到两腿更新，再决定数据源或选样阶段是否值得改动。"
   }
 ]
