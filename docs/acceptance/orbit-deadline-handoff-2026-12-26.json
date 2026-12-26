@@ -1,0 +1,156 @@
+{
+  "baseline": "0dfeadd6b25eadbf0d1766653c010743ff378529",
+  "implementation": "284a06d6d7c64122094fc22f9659eaac3294ee30",
+  "selected_at": "2026-12-26T09:03:27.768814+00:00",
+  "selection": "One direction per office-departure family from seven rule leads. Fixed before the three UI reads. This is a product check, not a discovery rate or trading sample.",
+  "method": "Pinned earlier local archive compared with Gamma markets and public clarification reads at the later timestamp only. The original archive lacks separate clarification receipts. A comparison is not an implication proof.",
+  "prior_rows_unchanged": 48,
+  "examples": [
+    {
+      "pair": [
+        "6343893",
+        "2822017"
+      ],
+      "checked_at": "2026-12-26T09:03:55.757412+00:00",
+      "state": "matched",
+      "scope": "batch",
+      "status": "blocked",
+      "reason": "no_current_independent_proof",
+      "verdict": "needs_review",
+      "source": "live_public_market_metadata",
+      "pricing_requested": false,
+      "reads": [
+        {
+          "stage": "market_rules",
+          "attempt": 1,
+          "state": "ok"
+        },
+        {
+          "stage": "clarifications",
+          "attempt": 1,
+          "state": "ok"
+        }
+      ],
+      "legs": [
+        {
+          "market": "6343893",
+          "frozen_at": "2026-12-25T08:31:00.269625+00:00",
+          "current_at": "2026-12-26T09:03:54.883361+00:00",
+          "prior_check": false,
+          "clarification": "empty_verified_at_read",
+          "changed": []
+        },
+        {
+          "market": "2822017",
+          "frozen_at": "2026-12-25T08:31:02.076828+00:00",
+          "current_at": "2026-12-26T09:03:54.883361+00:00",
+          "prior_check": false,
+          "clarification": "empty_verified_at_read",
+          "changed": []
+        }
+      ]
+    },
+    {
+      "pair": [
+        "7479388",
+        "7479384"
+      ],
+      "checked_at": "2026-12-26T09:04:07.322281+00:00",
+      "state": "matched",
+      "scope": "batch",
+      "status": "blocked",
+      "reason": "no_current_independent_proof",
+      "verdict": "needs_review",
+      "source": "live_public_market_metadata",
+      "pricing_requested": false,
+      "reads": [
+        {
+          "stage": "market_rules",
+          "attempt": 1,
+          "state": "ok"
+        },
+        {
+          "stage": "clarifications",
+          "attempt": 1,
+          "state": "ok"
+        }
+      ],
+      "legs": [
+        {
+          "market": "7479388",
+          "frozen_at": "2026-12-25T08:42:16.746298+00:00",
+          "current_at": "2026-12-26T09:04:06.451105+00:00",
+          "prior_check": false,
+          "clarification": "empty_verified_at_read",
+          "changed": []
+        },
+        {
+          "market": "7479384",
+          "frozen_at": "2026-12-25T08:36:52.574788+00:00",
+          "current_at": "2026-12-26T09:04:06.451105+00:00",
+          "prior_check": false,
+          "clarification": "empty_verified_at_read",
+          "changed": []
+        }
+      ]
+    },
+    {
+      "pair": [
+        "7746052",
+        "6723102"
+      ],
+      "checked_at": "2026-12-26T09:04:18.030104+00:00",
+      "state": "matched",
+      "scope": "batch",
+      "status": "blocked",
+      "reason": "no_current_independent_proof",
+      "verdict": "needs_review",
+      "source": "live_public_market_metadata",
+      "pricing_requested": false,
+      "reads": [
+        {
+          "stage": "market_rules",
+          "attempt": 1,
+          "state": "ok"
+        },
+        {
+          "stage": "clarifications",
+          "attempt": 1,
+          "state": "ok"
+        }
+      ],
+      "legs": [
+        {
+          "market": "7746052",
+          "frozen_at": "2026-12-25T16:46:23.768664+00:00",
+          "current_at": "2026-12-26T09:04:17.153854+00:00",
+          "prior_check": false,
+          "clarification": "empty_verified_at_read",
+          "changed": []
+        },
+        {
+          "market": "6723102",
+          "frozen_at": "2026-12-25T08:32:49.105518+00:00",
+          "current_at": "2026-12-26T09:04:17.153854+00:00",
+          "prior_check": false,
+          "clarification": "empty_verified_at_read",
+          "changed": []
+        }
+      ]
+    }
+  ],
+  "legacy_control": "0dfeadd in-memory replay with the new deadline_context field omitted. The same three saved responses each returned no_match against the original 196 nominations. None had an independent proof.",
+  "browser": {
+    "ui_revision": "b2e81a516968ce4e5150eba0a71213a1e5828e99",
+    "capture_revision": "284a06d6d7c64122094fc22f9659eaac3294ee30",
+    "rule_only_posts": 3,
+    "confirmed_comparisons": 3,
+    "replayed_without_catalog": 3,
+    "replay_posts": 0,
+    "replay_screen": [
+      390,
+      844
+    ]
+  },
+  "limits": "Three directed examples only. No order book, pricing, independent approval or inferred historic clarification state. Full source snapshots stay in the local archive."
+}

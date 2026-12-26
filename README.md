@@ -2,7 +2,7 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
-In **候选档案 → 截止日核查**, search for one event or a market ID. Compare both rules, filter out directions with retained nominations and toggle distinct events first. The [equal-slot replay](docs/acceptance/orbit-deadline-windows-2026-12-26.json) measures review coverage only. A shorter historical gap still needs evidence.
+In **候选档案 → 截止日核查**, search for one event or a market ID. Compare both rules, filter out directions with retained nominations and toggle distinct events first. The [equal-slot replay](docs/acceptance/orbit-deadline-windows-2026-12-26.json) measures review coverage only. A shorter historical gap still needs evidence. Open a pair in Workbench and use the rules-only action to keep the selected versions with the result. In [three public readings](docs/acceptance/orbit-deadline-handoff-2026-12-26.json), the compared fields matched but all three implications still required review.
 
 In **双腿研究台 → 比较历次盘口**, compare consecutive saved REST visits to the same ordered pair. Inspect each leg, the requested size and the original decision. The observer reads up to 128 recent entries with a 24 MiB limit. [W1 and W2](docs/acceptance/orbit-repeat-books-2026-12-26.json) are separate historical samples. Matching asks at two instants cannot establish continuous liquidity.
 

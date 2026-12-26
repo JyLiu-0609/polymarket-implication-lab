@@ -1383,5 +1383,25 @@
       "Challenge the direction, New York DST, differing fallbacks, subsecond gaps, missing dates and unknown clauses. Reproduce matched review slots and the exact archived rule overlap. No admission from title or event alone."
     ],
     "next_action": "Independently check the two frozen review orders and measure shared underlying drivers and secondary-history burdens before proposing any production change."
+  },
+  {
+    "id": "orbit-deadline-handoff",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "0dfeadd6b25eadbf0d1766653c010743ff378529",
+    "implementation": "284a06d6d7c64122094fc22f9659eaac3294ee30",
+    "revision": "b2e81a516968ce4e5150eba0a71213a1e5828e99",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Carry the selected pair and both dated rule snapshots into a rules-only Workbench study without requiring a stored nomination.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-deadline-handoff-2026-12-26.json",
+      "tests/test_deadline_handoff.py",
+      "scripts/check_dashboard.py --reopen-deadline"
+    ],
+    "acceptance": [
+      "Independently check current and archived provenance, mismatched keys, a changed market, missing or nonempty notices, reversed legs and recovery without the catalog. No inference of historical notice status, approval or price from a match."
+    ],
+    "next_action": "Review the original rule texts for the office departure cases separately from these product checks. Keep all unapproved directions out of forward pricing."
   }
 ]
