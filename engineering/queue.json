@@ -1038,5 +1038,25 @@
       "Verify matching visits in the real browser. Reconcile initial and final status separately, 95 linked requests and 15 unavailable. Never upgrade a stale quote."
     ],
     "next_action": "Obtain candidate review under existing gates. Wait for the frozen visit dates and evaluate first priced groups at unchanged quality and request budget. Retain six-case admission gate."
+  },
+  {
+    "id": "orbit-price-paths",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "70e90f2286de1f8821611a279710aafaed4c4af1",
+    "implementation": "ff0c7a24ba8ec44c8f897d1e896d5960cbee14d6",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Separate earlier prices from added event reach and attribute the first-request blind spot by topic.",
+    "evidence": [
+      "docs/acceptance/orbit-price-paths-2026-12-26.md",
+      "tests/test_price_paths.py",
+      "scripts/replay_price_paths.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Compare the same requests and group markers in release order. Reproduce cumulative and daily counts including ties, no-price records, gaps and multi-event labels.",
+      "Check the topic breakdown against observer data and transfer both original legs in order. No new pricing authority, reclassification of missing data or collector changes."
+    ],
+    "next_action": "Independent review of the frozen version in an eligible window. Locate unpriced new non-sports and non-crypto labels in retained review evidence, distinguishing unavailable evidence from an excluded market. Keep the six rule reviews and subsequent held-out dates separate."
   }
 ]
