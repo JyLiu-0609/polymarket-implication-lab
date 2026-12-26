@@ -1319,5 +1319,26 @@
     "baseline": "1d7709ec311657c36c8eb4ae80120e5f41b22663",
     "revision": "305d91b1b34623f6b85b05e75cf9e023d27bd11d",
     "stage": "browser_verified_independent_pending"
+  },
+  {
+    "id": "orbit-component-review",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "950b2095ff5c62f943aa520903ea0163a27ac185",
+    "implementation": "653961da246a3d013c60d42c962f1fd6c234b806",
+    "revision": "1664d3fe8ec1c69b93c5998f718a7ab2a21b3307",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Find cross-event clauses and test their settlement implications without quote admission.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-components-2026-12-26.json",
+      "tests/test_components.py",
+      "scripts/check_dashboard.py --components",
+      "scripts/replay_components.py"
+    ],
+    "acceptance": [
+      "Recompute both orientations, veto polarity, zero worlds, repeated deadlines and the document digests. Reject rule substitution or future inputs and verify no admission. Confirm the missing second browser result stays unknown."
+    ],
+    "next_action": "Challenge the pledge under revocation and unilateral commitment rules and verify both cutoffs independently at the next authorized review."
   }
 ]
