@@ -1098,5 +1098,26 @@
       "Reconcile the anonymous eligibility projection to the locally frozen rows. Verify actual retained probe in Chrome. No new rules, lower threshold, model calls or collector changes."
     ],
     "next_action": "Check independently. Reassess only on newly published supply, when a matched probe changes or additional approved metadata exists. Preserve the 50 representative minimum and six independent rule gates. Do not sum repeated samples."
+  },
+  {
+    "id": "orbit-pool-boundaries",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "889d884ea738b78734dea6b542924bec4ed30c3a",
+    "implementation": "2a19eddf7d29aac6a0dc664de5351b44eff37ece",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Make retained rules outside the index searchable and expose zero-payout counterexamples before spending review or quote capacity.",
+    "evidence": [
+      "docs/acceptance/orbit-boundaries-2026-12-26.md",
+      "scripts/replay_rule_boundaries.py",
+      "tests/test_pool_view.py",
+      "tests/test_rule_boundaries.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Reconcile the two ID sets, version joins, 8-round sample and fixed nine-market comparison. Preserve absent records and unknowns. No automatic proof or quote.",
+      "Verify Chrome can retrieve both sources, block a stale peer, inspect both rules and hand off in the right order. Test changed wording, early resolution and fallback conflicts."
+    ],
+    "next_action": "Independently review the candidate and the six pending trial rules. Only trace queue losses in rounds with actual pre-admission records. Treat absent history as unknown. No live policy changes."
   }
 ]
