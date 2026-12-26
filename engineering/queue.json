@@ -818,5 +818,38 @@
       "docs/acceptance/orbit-unified-workspace-2026-12-26.md",
       "docs/acceptance/orbit-unified-workspace-2026-12-26.json"
     ]
+  },
+  {
+    "id": "orbit-request-quality-revisits",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "85b718d9b4fee9be2966ee92cbfcf32028a40b0b",
+    "implementation": "d1ef4094bcdd6429ac4bf7a1bc627e616552566b",
+    "stage": "local_browser_and_replay_verified_independent_review_pending",
+    "goal": "Attribute failed book timing and compare priceability without conflating discovery and later revisits.",
+    "acceptance": [
+      "Verify both clock sources and the unknown-evidence path. Recompute initial and recovered counts in a consistent snapshot.",
+      "Reproduce anonymous selections on all three days, including reduced pair breadth and priceable requests by domain. Verify Chrome historical navigation.",
+      "Require independent review of the frozen candidate. Keep production ranking separate."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-request-quality-2026-12-26.md",
+      "docs/acceptance/orbit-request-quality-2026-12-26.json",
+      "docs/acceptance/orbit-clock-attribution-2026-12-26.json"
+    ],
+    "next_action": "Verify independent rule decisions and exact candidate review status. If still pending, continue the disjoint closed-day replay only once sufficient observations are available."
+  },
+  {
+    "id": "orbit-revisit-later-day",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "stage": "waiting_for_closed_post_freeze_dates",
+    "goal": "Determine whether the observed selection gain persists without sacrificing distinct pairs on previously unseen dates.",
+    "acceptance": [
+      "Use the first three fully elapsed Taipei dates starting 2026-12-27. Retain empty and interrupted days, published order and the same six-slot policy with no tuning.",
+      "Compare all recorded first requests unchanged. Report equal revisit counts, distinct pairs and groups, priceable requests, classified non-sports non-crypto outcomes, missing intervals and positives by day.",
+      "Preserve current collector policy pending independent review and evidence on coverage and real-world cost."
+    ],
+    "next_action": "Read completed daily ledgers after midnight Taipei, pin the cohort digest before scoring, and record each elapsed day once. No new sampling or model calls."
   }
 ]

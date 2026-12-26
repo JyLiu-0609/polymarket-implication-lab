@@ -1,4 +1,13 @@
-# Orbit · next local research check
+# Orbit · 取价与独立验证
+
+1. 将当前业务分支的代码、时间与历史回放证据交由授权的独立流程核查。六组规则由独立业务审查按方向、规则版本、提案指纹、完整依据和反例分别给出决定。PR 的 CI 和公开汇总复算各自单列。未批准的方向不取前瞻报价。
+2. 已有真实日志支持优先检验新盘口到达时机。独立准入后复核未触及事件，冻结当前规则、配置、代码、时段和停止源。两臂每时段同一检查额度，使用决策时已收到的双腿，报告全量时段、覆盖、丢失和净下界。任何新窗口遵守现有采样授权。
+3. 可并行的下一项是按既定六次回访上限，在未参与调参的后续完整台北日期复算新增可定价次数、独立市场对和领域覆盖。对照必须保留所有首次请求且无未来信息。若日内去重市场对继续减少，保留现有线上排序。正式 AI 增量试验等待 M4。
+4. Harness 的提案复审、隔离集成与下一任务领取在原工作树处理。白天预算需独立调度验收、启用记录和无旧账本调用的新自然日。任务切换时保存测试证据与恢复条件，发布冻结继续生效。
+
+[本轮实测与复现](docs/acceptance/orbit-request-quality-2026-12-26.md)
+
+# Orbit · earlier holdout checkpoint
 
 [Evidence and replay](docs/acceptance/orbit-heldout-2026-12-25.md) · [Persistent queue](engineering/queue.json). Isolated branch codex/orbit-heldout from Draft #29 at 6450e63. H1 pricing rose from 1/39 to 4/39 in paired replay. H2 on previously unquoted IDs went from 5/26 to 10/26. All H2 gains were concentrated in one event. No qualifying result. Separate trigger count from economically distinct changes and measure freshness overlap under unchanged criteria. Retain the existing Harness block and require independent review of candidate 7249c59. No deployment or automatic reassignment of model budget.
 

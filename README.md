@@ -2,6 +2,8 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
+Use **每日记录** on the local dashboard to inspect a day by sector, compare initial and recovered quotes, and review the six-slot historical revisit comparison. Open a blocked pair to check its original receipt and exchange clocks. Run `python3 scripts/replay_revisits.py` from this checkout to reproduce the [anonymous historical comparison](docs/acceptance/orbit-request-quality-2026-12-26.md).
+
 **[Latest activity and gaps](docs/ACTIVITY.md)** · The local scanner records new event groups, priceable pairs and simulated fills. Public updates are frozen pending release review. The scheduled check is read-only. GitHub checks test the software. They do not collect live quotes.
 
 [中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md) · [Cloud deployment](docs/CLOUD_DEPLOYMENT.md) · [看板阅读指南](docs/DASHBOARD_zh.md)
