@@ -14,6 +14,37 @@ from .store import Store
 from .util import Blocked, dec, digest, epoch, utc
 
 
+def rest_capacity(store,candidate,markets,cfg):
+    """Check the original REST asks only. These are not necessarily decision books."""
+    from .pricing import available_depth
+    from decimal import ROUND_CEILING
+    try:
+        refs=candidate['constraint_ids']
+        if not isinstance(refs,list) or len(refs)!=2 or not all(isinstance(k,str) for k in refs):
+            return None
+        step,cap=dec(cfg['quantity_step']),dec(cfg['max_shares'])
+        if min(step,cap)<=0:
+            return None
+        books=[]
+        for name,side,key in zip('ab',('no','yes'),refs):
+            m=markets[candidate[name]]
+            r=store.get('book',key)
+            if (str(m['id'])!=candidate[name] or rule_hash(m)!=candidate['rule_hash_'+name]
+                    or not r or digest(r)!=key or r['origin']!='live'
+                    or r['method'] not in ('POST /books','GET /book')
+                    or not isinstance(r['raw']['asks'],list)):
+                return None
+            books.append(Book.parse(r,m,side))
+        depth=[available_depth(b,step) for b in books]
+        mins=[b.minimum_shares for b in books]
+        needed=(max(mins)/step).to_integral_value(rounding=ROUND_CEILING)*step
+        limits=[k for k,x in zip(('a','b','share_cap'),[*depth,cap]) if x<needed]
+        return dict(depth=list(map(str,depth)),minimum=list(map(str,mins)),required=str(needed),
+                    cap=str(cap),step=str(step),limits=limits)
+    except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):
+        return None
+
+
 def gaps(store,candidate,markets=None,cfg=None):
     """Describe the original REST pair. Never infer later decision or trade times."""
     refs=candidate.get('constraint_ids') or []

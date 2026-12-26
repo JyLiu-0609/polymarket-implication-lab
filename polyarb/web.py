@@ -365,6 +365,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             if (q['review_key']!=[key] or c.get('queue_key')!=key
                                     or q.get('run')!=[r['id']] or c.get('proof_withdrawn')):
                                 raise Blocked('saved_review_changed')
+                            from .timing import rest_capacity
+                            if 'first_quote' in c:
+                                extra['rest_capacity']=rest_capacity(store,c,markets,r.get('config'))
                             from .review_window import deadline_detail
                             extra['deadline_hint']=deadline_detail(markets[c['a']],markets[c['b']])
                         from .timing import gaps

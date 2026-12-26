@@ -227,6 +227,17 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     print('Observed actual Taiz timing and separate confirmation notice')
                 evaluate("document.querySelector('#reviewBack').click()")
             evaluate("document.querySelector('#reviewQuery').value='';document.querySelector('#reviewQuery').dispatchEvent(new Event('input'))")
+            evaluate("document.querySelector('#reviewFilter').value='requested';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
+            if evaluate("!!document.querySelector('.review-row')"):
+                evaluate("document.querySelector('.review-row').click()")
+                until("!!document.querySelector('#restCapacity')")
+                assert '未取价' not in evaluate("document.querySelector('#reviewVisits [aria-pressed=true]').textContent")
+                capacity=evaluate("document.querySelector('#restCapacity').innerText")
+                assert '规模未知' in capacity or ('NO(A)' in capacity and 'YES(B)' in capacity and '仅核对份额' in capacity)
+                evaluate("document.querySelector('#restCapacity').scrollIntoView({block:'center'})")
+                print('Original share constraints',capacity)
+                screenshot('review-size',False)
+                evaluate("document.querySelector('#reviewBack').click()")
             for scope in ['gain','lost']:
                 evaluate(f"document.querySelector('#reviewFilter').value='{scope}';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
                 if evaluate("!!document.querySelector('.review-row')"):

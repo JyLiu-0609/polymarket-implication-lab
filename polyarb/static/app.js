@@ -333,7 +333,7 @@ function qualityBreakdown(q){
   const fields=Object.keys(q.by_topic).sort((a,b)=>q.by_topic[b].first.requests-q.by_topic[a].first.requests);
   const labels={stale_book:'盘口过旧',asynchronous_books:'两腿不同步',empty_ask_book:'缺少卖盘',
     orderbook_unavailable:'盘口缺失',request_latency_exceeded:'请求延迟超限',
-    'no_feasible_size:below_minimum_cash':'低于最小金额',
+    'no_feasible_size:':'无合规规模，未列明细','no_feasible_size:below_minimum_cash':'低于最小金额',
     'no_feasible_size:below_minimum_cash,over_budget':'最低金额与预算冲突'};
   const reasons=Object.entries(q.reasons||{}).sort((a,b)=>b[1].initial-a[1].initial)
     .map(([key,counts])=>[labels[key]||statusLabels[key]||key,counts]);
@@ -604,7 +604,7 @@ function followStatus(code){
   const labels={stale_book:'盘口过旧',asynchronous_books:'双腿不同步',waiting_for_depth:'等待双腿盘口',
     empty_ask_book:'没有卖盘',no_positive_size:'可定价，未达标',positive_conditional_quote:'有条件达标快照',
     stale_metadata:'规则记录过期',request_latency_exceeded:'请求耗时超限',quote_blocked:'未能定价',
-    'no_feasible_size:below_minimum_cash':'金额未达起订要求',
+    'no_feasible_size:':'无合规规模，未列明细','no_feasible_size:below_minimum_cash':'金额未达起订要求',
     'no_feasible_size:below_minimum_cash,over_budget':'最低金额与预算冲突'};
   return labels[code]||code||'未知';
 }
@@ -1403,6 +1403,16 @@ function archivedTimingStudy(body,study){
   scope.onchange=render;
   render();
 }
+function reviewCapacity(info){
+  if(!info)return '<p id="restCapacity">原始卖盘规模未知 · 缺少可核对的双腿记录。</p>';
+  const limits=info.limits.map(k=>({a:'NO(A) 深度不足',b:'YES(B) 深度不足',share_cap:'份额上限过低'})[k]);
+  return `<section class="smallcopy" id="restCapacity"><b>首次返回的卖盘 · 仅核对份额</b>
+    <p>NO(A) 可见 ${esc(info.depth[0])} 份，最低 ${esc(info.minimum[0])} 份<br>
+    YES(B) 可见 ${esc(info.depth[1])} 份，最低 ${esc(info.minimum[1])} 份</p>
+    <p>按 ${esc(info.step)} 份递增，每腿至少 ${esc(info.required)} 份，上限 ${esc(info.cap)} 份。<b>${esc(limits.join('、')||'满足份额条件')}</b></p>
+    <small>原始 REST 快照可能过旧或不同步，后续盘口可能变化。尚需核对金额、费用和预算。</small></section>`;
+}
+
 function reviewDeadline(d){
   if(!d)return '';
   const reason={
@@ -1455,7 +1465,7 @@ async function openReviewWindow(){
       <p>分散选样多覆盖 ${data.results.proof_groups_gained} 个有条件证明的组，漏掉 ${data.results.proof_groups_lost} 个。只比较留存的已审方向和历史报价交集。未取价的结果未知，未重跑盘口、复核当前规则或更改线上排序。</p></details>
     <div class="review-tools"><input id="reviewQuery" type="search" maxlength="120" placeholder="合约标题、市场 ID 或事件组" aria-label="筛选审核记录">
       <select id="reviewFilter" aria-label="核查范围"><option value="all">全部方向</option><option value="repeat">重复审核</option>
-      ${data.pending?'<option value="pending">整组缺模型审核名额</option><option value="date">缺名额 · 同标题不同截止日</option>':''}<option value="gain">分散选样多覆盖的证明组</option><option value="lost">分散选样漏掉的证明组</option><option value="temporary">有临时审核</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
+      ${data.pending?'<option value="pending">整组缺模型审核名额</option><option value="date">缺名额 · 同标题不同截止日</option>':''}<option value="gain">分散选样多覆盖的证明组</option><option value="lost">分散选样漏掉的证明组</option><option value="temporary">有临时审核</option><option value="requested">有取价记录</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
     <div id="reviewList"></div><section id="reviewTrace" hidden></section>`;
   const list=$('#reviewList'),trace=$('#reviewTrace');
   let page=0,request=0;
@@ -1464,7 +1474,7 @@ async function openReviewWindow(){
     const q=$('#reviewQuery').value.trim().toLowerCase(),f=$('#reviewFilter').value;
     const selected=rows.filter(v=>(!q||[v.a,v.b,...v.visits.map(t=>t.group),v.title_a,v.title_b].join(' ').toLowerCase().includes(q))&&
       (f==='all'||v.visits.some(t=>t.contribution===f)||(f==='date'&&missingDate(v))||(f==='pending'&&v.visits.some(t=>t.pending_group))||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
-      (f==='first'&&v.visits.some(t=>t.stage.startsWith('first_')))||(f==='noQuote'&&v.visits.every(t=>t.stage==='unrequested'))));
+      (f==='requested'&&v.visits.some(t=>t.stage!=='unrequested'))||(f==='first'&&v.visits.some(t=>t.stage.startsWith('first_')))||(f==='noQuote'&&v.visits.every(t=>t.stage==='unrequested'))));
     const part=selected.slice(page*8,page*8+8);
     list.innerHTML=`<div class="sectionhead"><small id="reviewTotal">${number(selected.length)} 个方向版本 · 第 ${page+1} 页</small>
       <div><button class="link" id="reviewPrev" ${page?'':'disabled'}>上一页</button>
@@ -1497,6 +1507,7 @@ async function openReviewWindow(){
            c.review.status!==t.decision||c.review.reason!==t.reason)throw Error('saved_review_changed');
         body.innerHTML=`<p><b>${esc(statusLabels[t.decision]||t.decision)}</b> · ${esc(reasonText(t.reason)[0])}</p>
           ${reviewDeadline(r.deadline_hint)}
+          ${t.stage==='unrequested'?'':reviewCapacity(r.rest_capacity)}
           <details><summary>核查依据与记录编号</summary><p>${esc(t.reason)}<br>${esc(t.group||'事件组未知')} · ${esc(t.run)}</p>
             <p>${esc(c.review.counterexample_attempt||'未留存反例检查')}</p></details>
           ${c.quote_error?'<p>'+esc(reasonText(c.quote_error)[0])+'</p>':''}
@@ -1508,7 +1519,13 @@ async function openReviewWindow(){
       }catch(error){if(current()&&ticket===request)body.textContent='本次证据不可用，记录可能已滚动移出或规则版本不符。'+actionMessage(error);}
     });
     const selectedFilter=$('#reviewFilter').value;
-    const chosen=v.visits.findIndex(t=>['date','pending'].includes(selectedFilter)?t.pending_group:t.contribution===selectedFilter);
+    const chosen=v.visits.findIndex(t=>{
+      if(['date','pending'].includes(selectedFilter))return t.pending_group;
+      if(selectedFilter==='requested')return t.stage!=='unrequested';
+      if(selectedFilter==='first')return t.stage.startsWith('first_');
+      if(selectedFilter==='temporary')return t.temporary;
+      return t.contribution===selectedFilter;
+    });
     (steps[chosen]||steps.at(-1)).click();
   }
   $('#reviewQuery').oninput=$('#reviewFilter').onchange=()=>{page=0;draw();};
@@ -2034,6 +2051,7 @@ function reasonText(reason) {
       "两腿不同步",
       `两个盘口标记的时间或本地接收时间相差超过 ${n(state?.run?.config?.max_book_skew_seconds??2)} 秒。价差可能还在，需要重新确认。`,
     ];
+  if (s==='no_feasible_size:')return ['没有合规规模，原记录未列明细','查看首次返回的卖盘，并核对份额上限与起订要求。'];
   if (s.includes("below_minimum_cash") && s.includes("over_budget"))
     return [
       "最小订单与预算冲突",
