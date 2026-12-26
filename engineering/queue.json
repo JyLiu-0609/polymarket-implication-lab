@@ -1019,5 +1019,24 @@
       "Verify real browser flow and no effect on audit, pricing, budget, existing six forward approvals or collector."
     ],
     "next_action": "Review the two evidence cutoffs for 7398143 and 7398142 independently, including source changes and ambiguous evidence. Require explicit historical support for earlier starts. In parallel retain the frozen subsequent full-day comparisons and all existing review gates."
+  },
+  {
+    "id": "orbit-original-depth",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "ced6f7102a8aa59b06a45061710342b94dee1c15",
+    "implementation": "a7e160f432bf3109f47f6ad5c698f974281df006",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Trace share-size blockers behind stale and unsynchronized snapshots. No change to pricing.",
+    "evidence": [
+      "docs/acceptance/orbit-review-allocation-2026-12-26.md",
+      "tests/test_timing.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Check both rule hashes, receipt identity, per-level rounding, both share floors and the configured limit. Preserve missing receipts and older error labels.",
+      "Verify matching visits in the real browser. Reconcile initial and final status separately, 95 linked requests and 15 unavailable. Never upgrade a stale quote."
+    ],
+    "next_action": "Obtain candidate review under existing gates. Wait for the frozen visit dates and evaluate first priced groups at unchanged quality and request budget. Retain six-case admission gate."
   }
 ]
