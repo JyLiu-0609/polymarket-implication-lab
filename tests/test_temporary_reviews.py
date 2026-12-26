@@ -65,3 +65,20 @@ class TemporaryReviewTests(unittest.TestCase):
         self.assertFalse(row.get('transient'))
         self.assertEqual(n,0)
         self.assertNotIn('review',row)
+
+    def test_reconcile_new_scope_and_preserve_old_review_body(self):
+        from polyarb.discovery import check_selection
+        from polyarb.util import Blocked
+        row,n=self.pick()
+        self.assertEqual(n,1)
+        reviewed(self.db,row,dict(status='rejected',reason='fixture'))
+        saved=self.db.all('review_revision')
+        selected,coverage=select([self.row],[],self.markets,self.cfg,self.db)
+        self.assertEqual(coverage['prior_outside_queue'],1)
+        self.assertEqual(self.db.all('review_revision'),saved)
+        check_selection(selected,coverage)
+        with self.assertRaises(Blocked):
+            check_selection(selected,dict(coverage,new_semantic_pairs_selected=1))
+        for override in (dict(review_history='queue'),dict(rule_hash_a='changed'),dict(queue_key='unknown')):
+            with self.assertRaises(Blocked):
+                check_selection([dict(selected[0],**override)],coverage)
