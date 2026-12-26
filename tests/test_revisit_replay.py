@@ -39,6 +39,32 @@ class RevisitPolicy(unittest.TestCase):
             compare([[rows[0],rows[0]]])
 
 
+    def test_more_prices_can_mean_fewer_distinct_priced_pairs(self):
+        first = [self.row(n,n,True,True) for n in (6,7)]
+        rows = [self.row(n,n,priced=n in (5,6,7)) for n in range(8)]
+        report = compare([first,rows])
+        self.assertEqual((report['baseline']['priced'], report['policy']['priced']), (1,2))
+        self.assertEqual(report['breadth'], dict(
+            first_priced_pairs=2, baseline_pairs=3, policy_pairs=2, gained=0, lost=1,
+            baseline_groups=3, policy_groups=2))
+
+    def test_paired_turnover_and_unknown_family(self):
+        first = [self.row(6,2,True,False)]
+        rows = [self.row(n,2 if n==6 else 1,priced=n in (5,6)) for n in range(7)]
+        b = compare([first, rows, [self.row(9,None,priced=True)]])['breadth']
+        self.assertEqual((b['gained'], b['lost']), (1,1))
+        self.assertEqual((b['baseline_pairs'], b['policy_pairs']), (2,2))
+        self.assertEqual((b['baseline_groups'], b['policy_groups']), (1,1))
+
+    def test_delayed_first_success_and_repeated_reverse_direction_count_once(self):
+        rounds = [dict(survey=dict(started=t,rows=[[a,b,'rates','events:1',t==10,t>10,False,False]]))
+                  for t,a,b in [(10,'a','b'), (20,'b','a'), (30,'a','b')]]
+        result = daily_comparison(rounds,[11,21,31])
+        self.assertEqual(result['breadth']['first_priced_pairs'],0)
+        self.assertEqual(result['breadth']['baseline_pairs'],1)
+        self.assertEqual(result['breadth']['policy_pairs'],1)
+        self.assertEqual(result['policy']['priced'],2)
+
     def test_same_instant_or_overlapping_feedback_remains_unknown(self):
         rounds = [dict(survey=dict(started=t, rows=[['a','b','rates','events:1',False,True,False,False]]))
                   for t in (100,110)]
