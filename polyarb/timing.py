@@ -14,6 +14,51 @@ from .store import Store
 from .util import Blocked, dec, digest, epoch, utc
 
 
+def cash_requirement(markets,books,common,required,step,cfg):
+    """Necessary size conditions on archived REST asks only. Never establish a price."""
+    from decimal import ROUND_CEILING
+    from .pricing import Fee, sweep
+    legs=[]
+    limits=[]
+    first=required
+    for key,book in zip('ab',books):
+        size=cash=dec(0)
+        crossed=None
+        for price,visible in book.asks:
+            if size==common:
+                break
+            take=min(common-size,(visible//step)*step)
+            if crossed is None and cash+take*price>=book.minimum_cash:
+                units=((book.minimum_cash-cash)/(price*step)).to_integral_value(rounding=ROUND_CEILING)
+                crossed=size+units*step
+                first=max(first,crossed)
+            size+=take
+            cash+=take*price
+        if size!=common:
+            raise Blocked('invalid_common_depth')
+        if crossed is None:
+            limits.append(key)
+        legs.append(dict(available=str(cash),minimum=str(book.minimum_cash)))
+    report=dict(common=str(common),legs=legs,limits=limits,first=None,minimum_capital=None,budget_fit=None)
+    if limits or first>common:
+        return report
+    report['first']=str(first)
+    # No assumptions about missing historical policy. Fees and reserve count
+    # against capital but cannot raise the order notional above its cash minimum.
+    try:
+        budget,fixed,buffer=[dec(cfg[k]) for k in ('budget_per_trade','fixed_cost','buffer_per_pair')]
+        if min(budget,fixed,buffer)<0:
+            return report
+        capital=fixed+buffer*first
+        for m,book in zip(markets,books):
+            fill=sweep(book,first,Fee.market(m),step=step)
+            capital+=fill['notional']+fill['fees']
+        report.update(minimum_capital=str(capital),budget_fit=capital<=budget)
+    except (Blocked,KeyError,TypeError,ArithmeticError,AttributeError):
+        pass
+    return report
+
+
 def rest_capacity(store,candidate,markets,cfg):
     """Check the original REST asks only. These are not necessarily decision books."""
     from .pricing import available_depth
@@ -39,7 +84,9 @@ def rest_capacity(store,candidate,markets,cfg):
         mins=[b.minimum_shares for b in books]
         needed=(max(mins)/step).to_integral_value(rounding=ROUND_CEILING)*step
         limits=[k for k,x in zip(('a','b','share_cap'),[*depth,cap]) if x<needed]
-        return dict(depth=list(map(str,depth)),minimum=list(map(str,mins)),required=str(needed),
+        common=min(*depth,(cap//step)*step)
+        cash=cash_requirement([markets[candidate[k]] for k in 'ab'],books,common,needed,step,cfg)
+        return dict(depth=list(map(str,depth)),minimum=list(map(str,mins)),required=str(needed),cash=cash,
                     cap=str(cap),step=str(step),limits=limits)
     except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):
         return None

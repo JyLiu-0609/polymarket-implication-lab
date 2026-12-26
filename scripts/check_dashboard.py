@@ -667,6 +667,21 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 capacity=evaluate("document.querySelector('#restCapacity').innerText")
                 assert '规模未知' in capacity or ('NO(A)' in capacity and 'YES(B)' in capacity and '仅核对份额' in capacity)
                 evaluate("document.querySelector('#restCapacity').scrollIntoView({block:'center'})")
+                if '规模未知' not in capacity:
+                    money=evaluate("document.querySelector('#restMoney').innerText")
+                    assert '最低金额' in money and '共同深度' in money,money
+                    url_view=evaluate("performance.getEntriesByType('resource').filter(x=>x.name.includes('/api/detail?')&&x.name.includes('review_key=')).at(-1).name")
+                    assert url_view.startswith(args.url.rstrip('/')+'/api/detail?')
+                    proof=json.loads(urllib.request.urlopen(url_view,timeout=10).read())['rest_capacity']['cash']
+                    assert proof['common']+' 组' in money
+                    assert all('$'+l['available']+' / 最低 $'+l['minimum'] in money for l in proof['legs'])
+                    if proof['first'] is not None:
+                        assert proof['first']+' 组' in money
+                        if proof['budget_fit'] is not None:
+                            assert '$'+proof['minimum_capital'] in money
+                        else:
+                            assert '资金占用未知' in money
+                    assert '不确认有效报价' in capacity
                 print('Original share constraints',capacity)
                 screenshot('review-size',False)
                 evaluate("document.querySelector('#reviewBack').click()")

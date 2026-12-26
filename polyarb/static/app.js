@@ -1836,11 +1836,21 @@ function archivedTimingStudy(body,study){
 function reviewCapacity(info){
   if(!info)return '<p id="restCapacity">原始卖盘规模未知 · 缺少可核对的双腿记录。</p>';
   const limits=info.limits.map(k=>({a:'NO(A) 深度不足',b:'YES(B) 深度不足',share_cap:'份额上限过低'})[k]);
-  return `<section class="smallcopy" id="restCapacity"><b>首次返回的卖盘 · 仅核对份额</b>
+  const cash=info.cash;
+  const capital=cash?.budget_fit==null?'费用或原预算依据不足，资金占用未知。':
+    '计入双腿费用和预留后需 $'+esc(cash.minimum_capital)+(cash.budget_fit?'，在原预算内。':'，超过原预算。');
+  const explanation=!cash?'此记录没有可复核的金额信息。':limits.length?'共同份额不足，无法满足双腿最低份额。':
+    cash.limits.length?cash.limits.map(k=>k==='a'?'NO(A)':'YES(B)').join(' 和 ')+' 达不到最低金额。':
+    '同时满足两腿份额和金额至少需 '+esc(cash.first)+' 组。'+capital;
+  return `<section class="smallcopy" id="restCapacity"><b>首次返回的卖盘 · 以下仅核对份额</b>
     <p>NO(A) 可见 ${esc(info.depth[0])} 份，最低 ${esc(info.minimum[0])} 份<br>
     YES(B) 可见 ${esc(info.depth[1])} 份，最低 ${esc(info.minimum[1])} 份</p>
     <p>按 ${esc(info.step)} 份递增，每腿至少 ${esc(info.required)} 份，上限 ${esc(info.cap)} 份。<b>${esc(limits.join('、')||'满足份额条件')}</b></p>
-    <small>原始 REST 快照可能过旧或不同步，后续盘口可能变化。尚需核对金额、费用和预算。</small></section>`;
+    <div id="restMoney"><b>同量买入能达到最低金额吗？</b>
+    ${cash?`<p>按两腿共同深度和份额上限，最多 ${esc(cash.common)} 组。此时逐档累计，未计费。</p>
+      ${cash.legs.map((l,i)=>`<div>${i?'YES(B)':'NO(A)'} · $${esc(l.available)} / 最低 $${esc(l.minimum)}</div>`).join('')}`:''}
+    <p>${explanation}</p></div>
+    <small>只核对原始 REST 快照的规模约束。它可能过旧或不同步，后续盘口也可能变化。此处不确认有效报价。</small></section>`;
 }
 
 function reviewDeadline(d){
