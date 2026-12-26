@@ -155,7 +155,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
                     'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
-                    'prerequisites':observer,'components':observer,'domain_outcomes':observer,'follow_selection':observer,'archive_replay':bool(workbench and observer),
+                    'prerequisites':observer,'components':observer,'domain_outcomes':observer,
+                    'repeat_books':bool(workbench and observer),'follow_selection':observer,'archive_replay':bool(workbench and observer),
                     'cost_receipts':bool(observer and workbench),
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
@@ -243,7 +244,17 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             raise Blocked('workbench_requires_live_local_observer')
                         q=parse_qs(parsed.query,keep_blank_values=True)
                         ident=q.get('id',[None])[0]
-                        if 'compare' in q:
+                        if 'repeats' in q or 'revision' in q:
+                            from .repeat_books import history,original
+                            base={'mode':['live'],'repeats':['1']}
+                            rev=q.get('revision',[None])[0]
+                            if q==base:
+                                self.send(200,history(workbench_history))
+                            elif ident and rev and q==dict(base,id=[ident],revision=[rev]):
+                                self.send(200,original(workbench_history,ident,rev))
+                            else:
+                                raise Blocked('invalid_workbench_history_query')
+                        elif 'compare' in q:
                             if (q['compare']!=['1'] or len(q.get('id',[]))!=1 or not ident
                                     or len(q.get('nomination',[]))>1 or 'reprice' in q):
                                 raise Blocked('invalid_workbench_history_query')

@@ -1147,6 +1147,7 @@ const workbenchError={...statusLabels,
   no_archived_price:'没有可复算的双腿价格',
 
   market_metadata_unavailable:'无法取得完整的当前规则或澄清',
+  repeat_book_read_limit:'本次记录超过复算读取上限，未输出不完整对照',
   invalid_workbench_history_query:'历史筛选超出范围',
   exception_policies_differ:'两腿异常结算条款不同',
   comparison_not_bound:'研究记录与提名不匹配',
@@ -1329,6 +1330,68 @@ async function compareStudy(box,row,reference){
   }
 }
 
+async function repeatBooks(box,openRecord){
+  box.textContent='正在复算历次盘口与原有拦截…';
+  const skippedNames={no_verified_book:'缺可复算盘口',not_same_batch:'两腿不在同一批',empty_ask_book:'缺卖盘',
+    clock_skew:'上游时钟超前',unknown_version:'未留存代码版本',overlap:'两次读取重叠',unknown_fees:'费用未确认',
+    exchange_regression:'交易所时钟倒退',rules_changed:'规则版本不同',policy_changed:'代码、费用或限制不同',quantity_changed:'申请份额不同'};
+  const outcome=p=>p.priced?(p.requested_priced?'指定份额可定价':'仅其他规模可定价'):workbenchReason(p.gate);
+  const size=p=>!p.priced?'':p.requested_priced?'预留后净下界 '+money(p.net_floor):
+    p.size_error==='below_minimum_cash'?'未达到单腿最低金额':workbenchReason(p.size_error);
+  const lag=p=>p.lag?(p.lag==='a'?'A 否':'B 是')+' 较早':'时差在限内';
+  const transitions={gain:'后来有价',loss:'后来失去报价',both:'两次有价',neither:'两次均受阻'};
+  const kind=r=>r.before.priced?(r.after.priced?'both':'loss'):(r.after.priced?'gain':'neither');
+  const top=offer=>'$'+String(offer[0])+' × '+String(offer[1]);
+  try{
+    const d=await api('/api/research/workbench?mode=live&repeats=1');
+    if(!box.isConnected)return;
+    const omitted=Object.entries(d.skipped).map(([k,n])=>esc(skippedNames[k]||k)+' '+number(n)).join('、');
+    const legs=d.links.flatMap(r=>r.legs),moving=legs.filter(l=>l.advance>0);
+    box.innerHTML=`<div class="sectionhead"><h3>两次盘口之间</h3><small>读取于 ${stamp(d.read_at)}</small></div>
+      <p>按完成时间取最近 ${number(d.included)} / ${number(d.records)} 条，含 ${number(d.rule_only)} 条只核查规则。共 ${number(d.repeated)} 个方向重复尝试取价，${number(d.comparable)} 组相邻记录可比。</p>
+      ${omitted?`<p id="repeatOmitted">不作比较 · ${omitted}</p>`:''}
+      ${d.links.length?`<p id="repeatMovement">逐腿比较 ${number(legs.length)} 次。交易所时间向前的 ${number(moving.length)} 次中，${number(moving.filter(l=>l.same_asks).length)} 次卖盘各档价格和数量均未变。</p>
+        <small>仅比较留存的两次 REST 结果。要求方向、规则、份额、代码、费用和限制一致，只比较决策用的两腿批量请求，按方法、发出与收到时间核对。中间可能有变动，不能据此延长报价有效期。</small>
+        <div class="actions"><select id="repeatKind" aria-label="结果变化"><option value="">全部结果</option>
+          ${Object.entries(transitions).map(([key,title])=>`<option value="${key}">${title} · ${number(d.links.filter(l=>kind(l)===key).length)}</option>`).join('')}</select>
+          <select id="repeatPair" aria-label="市场方向"></select></div>
+        <div id="repeatDetail"></div>`:'<p>没有两次满足条件的记录。可先查阅下方单笔研究。</p>'}`;
+    if(!d.links.length)return;
+    const filter=box.querySelector('#repeatKind'),pair=box.querySelector('#repeatPair'),result=box.querySelector('#repeatDetail');
+    function detail(){
+      if(!pair.value){result.textContent='未找到符合筛选的相邻记录。';return;}
+      const r=d.links[Number(pair.value)];
+      result.innerHTML=`<h4>${esc(transitions[kind(r)])} · 申请 ${esc(r.quantity)} 组</h4>
+        <p>A 否 · ${esc(r.titles[0])}<br>B 是 · ${esc(r.titles[1])}</p>
+        <div class="tablewrap"><table><thead><tr><th>查看原始记录</th><th>决策结果</th><th>交易所时差</th></tr></thead><tbody>
+        ${['before','after'].map((key,i)=>{
+          const p=r[key];
+          return `<tr><td><button class="link" data-visit="${key}">${i?'后次':'前次'} · ${stamp(p.at,{year:true})}</button><br><small>${esc(p.labels.join('、'))}</small></td>
+            <td>${esc(outcome(p))}${p.priced?`<br><small>${esc(size(p))}</small>`:''}<br><small>年龄 A / B · ${p.age.map(x=>x.toFixed(2)).join(' / ')} 秒</small></td>
+            <td>${p.skew.toFixed(3)} 秒<br><small>${lag(p)}</small></td></tr>`;
+        }).join('')}</tbody></table></div>
+        <small>接收间隔 ${r.interval.toFixed(2)} 秒 · 年龄上限 ${esc(r.limits[0])} 秒 · 两腿时差上限 ${esc(r.limits[1])} 秒</small>
+        ${r.legs.map((l,i)=>`<section class="repeatLeg"><b>${i?'B 是':'A 否'} · ${l.same_asks?'卖盘未变':'卖盘有变化'}</b>
+          <p>交易所时间${l.advance?'推进 '+l.advance.toFixed(3)+' 秒':'未变'} · 买盘${l.same_bids==null?'未知':l.same_bids?'未变':'有变化'}</p>
+          <small>最优卖价 × 份额 · ${esc(top(l.before_ask))} → ${esc(top(l.after_ask))}</small></section>`).join('')}
+        <small>仅核对两次观测点。可定价不代表收益为正。若早期未留存元数据请求清单，该范围仍未验证。</small>`;
+      result.querySelectorAll('[data-visit]').forEach(button=>button.onclick=()=>{
+        const p=r[button.dataset.visit];
+        openRecord(p.id,p);
+      });
+    }
+    filter.onchange=()=>{
+      pair.innerHTML=d.links.map((r,i)=>filter.value&&filter.value!==kind(r)?'':
+        `<option value="${i}" data-pair="${esc(r.a+'-'+r.b)}">${esc(r.a)} → ${esc(r.b)} · ${stamp(r.after.at)}</option>`).join('');
+      detail();
+    };
+    pair.onchange=detail;
+    filter.onchange();
+  }catch(error){
+    if(box.isConnected)box.textContent='无法比较留存盘口 · '+workbenchReason(error.message);
+  }
+}
+
 function openWorkbench(a=benchA,b=benchB,nomination=null){
   if(mode!=='live'||!state?.actions?.workbench)return;
   benchA=String(a??'');benchB=String(b??'');
@@ -1342,7 +1405,9 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
     '<p><label><input type="checkbox" id="benchSynchronize"> 盘口陈旧或不同步时，等待至多 8 秒再尝试复取</label></p>'+
     '<p><label><input type="checkbox" id="benchPushStudy"> 对比同步推送与 REST 复取的定价证据</label></p>'+
     (nomination&&state.deployment?.rule_comparison?'<p id="benchCompareInfo">已带入冻结提名。点击「只核查规则」可比较同方向的规则版本，不取盘口。</p>':'')+
-    '<p id="benchStatus" role="status"></p><div id="benchResult"></div><div id="benchHistory"></div>');
+    '<p id="benchStatus" role="status"></p><div id="benchResult"></div>'+
+    (state.deployment?.repeat_books?'<details id="benchRepeats"><summary>比较历次盘口</summary><section id="benchRepeatData"></section></details>':'')+
+    '<div id="benchHistory"></div>');
   const aField=$('#benchA'),bField=$('#benchB'),quantityField=$('#benchQuantity');
   aField.value=benchA;bField.value=benchB;quantityField.value=benchQuantity;
   function saveDraft(){
@@ -1513,6 +1578,27 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
     if(best)bindSavedCalculator(result.querySelector('#savedCalculator'),row,visible);
   }
   let historyPage=0,historyQuery='',historyRequest=0,historyDetail=0,pricedOnly=false;
+  async function openStudy(ident,receipt=null){
+    if(pending)return;
+    const detail=++historyDetail;
+    result.replaceChildren();
+    status.textContent='正在检查研究存档…';
+    try{
+      const bound=receipt?'&repeats=1&revision='+encodeURIComponent(receipt.revision):'';
+      const row=await api('/api/research/workbench?mode=live&id='+encodeURIComponent(ident)+bound);
+      if(visible()&&!pending&&detail===historyDetail){
+        if(row.id!==ident||receipt&&(!row.archive_replay||row.decided_at!==receipt.at||
+          row.review?.certificate_id!==receipt.certificate||
+          row.records?.length!==2||receipt.snapshots.some((id,i)=>row.records[i]?.snapshot_id!==id)))
+          throw Error('workbench_history_identity_mismatch');
+        aField.value=row.a;bField.value=row.b;quantityField.value=row.quantity;
+        saveDraft();
+        status.textContent='';
+        show(row,true);
+        if(receipt)result.scrollIntoView({block:'start'});
+      }
+    }catch(error){if(visible()&&detail===historyDetail)status.textContent=workbenchReason(error.message);}
+  }
   async function history(){
     const request=++historyRequest;
     try{
@@ -1548,26 +1634,19 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
         historyPage+=button.dataset.historyPage==='next'?1:-1;
         history();
       });
-      list.querySelectorAll('[data-study]').forEach(button=>button.onclick=async()=>{
-        if(pending)return;
-        const detail=++historyDetail;
-        result.replaceChildren();
-        status.textContent='正在检查研究存档…';
-        try{
-          const row=await api('/api/research/workbench?mode=live&id='+encodeURIComponent(button.dataset.study));
-          if(visible()&&!pending&&detail===historyDetail){
-            aField.value=row.a;bField.value=row.b;quantityField.value=row.quantity;
-            saveDraft();
-            status.textContent='';
-            show(row,true);
-          }
-        }catch(error){if(visible()&&detail===historyDetail)status.textContent=workbenchReason(error.message);}
-      });
+      list.querySelectorAll('[data-study]').forEach(button=>button.onclick=()=>openStudy(button.dataset.study));
     }catch(error){if(visible()&&request===historyRequest)list.textContent='历史记录不可用 · '+workbenchReason(error.message);}
   }
+  const repeats=$('#benchRepeats');
+  if(repeats)repeats.ontoggle=()=>{
+    const section=document.createElement('section');
+    repeats.querySelector('section').replaceWith(section);
+    if(repeats.open)repeatBooks(section,openStudy);
+  };
   form.onsubmit=async event=>{
     event.preventDefault();
     if(pending)return;
+    if(repeats)repeats.open=false;
     saveDraft();
     const rules_only=event.submitter?.id==='benchRulesOnly';
     const quantity=benchQuantity,synchronize=!rules_only&&synchronizeOption.checked,compare_push=!rules_only&&pushOption.checked;

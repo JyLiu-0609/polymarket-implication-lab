@@ -439,3 +439,19 @@ main { padding-top:22px; }
 #domainDetail{scroll-margin-top:68px}
 #domainDetail:not(:empty){padding-top:18px;margin-top:14px;border-top:1px solid var(--line)}
 #domainStudy h3{margin-top:12px}
+
+#benchRepeats{margin:12px 0 18px;border-block:1px solid var(--line);padding:12px 0}
+#benchRepeats summary{cursor:pointer;color:var(--blue);font-weight:550}
+#benchRepeats .sectionhead{padding-right:30px;flex-wrap:wrap}
+#benchRepeats :is(select,.actions){max-width:100%;min-width:0}
+#benchRepeats select{font-size:14px;padding:8px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
+#benchRepeats p{font-size:14px;line-height:1.5;margin:7px 0}
+#benchRepeats :is(td,th){padding:9px 7px;font-size:13px}
+#benchRepeats .repeatLeg{margin:12px 0;padding-left:12px;border-left:2px solid var(--line)}
+#benchResult,#repeatDetail,#benchRepeats{scroll-margin-top:58px}
+#benchRepeats .actions{flex-wrap:wrap;margin:14px 0;gap:8px}
+@media (max-width:540px){
+  #benchRepeats .actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  #repeatDetail{scroll-margin-top:164px}
+  #benchRepeats :is(td,th){padding-inline:4px;line-height:1.5}
+}

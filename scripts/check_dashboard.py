@@ -32,6 +32,7 @@ p.add_argument('--observer-features',choices=['current','limited'],help='check t
 p.add_argument('--portable-cost',action='store_true',help='download one local cost receipt and replay it offline')
 p.add_argument('--retained-examples',action='store_true',help='open a later retained pair from price paths on an observer')
 p.add_argument('--archive-evidence',action='store_true',help='check Dec 25–26 archived clock decisions in a populated read-only observer')
+p.add_argument('--repeat-books',action='store_true',help='inspect archived W1 and W2 on combined observer')
 p.add_argument('--domain-outcomes',action='store_true',help='inspect fixed domain outcomes with the corresponding catalog')
 p.add_argument('--components',action='store_true',help='inspect archived compound conditions on the frozen observer')
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
@@ -103,7 +104,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -162,7 +163,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
+                if (args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -463,6 +464,48 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('slow-response',False)
             assert not errors,errors
             print('PASS: delayed filter, bound REST clocks and independent stale/skew checks',clocks)
+            raise SystemExit(0)
+        if args.repeat_books:
+            command('Network.enable')
+            evaluate("document.querySelector('#openWorkbench').click()")
+            until("!!document.querySelector('#benchHistoryQuery')")
+            evaluate("document.querySelector('#benchRepeats summary').click()")
+            until("!!document.querySelector('#repeatKind')")
+            assert evaluate("document.querySelectorAll('#repeatPair option').length")==9
+            summary=evaluate("document.querySelector('#repeatMovement').innerText")
+            assert '18 次' in summary and '13 次' in summary and '5 次' in summary,summary
+            assert '缺可复算盘口 1' in evaluate("document.querySelector('#repeatOmitted').innerText")
+            def select_repeat(kind,count,pair):
+                evaluate(f"var k=document.querySelector('#repeatKind');k.value='{kind}';k.onchange()")
+                assert evaluate("document.querySelectorAll('#repeatPair option').length")==count
+                evaluate(f"""var p=document.querySelector('#repeatPair');
+                        p.value=p.querySelector('[data-pair="{pair}"]').value;p.onchange()""")
+                return evaluate("document.querySelector('#repeatDetail').innerText")
+            gain=select_repeat('gain',2,'7590471-7590470')
+            assert '仅其他规模可定价' in gain and '未达到单腿最低金额' in gain
+            detail=select_repeat('neither',5,'7298990-7298986')
+            assert 'A 否 较早' in detail and 'B 是 较早' in detail and detail.count('卖盘未变')==2,detail
+            evaluate("document.querySelector('#benchRepeats').scrollIntoView({block:'start'})")
+            screenshot('repeat-books',False)
+            def original(which,state,a,b):
+                evaluate(f"""document.querySelector('[data-visit="{which}"]').click()""")
+                until(f"document.querySelector('#benchReceipt')?.dataset.replay==='{state}'")
+                assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==[a,b]
+            original('before','timing_failure','7298990','7298986')
+            gain=select_repeat('gain',2,'7401646-7401645')
+            assert '指定份额可定价' in gain and '净下界' in gain and '6.20' in gain,gain
+            original('after','price','7401646','7401645')
+            assert evaluate("!!document.querySelector('#savedCalculator')")
+            screenshot('repeat-priced',False)
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#repeatDetail').scrollIntoView({block:'start'})")
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            assert evaluate("document.querySelector('#repeatKind').getBoundingClientRect().top>"
+                            "document.querySelector('#closeSheet').getBoundingClientRect().bottom")
+            screenshot('repeat-mobile',False)
+            assert requests and all(r['method']=='GET' for r in requests) and not errors,errors
+            assert len([r for r in requests if 'repeats=1&revision=' in r['url']])==2
+            print('PASS: adjacent comparisons, size constraints, lag switch, two original receipts, mobile, GET only',summary)
             raise SystemExit(0)
         if args.domain_outcomes:
             command('Network.enable')

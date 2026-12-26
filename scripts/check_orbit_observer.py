@@ -96,8 +96,16 @@ def serve_check(root, workbench=False):
             assert state['scout'] is None and state['source']['watch_requested'] is True
             actions=dict(scan=False,watch=False,reason='collector_owned_elsewhere',refresh=True)
             assert state['actions']==(dict(actions,workbench=True) if workbench else actions)
+            comparison='/api/research/workbench?mode='
+            assert request(comparison+'demo&repeats=1')==disabled
+            if not workbench:
+                assert request(comparison+'live&repeats=1')==disabled
             if workbench:
                 route='/api/research/workbench'
+                code,empty=request(comparison+'live&repeats=1')
+                assert code==200 and empty['records']==0 and empty['links']==[]
+                for suffix in ('&id=bad','&repeats=1','&archive=1','&compare=1','&mode=demo'):
+                    assert request(comparison+'live&repeats=1'+suffix)[0]==422
                 valid=b'{"mode":"live","a":"100","b":"101","quantity":"10"}'
                 assert request(route+'?mode=live')==(200,[])
                 assert request(route+'?mode=demo')[0]==422
