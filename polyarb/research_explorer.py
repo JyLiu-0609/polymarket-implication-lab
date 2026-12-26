@@ -265,10 +265,12 @@ def candidate_list(db, *, search='', category='', status='', page=0, market_id=N
     return dict(total=total,rows=rows,page=page,size=20,categories=categories,scope='collector_queue')
 
 
-def nominations(db, *, search='', category='', status='', page=0, key=None, challenges=False):
+def nominations(db, *, search='', category='', status='', page=0, key=None, challenges=False, prerequisites=False):
     filters(status,category,search,page)
     scope=(" AND json_extract(body,'$.candidate.topic_source')='developer_frozen_rule_triage'"
            if challenges else "")
+    if prerequisites:
+        scope+=" AND json_extract(body,'$.candidate.retrieval')='prerequisite'"
     if key is not None:
         row=db.execute('SELECT * FROM nominations WHERE key=?'+scope,(key,)).fetchone()
         if not row:raise Blocked('discovery_candidate_not_found')
@@ -284,7 +286,7 @@ def nominations(db, *, search='', category='', status='', page=0, key=None, chal
                     last_request=None,scope='offline_nominations',official_tags=c.get('official_tags',[]),
                     category=row['sector'],topic_source=c.get('topic_source'),challenge=c.get('challenge'),
                     portfolio_subject=c.get('portfolio_subject'),shared_phrases=c.get('shared_phrases',[]),
-                    comparison_arm=c.get('comparison_arm'),developer_triage=item['review'].get('developer_triage'),
+                    condition=c.get('condition'),comparison_arm=c.get('comparison_arm'),developer_triage=item['review'].get('developer_triage'),
                     archive_sources=archive_sources)
     where=' WHERE 1=1'+scope
     args=[]
@@ -306,7 +308,7 @@ def nominations(db, *, search='', category='', status='', page=0, key=None, chal
                          category=row['sector'],status=row['status'],kind=item['candidate']['retrieval'],
                          challenge=item['candidate'].get('challenge')))
     return dict(total=total,rows=rows,page=page,size=20,scope='offline_nominations',
-                challenges=challenges,
+                challenges=challenges,prerequisites=prerequisites,
                 categories=[r[0] for r in db.execute('SELECT DISTINCT sector FROM nominations WHERE 1=1'+scope+' ORDER BY sector')])
 
 

@@ -28,6 +28,7 @@ p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='v
 p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
 p.add_argument('--slow-response',action='store_true',help='check a retained slow REST attempt against the detail API')
+p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
 p.add_argument('--event-reach',action='store_true',help='verify event-ID coverage and missing model slots on a populated local observer')
 p.add_argument('--price-paths',action='store_true',help='cross-check populated one-day and four-day event histories on a local observer')
@@ -155,7 +156,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if args.pool_thresholds and r.get('method')=='Network.requestWillBeSent':
+                if (args.pool_thresholds or args.prerequisite_cases) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -268,6 +269,36 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('slow-response',False)
             assert not errors,errors
             print('PASS: delayed filter, bound REST clocks and independent stale/skew checks',clocks)
+            raise SystemExit(0)
+        if args.prerequisite_cases:
+            command('Network.enable')
+            evaluate("document.querySelector('#candidateExplorer').click()")
+            until("!!document.querySelector('#researchFilters')")
+            evaluate("var f=document.querySelector('#researchFilters');f.elements.source.value='prerequisites';"
+                     "f.elements.source.dispatchEvent(new Event('change'))")
+            until("!!document.querySelector('#prerequisiteScope')")
+            assert evaluate("document.querySelectorAll('#researchResults [data-record]').length")>=5
+            for a,b,warning in [('656313','656312','30 个日历日'),('4175460','4175430','赛制'),('1278991','6428204','创建后的发行')]:
+                evaluate("f.elements.q.value="+json.dumps(a)+";f.requestSubmit()")
+                until("document.querySelectorAll('#researchResults [data-record]').length===1")
+                evaluate("document.querySelector('#researchResults [data-record]').click()")
+                until("!!document.querySelector('#prerequisiteNote')")
+                note=evaluate("document.querySelector('#prerequisiteNote').innerText")
+                assert warning in note and '未请求行情' in note
+                assert evaluate("document.querySelectorAll('#researchResults pre.rule').length===3")
+                evaluate("document.querySelector('#prerequisiteNote').scrollIntoView({block:'center'})")
+                screenshot('prerequisite-'+a,False)
+                if a=='1278991':
+                    assert '同批常规检索未返回' in note
+                    evaluate("document.querySelector('#benchCandidate').click()")
+                    until("!!document.querySelector('#benchCompareInfo')")
+                    assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==[a,b]
+                else:
+                    evaluate("document.querySelector('#researchBack').click()")
+                    until("!!document.querySelector('#prerequisiteScope')")
+            assert requests and all(r['method']=='GET' for r in requests)
+            assert not errors,errors
+            print('PASS: real archived IPO, playoffs and token leads, caveats, originals, ordered Workbench handoff;',len(requests),'GETs.')
             raise SystemExit(0)
         if args.pool_thresholds:
             command('Network.enable')
