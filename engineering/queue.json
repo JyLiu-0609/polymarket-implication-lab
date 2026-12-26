@@ -1465,5 +1465,26 @@
       "独立复核相同时间、版本方向、分母及事件复用限制"
     ],
     "next_action": "待批准的独立审查先核对两个样本，平行检查推送在时钟间隔内是否存在有证据支持的同步时点。"
+  },
+  {
+    "id": "orbit-between-ticks",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "0ce5537993d8c6d66a8825476a9cbe25cdc3d214",
+    "implementation": "8049ba7d8019d14cffb0e114d0f2aad49a5a62a6",
+    "stage": "browser_verified_independent_pending",
+    "goal": "以同一批原始推送和相同的最终判断次数，核查时效增益能否增加通过时效的不同请求",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-between-ticks-2026-12-26.json",
+      "scripts/replay_between_ticks.py",
+      "tests/test_between_ticks.py"
+    ],
+    "acceptance": [
+      "每一可比区间两端都吻合且同一健康连接，推送延迟 100 毫秒后按届时状态判断",
+      "保留不可比记录和漏失，分开按区间和请求统计，禁止转化为定价或收益",
+      "独立复核截止、参考顺序、重连与同时更新。Chrome 能从差异回看原右端点"
+    ],
+    "next_action": "待独立复验。补齐按请求首次有效时点的定价证据前，不替换轮询。"
   }
 ]
