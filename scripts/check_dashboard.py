@@ -629,7 +629,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                         assert evaluate(f"document.querySelector('[data-arm={arm}]').textContent")==f'{hits} / {len(indices)}'
                         if hits:
                             costs=[r['entries'][j]['cost'] for j in indices if r['entries'][j].get('cost',{}).get('state')=='cost_matched']
-                            bound=sum(c['certificate']=='bound' and c['clarifications']=='checked_empty' for c in costs)
+                            bound=sum(c.get('metadata_source')=='decision' and c['certificate']=='bound' and c['clarifications']=='checked_empty' for c in costs)
                             assert evaluate(f"document.querySelector('[data-evidence={arm}]').textContent")==f'成本相符 {len(costs)} · 同时有证书和澄清核验 {bound}'
                     evaluate("document.querySelector('#followAllocation').scrollIntoView({block:'center'})")
                     screenshot('follow-allocation-'+str(allocation_checked),False)
@@ -667,6 +667,16 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     evaluate("document.querySelector('.follow-cost summary').click()")
                     text=evaluate("document.querySelector('.follow-cost').textContent")
                     assert all('$'+cost[key] in text for key in ('a','b','fee_a','fee_b','buffer'))
+                    source=evaluate("document.querySelector('.follow-source').textContent")
+                    if cost.get('metadata_source')=='legacy_round':
+                        assert '未留存逐笔市场快照' in source and cost['certificate']!='bound'
+                    elif cost.get('metadata_source')=='decision':
+                        assert '决策引用的两份市场快照' in source
+                    else:
+                        assert '未报告市场快照来源' in source
+                    if verified_costs==1:
+                        evaluate("document.querySelector('.follow-cost').scrollIntoView({block:'center'})")
+                        screenshot('follow-snapshot-source',False)
                     if cost['certificate']!='bound':
                         assert '缺少有效规则证书' in text
                     evaluate("document.querySelector('.follow-cost summary').click()")

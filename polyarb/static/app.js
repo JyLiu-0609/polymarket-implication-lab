@@ -731,17 +731,20 @@ function savedFollowCost(x){
   if(!x)return '';
   if(x.state!=='cost_matched'){
     const reason=({missing_saved_books:'缺少原始卖盘或版本不符',recomputed_cost_mismatch:'复算金额与留存结果不符',
+      decision_config_mismatch:'该轮配置与留存版本不符',decision_link_mismatch:'决策时点或双腿引用不匹配',
+      decision_market_mismatch:'决策引用的市场快照缺失或版本不符',
       book_tick_mismatch:'盘口与推送记录不一致',missing_constraint_sources:'缺少原始订单约束'})[x.reason];
     return '<p>留存成本无法复核 · '+esc(reason||x.reason||'缺少证据')+'</p>';
   }
-  const rule=x.certificate==='bound'?'证书与历史规则相符':'缺少有效规则证书';
-  const notices=x.clarifications==='checked_empty'?'已核查无澄清':'澄清核查未通过或缺证';
+  const source=({decision:'按决策引用的两份市场快照复算',legacy_round:'使用旧版整轮市场表，未留存逐笔市场快照'})[x.metadata_source]||'当前服务未报告市场快照来源';
+  const rule=x.metadata_source==='decision'&&x.certificate==='bound'?'证书与历史规则复算相符':'缺少有效规则证书';
+  const notices=x.metadata_source==='decision'&&x.clarifications==='checked_empty'?'已核查无澄清':'澄清核查未通过或缺证';
   return `<div class="follow-cost"><b>第 ${number(x.tick)} 次 · 历史成本复算相符</b>
     <p>${esc(x.quantity)} 组 · 含费支出 $${esc(x.spend)} · 另预留 $${esc(x.buffer)}</p>
     <details><summary>查看两腿金额与费用</summary>
       <p>A 否 · $${esc(x.a)} ＋ 手续费 $${esc(x.fee_a)}<br>B 是 · $${esc(x.b)} ＋ 手续费 $${esc(x.fee_b)}</p>
       <small>使用归档时的两份推送卖盘、订单约束和指定份额。${x.conditions_recorded?'':'旧档未单独留存定价条件清单。'}仅核算已保存的一次补价。</small>
-    </details><small>${esc(rule)} · ${esc(notices)}。未据此确认可交易或盈利。</small></div>`;
+    </details><small class="follow-source">${esc(source)}。</small><br><small>${esc(rule)} · ${esc(notices)}。未据此确认可交易或盈利。</small></div>`;
 }
 function priorCoverage(r,e){
   const h=r.history,p=e.prior;
@@ -765,7 +768,7 @@ function followAllocation(r){
     const quotes=rows.filter(x=>x.priced_ticks?.length);
     const hits=quotes.length;
     const costs=quotes.filter(x=>x.cost?.state==='cost_matched');
-    const bound=costs.filter(x=>x.cost.certificate==='bound'&&x.cost.clarifications==='checked_empty');
+    const bound=costs.filter(x=>x.cost.metadata_source==='decision'&&x.cost.certificate==='bound'&&x.cost.clarifications==='checked_empty');
     return `<div><b>${label} · 可定价 <span data-arm="${key}">${hits} / ${rows.length}</span></b>
       ${hits?`<div><small data-evidence="${key}">成本相符 ${costs.length} · 同时有证书和澄清核验 ${bound.length}</small></div>`:''}
       <div>${s[key].map((i,j)=>{

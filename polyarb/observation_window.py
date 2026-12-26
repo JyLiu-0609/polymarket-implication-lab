@@ -136,13 +136,60 @@ def _audit(summary, run, ticks):
                 requests=len(candidates),elapsed=times,covered=round(covered,3),entries=entries)
 
 
+def decision_markets(view, run, c, markets, at):
+    """Keep versioned decision pins distinct from the pre-ledger round cache."""
+    from .util import digest
+    linked = any(k in c for k in ('decision_metadata', 'decision_books', 'decision_at'))
+    versioned = any(k in run for k in ('code_id', 'attempt', 'publication', 'config_id'))
+    if not linked and not versioned and not {'certificate','certificate_id'}.intersection(c['review']):
+        return markets[c['a']], markets[c['b']], 'legacy_round'
+    if versioned:
+        require(run.get('config_id') == digest(run['config']), 'decision_config_mismatch')
+    refs = c.get('decision_metadata')
+    require(isinstance(refs,list) and len(refs)==2 and all(isinstance(k,str) and k for k in refs)
+            and refs[0]!=refs[1] and c.get('decision_at')==at
+            and c.get('decision_books')==c['book_ids'], 'decision_link_mismatch')
+    pair = []
+    for side,ref in zip('ab',refs):
+        market = view.get('market',ref)
+        require(market and digest(market)==ref and market['id']==c[side], 'decision_market_mismatch')
+        pair.append(market)
+    return pair[0], pair[1], 'decision'
+
+
+def rule_receipt(review, a, b, at, cfg, source):
+    """A matched spend alone never supplies a missing proof or notice."""
+    from .certificates import check_binding, check_pair_scope, require_checked
+    from .logic import deterministic_review
+    from .util import digest
+    if source=='legacy_round':
+        return 'missing_or_mismatched','not_cleared'
+    try:
+        for market in (a,b):
+            require_checked(market,at,cfg)
+        check_pair_scope(a,b)
+        notices='checked_empty'
+    except (KeyError,TypeError,ValueError,AttributeError,ArithmeticError,OSError):
+        notices='not_cleared'
+    try:
+        check_binding(review,a,b)
+        known=review['certificate']['as_of']
+        require(known<=at and not review.get('history_id'),'unverified_rule_inputs')
+        for market in (a,b):
+            require_checked(market,known,cfg)
+        proof=deterministic_review(a,b,known)
+        require(proof['status']=='proven' and digest(proof)==digest(review),'changed_verdict')
+        return 'bound',notices
+    except (KeyError,TypeError,ValueError,AttributeError,ArithmeticError,OSError):
+        return 'missing_or_mismatched',notices
+
+
 def replay_cost(view,run,candidate,markets,ticks):
     """Check only the actually saved upgrade at its original quantity.
 
     A recorded outcome may lack current rule evidence. Do not replace it with
     another tick, compute a claimed profit or use these diagnostics in orders.
     """
-    from .certificates import check_binding, require_checked
     from .markets import rule_hash
     from .pricing import Book, quote
     from .util import digest
@@ -159,22 +206,13 @@ def replay_cost(view,run,candidate,markets,ticks):
         row = rows[0]
         require(validate_tick(row,c,tick)==c['status'] and c['status'] in PRICED
                 and not c.get('proof_withdrawn'), 'wrong_upgrade_status')
-        a,b = (markets[c[k]] for k in ('a','b'))
+        a,b,source = decision_markets(view,run,c,markets,at)
+        out['metadata_source']=source
         cfg = run['config']
         for key,market in zip('ab',(a,b)):
             require(c[key]==market['id'] and c['review']['rule_hash_'+key]==rule_hash(market),
                     'changed_rules')
-        try:
-            check_binding(c['review'],a,b)
-            out['certificate']='bound'
-        except Blocked:
-            out['certificate']='missing_or_mismatched'
-        try:
-            for market in (a,b):
-                require_checked(market,at,cfg)
-            out['clarifications']='checked_empty'
-        except Blocked:
-            out['clarifications']='not_cleared'
+        out['certificate'],out['clarifications']=rule_receipt(c['review'],a,b,at,cfg,source)
         require(len(c['book_ids'])==2,'missing_saved_books')
         books=[]
         for i,(market,side) in enumerate(((a,'no'),(b,'yes'))):

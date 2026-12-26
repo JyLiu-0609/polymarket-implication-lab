@@ -225,18 +225,8 @@ def _saved_scope(row,a,b):
     """Bind empty clarification responses to the actual markets used for books."""
     ids=frozenset((a['id'],b['id']))
     separate=[frozenset([mid]) for mid in ids]
-    batched='_clarification_batch' in a or '_clarification_batch' in b
-    if batched:
-        batch=a['_clarification_batch']
-        if (len(ids)!=2 or digest(batch)!=digest(b['_clarification_batch'])
-                or set(batch['market_ids'])!=ids
-                or a['_clarification_check']['at']!=b['_clarification_check']['at']
-                or digest(batch['pages'])!=digest(a['_clarification_check']['pages'])):
-            raise ValueError('clarification batch differs from the pair')
-    for market in (a,b):
-        if ('_clarifications_checked_at' in market and
-                market['_clarifications_checked_at']!=market['_clarification_check']['at']):
-            raise ValueError('clarification time mismatch')
+    from .certificates import check_pair_scope
+    batched=check_pair_scope(a,b)
     if 'metadata_reads' not in row:
         return 'unrecorded'
     # Older versions queried markets or clarifications individually.
