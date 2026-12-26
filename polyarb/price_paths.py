@@ -140,6 +140,63 @@ def attribute(records):
                 groups=_totals(group_times),pairs=_totals(pair_times),items=list(items.values()))
 
 
+def _indices(db,records):
+    """Presence only. Fetch no bodies or account state. Restrict reads to the selected IDs."""
+    window={r['id'] for r,_ in records}
+    recent=window.intersection(row[0] for row in db.execute(
+        "SELECT key FROM objects WHERE kind='scout_round' ORDER BY updated DESC LIMIT 8"))
+    def keys(kinds,ids):
+        ids=sorted(ids)
+        for pos in range(0,len(ids),200):
+            chunk=ids[pos:pos+200]
+            where='kind IN ('+','.join('?'*len(kinds))+') AND key IN ('+','.join('?'*len(chunk))+')'
+            for table in ('objects','scout_cache'):
+                yield from db.execute('SELECT kind,key FROM '+table+' WHERE '+where,(*kinds,*chunk))
+    kept={(kind,k) for kind,k in keys(('run','run_markets'),window)}
+    paired={rid for rid in window if ('run',rid) in kept and ('run_markets',rid) in kept}
+    ticks={rid:{f'{rid}/{n}' for n in range(1,31)} for rid in recent&paired}
+    found={k for _,k in keys(('discovery_tick',),set().union(*ticks.values()))}
+    return paired,{rid for rid,needed in ticks.items() if needed<=found}
+
+
+def _annotate(report,records,paired,available):
+    """Never substitute a different sample for the original observation."""
+    links={}
+    first_indexed=first_priced=indexed_prices=0
+    targets={i['group']:i for i in report['items']}
+    for item in report['items']:
+        item['inspect']=None
+        for field in ('witness','snapshot','follow'):
+            if item[field]:
+                item[field]['indexed']=item[field]['run'] in paired
+        if item['kind']!='never':
+            first_priced+=1
+            first_indexed+=item['witness']['indexed']
+    for r,_ in records:
+        rid,st=r['id'],r['stream']
+        if rid in paired:
+            indexed_prices+=r['valid']
+        if (rid not in available or st.get('state')!='completed' or st.get('ticks')!=30
+                or st.get('requested_seconds')!=60 or st.get('interval_seconds')!=2
+                or st.get('observation_only') is not False):
+            continue
+        for _,group,_,receipt in _verified(r):
+            if (group not in targets or receipt['stage']!='follow'
+                    or receipt['reason'] not in ('stale_book','asynchronous_books')):
+                continue
+            first=targets[group]['witness']
+            same=all(first[k]==receipt[k] for k in ('a','b'))
+            # Prefer the original direction, then the most recent eligible
+            # record, breaking same-round ties in archived order.
+            rank=(same,rid==first['run'],epoch(r['at']))
+            if group not in links or rank>links[group][0]:
+                links[group]=(rank,dict(receipt,group=group,run=rid,at=r['at'],same_direction=same))
+    for group,(_,link) in links.items():
+        targets[group]['inspect']=link
+    report['retention']=dict(indexed_rounds=len(paired),indexed_prices=indexed_prices,
+                             first_indexed=first_indexed,first_priced=first_priced,inspectable=len(links))
+
+
 def history(store,through,days):
     try:
         end=date.fromisoformat(through)
@@ -167,6 +224,7 @@ def history(store,through,days):
                 records.append((r,written))
             # Earlier examples are display metadata only. Never join a later
             # market description into an earlier sample or change a group flag.
+            paired,available=_indices(db,records)
             examples={}
             if records:
                 for g,when,title in db.execute("""
@@ -181,6 +239,7 @@ def history(store,through,days):
         if not records:
             return dict(meta,state='empty')
         report=attribute(records)
+        _annotate(report,records,paired,available)
         for item in report['items']:
             if not item['new_group'] and item['group'] in examples:
                 item['title_day'],item['title']=examples[item['group']]

@@ -408,6 +408,12 @@ function openPricePaths(date){
       ${d.missing_days.length?'<p class="recovery">缺少日期记录 · '+esc(d.missing_days.join('、'))+'。以下只统计已留存部分。</p>':''}
       <div class="reportnums" id="pathTotals">${[['初始快照有价组',rest],['计入补价后',rest+g.only_follow],['仅靠补价的组',g.only_follow]].map(([k,n])=>`<div><small>${k}</small><strong>${number(n)}</strong></div>`).join('')}</div>
       <p>只看初始快照也能覆盖 ${number(rest)} 组，其中 ${number(g.earlier)} 组靠推送更早得到价格。另有 ${number(g.only_follow)} 组只在推送补价时有价，其中 ${number(d.new.only_follow)} 组在本窗口首次发起取价。</p>
+      ${d.retention?`<div class="researchnote" id="pathRetention">
+        <b>首次有价的轮次仍有索引 · ${number(d.retention.first_indexed)} / ${number(d.retention.first_priced)} 组</b>
+        <p>有轮次和市场表索引的 ${number(d.retention.indexed_rounds)} 轮，涉及 ${number(d.retention.indexed_prices)} / ${number(d.initial+d.recovered)} 次历史定价。索引存在不保证原始盘口齐全。</p>
+        <button class="link" id="pathInspect" aria-pressed="false">查看最近 8 轮有补价线索的 ${number(d.retention.inspectable)} 组</button>
+        <small>仅查窗口内、留有 30 个时点索引的时效补价。优先同向样本，打开时再验证。</small>
+      </div>`:'<p>当前服务未提供历史索引，留存范围未知。</p>'}
       <details id="pathSectors"><summary>首次取价来自哪些领域？</summary>
         <p>只统计有组标签的请求。新组按采集器首次取价标记，组内任意一对在窗口内有价即计一次。不同期限和门槛可能共用一个经济事件。</p>
         ${coverageTable(sectors,[['全部请求','attempts'],['事件组','groups'],['新组','fresh'],['新组有价','quoted'],['新组仅靠补价','added']])}
@@ -427,11 +433,13 @@ function openPricePaths(date){
     const list=$('#pathEntries');
     let page=0;
     const showWitness=(w,title)=>`<p>${title} · 第 ${number(w.index)} 轮 · NO(${esc(w.a)}) + YES(${esc(w.b)})<br>
-      <small>初始快照 ${stamp(w.at)} · 归档 ${stamp(w.published)} · ${esc(w.run)}</small><br>
+      <small>初始快照 ${stamp(w.at)} · 归档 ${stamp(w.published)} · ${esc(w.run)}${w.indexed==null?'':w.indexed?' · 有轮次和市场表索引':' · 缺轮次或市场表索引'}</small><br>
       ${w.reason?'初始受阻 · '+esc(followStatus(w.reason))+' · ':''}${esc(w.stream_state)} · 有效观察 ${number(w.seconds)} 秒</p>`;
     function draw(){
       const k=$('#pathKind').value,t=$('#pathTopic').value,only=$('#pathNew').value;
-      const all=d.items.filter(x=>(!k||x.kind===k)&&(!t||x.topic===t)&&(!only||x.new_group));
+      const inspectOnly=$('#pathInspect')?.getAttribute('aria-pressed')==='true';
+      const all=d.items.filter(x=>(!inspectOnly||x.inspect)&&(!k||x.kind===k)&&(!t||x.topic===t)&&(!only||x.new_group));
+      if(inspectOnly)all.sort((x,y)=>Date.parse(y.inspect.at)-Date.parse(x.inspect.at));
       const shown=all.slice(page*6,page*6+6);
       list.innerHTML=`<div class="sectionhead"><small id="pathCount">${number(all.length)} 个事件组 · 第 ${page+1} 页</small>
         <div><button id="pathPrev" class="link" ${page?'':'disabled'}>上一页</button>
@@ -441,15 +449,31 @@ function openPricePaths(date){
           <small>涉及 ${number(x.pairs)} 对 · ${number(x.attempts)} 次请求</small>
           ${showWitness(x.witness,x.kind==='never'?'首个受阻样本':x.kind==='snapshot'?'首次有价快照':'首次有价补回')}
           ${x.kind==='earlier'?showWitness(x.snapshot,'其后首次有价快照')+(x.witness.a===x.snapshot.a&&x.witness.b===x.snapshot.b?'':'<p>这两条样本的市场对或方向不同，只能比较事件组的首次有价轮次。</p>'):''}
+          ${x.inspect?`<div class="researchnote">
+            <b>${x.inspect.run===x.witness.run?'同轮补价':'后续补价'} · ${x.inspect.same_direction?'相同双腿与方向':'仅同组，市场对或方向不同'}</b>
+            <p>${stamp(x.inspect.at)} · NO(${esc(x.inspect.a)}) + YES(${esc(x.inspect.b)})</p>
+            <button class="link" data-inspect="${i}" data-round="${esc(x.inspect.run)}" data-a="${esc(x.inspect.a)}" data-b="${esc(x.inspect.b)}">核查这次补价 ${right}</button></div>`:''}
           <small>展示首个匹配样本。组内多对可能同时有价，归档时间不是成交时间。</small>
           ${state.actions?.workbench?`<button class="link" data-path="${i}">带入原方向核查规则 ${right}</button>`:''}</details>`).join('')||'<p>没有符合筛选条件的事件组。</p>'}`;
       $('#pathPrev').onclick=()=>{page--;draw();};
       $('#pathNext').onclick=()=>{page++;draw();};
+      list.querySelectorAll('[data-inspect]').forEach(btn=>btn.onclick=()=>{
+        const x=shown[Number(btn.dataset.inspect)];
+        openFollow({link:x.inspect,date,first:x.witness});
+      });
       list.querySelectorAll('[data-path]').forEach(btn=>btn.onclick=()=>{
         const w=shown[Number(btn.dataset.path)].witness;
         openWorkbench(w.a,w.b);
       });
     }
+    const inspect=$('#pathInspect');
+    if(inspect)inspect.onclick=()=>{
+      const active=inspect.getAttribute('aria-pressed')!=='true';
+      inspect.setAttribute('aria-pressed',String(active));
+      inspect.textContent=active?'显示全部事件组':'查看最近 8 轮有补价线索的 '+number(d.retention.inspectable)+' 组';
+      for(const id of ['#pathKind','#pathTopic','#pathNew'])$(id).value='';
+      page=0;draw();list.scrollIntoView({block:'start'});
+    };
     for(const id of ['#pathKind','#pathTopic','#pathNew'])$(id).onchange=()=>{page=0;draw();};
     draw();
   }
@@ -642,7 +666,7 @@ function home() {
       $('#followReplay').insertAdjacentHTML('beforebegin','<button class="link" id="reviewLedger">审核去重</button>');
       $('#reviewLedger').onclick=openReviewWindow;
     }
-    if(src.quote_stage!==undefined)$('#followReplay').onclick=openFollow;
+    if(src.quote_stage!==undefined)$('#followReplay').onclick=()=>openFollow();
     else $('#followReplay').replaceWith(Object.assign(document.createElement('small'),{textContent:'此旧服务不支持补价回放与审核去重'}));
   }
   if(issue&&!demo) {
@@ -783,7 +807,7 @@ function followAllocation(r){
       <small>按原始 30 次记录计数，曾可定价即计一次。成本相符仅指已保存的补价计算。两组可重叠，不能推算实际收益或网络成本。</small>`:''}</details>`;
 }
 
-async function openFollow(){
+async function openFollow(target=null){
   if(mode!=='live'||!state.deployment.observer)return;
   sheet('<small>广域采集器 · 历史数据</small><h2>补价回放</h2><div id="followWindow" aria-live="polite">正在核对最近 8 轮记录…</div>');
   const host=$('#followWindow');
@@ -792,10 +816,23 @@ async function openFollow(){
   catch(error){
     if(!host.isConnected)return;
     host.innerHTML='<p>回放未读到数据 · '+esc(actionMessage(error))+'</p><button class="link">重试</button>';
-    host.querySelector('button').onclick=openFollow;
+    host.querySelector('button').onclick=()=>openFollow(target);
     return;
   }
   if(!host.isConnected||mode!=='live'||!$('#sheet').open)return;
+  let pinned;
+  if(target){
+    const w=target.link;
+    const matches=(data?.rounds||[]).filter(r=>r.id===w.run&&r.at===w.at&&r.state==='recorded');
+    const exact=matches.length===1?matches[0].entries.filter(e=>e.a===w.a&&e.b===w.b&&e.group===w.group&&
+      e.initial===w.reason&&e.priced_ticks?.length):[];
+    if(exact.length!==1){
+      host.innerHTML='<p id="followMissing">该轮可能已滚出最近 8 轮，或原方向与留存证据无法核对。未替换为其他组合。</p><button class="link">重新读取事件组</button>';
+      host.querySelector('button').onclick=()=>openPricePaths(target.date);
+      return;
+    }
+    pinned=exact[0];
+  }
   if(!data?.rounds?.length){host.textContent='尚无已归档轮次。没有记录时无法估算补价效果。';return;}
   const stampTime=(at)=>stamp(at).split(' ').pop();
   host.innerHTML=`<div class="reporthead"><label>初始快照 · 台北 <select id="followRound">
@@ -814,7 +851,7 @@ async function openFollow(){
     const observed=timing.filter(e=>e.observations);
     const priced=observed.filter(e=>e.priced_ticks.length);
     const hits=name=>priced.filter(e=>e.priced_ticks.some(k=>data.windows[name].includes(k))).length;
-    const start=priced[0]||observed[0]||r.entries[0];
+    const start=(r.entries.includes(pinned)&&pinned)||priced[0]||observed[0]||r.entries[0];
     body.innerHTML=`<div class="follow-summary"><b>${timing.length} 次</b>初始报价过旧或不同步 · 本轮共 ${r.requests} 次请求</div>
       ${observed.length?`<div class="follow-stats">
         <div><small>前段 4 次</small><strong id="hitsEarly">${hits('early')} / ${observed.length}</strong></div>
@@ -832,7 +869,8 @@ async function openFollow(){
       const e=r.entries[Number(pick.value)], box=$('#followPair');
       const label=k=>'第 '+(k+1)+' 次 · '+r.elapsed[k].toFixed(2)+' 秒 · '+followStatus(e.observations[k]);
       const first=e.priced_ticks?.[0];
-      box.innerHTML=`<p><b>A</b> ${esc(e.question_a||e.a)}<br><b>B</b> ${esc(e.question_b||e.b)}</p>
+      const original=target?.first;
+      box.innerHTML=`${pinned===e?`<p id="followOrigin">首次样本 · NO(${esc(original.a)}) + YES(${esc(original.b)}) · ${stamp(original.at)}<br>本次补价 · ${stamp(r.at)} · ${target.link.same_direction?'相同双腿与方向':'仅同组，市场对或方向不同'}。不能据此补全首次样本。</p>`:''}<p><b>A</b> ${esc(e.question_a||e.a)}<br><b>B</b> ${esc(e.question_b||e.b)}</p>
         ${priorCoverage(r,e)}
         ${e.clock?`<p id="followRestAge">初始收齐时最大年龄 ${e.clock.age.toFixed(2)} 秒 · ${e.clock.stale?'发送前已旧':'发送前未超龄'} · ${e.clock.exchange?'交易所时差超限':'交易所时差未超限'}</p>`:e.clock===null?'<p>初始盘口时间未知</p>':''}
         <b>初始 · ${esc(followStatus(e.initial))}</b>
@@ -860,7 +898,9 @@ async function openFollow(){
     });
     pick.value=String(r.entries.indexOf(start));pick.onchange=choosePair;choosePair();
   }
+  if(target)$('#followRound').value=String(data.rounds.findIndex(r=>r.id===target.link.run));
   $('#followRound').onchange=chooseRound;chooseRound();
+  if(target)$('#followOrigin')?.scrollIntoView({block:'center'});
 }
 
 function quoteTimingExplanation(t){

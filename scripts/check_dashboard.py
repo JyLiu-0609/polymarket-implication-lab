@@ -29,6 +29,7 @@ p.add_argument('--admission-view',action='store_true',help='open the queue from 
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
 p.add_argument('--slow-response',action='store_true',help='check a retained slow REST attempt against the detail API')
 p.add_argument('--observer-features',choices=['current','limited'],help='check the actual observer capabilities and read-only refresh')
+p.add_argument('--retained-examples',action='store_true',help='open a later retained pair from price paths on an observer')
 p.add_argument('--archive-evidence',action='store_true',help='check Dec 25–26 archived clock decisions in a populated read-only observer')
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
@@ -158,7 +159,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
+                if (args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -180,7 +181,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
-        if args.observer_features or args.archive_evidence:command('Network.enable')
+        if args.observer_features or args.retained_examples or args.archive_evidence:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
@@ -244,6 +245,39 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate("!!document.querySelector('option[value=prerequisites]')===(state.deployment.prerequisites===true)")
             assert not errors and requests and all(q['method']=='GET' for q in requests)
             print('PASS: read-only refresh, capabilities, actual candidate source selector, GETs',len(requests))
+            raise SystemExit(0)
+        if args.retained_examples:
+            assert args.url and evaluate("state.deployment.observer && !state.actions.scan")
+            until("!!document.querySelector('#priceAttribution')")
+            evaluate("document.querySelector('#priceAttribution').click()")
+            until("!!document.querySelector('#pathInspect')",checks=240)
+            evaluate("document.querySelector('#pathRetention').scrollIntoView({block:'center'})")
+            print(evaluate("document.querySelector('#pathRetention').innerText"),flush=True)
+            screenshot('retained-overview',False)
+            evaluate("document.querySelector('#pathInspect').click()")
+            until("!!document.querySelector('[data-inspect]')")
+            evaluate("document.querySelector('.pathRow summary').click()")
+            pin=evaluate("({...document.querySelector('[data-inspect]').dataset})")
+            content=evaluate("document.querySelector('.pathRow').innerText")
+            assert f"NO({pin['a']}) + YES({pin['b']})" in content
+            evaluate("document.querySelector('.pathRow').scrollIntoView({block:'center'})")
+            screenshot('retained-example',False)
+            evaluate("document.querySelector('[data-inspect]').click()")
+            until("!!document.querySelector('#followOrigin')")
+            assert evaluate("document.querySelector('#followWindow').dataset.run")==pin['round']
+            assert evaluate("document.querySelector('#followPick').selectedOptions[0].textContent").startswith(
+                pin['a']+' → '+pin['b']+' · ')
+            assert evaluate("document.querySelectorAll('.follow-strip button').length")==30
+            assert evaluate("!!document.querySelector('.follow-cost')")
+            assert ('仅同组' in content)==evaluate("document.querySelector('#followOrigin').textContent.includes('仅同组')")
+            screenshot('retained-open',False)
+            # Negative test, absent reference only. No fake server payload.
+            evaluate("openFollow({link:{run:'unavailable'},date:'2026-12-26'})")
+            until("!!document.querySelector('#followMissing')")
+            assert not evaluate("!!document.querySelector('#followPick')")
+            assert not errors and requests and all(req['method']=='GET' for req in requests)
+            print('PASS: group → ordered archived pair → matched observation and spend',pin,
+                  'absent reference refused, GET only',flush=True)
             raise SystemExit(0)
         if args.price_paths:
             until("!!document.querySelector('#priceAttribution')")
