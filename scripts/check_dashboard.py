@@ -370,6 +370,30 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 return rr
             rr=check_path(4)
             screenshot('price-paths',False)
+            evaluate("document.querySelector('#pathSubjects summary').click()")
+            projection=rr['subjects']
+            classified=projection['classified']
+            days=evaluate("Array.from(document.querySelectorAll('#pathSubjects tbody tr'),r=>Array.from(r.cells).slice(1).map(x=>Number(x.innerText.replaceAll(',',''))))")
+            assert sum(r[0] for r in days)==projection['groups']==sum(rr['new'].values())
+            assert sum(r[2] for r in days)==len(projection['buckets'])
+            assert sum(r[3] for r in days)==projection['groups']-classified
+            evaluate("document.querySelector('#pathSubjects').scrollIntoView({block:'start'})")
+            screenshot('subject-reach',False)
+            print('Subject reach',days,flush=True)
+            if any(len(b['groups'])>1 for b in projection['buckets']):
+                target=projection['buckets'][0]
+                evaluate("document.querySelector('#pathSubjects [data-subject]').click()")
+                assert evaluate("document.querySelector('#pathCount').innerText").startswith(str(len(target['groups']))+' ')
+                titles=evaluate("Array.from(document.querySelectorAll('.pathRow summary'),x=>x.innerText)")
+                assert len(titles)==min(6,len(target['groups']))
+                example=next(x for x in rr['items'] if x['group']==target['groups'][0])
+                assert example['title'] in titles[0]
+                evaluate("document.querySelector('.pathRow summary').click()")
+                assert example['witness']['run'] in evaluate("document.querySelector('.pathRow').innerText")
+                screenshot('subject-filter',False)
+                filter_path('pathSubject','')
+                filter_path('pathKind','only_follow' if rr['groups']['only_follow'] else '')
+            evaluate("document.querySelector('#pathSubjects summary').click()")
             evaluate("document.querySelector('#pathSectors summary').click()")
             totals=evaluate("Array.from(document.querySelectorAll('#pathSectors tbody tr'),r=>Array.from(r.cells).slice(1).map(x=>Number(x.innerText.replaceAll(',',''))))")
             assert list(map(sum,zip(*totals)))==[rr['requests']-rr['unclassified'],sum(rr['groups'].values()),

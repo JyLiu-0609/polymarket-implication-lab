@@ -396,6 +396,27 @@ function openPricePaths(date){
     const topics=[...new Set(d.items.map(x=>x.topic))].sort();
     const name=t=>t==='mixed'?'多领域':funnelNames[t]||t;
     const g=d.groups,rest=g.snapshot+g.earlier;
+    const subjectData=d.subjects,subjects=subjectData?.buckets||[];
+    const byGroup=new Map(subjects.flatMap((b,i)=>b.groups.map(key=>[key,i])));
+    const seenSubjects=new Set(),timeline=[];
+    for(const day of Object.keys(d.rounds_by_day).sort()){
+      const today=d.items.filter(x=>x.new_group&&x.first_day===day);
+      const ids=new Set(today.map(x=>byGroup.get(x.group)).filter(i=>i!==undefined));
+      const newCount=[...ids].filter(i=>!seenSubjects.has(i)).length;
+      timeline.push([day,{groups:today.length,subjects:ids.size,fresh:newCount,
+        unknown:today.filter(x=>!byGroup.has(x.group)).length}]);
+      for(const i of ids)seenSubjects.add(i);
+    }
+    const duplicates=subjects.filter(b=>b.groups.length>1);
+    const subjectDetails=!subjectData?'<p>当前版本未提供标的核查。</p>':
+      !subjectData.groups?'<p>所选窗口没有首次取价组。</p>':
+      `<details id="pathSubjects"><summary>新组里有哪些重复标的？</summary>
+        <p>首次取价 ${number(subjectData.groups)} 组 · 能识别 ${number(subjectData.classified)} 组 · 无法识别 ${number(subjectData.groups-subjectData.classified)} 组</p>
+        ${subjectData.classified?`<p>按组内首条标题，涉及 <b>${number(subjects.length)}</b> 个标的或对阵，<b>${number(subjects.filter(x=>x.priced).length)}</b> 个在窗口内有过报价。</p>`:''}
+        ${coverageTable(timeline,[['新组','groups'],['标的','subjects'],['首次出现','fresh'],['未识别组','unknown']],'台北日期')}
+        <p>仅比较本窗口首次取价组的标题。按加密资产、股票名称和代码、双方对阵归类。同一标的可有不同日期、门槛或场次。首次出现仅限本窗口，不代表经济独立或规则相同。</p>
+        <div class="subjectLinks">${duplicates.map((b,i)=>`<button class="link" data-subject="${i}">${esc(b.subject)} · ${number(b.groups.length)} 组，${number(b.priced)} 有价</button>`).join('')}</div>
+      </details>`;
     const sectors=topics.map(t=>{
       const entries=d.items.filter(x=>x.topic===t),fresh=entries.filter(x=>x.new_group);
       return [name(t),{attempts:entries.reduce((n,x)=>n+x.attempts,0),groups:entries.length,
@@ -414,6 +435,7 @@ function openPricePaths(date){
         <button class="link" id="pathInspect" aria-pressed="false">查看最近 8 轮有补价线索的 ${number(d.retention.inspectable)} 组</button>
         <small>仅查窗口内、留有 30 个时点索引的时效补价。优先同向样本，打开时再验证。</small>
       </div>`:'<p>当前服务未提供历史索引，留存范围未知。</p>'}
+      ${subjectDetails}
       <details id="pathSectors"><summary>首次取价来自哪些领域？</summary>
         <p>只统计有组标签的请求。新组按采集器首次取价标记，组内任意一对在窗口内有价即计一次。不同期限和门槛可能共用一个经济事件。</p>
         ${coverageTable(sectors,[['全部请求','attempts'],['事件组','groups'],['新组','fresh'],['新组有价','quoted'],['新组仅靠补价','added']])}
@@ -428,6 +450,9 @@ function openPricePaths(date){
         <select id="pathKind" aria-label="价格来源">${Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v} · ${number(g[k])}</option>`).join('')}<option value="">所有路径</option></select>
         <select id="pathTopic" aria-label="按领域筛选"><option value="">所有领域</option>${topics.map(t=>`<option value="${esc(t)}">${esc(name(t))}</option>`).join('')}</select>
         <select id="pathNew" aria-label="首次取价组"><option value="">所有事件组</option><option value="1">窗口内首次取价</option></select>
+        ${subjectData?.groups?`<select id="pathSubject" aria-label="按首次取价标的筛选"><option value="">不限标的</option>
+          ${subjectData.groups>subjectData.classified?'<option value="unknown">未识别的新组</option>':''}
+          ${subjects.map((b,i)=>`<option value="${i}">${esc(b.subject)} · ${number(b.groups.length)} 新组</option>`).join('')}</select>`:''}
       </div><div id="pathEntries"></div>`;
     if(!g.only_follow)$('#pathKind').value='';
     const list=$('#pathEntries');
@@ -438,7 +463,9 @@ function openPricePaths(date){
     function draw(){
       const k=$('#pathKind').value,t=$('#pathTopic').value,only=$('#pathNew').value;
       const inspectOnly=$('#pathInspect')?.getAttribute('aria-pressed')==='true';
-      const all=d.items.filter(x=>(!inspectOnly||x.inspect)&&(!k||x.kind===k)&&(!t||x.topic===t)&&(!only||x.new_group));
+      const which=$('#pathSubject')?.value||'';
+      const accepts=x=>!which||(x.new_group&&(which==='unknown'?!byGroup.has(x.group):byGroup.get(x.group)===Number(which)));
+      const all=d.items.filter(x=>accepts(x)&&(!inspectOnly||x.inspect)&&(!k||x.kind===k)&&(!t||x.topic===t)&&(!only||x.new_group));
       if(inspectOnly)all.sort((x,y)=>Date.parse(y.inspect.at)-Date.parse(x.inspect.at));
       const shown=all.slice(page*6,page*6+6);
       list.innerHTML=`<div class="sectionhead"><small id="pathCount">${number(all.length)} 个事件组 · 第 ${page+1} 页</small>
@@ -467,7 +494,16 @@ function openPricePaths(date){
       });
     }
     const inspect=$('#pathInspect');
+    const subjectFilter=$('#pathSubject');
+    if(subjectFilter)subjectFilter.onchange=()=>{page=0;draw();};
+    host.querySelectorAll('[data-subject]').forEach(btn=>btn.onclick=()=>{
+      if(inspect?.getAttribute('aria-pressed')==='true')inspect.click();
+      for(const id of ['#pathKind','#pathTopic','#pathNew'])$(id).value='';
+      subjectFilter.value=String(subjects.indexOf(duplicates[Number(btn.dataset.subject)]));
+      page=0;draw();subjectFilter.scrollIntoView({block:'center'});
+    });
     if(inspect)inspect.onclick=()=>{
+      if(subjectFilter)subjectFilter.value='';
       const active=inspect.getAttribute('aria-pressed')!=='true';
       inspect.setAttribute('aria-pressed',String(active));
       inspect.textContent=active?'显示全部事件组':'查看最近 8 轮有补价线索的 '+number(d.retention.inspectable)+' 组';

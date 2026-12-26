@@ -3,6 +3,7 @@ from collections import Counter
 from datetime import date, timedelta
 import json
 import math
+import re
 
 from .observation_window import PRICED, require
 from .survey import day
@@ -68,6 +69,57 @@ def _totals(clocks):
     return {k:n[k] for k in ('snapshot','earlier','only_follow','never')}
 
 
+_MONTHS='January February March April May June July August September October November December'.split()
+_MONEY=r'(?:0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)(?:\.[0-9]+)?'
+
+
+def _subject(row):
+    """Descriptive proxy from the recorded first title. Never used to approve a pair."""
+    if not re.fullmatch(r'events:[1-9][0-9]*',row['group']):
+        return
+    title=row['title']
+    if not title or len(title)>=180 or title!=title.strip() or not title.isprintable():
+        return
+    if row['topic']=='crypto':
+        match=re.fullmatch(r'Will the price of (Bitcoin|Solana|Ethereum|XRP) be above \$'+_MONEY+
+                           r' on ([A-Za-z]+) ([1-9]|[12][0-9]|3[01])\?',title)
+        if match and match[2] in _MONTHS:
+            try:
+                date(2000,_MONTHS.index(match[2])+1,int(match[3]))
+            except ValueError:
+                return
+            return match[1]
+    if row['topic']=='stocks':
+        match=re.fullmatch(r'Will (.+ \([A-Z][A-Z0-9.]{0,9}\)) hit \((?:HIGH|LOW)\) \$'+
+                           _MONEY+r' in ([A-Za-z]+)\?',title)
+        if match and match[2] in _MONTHS:
+            return match[1]
+    if row['topic']=='sports' and title.count(' vs. ')==1:
+        match=re.fullmatch(r'([^:]+) vs\. ([^:]+): O/U [0-9]+(?:\.[0-9]+)?',title)
+        if match and match[1]!=match[2] and all(s.strip()==s for s in match.groups()):
+            return ' vs. '.join(sorted(match.groups()))
+
+
+def subject_reach(items):
+    """One row per window-first group, not per request, date or observed market pair."""
+    groups=classified=0
+    buckets={}
+    for row in items:
+        if not row['new_group']:
+            continue
+        groups+=1
+        subject=_subject(row)
+        if not subject:
+            continue
+        classified+=1
+        key=(row['topic'],subject)
+        bucket=buckets.setdefault(key,dict(topic=key[0],subject=subject,groups=[],priced=0))
+        bucket['groups'].append(row['group'])
+        bucket['priced']+=row['kind']!='never'
+    order=sorted(buckets.values(),key=lambda v:(-len(v['groups']),v['topic'],v['subject']))
+    return dict(groups=groups,classified=classified,buckets=order)
+
+
 def attribute(records):
     seen=set()
     previous=0
@@ -110,7 +162,7 @@ def attribute(records):
                 times[step]=index
             item=items.setdefault(group,dict(group=group,title='',title_day=None,topic=topic,attempts=0,
                                    pairs=set(),snapshot=None,follow=None,miss=None,
-                                   new_group=group in titles,complete_follow=False))
+                                   new_group=group in titles,first_day=s['day'],complete_follow=False))
             if item['topic']!=topic:
                 item['topic']='mixed'
             item['attempts']+=1
@@ -133,7 +185,8 @@ def attribute(records):
     new={g:group_times[g] for g,i in items.items() if i['new_group']}
     composite={g:v for g,v in group_times.items() if g.startswith('events:') and ',' in g}
     partial=sum(i['kind']=='only_follow' and not i['complete_follow'] for i in items.values())
-    return dict(new=_totals(new),composite=_totals(composite),incomplete_only=partial,
+    return dict(new=_totals(new),subjects=subject_reach(items.values()),
+                composite=_totals(composite),incomplete_only=partial,
                 rounds=len(seen),requests=sum(stages.values()),initial=stages['snapshot'],
                 recovered=stages['follow'],unclassified=unknown,rounds_by_day=dict(counts),
                 observed_seconds=round(coverage,3),requested_seconds=requested,states=dict(states),

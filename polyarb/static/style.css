@@ -414,3 +414,8 @@ main { padding-top:22px; }
 #followLimits{font-size:13px;margin-top:12px;padding:10px 12px;background:white;border-radius:8px;font-variant-numeric:tabular-nums}
 #followLimits>div{display:flex;gap:12px;align-items:baseline;margin-top:5px}
 #followLimits button{flex:none;padding:3px 0;font-size:13px}
+#pathSubjects{margin:10px 0;background:#f4f7fb;padding:12px 14px;border-radius:10px}
+#pathSubjects summary{font-weight:550;cursor:pointer}
+#pathSubjects .subjectLinks{display:flex;gap:4px 15px;flex-wrap:wrap}
+#pathSubjects .link{padding:5px 0;white-space:normal;text-align:left}
+#pathSubject{max-width:min(280px,100%);text-overflow:ellipsis}

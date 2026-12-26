@@ -90,17 +90,47 @@ def recount(data, date=None):
                                              (groups(newly)&recovered)-initial)))
 
 
+# Frozen first-title projection for this specific anonymous sample. Each other
+# window-first group has a distinct matched stock name or sports matchup.
+# The source-dir check below tests the titles and memberships independently.
+SHARED_SUBJECTS = {
+    'XRP': (91,93,95,97,131,132,167,201,205,209),
+    'Solana': (94,96,98,115,166,200,204,208),
+    'Ethereum': (46,48,174,202,207,211),
+    'Bitcoin': (173,203,206,210),
+}
+
+
+def memberships(data,date):
+    rows=[r for r in data['rounds'] if not date or r[0]==date]
+    new={g for r in rows for g in r[4]}
+    ok={g for r in rows for _,g,stage in r[5] if stage}
+    shared={n:name for name,ids in SHARED_SUBJECTS.items() for n in ids}
+    partitions={}
+    for g in new:
+        partitions.setdefault(shared.get(g,g),set()).add(g)
+    return {tuple(sorted(gs)):len(gs&ok) for gs in partitions.values()}
+
+
 def replay(data, sample=None):
     if digest(data)!=PROJECTION:
         raise ValueError('different projection')
     output = {}
     for date in [None]+sorted({r[0] for r in data['rounds']}):
         result = recount(data,date)
+        subjects=memberships(data,date)
         if sample is not None:
             from polyarb.price_paths import attribute
             report = attribute([(r,u) for r,u in sample['records']
                                 if date is None or r['survey']['day']==date])
             items=report.pop('items')
+            numbers={g:i for i,g in enumerate(dict.fromkeys(row[3] for r,_ in sample['records']
+                                                              for row in r['survey']['rows']))}
+            ui=report.pop('subjects')
+            actual={tuple(sorted(numbers[g] for g in b['groups'])):b['priced'] for b in ui['buckets']}
+            if (actual!=subjects or ui['classified']!=ui['groups']
+                    or ui['groups']!=sum(result['new'].values())):
+                raise ValueError('subject memberships differ for '+str(date))
             report['new_only_topics']=dict(Counter(x['topic'] for x in items
                                                    if x['kind']=='only_follow' and x['new_group']))
             report['domains']={}
@@ -113,6 +143,8 @@ def replay(data, sample=None):
                     domain['new'][item['kind']]+=1
             if report!=result:
                 raise ValueError('set recount differs from observer for '+str(date))
+        result['title_subjects']=dict(subjects=len(subjects),priced=sum(n>0 for n in subjects.values()),
+            groups=sum(map(len,subjects)),repeated=sorted(len(x) for x in subjects if len(x)>1))
         output[date or 'total']=result
     return output
 
