@@ -1178,5 +1178,25 @@
       "Test the drill-down to tick, recovered cost and rule evidence. Keep zero certifiable recoveries distinct from unknown future value."
     ],
     "next_action": "Trace preservation of both legs’ certificates and contemporaneous clarification receipts in isolated replay before further ranking work. No backfill or production changes."
+  },
+  {
+    "id": "orbit-observer-capabilities",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "4bd14777e246f73c12fd04d87f46fbf91d936e4b",
+    "implementation": "25e19d4e659f685da6becbb74d7ecf4009a2a578",
+    "stage": "two_observers_verified_independent_pending",
+    "goal": "Expose unavailable observer features and distinguish asynchronous daily reads from completed snapshot reads.",
+    "evidence": [
+      "STATUS.md",
+      "scripts/check_dashboard.py",
+      "scripts/check_orbit_observer.py",
+      "scripts/check_orbit_refresh.cjs"
+    ],
+    "acceptance": [
+      "Use --observer-features limited on a running older observer with current JS and current on a matching one. Check GET-only refresh, available candidate filters and dashboard labels.",
+      "Check unchanged data after a build or workbench change, suspended daily body, recovery and mode isolation."
+    ],
+    "next_action": "Independent review at the authorized window. Do not replace running services. Continue the original rule-evidence and quote-quality priorities."
   }
 ]
