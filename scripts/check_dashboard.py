@@ -52,6 +52,7 @@ saved.add_argument('--workbench-saved-creation',metavar='STUDY',help='verify the
 saved.add_argument('--workbench-saved-rule-outcome',nargs=2,metavar=('STUDY','OUTCOME'),
                    help='check an archived rule-only result, including blocked rule or clarification reads')
 saved.add_argument('--workbench-saved-price',metavar='STUDY',help='verify the saved pricing table without requesting new books')
+p.add_argument('--check-saved-comparison',choices=('matched','clarification_gap'),help='verify the saved five-direction study without a new market request')
 p.add_argument('--check-reprice',nargs=3,metavar=('QUANTITY','SPEND','NET'),help='verify an archived quantity without external reads')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
@@ -81,6 +82,8 @@ if args.workbench_push_study and not args.workbench_pair:
     p.error('--workbench-push-study requires --workbench-pair')
 if args.workbench_depth and not args.workbench_sync:
     p.error('--workbench-depth requires --workbench-sync')
+if args.check_saved_comparison and not args.workbench_saved_rule_outcome:
+    p.error('--check-saved-comparison needs --workbench-saved-rule-outcome')
 if args.check_reprice and not args.workbench_saved_price:
     p.error('--check-reprice requires --workbench-saved-price')
 if args.workbench_sync and not args.workbench_pair:
@@ -529,6 +532,21 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert evaluate("!!document.querySelector('#benchMetadataReads')")
                     assert not evaluate("document.querySelector('#benchResult').textContent.includes('卖盘证据')")
                     screenshot('workbench-saved-rule-outcome',False)
+                    if args.check_saved_comparison:
+                        expected=args.check_saved_comparison
+                        until("!!document.querySelector('#benchComparison')?.dataset.state")
+                        box=evaluate("document.querySelector('#benchComparison').textContent")
+                        assert evaluate("document.querySelector('#benchComparison').dataset.state")==expected,box
+                        assert '版本一致也不能证明' in box and '提名时未留存' in box
+                        if expected=='clarification_gap':
+                            assert '有官方澄清早于目录采集时间' in box
+                            assert '变更' not in box
+                        evaluate("document.querySelector('#benchComparison').scrollIntoView({block:'center'})")
+                        screenshot('rule-comparison',False)
+                        command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+                        assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+                        screenshot('rule-comparison-mobile',False)
+                        command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
                 else:
                     assert evaluate("document.querySelector('#benchClarificationGate')?.open")
                     assert evaluate("!!document.querySelector('#benchClarificationGate pre')")

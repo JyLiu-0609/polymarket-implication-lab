@@ -120,7 +120,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             return report(Store.readonly(directory) if read_only else Store(directory))
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
-                    'observer':observer,'queue_challenges':observer,'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
+                    'observer':observer,'queue_challenges':observer,
+                    'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
                 value=json.loads(path.read_text())
@@ -201,7 +202,17 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             raise Blocked('workbench_requires_live_local_observer')
                         q=parse_qs(parsed.query,keep_blank_values=True)
                         ident=q.get('id',[None])[0]
-                        if 'reprice' in q:
+                        if 'compare' in q:
+                            if (q['compare']!=['1'] or len(q.get('id',[]))!=1 or not ident
+                                    or len(q.get('nomination',[]))>1 or 'reprice' in q):
+                                raise Blocked('invalid_workbench_history_query')
+                            from .rule_comparison import compare
+                            from .market_catalog import FILE, connection
+                            saved=workbench_history.read(ident)
+                            with connection(storage/FILE,readonly=True) as index:
+                                result=compare(index,saved,q.get('nomination',[None])[0])
+                            self.send(200,result)
+                        elif 'reprice' in q:
                             if len(q['reprice']) != 1 or len(q.get('id',[])) != 1:
                                 raise Blocked('invalid_workbench_history_query')
                             self.send(200,workbench_history.reprice(ident,q['reprice'][0]))

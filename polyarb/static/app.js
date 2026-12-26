@@ -701,6 +701,10 @@ const workbenchError={...statusLabels,
 
   market_metadata_unavailable:'无法取得完整的当前规则或澄清',
   invalid_workbench_history_query:'历史筛选超出范围',
+  exception_policies_differ:'两腿异常结算条款不同',
+  comparison_not_bound:'研究记录与提名不匹配',
+  nomination_evidence_mismatch:'候选核查记录与原始规则版本不符',
+  wrong_nomination_direction:'两腿顺序或提名不匹配',
   no_current_independent_proof:'当前规则未能证明 A ⇒ B',
   outside_supported_exact_rule_templates:'规则超出确定性校验范围，需独立核查',
   rule_document_review_pending:'外链规则和截止日期已核对，待独立复审后取价',
@@ -806,7 +810,43 @@ function bindSavedCalculator(box,row,visible){
   };
 }
 
-function openWorkbench(a=benchA,b=benchB){
+async function compareStudy(box,row,reference){
+  const params=new URLSearchParams({mode:'live',id:row.id,compare:'1'});
+  if(reference&&row.a===reference.a.id&&row.b===reference.b.id)params.set('nomination',reference.id);
+  const labels={matched:'两腿的留存字段一致',changed:'规则或结算条件有变化',
+    clarification_gap:'旧目录缺少澄清核查，不能断定规则刚刚变化',
+    missing_current:'本次读取不完整，无法比较',incomplete_frozen:'提名缺少完整版本或时间',
+    no_match:'没有同方向的离线提名',unverified_time:'两次读取的时间顺序无法验证',
+    ambiguous:'存在多个提名版本，请从候选详情带入指定版本',
+    later_nomination:'提名晚于本次研究，不能用作当时的依据',
+    unverified_clarifications:'澄清证据不足，需人工复核'};
+  try{
+    const report=await api('/api/research/workbench?'+params);
+    if(!box.isConnected)return;
+    if(report.study!==row.id||report.pair?.[0]!==row.a||report.pair?.[1]!==row.b||
+       !Object.hasOwn(labels,report.state)||(params.has('nomination')&&report.legs&&report.nomination!==reference.id))
+      throw Error('comparison_not_bound');
+    const legs=report.legs||[];
+    box.innerHTML=`<h4>同方向提名对照 · ${esc(labels[report.state])}</h4>
+      ${legs.length?`<small>冻结于 ${stamp(report.frozen,{year:true})} · 复核于 ${stamp(report.checked_at,{year:true})}（台北）</small>
+      <dl class="fact-list">${legs.map((item,i)=>`<div><dt>${i?'B':'A'} · ${esc(item.market)} · ${esc(item.label||'未列标签')}</dt>
+          <dd>${item.changed.length?`差异 ${esc(item.changed.map(k=>k==='clarifications'?'官方澄清':k).join('、'))}`:item.frozen_hash===item.current_hash?'字段一致':'版本不同'}
+          · 异常结算 ${esc(item.fallback||'未提供')} · ${item.clarification==='empty_verified_at_read'?'当时无澄清':'澄清需复核'}</dd></div>`).join('')}</dl>
+      ${legs.some(l=>!l.prior_check)?'<p>提名时未留存两腿完整澄清核查。对照仅覆盖已记录字段。</p>':''}
+      ${legs.some(l=>l.earlier_notices>0)?'<p>有官方澄清早于目录采集时间。请对照下方原文复核。</p>':''}
+      <p>${report.shared_body?'两份正文相同，仍需核对标题中的主体、日期或数字。':'两份正文不同，请逐项核对。'}
+      ${report.fallback_differs?'两腿异常结算字段不同。':''}版本一致也不能证明 A ⇒ B。</p>
+      ${report.unresolved?`<p>待核查 · ${esc(report.unresolved)}</p>`:''}
+      <details><summary>版本指纹和字段差异</summary><pre class="rule">${esc(JSON.stringify(report,null,2))}</pre></details>`:''}`;
+    box.dataset.state=report.state;
+  }catch(error){
+    if(!box.isConnected)return;
+    box.textContent='无法核对提名 · '+workbenchReason(error.message);
+    box.dataset.state='error';
+  }
+}
+
+function openWorkbench(a=benchA,b=benchB,nomination=null){
   if(mode!=='live'||!state?.actions?.workbench)return;
   benchA=String(a??'');benchB=String(b??'');
   const sideField=side=>`<div><label>市场 ${side}<input id="bench${side}" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>
@@ -818,6 +858,7 @@ function openWorkbench(a=benchA,b=benchB){
     '<button type="submit" id="benchSubmit">核查规则并取价</button><button type="submit" id="benchRulesOnly" class="link">只核查规则</button></form>'+
     '<p><label><input type="checkbox" id="benchSynchronize"> 盘口陈旧或不同步时，等待至多 8 秒再尝试复取</label></p>'+
     '<p><label><input type="checkbox" id="benchPushStudy"> 对比同步推送与 REST 复取的定价证据</label></p>'+
+    (nomination&&state.deployment?.rule_comparison?'<p id="benchCompareInfo">已带入冻结提名。点击「只核查规则」可比较同方向的规则版本，不取盘口。</p>':'')+
     '<p id="benchStatus" role="status"></p><div id="benchResult"></div><div id="benchHistory"></div>');
   const aField=$('#benchA'),bField=$('#benchB'),quantityField=$('#benchQuantity');
   aField.value=benchA;bField.value=benchB;quantityField.value=benchQuantity;
@@ -848,12 +889,12 @@ function openWorkbench(a=benchA,b=benchB){
   });
   function show(row, historical){
     const market=(id,side)=>{
-      const m=row.markets[id];
+      const m=row.markets?.[id];
       return m?`<details><summary>${side} · ${esc(m.question)} · ${esc(id)}</summary>
         <p>Gamma 读取 ${stamp(m._fetched_at)} · 截止 ${stamp(m.endDate)} · 结算来源字段 ${esc(m.resolutionSource||'未填写')}</p>
         <pre class="rule">${esc(m.description||'未提供规则')}</pre>
         ${m.clarifications||m.additionalContext?`<pre class="rule">${esc(JSON.stringify(m.clarifications||m.additionalContext,null,2))}</pre>`:''}</details>`:
-        `<p>${side} · ${esc(id)} · ${esc(workbenchReason(row.metadata_errors[id]))}</p>`;
+        `<p>${side} · ${esc(id)} · ${esc(workbenchReason(row.metadata_errors?.[id]||'未留存原始规则'))}</p>`;
     };
     const clarifications=row.reason==='clarification_requires_manual_reaudit'?[row.a,row.b].map(id=>{
       const m=row.markets[id];
@@ -895,6 +936,8 @@ function openWorkbench(a=benchA,b=benchB){
       <div class="sectionhead"><h3>${historical?'历史研究记录':'本次已保存的研究'}</h3><small>${stamp(row.finished_at)}</small></div>
       <p id="benchOutcome">${esc(workbenchReason(row.reason||row.status))}</p>
       ${row.rules_only?'<p id="benchRuleOnlyScope">只核查规则 · 本次未请求盘口</p>':''}
+      ${row.rules_only&&state.deployment?.rule_comparison?'<section id="benchComparison" aria-live="polite">正在核对离线提名…</section>':''}
+      ${row.source==='live_public_market_metadata'&&!row.rules_only?'<p>仅存失败摘要，规则和结论无法复算。</p>':''}
       ${row.retake?`<p>同步复取 · ${esc(workbenchReason(row.retake.status))}
         ${row.initial_quote?` · 初次 ${esc(workbenchReason(row.initial_quote.reason))} ${stamp(row.initial_quote.decided_at)}`:''}</p>`:''}
       ${row.push_comparison_requested||push?`<details open id="benchPushResult"><summary>同步推送与 REST 对照</summary>
@@ -981,6 +1024,8 @@ function openWorkbench(a=benchA,b=benchB){
         <output role="status" aria-live="polite"></output>
       </section>`:''}
       <details><summary>完整证据及参数 · ${esc(row.id)}</summary><pre class="rule">${esc(JSON.stringify(row,(key,value)=>['pdf_base64','trace'].includes(key)?undefined:value,2))}</pre></details>`;
+    const comparison=result.querySelector('#benchComparison');
+    if(comparison)compareStudy(comparison,row,nomination);
     if(best)bindSavedCalculator(result.querySelector('#savedCalculator'),row,visible);
   }
   let historyPage=0,historyQuery='',historyRequest=0,historyDetail=0,pricedOnly=false;
@@ -1114,7 +1159,10 @@ function researchRecord(body, result, type, back, picker) {
       ${result.review?`<details><summary>冻结审查依据与反例</summary><pre class="rule">${esc(JSON.stringify(result.review,null,2))}</pre></details>`:''}
       ${state.actions?.workbench&&result.a&&result.b?'<button class="link" id="benchCandidate">带入双腿研究台</button>':''}
       ${rules(result.a)}${rules(result.b)}`;
-    if(body.querySelector('#benchCandidate'))body.querySelector('#benchCandidate').onclick=()=>openWorkbench(result.a.id,result.b.id);
+    if(body.querySelector('#benchCandidate'))body.querySelector('#benchCandidate').onclick=()=>{
+      for(const m of [result.a,result.b])benchMarketNames.set(String(m.id),m.question);
+      openWorkbench(result.a.id,result.b.id,result.scope==='offline_nominations'?result:null);
+    };
   }
   body.querySelector('#researchBack').onclick=back;
 }
