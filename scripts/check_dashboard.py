@@ -32,6 +32,7 @@ p.add_argument('--observer-features',choices=['current','limited'],help='check t
 p.add_argument('--portable-cost',action='store_true',help='download one local cost receipt and replay it offline')
 p.add_argument('--retained-examples',action='store_true',help='open a later retained pair from price paths on an observer')
 p.add_argument('--archive-evidence',action='store_true',help='check Dec 25–26 archived clock decisions in a populated read-only observer')
+p.add_argument('--components',action='store_true',help='inspect archived compound conditions on the frozen observer')
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
 p.add_argument('--event-reach',action='store_true',help='verify event-ID coverage and missing model slots on a populated local observer')
@@ -101,7 +102,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -160,7 +161,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
+                if (args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -461,6 +462,67 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('slow-response',False)
             assert not errors,errors
             print('PASS: delayed filter, bound REST clocks and independent stale/skew checks',clocks)
+            raise SystemExit(0)
+        if args.components:
+            command('Network.enable')
+            evaluate("document.querySelector('#marketExplorer').click()")
+            until("!!document.querySelector('#researchFilters')")
+            evaluate("var cf=document.querySelector('#researchFilters');cf.elements.feed.value='components';"
+                     "cf.elements.feed.dispatchEvent(new Event('change'))")
+            def select_parent(mid):
+                until("!!document.querySelector('#componentsScope')",checks=200)
+                assert evaluate("document.querySelectorAll('#researchResults [data-record]').length")==3
+                evaluate(f"""document.querySelector('[data-record="{mid}"]').click()""")
+                until("!!document.querySelector('#componentStudy')",checks=200)
+            def select_clause(idx):
+                evaluate(f"var cc=document.querySelector('#componentClause');cc.value='{idx}';cc.dispatchEvent(new Event('change'))")
+            def check_risk(warning):
+                note=evaluate("document.querySelector('#componentFinding').innerText")
+                assert warning in note,note
+                assert '$0' in evaluate("document.querySelector('#componentFinding .componentRisk td:last-child').innerText")
+                assert not evaluate("!!document.querySelector('#componentTransfer')")
+            def capture(name):
+                evaluate("document.querySelector('#componentStudy').scrollIntoView({block:'start'})")
+                assert evaluate("document.documentElement.scrollWidth<=window.innerWidth")
+                screenshot(name,False)
+            select_parent('1346522')
+            assert '未找到' in evaluate("document.querySelector('#componentStudy').innerText")
+            evaluate("document.querySelector('#researchBack').click()")
+            select_parent('1060714')
+            select_clause(10)
+            check_risk('USGS')
+            assert 'NO(A) + NO(B)' in evaluate("document.querySelector('#componentFinding').innerText")
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            capture('component-veto')
+            command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
+            select_clause(9)
+            evaluate("var cp=document.querySelector('#componentPeer');"
+                     "cp.value=Array.from(cp.options).find(o=>o.textContent.includes('8014135')).value;"
+                     "cp.dispatchEvent(new Event('change'))")
+            check_risk('有反例')
+            evaluate("document.querySelector('#researchBack').click()")
+            select_parent('694027')
+            check_risk('十个日历日')
+            evaluate("document.querySelector('#componentSources summary').click()")
+            assert evaluate("document.querySelector('#componentSources code').innerText")=='eb24b5a59331a33a39f6205793385e9a3673e2565950f378e71b8f50c6304956'
+            evaluate("document.querySelector('#componentSources summary').click()")
+            assert evaluate("document.querySelector('#componentSources a').href").endswith('Peace+Parlay.pdf')
+            capture('component-ceasefire')
+            for index,mid in [(2,'665224'),(1,'665353')]:
+                select_clause(index)
+                assert mid in evaluate("document.querySelector('#componentPeer option:checked').textContent")
+                evaluate("document.querySelector('#componentCompare summary').click()")
+                assert evaluate("document.querySelectorAll('#componentCompare pre.rule').length")==2
+                evaluate("document.querySelector('#componentCompare summary').click()")
+            capture('component-pledge')
+            evaluate("document.querySelector('#componentTransfer').click()")
+            until("!!document.querySelector('#benchRulesOnly')")
+            assert not evaluate("!!document.querySelector('#benchCompareInfo')")
+            assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==['694027','665353']
+            assert evaluate("['A','B'].every(k=>!!document.querySelector('#benchName'+k).textContent)")
+            assert requests and all(r['method']=='GET' for r in requests)
+            assert not errors,errors
+            print('PASS: archived all/veto, unmatched parent, both zero worlds, document, deadlines, Workbench handoff;',len(requests),'GETs.')
             raise SystemExit(0)
         if args.prerequisite_cases:
             command('Network.enable')

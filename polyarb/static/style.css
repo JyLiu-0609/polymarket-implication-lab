@@ -419,3 +419,17 @@ main { padding-top:22px; }
 #pathSubjects .subjectLinks{display:flex;gap:4px 15px;flex-wrap:wrap}
 #pathSubjects .link{padding:5px 0;white-space:normal;text-align:left}
 #pathSubject{max-width:min(280px,100%);text-overflow:ellipsis}
+
+#componentStudy{border-top:1px solid var(--line);margin:14px 0;padding:12px 0;overflow-wrap:anywhere}
+#componentStudy label{display:block;font-size:13px;color:var(--muted);margin:13px 0}
+#componentStudy select{display:block;max-width:100%;width:100%;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--ink);background:white;padding:9px;margin-top:4px;text-overflow:ellipsis}
+#componentStudy summary{cursor:pointer;color:var(--blue);font-size:14px}
+#componentStudy p{font-size:14px;line-height:1.55;margin:7px 0}
+#componentStudy table{width:100%;min-width:0;font-variant-numeric:tabular-nums}
+#componentStudy :is(th,td){padding:6px 10px;font-size:13px}
+#componentStudy .componentRisk{background:#fff5ee;color:#954307}
+#componentCompare{margin-top:12px}
+#componentCompare small,#componentSources code{display:block;margin:8px 0;font-size:12px;overflow-wrap:anywhere}
+#componentStudy .sectionhead{padding-right:42px;flex-wrap:wrap;gap:6px}
+#componentStudy table{table-layout:fixed}
+#componentStudy :is(th,td):last-child{width:46%}

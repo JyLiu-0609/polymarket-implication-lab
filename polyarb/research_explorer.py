@@ -17,8 +17,32 @@ def filters(status, category, search, page):
         raise Blocked('invalid_research_filters')
 
 
-def market_list(db, *, search='', category='', status='', page=0, market_id=None, feed='retained'):
+def component_list(db,search,category,status,page,market_id,expected):
+    from .components import scan
+    entries,counts=scan(db)
+    if market_id:
+        for row,card,pin in entries:
+            if row['id']==market_id:
+                if expected!=pin:
+                    raise Blocked('saved_market_changed')
+                return dict(market_row(row),rules=market_body(unpack(row)),compound=card,version=pin)
+        raise Blocked('market_not_retained')
+    rows=[]
+    for row,card,pin in entries:
+        if category and category!=row['category'] or status and status!=row['status']:
+            continue
+        if search and not (search==row['id'] or search in row['ids'].split()
+                           or search.casefold() in row['title'].casefold()):
+            continue
+        rows.append(dict(market_row(row),version=pin,clauses=len(card['clauses']),links=card['matched']))
+    return dict(total=len(rows),rows=rows[page*20:page*20+20],scope='components',counts=counts,
+                size=20,page=page,categories=sorted({r['category'] for r,_,_ in entries}))
+
+
+def market_list(db, *, search='', category='', status='', page=0, market_id=None, feed='retained', expected=None):
     filters(status,category,search,page)
+    if feed=='components':
+        return component_list(db,search,category,status,page,market_id,expected)
     if feed not in ('retained','latest'):
         raise Blocked('invalid_research_filters')
     clause='1=1'

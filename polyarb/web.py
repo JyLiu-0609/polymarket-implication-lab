@@ -155,7 +155,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
                     'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
-                    'prerequisites':observer,'follow_selection':observer,'archive_replay':bool(workbench and observer),
+                    'prerequisites':observer,'components':observer,'follow_selection':observer,'archive_replay':bool(workbench and observer),
                     'cost_receipts':bool(observer and workbench),
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
@@ -328,7 +328,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                                            challenges=param('source')=='challenges',
                                                            prerequisites=param('source')=='prerequisites')
                                     elif parsed.path=='/api/research/markets':
-                                        result=market_list(index,**query,market_id=param('id') or None,feed=param('feed','retained'))
+                                        result=market_list(index,**query,market_id=param('id') or None,feed=param('feed','retained'),expected=param('version'))
                                     else:
                                         from .survey import report
                                         day=report(view,activity=True)
