@@ -1363,5 +1363,25 @@
       "Replay W1 and W2 separately and inspect original clocks and size gates. Reject altered receipts and changed rules, fees, versions, chronology and incomplete evidence. No expiry extension or fresh requests."
     ],
     "next_action": "Independently recompute the qualifying transitions from both source batches and challenge bid omission, lag reversal and a changed decision at the same ID."
+  },
+  {
+    "id": "orbit-deadline-windows",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "10c93eea844d394882187f4d532e7fbeeb9b7d20",
+    "implementation": "e072fe602c34d28dbb0c87ddec79a53828b0c481",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Surface missing historical intervals and exception policies in otherwise identical deadline rules. Compare review slots by event without changing admission.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-deadline-windows-2026-12-26.json",
+      "scripts/replay_deadline_windows.py",
+      "tests/test_deadline_windows.py",
+      "scripts/check_dashboard.py --deadline-windows"
+    ],
+    "acceptance": [
+      "Challenge the direction, New York DST, differing fallbacks, subsecond gaps, missing dates and unknown clauses. Reproduce matched review slots and the exact archived rule overlap. No admission from title or event alone."
+    ],
+    "next_action": "Independently check the two frozen review orders and measure shared underlying drivers and secondary-history burdens before proposing any production change."
   }
 ]

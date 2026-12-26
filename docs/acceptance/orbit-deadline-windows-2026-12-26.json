@@ -1,0 +1,227 @@
+{
+  "all_pairs": {
+    "events": 142,
+    "pairs": 381,
+    "retained_same_fields": 16,
+    "retained_same_ids": 16,
+    "reverse_only": 1,
+    "states": {
+      "date_mismatch": 57,
+      "different_subject": 22,
+      "history_needed": 204,
+      "nested_time_only": 16,
+      "policy_mismatch": 19,
+      "read_terms": 63
+    }
+  },
+  "both_directions": 283,
+  "catalog": 22277,
+  "checks": "historical retrieval replay only, no model, independent proof or book requests",
+  "eligible": 3517,
+  "event_first": {
+    "directions": [
+      [
+        "1301552",
+        "6255158",
+        "140970",
+        "read_terms"
+      ],
+      [
+        "2922429",
+        "2922430",
+        "703025",
+        "history_needed"
+      ],
+      [
+        "3029903",
+        "3029904",
+        "733102",
+        "read_terms"
+      ],
+      [
+        "3081879",
+        "3081880",
+        "743529",
+        "read_terms"
+      ],
+      [
+        "3091686",
+        "4852555",
+        "745344",
+        "read_terms"
+      ],
+      [
+        "4451523",
+        "7370157",
+        "1000928",
+        "read_terms"
+      ],
+      [
+        "4599796",
+        "7658216",
+        "1030155",
+        "history_needed"
+      ],
+      [
+        "4713828",
+        "4713829",
+        "1045555",
+        "history_needed"
+      ],
+      [
+        "4713962",
+        "5203096",
+        "1045598",
+        "history_needed"
+      ],
+      [
+        "5123848",
+        "5123849",
+        "1103681",
+        "history_needed"
+      ],
+      [
+        "5123855",
+        "5123856",
+        "1103684",
+        "history_needed"
+      ],
+      [
+        "5126777",
+        "5126778",
+        "1103960",
+        "history_needed"
+      ]
+    ],
+    "events": 12,
+    "pairs": 12,
+    "retained_same_fields": 2,
+    "retained_same_ids": 2,
+    "reverse_only": 0,
+    "states": {
+      "history_needed": 7,
+      "read_terms": 5
+    },
+    "title_topics": {
+      "politics": 1,
+      "technology": 1,
+      "unknown": 10
+    }
+  },
+  "historical_gaps": {
+    "at_most_one_minute": 178,
+    "at_most_one_second": 117,
+    "count": 204,
+    "over_day": 24
+  },
+  "inventory": "34e576dc18d8c4dcab1be480bb0a12ebe44ad05f0151d54d1ad8c022541b3874",
+  "limit": 12,
+  "markets": 389,
+  "nominations": "3c6d1fc9cab96b4fb2e866023154015aa01043d26b921ca428ab51939e2883be",
+  "ordinary": {
+    "directions": [
+      [
+        "1301552",
+        "6255158",
+        "140970",
+        "read_terms"
+      ],
+      [
+        "1301552",
+        "6974733",
+        "140970",
+        "read_terms"
+      ],
+      [
+        "1301552",
+        "6974734",
+        "140970",
+        "read_terms"
+      ],
+      [
+        "2922429",
+        "2922430",
+        "703025",
+        "history_needed"
+      ],
+      [
+        "3029903",
+        "3029904",
+        "733102",
+        "read_terms"
+      ],
+      [
+        "3081879",
+        "3081880",
+        "743529",
+        "read_terms"
+      ],
+      [
+        "3091686",
+        "4852555",
+        "745344",
+        "read_terms"
+      ],
+      [
+        "4451523",
+        "7370157",
+        "1000928",
+        "read_terms"
+      ],
+      [
+        "4451523",
+        "7397824",
+        "1000928",
+        "read_terms"
+      ],
+      [
+        "4451523",
+        "7397825",
+        "1000928",
+        "read_terms"
+      ],
+      [
+        "4599796",
+        "7658216",
+        "1030155",
+        "history_needed"
+      ],
+      [
+        "4599796",
+        "7658217",
+        "1030155",
+        "history_needed"
+      ]
+    ],
+    "events": 7,
+    "pairs": 12,
+    "retained_same_fields": 2,
+    "retained_same_ids": 2,
+    "reverse_only": 0,
+    "states": {
+      "history_needed": 3,
+      "read_terms": 9
+    },
+    "title_topics": {
+      "politics": 3,
+      "unknown": 9
+    }
+  },
+  "pricing": null,
+  "remaining": 271,
+  "retrieved": 283,
+  "scope": "stored eligible catalog, identical event and body, different deadlines",
+  "screened": {
+    "events": 110,
+    "pairs": 283,
+    "retained_same_fields": 11,
+    "retained_same_ids": 11,
+    "reverse_only": 0,
+    "states": {
+      "history_needed": 204,
+      "nested_time_only": 16,
+      "read_terms": 63
+    }
+  },
+  "unusable": 0
+}
