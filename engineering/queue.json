@@ -1343,5 +1343,25 @@
       "Recompute both orientations, veto polarity, zero worlds, repeated deadlines and the document digests. Reject rule substitution or future inputs and verify no admission. Confirm the missing second browser result stays unknown."
     ],
     "next_action": "Challenge the pledge under revocation and unilateral commitment rules and verify both cutoffs independently at the next authorized review."
+  },
+  {
+    "id": "orbit-repeat-books",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "b709d09ce4a4d9ffa745f9a48d9d974f91a9829b",
+    "implementation": "5ae68d89e29e83b70e51f5ba8b596aa969edf3ea",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Tell whether a repeated REST observation changes admissibility at the original size and how each exchange clock and ask ladder moved.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-repeat-books-2026-12-26.json",
+      "scripts/replay_repeat_books.py",
+      "tests/test_repeat_books.py",
+      "scripts/check_dashboard.py --repeat-books"
+    ],
+    "acceptance": [
+      "Replay W1 and W2 separately and inspect original clocks and size gates. Reject altered receipts and changed rules, fees, versions, chronology and incomplete evidence. No expiry extension or fresh requests."
+    ],
+    "next_action": "Independently recompute the qualifying transitions from both source batches and challenge bid omission, lag reversal and a changed decision at the same ID."
   }
 ]
