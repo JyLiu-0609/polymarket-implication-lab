@@ -913,7 +913,7 @@ function eventExplorer(target, category, run) {
   eventLoad();
 }
 
-const explorerStatus={...statusLabels,unreviewed:'待审核',eligible:'入库时合格',excluded:'入库时未入选',unknown:'未知',quote_pending:'已证明 · 无取价记录'};
+const explorerStatus={...statusLabels,pool_archive:'留存规则 · 未重验',pool_changed:'版本不一致',unreviewed:'待审核',eligible:'入库时合格',excluded:'入库时未入选',unknown:'未知',quote_pending:'已证明 · 无取价记录'};
 const researchNames={existing_retrieval:'既有检索',event_first:'事件优先',core_plus_exploration:'混合探索'};
 const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
 const workbenchError={...statusLabels,
@@ -1330,6 +1330,48 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
   history();
 }
 
+function showBoundaries(target,result,canSelect,rules){
+  const {family,choices,version}=result.boundary;
+  const meteor=family==='meteor',unit=meteor?' kt':'%';
+  const premise=meteor?'2026 年天然流星体 · 按 NASA JPL 的 Impact Energy 取最大值。1 兆吨等于 1,000 千吨。':
+    '2027 年美东时间 · 联邦基金目标区间上限的最高值，含临时调整生效时点。';
+  const risk=meteor?'需核对年初边界、流星体认定、数据是否完整及各市场是否采用相同的替代报道。':
+    '需核对提前结算、替代基准、七日更正与异常平分。';
+  target.innerHTML=`<h3>门槛对照 · 待核查</h3><p>${premise}</p>
+    <label class="explorer-filters">选另一份同类规则
+    <select id="comparePeer">${choices.map((c,i)=>`<option value="${i}">${esc(c.peer.question)}</option>`).join('')}</select></label>
+    <div id="boundaryCase"></div>`;
+  const select=target.querySelector('select'),host=target.querySelector('#boundaryCase');
+  function show(){
+    const c=choices[select.selectedIndex],lo=esc(c.lower)+unit,hi=esc(c.upper)+unit;
+    const rowNames=['低于 '+lo,'恰好 '+lo,'恰好 '+hi];
+    const trace=(c.reviews||[]).map((r,i)=>{
+      const stage=r.reason==='model_budget_exhausted'&&r.status==='needs_review'?'待审 · 当轮缺名额':
+        r.status?explorerStatus[r.status]||r.status:'未见同版本记录';
+      const quote=r.requested==null?'请求记录未知':r.requested?'有请求标记，结果另查':'未见请求标记';
+      return `${i?'反向':'正向'} · ${esc(stage)} · ${quote}`;
+    });
+    host.innerHTML=`<p><b>高门槛 A ${hi} → 低门槛 B ${lo}</b><br>
+      假设两边用同一个观测值，且均正常二元结算。每边各一份，仅看支付额，不含买入成本。</p>
+      <div class="tablewrap"><table><thead><tr><th>最大值</th><th>NO(A) + YES(B)</th><th>反向组合</th></tr></thead>
+      <tbody>${c.payouts.map(([ab,ba],i)=>`<tr><td>${rowNames[i]}</td><td>$${esc(ab)}</td><td>$${esc(ba)}</td></tr>`).join('')}</tbody></table></div>
+      <p>反例 · 最高只到 ${lo} 时，买低门槛的否与高门槛的是，两边都不支付。</p>
+      <p>${risk} 若高门槛判是、低门槛判否，正向也会支付 $0。这里仅比较规则，尚未证明。</p>
+      <p id="versionTrace">同版本采集队列<br>${trace.join('<br>')||'队列未知'}</p>
+      ${canSelect?'<button id="inspectBoundary">带入双腿研究台核查</button>':''}
+      <details><summary>核对另一份原文及两个版本</summary>
+        <p class="rulehash">当前记录 ${esc(result.id)} · ${esc(version)}<br>对照记录 ${esc(c.peer.id)} · ${esc(c.peer_version)}</p>
+        ${rules(c.peer)}</details>`;
+    if(canSelect)host.querySelector('#inspectBoundary').onclick=()=>{
+      benchMarketNames.set(String(result.id),result.title);
+      benchMarketNames.set(String(c.peer.id),c.peer.question);
+      openWorkbench(c.high,c.low);
+    };
+  }
+  select.onchange=show;
+  show();
+}
+
 function researchRecord(body, result, type, back, picker) {
   function rules(m){
     return m?`<details open><summary>${esc(m.question||m.id)} · ${esc(m.id)}</summary>
@@ -1343,8 +1385,11 @@ function researchRecord(body, result, type, back, picker) {
       <p>${esc(explorerStatus[result.status]||gateNames[result.status]||result.status)} · 流动性 ${displayCount(result.liquidity)} ·
         活跃 ${result.active==null?'未知':result.active?'是':'否'} · 关闭 ${result.closed==null?'未知':result.closed?'是':'否'} ·
         Negative Risk ${result.neg_risk==null?'未知':result.neg_risk?'是':'否'}</p>
-      <p>目录观察 ${stamp(result.seen)} · 上游更新 ${stamp(result.market_updated)} · 来源 ${esc(result.origin)}</p>`
-      +'<button id="researchRelated" class="link">查找该合约的已记录候选</button>'+rules(result.rules);
+      <p>目录观察 ${stamp(result.seen)} · 上游更新 ${stamp(result.market_updated)} · 来源 ${result.origin==='discovery_pool'?'广域采集池 · 未重验':esc(result.origin)}</p>`
+      +'<button id="researchRelated" class="link">查找该合约的已记录候选</button>'
+      +(result.truncated?'<p>仅检查同一目录内前 32 条匹配标题。</p>':'')
+      +(result.boundary?'<section id="ruleBoundaries" class="smallcopy"></section>':'')+rules(result.rules);
+    if(result.boundary)showBoundaries(body.querySelector('#ruleBoundaries'),result,!picker&&state.actions?.workbench,rules);
     if(picker){
       body.querySelector('#researchRelated').replaceWith(Object.assign(document.createElement('button'),{
         type:'button',id:'benchPickMarket',className:'link',textContent:'选择为市场 '+picker.side,
@@ -1409,15 +1454,15 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
   const title=picker?'选择市场 '+picker.side:isMarket?'市场目录':'候选档案';
   const statuses=isMarket?['eligible','excluded']:['unreviewed','proven','quote_pending','rejected','needs_review','needs_evidence','needs_human_review'];
   let page=0,sequence=0,pendingState='';
-  sheet(`<h2>${title}</h2>${picker?'<button id="benchBackFromCatalog" class="link">返回双腿研究台</button>':''}<p>${isMarket?'独立元数据索引。筛查结论以入库时点为准。':
+  sheet(`<h2>${title}</h2>${picker?'<button id="benchBackFromCatalog" class="link">返回双腿研究台</button>':''}<p>${isMarket?'按标题、市场 ID 或事件 ID 查询。记录仅反映入库时点。':
     market?'按市场 ID '+esc(market)+' 查找已归档候选。':'可查询采集器保存的规则队列及独立离线提名。分类依据见各条记录。'}</p>
     <form id="researchFilters" class="explorer-filters">
       <label>搜索 <input name="q" maxlength="100" placeholder="合约标题或 ID"></label>
       <label>领域 <select name="category"><option value="">全部</option></select></label>
       <label>状态 <select name="status"><option value="">全部</option>
          ${statuses.map(x=>`<option value="${x}">${esc(explorerStatus[x]||x)}</option>`).join('')}</select></label>
-      ${isMarket?`<label>目录范围 <select name="feed"><option value="retained">全部留存</option>
-        <option value="latest">本次最大编号样本</option></select></label>`:''}
+      ${isMarket?`<label>目录范围 <select name="feed"><option value="retained">独立目录 · 全部留存</option>
+        <option value="latest">本次最大编号样本</option>${state.deployment?.pool_search?'<option value="pool">滚动采集池</option>':''}</select></label>`:''}
       ${isMarket||market?'':`<label>来源 <select name="source"><option value="collector">已归档队列</option><option value="offline">独立探索提名</option>${state.deployment?.queue_challenges?'<option value="challenges">同正文核查</option>':''}</select></label>`}
       <button type="submit">查询</button>
     </form><div id="researchResults" aria-live="polite"></div>`);
@@ -1428,6 +1473,11 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
   if(form.elements.feed&&source==='latest')form.elements.feed.value='latest';
   async function load(){
     const current=++sequence;
+    const rolling=isMarket&&form.elements.feed.value==='pool';
+    if(isMarket)for(const field of [form.elements.category,form.elements.status]){
+      if(rolling)field.value='';
+      field.disabled=rolling;
+    }
     const query=new URLSearchParams(new FormData(form));
     query.set('mode','live');query.set('page',String(page));
     if(market)query.set('market',market);
@@ -1438,17 +1488,20 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
       const result=await api(url);
       if(current!==sequence)return;
       if(query.get('source')==='challenges'&&!result.challenges){body.textContent='当前服务不支持同正文核查，请重新载入最新版本。';return;}
+      if(rolling&&result.scope!=='rolling_pool'){body.textContent='当前服务未提供滚动采集池。';return;}
       const filter=form.elements.category, previous=filter.value;
       filter.innerHTML='<option value="">全部</option>'+result.categories.map(key=>`<option value="${esc(key)}">${esc(labelTopic(key))}</option>`).join('');
       filter.value=result.categories.includes(previous)?previous:'';
       if(result.total==null){
-        body.textContent='来源未提供可查询的候选队列。';
+        body.textContent=rolling?'采集池未留存或缺少版本记录，数量未知。':'来源未提供可查询的候选队列。';
         return;
       }
-      const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button></td>
+      const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}" data-rule-version="${esc(row.version||'')}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button></td>
         <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}${row.pending_state?`<br><small>${esc(queueAge[row.pending_state])}</small>`:''}</td>
         <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):row.challenge?(ruleChallengeNames[row.challenge]||'待核查'):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
-      body.innerHTML=pendingSummary(result.backlog,pendingState)+`${result.challenges?'<p id="challengeScope">冻结样本 · 两份规则正文相同，标题变量和异常结算条款仍需单独核对。仅供复审，未取价。</p>':''}<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
+      const scope=rolling?`<p id="poolRead">广域采集池 · ${stamp(result.read_at)} 台北读取<br><small>仅本机滚动留存。翻页期间可能移出或换版，不代表活跃或可定价。此来源仅支持搜索。</small></p>`:
+        isMarket&&state.deployment?.pool_search&&query.get('q')?'<button class="link" id="searchPool">在滚动采集池再查一次</button>':'';
+      body.innerHTML=scope+pendingSummary(result.backlog,pendingState)+`${result.challenges?'<p id="challengeScope">冻结样本 · 两份规则正文相同，标题变量和异常结算条款仍需单独核对。仅供复审，未取价。</p>':''}<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
         ${lines?'<div class="tablewrap"><table><thead><tr><th>记录</th><th>领域</th><th>状态</th><th>'+
           (isMarket?'看到时间':result.challenges?'核查线索':'发现方式或线索')+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>没有匹配的记录。</p>'}
         <div class="actions"><button id="researchPrev" ${page===0?'disabled':''}>上一页</button>
@@ -1458,13 +1511,16 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
         page=0;
         load();
       });
+      const more=body.querySelector('#searchPool');
+      if(more)more.onclick=()=>{form.elements.feed.value='pool';page=0;load();};
       body.querySelector('#researchPrev').onclick=()=>{page--;load();};
       body.querySelector('#researchNext').onclick=()=>{page++;load();};
       body.querySelectorAll('[data-record]').forEach(b=>b.onclick=async()=>{
         const token=++sequence;
         body.textContent='正在读取原始证据…';
         try{
-          const detail=await api(url+'&id='+encodeURIComponent(b.dataset.record));
+          const version=b.dataset.ruleVersion;
+          const detail=await api(url+'&id='+encodeURIComponent(b.dataset.record)+(version?'&version='+encodeURIComponent(version):''));
           if(token===sequence&&body.isConnected)researchRecord(body,detail,type,load,picker);
         }catch(error){
           if(token!==sequence)return;
@@ -1852,7 +1908,8 @@ function actionMessage(error) {
   if(error.name==="TypeError")return "网络连接中断";
   if(error.message==='read_timeout')return '连接超时';
   if(error.message==='invalid_research_response')return '研究接口响应无法读取';
-  const labels={collector_owned_elsewhere:'由原采集器管理。此面板只能读取已保存数据。',
+  const labels={saved_market_changed:'规则记录已换版，请返回列表重新查询。',market_not_retained:'记录已移出，请返回列表重新查询。',
+    collector_owned_elsewhere:'由原采集器管理。此面板只能读取已保存数据。',
     dashboard_is_read_only:'此服务为只读，扫描控制不可用。',
     pause_watch_before_manual_scan:'先暂停持续扫描，才能启动单次扫描。',
     scan_already_running:'扫描已经在运行。',

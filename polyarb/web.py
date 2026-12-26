@@ -154,7 +154,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             return report(Store.readonly(directory) if read_only else Store(directory))
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
-                    'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,
+                    'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
@@ -291,7 +291,10 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             return q.get(key,[default])[0]
                         query=dict(search=param('q'),category=param('category'),status=param('status'),page=int(param('page','0')))
                         with store.snapshot() as view,view.connect() as db:
-                            if parsed.path=='/api/research/candidates' and param('source') not in ('offline','challenges'):
+                            if parsed.path=='/api/research/markets' and param('feed')=='pool':
+                                from .research_explorer import pool_list
+                                result=pool_list(db,**query,market_id=param('id') or None,expected=param('version'))
+                            elif parsed.path=='/api/research/candidates' and param('source') not in ('offline','challenges'):
                                 result=candidate_list(db,**query,market_id=param('market') or None,
                                                       key=param('id') or None,pending=param('pending'))
                             else:
@@ -308,6 +311,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                               'request_quality','new_groups','attempts','repeats','valid_requests','positive','by_topic','blocked_requests',
                                               'codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
                                         result=overview(index,db,dashboard_run(view,mode),daily)
+                            if parsed.path=='/api/research/markets' and result.get('boundary'):
+                                from .research_explorer import link_reviews
+                                link_reviews(db,result)
                         self.send(200,result)
                     elif parsed.path=='/api/discovery/events':
                         if mode!='live':

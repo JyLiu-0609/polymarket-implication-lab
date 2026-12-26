@@ -381,3 +381,20 @@ main { padding-top:22px; }
 .pathRow{border-top:1px solid var(--line);padding:11px 0}
 .pathRow summary{cursor:pointer;font-weight:550}
 .pathRow button{display:block;margin-top:8px}
+
+#ruleBoundaries{scroll-margin-top:1rem;margin:1rem 0;padding:1rem;background:#f6f8fc;border-radius:16px;overflow-wrap:anywhere}
+#ruleBoundaries h3{color:var(--ink);padding-right:2.5rem}
+#ruleBoundaries select{width:100%;min-width:0;text-overflow:ellipsis}
+#ruleBoundaries b{color:#1f354c;font-size:15px}
+#ruleBoundaries .tablewrap{margin:.7rem 0;background:white;border-radius:12px}
+#researchResults #ruleBoundaries table{min-width:0}
+#ruleBoundaries :is(th,td){min-width:0;padding:.6rem;white-space:normal}
+#ruleBoundaries :is(th,td):not(:first-child){text-align:right}
+#ruleBoundaries tbody tr:nth-child(2){color:#152f47;background:#e8eff9;font-weight:550}
+#versionTrace{border-top:1px solid var(--line);padding-top:.65rem;margin-top:.65rem}
+#inspectBoundary{background:#1463d5;color:white;margin:.7rem 0}
+@media(max-width:550px){
+  #ruleBoundaries{padding:.75rem}
+  #ruleBoundaries :is(th,td){padding:.6rem .3rem;font-size:12px}
+  #ruleBoundaries h3{min-height:2.5rem}
+}

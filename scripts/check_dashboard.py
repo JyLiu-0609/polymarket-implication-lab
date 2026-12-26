@@ -27,6 +27,7 @@ p.add_argument('--queue-challenges',action='store_true',help='exercise the seale
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
 p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
+p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
 p.add_argument('--event-reach',action='store_true',help='verify event-ID coverage and missing model slots on a populated local observer')
 p.add_argument('--price-paths',action='store_true',help='cross-check populated one-day and four-day event histories on a local observer')
 p.add_argument('--review-window',action='store_true',help='check version history on the rolling read-only observer')
@@ -146,12 +147,15 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 raise RuntimeError('Chrome did not expose a page before the startup deadline')
             ws=websocket.create_connection(target['webSocketDebuggerUrl'],timeout=10,suppress_origin=True,
                                            http_no_proxy=['127.0.0.1','localhost'])
+        requests=[]
         def command(method,params=None):
             global seq
             seq+=1;identifier=seq;ws.send(json.dumps({'id':identifier,'method':method,'params':params or {}}))
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
+                if args.pool_thresholds and r.get('method')=='Network.requestWillBeSent':
+                    requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
                     return r.get('result',{})
@@ -236,6 +240,59 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate("[document.querySelector('#benchA').value,document.querySelector('#benchB').value]")==[w['a'],w['b']]
             assert not errors,errors
             print('PASS: archived price contribution, timing, filters, rapid window changes, source and ordered transfer')
+            raise SystemExit(0)
+        if args.pool_thresholds:
+            command('Network.enable')
+            def search(term):
+                evaluate("document.querySelector('#marketExplorer').click()")
+                until("!!document.querySelector('#researchFilters')")
+                evaluate("var mf=document.querySelector('#researchFilters');mf.elements.q.value="+json.dumps(term)+";mf.requestSubmit()")
+                until("!!document.querySelector('#searchPool')")
+            search('meteor strike')
+            count="document.querySelectorAll('#researchResults [data-record]').length"
+            print('Independent index meteor matches', evaluate(count))
+            evaluate("document.querySelector('#searchPool').click()")
+            until("!!document.querySelector('#poolRead')",checks=200)
+            assert evaluate("mf.elements.category.disabled && mf.elements.status.disabled")
+            assert evaluate(count)>=4
+            print('Rolling pool meteor matches', evaluate(count))
+            screenshot('pool-search',False)
+            evaluate("document.querySelector('[data-record=\"1073747\"]').click()")
+            until("!!document.querySelector('#comparePeer')",checks=200)
+            assert evaluate("!!performance.getEntriesByType('resource').find(x=>x.name.includes('feed=pool')&&x.name.includes('&id=1073747&version='))")
+            def choose(prefix):
+                evaluate("var cmp=document.querySelector('#comparePeer');"
+                         "cmp.selectedIndex=Array.from(cmp.options).findIndex(o=>o.textContent.startsWith("+json.dumps(prefix)+"));"
+                         "cmp.dispatchEvent(new Event('change'))")
+                assert evaluate("document.querySelector('#boundaryCase tbody tr:nth-child(2) td:last-child').innerText")=='$0'
+            choose('1 megaton')
+            assert evaluate("document.querySelector('#boundaryCase b').innerText.includes('1000 kt → 低门槛 B 5 kt')")
+            evaluate("document.querySelector('#ruleBoundaries').scrollIntoView()")
+            assert evaluate("document.querySelector('#versionTrace').innerText.includes('正向 · ')")
+            screenshot('meteor-witness',False)
+            evaluate("document.querySelector('#boundaryCase summary').click()")
+            assert evaluate("document.querySelector('#boundaryCase pre').innerText.includes('1 megaton (1000 kilotons)')")
+            evaluate("document.querySelector('#inspectBoundary').click()")
+            assert evaluate("[document.querySelector('#benchA').value,document.querySelector('#benchB').value]")==['1088912','1073747']
+            until("!!document.querySelector('#benchHistory').textContent")
+            screenshot('meteor-workbench',False)
+            evaluate("document.querySelector('#sheet').close()")
+            search('7773988')
+            evaluate("document.querySelector('[data-record=\"7773988\"]').click()")
+            until("!!document.querySelector('#comparePeer')")
+            choose("Will the Fed's upper bound reach 5.25%")
+            assert evaluate("document.querySelector('#boundaryCase b').innerText.includes('5.5% → 低门槛 B 5.25%')")
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#ruleBoundaries').scrollIntoView()")
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth+1")
+            assert evaluate("document.querySelector('#boundaryCase .tablewrap').scrollWidth<=document.querySelector('#boundaryCase .tablewrap').clientWidth+1")
+            assert evaluate("document.querySelector('#versionTrace').innerText.split('当轮缺名额').length===3")
+            screenshot('fed-mobile',False)
+            evaluate("document.querySelector('#inspectBoundary').click()")
+            assert evaluate("[document.querySelector('#benchA').value,document.querySelector('#benchB').value]")==['7773988','7773989']
+            assert requests and all(r['method']=='GET' for r in requests)
+            assert not errors,errors
+            print('PASS: rolling source, version binding, 2 conditional witnesses, raw rules, mobile and ordered handoff;',len(requests),'GETs')
             raise SystemExit(0)
         if args.event_reach:
             until("!!document.querySelector('#dailyReport')&&state.daily?.rounds>0",checks=300)

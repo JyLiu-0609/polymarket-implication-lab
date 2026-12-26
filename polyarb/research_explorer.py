@@ -3,8 +3,9 @@ from collections import defaultdict
 import json
 import time
 
+from . import rule_boundaries
 from .market_catalog import get, market_body, unpack
-from .util import Blocked, epoch, utc
+from .util import Blocked, digest, epoch, utc
 
 
 def escape_like(value):
@@ -26,7 +27,14 @@ def market_list(db, *, search='', category='', status='', page=0, market_id=None
     if market_id is not None:
         row=db.execute('SELECT * FROM markets WHERE id=? AND '+clause,(market_id,)).fetchone()
         if not row:raise Blocked('market_not_retained')
-        return {**market_row(row),'rules':market_body(unpack(row))}
+        item={**market_row(row),'rules':market_body(unpack(row))}
+        parsed=rule_boundaries.parse(item['rules'])
+        if parsed:
+            peers=db.execute('SELECT * FROM markets WHERE '+clause+' AND title LIKE ? ORDER BY id LIMIT 33',
+                             (rule_boundaries.SEARCH[parsed[0]],)).fetchall()
+            item['boundary']=rule_boundaries.compare(item['rules'],[market_body(unpack(r)) for r in peers[:32]])
+            item['truncated']=len(peers)>32
+        return item
     where=[clause]
     args=[]
     if category:
@@ -45,6 +53,92 @@ def market_list(db, *, search='', category='', status='', page=0, market_id=None
          ' ORDER BY '+ordering+' LIMIT 20 OFFSET ?',(*args,page*20))]
     return dict(total=total,page=page,size=20,rows=rows,scope='newest_id_sample' if feed=='latest' else 'metadata_index',
                 categories=[r[0] for r in db.execute('SELECT DISTINCT category FROM markets ORDER BY category')])
+
+
+def pool_list(db, *, search='', category='', status='', page=0, market_id=None, expected=None):
+    """A separate rolling source. Never label a retained body as currently eligible."""
+    from .coverage import events, sector
+    from .markets import rule_hash
+    filters(status,category,search,page)
+    if category or status:
+        raise Blocked('invalid_research_filters')
+    if not exists(db,'discovery_pool') or not exists(db,'discovery_seen'):
+        if market_id:
+            raise Blocked('market_not_retained')
+        return dict(total=None,scope='rolling_pool',categories=[],rows=[])
+
+    def describe(row,detail=False):
+        m=json.loads(row['body'])
+        if str(m.get('id'))!=row['id']:
+            raise Blocked('saved_market_changed')
+        version=rule_hash(m)
+        current=version==row['rule_hash']
+        if detail and (not current or (expected is not None and version!=expected)):
+            raise Blocked('saved_market_changed')
+        item=dict(id=row['id'],title=m.get('question') or '',events=sorted(events(m)),
+                  category=sector(m),origin='discovery_pool',seen=utc(row['seen']),
+                  market_updated=m.get('updatedAt'),liquidity=m.get('liquidityNum',m.get('liquidity')),
+                  active=m.get('active'),closed=m.get('closed'),neg_risk=m.get('negRisk'),
+                  status='pool_archive' if current else 'pool_changed',version=version)
+        if detail:
+            item['rules']=market_body(m)
+        return item
+
+    sql="""SELECT p.id,p.body,p.seen,s.rule_hash FROM discovery_pool p
+           LEFT JOIN discovery_seen s ON p.id=s.id"""
+    if market_id is not None:
+        row=db.execute(sql+' WHERE p.id=?',(market_id,)).fetchone()
+        if not row:
+            raise Blocked('market_not_retained')
+        item=describe(row,True)
+        parsed=rule_boundaries.parse(item['rules'])
+        if parsed:
+            peers=db.execute(sql+""" WHERE json_extract(p.body,'$.question') LIKE ? ORDER BY p.id LIMIT 33""",
+                             (rule_boundaries.SEARCH[parsed[0]],)).fetchall()
+            matched=[]
+            for other in peers[:32]:
+                raw=json.loads(other['body'])
+                if str(raw.get('id'))==other['id'] and rule_hash(raw)==other['rule_hash']:
+                    matched.append(market_body(raw))
+            item['boundary']=rule_boundaries.compare(item['rules'],matched)
+            item['truncated']=len(peers)>32
+        return item
+    # Keep the rolling source independent of the persisted index and its cursors.
+    where=' WHERE 1=1'
+    args=[]
+    if search:
+        where=""" WHERE p.id=? OR json_extract(p.body,'$.question') LIKE ? ESCAPE '\\'"""
+        args=[search,escape_like(search)]
+        if search.isascii() and search.isdecimal():
+            where+="""
+                OR EXISTS (SELECT 1 FROM json_each(p.body,'$.events') j
+                    WHERE j.type='object' AND CAST(json_extract(j.value,'$.id') AS TEXT)=?)"""
+            args.append(search)
+    total=db.execute('SELECT count(*) FROM discovery_pool p'+where,args).fetchone()[0]
+    page_rows=db.execute(sql+where+' ORDER BY p.seen DESC,p.id LIMIT 20 OFFSET ?',(*args,page*20))
+    return dict(total=total,page=page,size=20,rows=[describe(r) for r in page_rows],
+                scope='rolling_pool',categories=[],read_at=utc())
+
+
+def link_reviews(db, item):
+    """Only exact directional version keys. A missing entry says nothing about prior versions."""
+    boundary=item.get('boundary')
+    if not boundary or not exists(db,'discovery_queue'):
+        return
+    has_requests=exists(db,'objects')
+    for choice in boundary['choices']:
+        versions={str(item['id']):boundary['version'],str(choice['peer']['id']):choice['peer_version']}
+        reviews=[]
+        high,low=choice['high'],choice['low']
+        for a,b in ((high,low),(low,high)):
+            key=digest([a,b,versions[a],versions[b]])
+            row=db.execute('SELECT status,reason FROM discovery_queue WHERE key=? AND a=? AND b=?',(key,a,b)).fetchone()
+            requested=None
+            if has_requests:
+                requested=bool(db.execute("SELECT 1 FROM objects WHERE kind='discovery_quote' AND key=?",(key,)).fetchone())
+            reviews.append(dict(status=row['status'] if row else None,reason=row['reason'] if row else None,
+                                requested=requested))
+        choice['reviews']=reviews
 
 
 def market_row(row):
