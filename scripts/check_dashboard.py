@@ -23,6 +23,7 @@ p.add_argument('--portfolio-frontier',metavar='ARCHIVE_KEY',help='verify theme p
 p.add_argument('--pending-frontier',action='store_true',help='expect a pending, unverified threshold nomination')
 p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
 p.add_argument('--workspace-archive',metavar='PRICED_STUDY',help='verify a combined workspace and reopen a priced record by ID')
+p.add_argument('--queue-challenges',action='store_true',help='exercise the sealed queue contrast on the combined observer')
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
 p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
@@ -86,7 +87,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -344,6 +345,39 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 until("!!document.querySelector('#openWorkbench')")
             assert not errors,errors
             print('PASS: combined read-only data, history search and archived quote after reload.',flush=True)
+            raise SystemExit(0)
+        if args.queue_challenges:
+            evaluate("document.querySelector('#candidateExplorer').click()")
+            until("!!document.querySelector('#researchFilters')")
+            evaluate("var f=document.querySelector('#researchFilters'); f.elements.source.value='challenges';"
+                     "f.elements.source.dispatchEvent(new Event('change'))")
+            until("!!document.querySelector('#challengeScope')")
+            assert '35 条' in evaluate("document.querySelector('#researchResults').textContent")
+            evaluate("document.querySelector('#researchNext').click()")
+            until("document.querySelectorAll('#researchResults [data-record]').length===15")
+            for a,b,hint,witness in [('3208506','3208509','结算主体不同',True),
+                                     ('3081957','8014151','异常结算不同',False),
+                                     ('3091686','4852555','有条件线索',False)]:
+                evaluate("var f=document.querySelector('#researchFilters');f.elements.q.value="+json.dumps(a)+";f.requestSubmit()")
+                until("document.querySelectorAll('#researchResults [data-record]').length===1")
+                assert hint in evaluate("document.querySelector('#researchResults').textContent")
+                evaluate("document.querySelector('#researchResults [data-record]').click()")
+                until("!!document.querySelector('#clauseTriage')")
+                detail=evaluate("document.querySelector('#researchResults').textContent")
+                assert hint in detail and '未请求盘口' in detail and '待独立复审' in detail
+                assert ('每对支付 0 美元' in detail)==witness
+                assert evaluate("document.querySelectorAll('#researchResults pre.rule').length===3")
+                evaluate("document.querySelector('#clauseTriage').scrollIntoView({block:'center'})")
+                screenshot('rules-'+a,False)
+                if a=='3091686':
+                    evaluate("document.querySelector('#benchCandidate').click()")
+                    until("!!document.querySelector('#benchA') && !!document.querySelector('#benchB')")
+                    assert evaluate("['A','B'].map(side=>document.querySelector('#bench'+side).value)")==[a,b]
+                else:
+                    evaluate("document.querySelector('#researchBack').click()")
+                    until("!!document.querySelector('#challengeScope')")
+            assert not errors,errors
+            print('PASS: 35 offline challenges, pagination, counterexample, fallback, unresolved lead and Workbench.',flush=True)
             raise SystemExit(0)
         if args.clause_bridge_case:
             record,a,b=args.clause_bridge_case

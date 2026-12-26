@@ -120,7 +120,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             return report(Store.readonly(directory) if read_only else Store(directory))
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
-                    'observer':observer,'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
+                    'observer':observer,'queue_challenges':observer,'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
                 value=json.loads(path.read_text())
@@ -226,13 +226,14 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             return q.get(key,[default])[0]
                         query=dict(search=param('q'),category=param('category'),status=param('status'),page=int(param('page','0')))
                         with store.snapshot() as view,view.connect() as db:
-                            if parsed.path=='/api/research/candidates' and param('source')!='offline':
+                            if parsed.path=='/api/research/candidates' and param('source') not in ('offline','challenges'):
                                 result=candidate_list(db,**query,market_id=param('market') or None,
                                                       key=param('id') or None,pending=param('pending'))
                             else:
                                 with catalog_connection(storage/FILE,readonly=True) as index:
                                     if parsed.path=='/api/research/candidates':
-                                        result=nominations(index,**query,key=param('id') or None)
+                                        result=nominations(index,**query,key=param('id') or None,
+                                                           challenges=param('source')=='challenges')
                                     elif parsed.path=='/api/research/markets':
                                         result=market_list(index,**query,market_id=param('id') or None,feed=param('feed','retained'))
                                     else:

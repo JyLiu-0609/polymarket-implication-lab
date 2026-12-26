@@ -625,7 +625,7 @@ async function openCase(c){
     }
   }catch(e){if(sequence===caseRequest&&section===tab&&context===mode)toast(detailError(e));}
 }
-const funnelNames={...names,sports:'体育',politics:'政治与民调',technology:'科技',business:'商业',
+const funnelNames={...names,commodities:'大宗商品',sports:'体育',politics:'政治与民调',technology:'科技',business:'商业',
   science:'科学',economy:'经济',geopolitics:'地缘政治',unknown:'未分类',cross_domain:'跨领域',baseline:'同合约基准'};
 const gateNames={not_yes_no_market:'结果类型不支持',below_liquidity_filter:'低于流动性门槛',
   negative_risk_or_unknown_unsupported:'负风险结构或状态未知',market_expired_or_unknown_end:'到期或未知',outside_catalog_freshness_window:'目录记录已过期',
@@ -1095,14 +1095,15 @@ function researchRecord(body, result, type, back, picker) {
   }else{
     const triage=result.developer_triage;
     const clauseLead=result.retrieval==='outcome_clause_bridge';
-    body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(clauseLead?'结算条款线索':result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
+    body.innerHTML=returnButton+`<h3>候选关系</h3><p>${esc(result.id)} · ${esc(clauseLead?'结算条款线索':result.challenge?'同正文 · '+(ruleChallengeNames[result.challenge]||'待核查'):result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>
       ${result.archive_sources?.length?`<p>归档来源 ${esc(result.archive_sources.map(s=>s.label).join('、'))}</p>`:''}
       ${result.topic_source?`<p>研究分类 ${esc(labelTopic(result.category))} ·
-        ${esc(({title_bucket:'两份标题的分类一致',confirmed_topic_tag:'两份合约共同的已核对官方标签',unclassified:'主题依据不足或有多个标签'})[result.topic_source]||result.topic_source)}</p>`:''}
+        ${esc(({developer_frozen_rule_triage:'开发侧按冻结规则分类，未获独立确认',title_bucket:'两份标题的分类一致',confirmed_topic_tag:'两份合约共同的已核对官方标签',unclassified:'主题依据不足或有多个标签'})[result.topic_source]||result.topic_source)}</p>`:''}
       ${result.portfolio_subject?.startsWith('us_treasury_daily_curve:')?`<p>研究分组 美国国债日度收益率曲线 · ${esc(result.portfolio_subject.split(':')[1])}。分组用于安排审核名额。</p>`:''}
       ${clauseLead&&result.shared_phrases?.length?`<p id="sharedOutcomePhrases">两份标题没有共同实词。正式结算条款共同片段 ${esc(result.shared_phrases.join('、'))}。</p>`:''}
       ${triage?`<details id="clauseTriage" open><summary>冻结规则核查 · 待独立复审</summary>
         <p>${esc(triage.finding)}</p>
+        ${result.challenge?`<p>核查于 ${stamp(triage.observed_at)}。仅检查 A → B。${triage.witnesses.length?'下述情景为假设，未核对历史是否仍允许该结果。':'尚无已核实的蕴含关系。'}</p>`:''}
         ${triage.witnesses.map(w=>`<p>假设 ${esc(w.antecedent)} 成立，${esc(w.consequent)} 不成立。${esc(w.scenario)}
           按正常二元结算，每对支付 ${displayCount(w.paired_payout)} 美元。</p>`).join('')}
         <p>待核查 ${esc(triage.open_question)}</p></details>`:''}
@@ -1132,13 +1133,14 @@ function pendingSummary(row,state){
     </details></section>`;
 }
 
+const ruleChallengeNames={different_subject:'结算主体不同',wrong_way:'方向过宽',opposite_tail:'触及方向相反',conditional_lead:'有条件线索',fallback_mismatch:'异常结算不同',measurement_unresolved:'计量待核查'};
 function openResearchExplorer(type,market='',picker=null,source='collector',initialStatus=''){
   const isMarket=type==='markets';
   const title=picker?'选择市场 '+picker.side:isMarket?'市场目录':'候选档案';
   const statuses=isMarket?['eligible','excluded']:['unreviewed','proven','quote_pending','rejected','needs_review','needs_evidence','needs_human_review'];
   let page=0,sequence=0,pendingState='';
   sheet(`<h2>${title}</h2>${picker?'<button id="benchBackFromCatalog" class="link">返回双腿研究台</button>':''}<p>${isMarket?'独立元数据索引。筛查结论以入库时点为准。':
-    market?'按市场 ID '+esc(market)+' 查找已归档候选。':'可查询采集器保存的规则队列及独立离线提名。领域筛选以记录中的证明类别为准。'}</p>
+    market?'按市场 ID '+esc(market)+' 查找已归档候选。':'可查询采集器保存的规则队列及独立离线提名。分类依据见各条记录。'}</p>
     <form id="researchFilters" class="explorer-filters">
       <label>搜索 <input name="q" maxlength="100" placeholder="合约标题或 ID"></label>
       <label>领域 <select name="category"><option value="">全部</option></select></label>
@@ -1146,7 +1148,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
          ${statuses.map(x=>`<option value="${x}">${esc(explorerStatus[x]||x)}</option>`).join('')}</select></label>
       ${isMarket?`<label>目录范围 <select name="feed"><option value="retained">全部留存</option>
         <option value="latest">本次最大编号样本</option></select></label>`:''}
-      ${isMarket||market?'':`<label>来源 <select name="source"><option value="collector">已归档队列</option><option value="offline">独立探索提名</option></select></label>`}
+      ${isMarket||market?'':`<label>来源 <select name="source"><option value="collector">已归档队列</option><option value="offline">独立探索提名</option>${state.deployment?.queue_challenges?'<option value="challenges">同正文核查</option>':''}</select></label>`}
       <button type="submit">查询</button>
     </form><div id="researchResults" aria-live="polite"></div>`);
   const body=$('#researchResults'),form=$('#researchFilters');
@@ -1165,6 +1167,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
     try{
       const result=await api(url);
       if(current!==sequence)return;
+      if(query.get('source')==='challenges'&&!result.challenges){body.textContent='当前服务不支持同正文核查，请重新载入最新版本。';return;}
       const filter=form.elements.category, previous=filter.value;
       filter.innerHTML='<option value="">全部</option>'+result.categories.map(key=>`<option value="${esc(key)}">${esc(labelTopic(key))}</option>`).join('');
       filter.value=result.categories.includes(previous)?previous:'';
@@ -1174,10 +1177,10 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
       }
       const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button></td>
         <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}${row.pending_state?`<br><small>${esc(queueAge[row.pending_state])}</small>`:''}</td>
-        <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
-      body.innerHTML=pendingSummary(result.backlog,pendingState)+`<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
+        <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):row.challenge?(ruleChallengeNames[row.challenge]||'待核查'):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
+      body.innerHTML=pendingSummary(result.backlog,pendingState)+`${result.challenges?'<p id="challengeScope">冻结样本 · 两份规则正文相同，标题变量和异常结算条款仍需单独核对。仅供复审，未取价。</p>':''}<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
         ${lines?'<div class="tablewrap"><table><thead><tr><th>记录</th><th>领域</th><th>状态</th><th>'+
-          (isMarket?'看到时间':'发现方式')+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>没有匹配的记录。</p>'}
+          (isMarket?'看到时间':result.challenges?'核查线索':'发现方式或线索')+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>没有匹配的记录。</p>'}
         <div class="actions"><button id="researchPrev" ${page===0?'disabled':''}>上一页</button>
         <button id="researchNext" ${(page+1)*result.size>=result.total?'disabled':''}>下一页</button></div>`;
       body.querySelectorAll('[data-pending]').forEach(button=>button.onclick=()=>{
@@ -1205,7 +1208,9 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
   }
   form.onsubmit=event=>{event.preventDefault();pendingState='';page=0;load();};
   form.querySelectorAll('select').forEach(select=>select.onchange=()=>{
-    if(select.name==='source')form.elements.category.value='';
+    if(select.name==='source'){
+      form.elements.category.value='';form.elements.status.value='';pendingState='';
+    }
     page=0;load();
   });
   load();

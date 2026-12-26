@@ -889,6 +889,25 @@
       "Recompute the frozen anonymous allocation and inspect unchanged proof, timing and budget gates.",
       "Validate the queue controls, uncertain evidence, time boundaries, group history, pagination and return from rules. Independent review required."
     ],
-    "next_action": "Review the extra 35 selected directions from the frozen allocation against settlement conditions and counterexamples before considering any template. Keep production unchanged."
+    "next_action": "See orbit-queue-challenges for the 35 developer checks. Await independent verification. Keep production unchanged."
+  },
+  {
+    "id": "orbit-queue-challenges",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "c4e53cf6ba61f4e0cb6ecacc394599638615bb36",
+    "stage": "frozen_cases_reproduced_independent_review_pending",
+    "goal": "Find false implications caused by shared rule text and compare underlying subjects before spending live research budget.",
+    "evidence": [
+      "docs/acceptance/orbit-queue-coverage-2026-12-26.md",
+      "data/orbit-queue-challenges-2026-12-26.json",
+      "scripts/review_queue_cases.py",
+      "tests/test_queue_challenges.py"
+    ],
+    "acceptance": [
+      "Bind directional decisions to exact frozen rules and ordered pairs. Check 30 hypothetical challenges and 5 unresolved cases, including exceptional payments. Preserve all old nominations and studies.",
+      "Open the sealed selection through Orbit, verify rules, hypothetical payouts, fallback mismatch, handoff and no live price request. Require independent judgement before approving any result."
+    ],
+    "next_action": "Independently check the three conditional leads and unresolved exceptions. Compare subject cues on other economic families with a matched budget. Do not suppress flagged pairs or change pricing gates."
   }
 ]

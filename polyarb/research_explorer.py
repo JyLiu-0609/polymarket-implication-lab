@@ -171,10 +171,12 @@ def candidate_list(db, *, search='', category='', status='', page=0, market_id=N
     return dict(total=total,rows=rows,page=page,size=20,categories=categories,scope='collector_queue')
 
 
-def nominations(db, *, search='', category='', status='', page=0, key=None):
+def nominations(db, *, search='', category='', status='', page=0, key=None, challenges=False):
     filters(status,category,search,page)
+    scope=(" AND json_extract(body,'$.candidate.topic_source')='developer_frozen_rule_triage'"
+           if challenges else "")
     if key is not None:
-        row=db.execute('SELECT * FROM nominations WHERE key=?',(key,)).fetchone()
+        row=db.execute('SELECT * FROM nominations WHERE key=?'+scope,(key,)).fetchone()
         if not row:raise Blocked('discovery_candidate_not_found')
         item=json.loads(row['body'])
         c=item['candidate']
@@ -186,11 +188,11 @@ def nominations(db, *, search='', category='', status='', page=0, key=None):
                     family=c['family'],retrieval=c['retrieval'],status=row['status'],
                     reason=item['review'].get('reason'),last_review=item['as_of'],
                     last_request=None,scope='offline_nominations',official_tags=c.get('official_tags',[]),
-                    category=row['sector'],topic_source=c.get('topic_source'),
+                    category=row['sector'],topic_source=c.get('topic_source'),challenge=c.get('challenge'),
                     portfolio_subject=c.get('portfolio_subject'),shared_phrases=c.get('shared_phrases',[]),
                     comparison_arm=c.get('comparison_arm'),developer_triage=item['review'].get('developer_triage'),
                     archive_sources=archive_sources)
-    where=' WHERE 1=1'
+    where=' WHERE 1=1'+scope
     args=[]
     if category:
         where+=' AND sector=?';args.append(category)
@@ -207,9 +209,11 @@ def nominations(db, *, search='', category='', status='', page=0, key=None):
     for row in db.execute('SELECT * FROM nominations'+where+' ORDER BY at DESC,key LIMIT 20 OFFSET ?',(*args,page*20)):
         item=json.loads(row['body'])
         rows.append(dict(id=row['key'],question_a=item['markets'][0]['question'],question_b=item['markets'][1]['question'],
-                         category=row['sector'],status=row['status'],kind=item['candidate']['retrieval']))
+                         category=row['sector'],status=row['status'],kind=item['candidate']['retrieval'],
+                         challenge=item['candidate'].get('challenge')))
     return dict(total=total,rows=rows,page=page,size=20,scope='offline_nominations',
-                categories=[r[0] for r in db.execute('SELECT DISTINCT sector FROM nominations ORDER BY sector')])
+                challenges=challenges,
+                categories=[r[0] for r in db.execute('SELECT DISTINCT sector FROM nominations WHERE 1=1'+scope+' ORDER BY sector')])
 
 
 def overview(index, db, run, daily):
