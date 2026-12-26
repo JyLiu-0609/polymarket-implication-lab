@@ -1117,11 +1117,26 @@ function researchRecord(body, result, type, back, picker) {
   }
   body.querySelector('#researchBack').onclick=back;
 }
-function openResearchExplorer(type,market='',picker=null,source='collector'){
+const queueAge={recheck:'未过截止 · 待复核',past_end:'已过目录截止',changed:'已见新规则',unknown:'依据不足',baseline:'同合约基准'};
+function pendingSummary(row,state){
+  if(!row)return '';
+  const total=Object.values(row.counts).reduce((sum,n)=>sum+n,0);
+  return `<section id="pendingSummary">
+    <h3>还有多少跨市场关系值得复核？</h3>
+    <p>按方向及规则版本共 ${number(total)} 条，未留存该版本的请求记录。跨市场去重后为 ${number(row.pairs)} 对，涉及 ${number(row.groups)} 个已知事件组。</p>
+    <div class="actions">${[['','全部',total],...Object.keys(queueAge).map(key=>[key,queueAge[key],row.counts[key]])]
+      .map(([key,title,count])=>`<button type="button" data-pending="${key}" aria-pressed="${state===key}" class="${state===key?'primary':'link'}">${title} ${number(count)}</button>`).join('')}</div>
+    <p>未过截止且版本与本地最近记录一致的有 ${number(row.recheck_groups)} 个已知事件组，其中无历史取价组记录的有 ${number(row.unseen_groups)} 个。仍需核查当前规则和卖盘。</p>
+    <details><summary>判断依据 · ${stamp(row.as_of)} 台北</summary>
+      <p>同合约单列。跨市场先核对两个规则版本，再按更早的目录截止时间判断。缺少版本或无法判断截止时归入依据不足。事件组按采集器记录去重，未知组不计。缺少请求记录不能证明从未取价。这里的时间只描述目录，不代表实际已结算。</p>
+    </details></section>`;
+}
+
+function openResearchExplorer(type,market='',picker=null,source='collector',initialStatus=''){
   const isMarket=type==='markets';
   const title=picker?'选择市场 '+picker.side:isMarket?'市场目录':'候选档案';
   const statuses=isMarket?['eligible','excluded']:['unreviewed','proven','quote_pending','rejected','needs_review','needs_evidence','needs_human_review'];
-  let page=0,sequence=0;
+  let page=0,sequence=0,pendingState='';
   sheet(`<h2>${title}</h2>${picker?'<button id="benchBackFromCatalog" class="link">返回双腿研究台</button>':''}<p>${isMarket?'独立元数据索引。筛查结论以入库时点为准。':
     market?'按市场 ID '+esc(market)+' 查找已归档候选。':'可查询采集器保存的规则队列及独立离线提名。领域筛选以记录中的证明类别为准。'}</p>
     <form id="researchFilters" class="explorer-filters">
@@ -1137,12 +1152,14 @@ function openResearchExplorer(type,market='',picker=null,source='collector'){
   const body=$('#researchResults'),form=$('#researchFilters');
   if(picker)$('#benchBackFromCatalog').onclick=picker.back;
   if(form.elements.source)form.elements.source.value=source;
+  if(initialStatus)form.elements.status.value=initialStatus;
   if(form.elements.feed&&source==='latest')form.elements.feed.value='latest';
   async function load(){
     const current=++sequence;
     const query=new URLSearchParams(new FormData(form));
     query.set('mode','live');query.set('page',String(page));
     if(market)query.set('market',market);
+    if(pendingState)query.set('pending',pendingState);
     const url='/api/research/'+type+'?'+query;
     body.textContent='正在读取…';
     try{
@@ -1156,13 +1173,18 @@ function openResearchExplorer(type,market='',picker=null,source='collector'){
         return;
       }
       const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button></td>
-        <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}</td>
+        <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}${row.pending_state?`<br><small>${esc(queueAge[row.pending_state])}</small>`:''}</td>
         <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
-      body.innerHTML=`<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
+      body.innerHTML=pendingSummary(result.backlog,pendingState)+`<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
         ${lines?'<div class="tablewrap"><table><thead><tr><th>记录</th><th>领域</th><th>状态</th><th>'+
           (isMarket?'看到时间':'发现方式')+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>没有匹配的记录。</p>'}
         <div class="actions"><button id="researchPrev" ${page===0?'disabled':''}>上一页</button>
         <button id="researchNext" ${(page+1)*result.size>=result.total?'disabled':''}>下一页</button></div>`;
+      body.querySelectorAll('[data-pending]').forEach(button=>button.onclick=()=>{
+        pendingState=button.dataset.pending;
+        page=0;
+        load();
+      });
       body.querySelector('#researchPrev').onclick=()=>{page--;load();};
       body.querySelector('#researchNext').onclick=()=>{page++;load();};
       body.querySelectorAll('[data-record]').forEach(b=>b.onclick=async()=>{
@@ -1181,7 +1203,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector'){
       if(current===sequence)body.textContent=error.message==='market_index_not_ready'?'目录尚未同步。':'读取失败 · '+actionMessage(error);
     }
   }
-  form.onsubmit=event=>{event.preventDefault();page=0;load();};
+  form.onsubmit=event=>{event.preventDefault();pendingState='';page=0;load();};
   form.querySelectorAll('select').forEach(select=>select.onchange=()=>{
     if(select.name==='source')form.elements.category.value='';
     page=0;load();
@@ -1231,6 +1253,10 @@ async function openCoverageLedger(){
       ${Object.entries(d.market_reasons).map(([key,reasons])=>`<h4>${esc(labelTopic(key))}</h4><dl class="fact-list">${excludedList(Object.fromEntries(Object.entries(reasons).filter(([status])=>status!=='eligible')))||'无已记录限制'}</dl>`).join('')}</details>
       <h3>最近保存轮次</h3><p>检索方向 ${displayCount(r?.coverage?.semantic_pairs_retrieved)} · 审核上限 ${displayCount(d.limits?.candidate_limit)} · 实际审核 ${displayCount(r?.coverage?.semantic_pairs_reviewed)} ·
         条件证明 ${displayCount(r?.review_counts?.proven)} · 取价 ${displayCount(r?.quote_attempts)} · 有效 ${displayCount(r?.valid_quotes)} · 达标 ${displayCount(r?.positive_snapshot_quotes)}。</p>
+      <div id="queueAdmission"><p>存档队列 ${d.queue==null?'未知':number(Object.values(d.queue).reduce((x,y)=>x+y,0))} / ${number(d.limits?.discovery_queue_limit)} 条。
+        本轮未获队列名额 ${number(r?.coverage?.queue_admission_deferred)} 条，另有 ${number(r?.coverage?.transient_reviews)} 条临时审核。</p>
+        <p>未获名额的候选没有在这一轮进入审核。临时审核计入实际审核，但未写入持久队列。以上数量均不代表独立事件或有效证明。</p>
+        <button id="openBacklog" class="link">查看已证明但没有取价记录的候选</button></div>
       <p>目录容量 ${displayCount(d.limits?.discovery_pool_limit)} · 目录新鲜限制 ${displayCount(d.limits?.catalog_ttl_seconds)} 秒 ·
         回访额度 ${displayCount(d.limits?.revisit_limit)} · 盘口年龄限制 ${displayCount(d.limits?.max_book_age_seconds)} 秒。</p>
       <details><summary>本轮合约与报价排除</summary><dl class="fact-list">${excludedList(r?.excluded)}${excludedList(r?.quote_reasons)}</dl></details>
@@ -1260,6 +1286,7 @@ async function openCoverageLedger(){
       ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。各组均未请求盘口，新组合可定价性未知。</p>
       ${coverageTable(Object.entries(ex.arms).map(([key,row])=>[researchNames[key]||key,{...row,proven:row.by_verdict.proven||0}]),[['候选事件组','event_groups'],['条件证明','proven'],['可安排取价','planned_requests'],['计划首次','planned_first']])}`:''}`;
     if(hasTiming)archivedTimingStudy(body,timing);
+    body.querySelector('#openBacklog').onclick=()=>openResearchExplorer('candidates','',null,'collector','quote_pending');
     const sample=body.querySelector('#latestCatalogView');
     if(sample)sample.onclick=()=>openResearchExplorer('markets','',null,'latest');
     const bridgeList=body.querySelector('#clauseBridgeView');

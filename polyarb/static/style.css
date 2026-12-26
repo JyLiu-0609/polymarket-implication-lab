@@ -299,7 +299,14 @@ main { padding-top:22px; }
 #eventFind { flex-wrap: wrap; }
 
 .explorer-filters { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin: .8rem 0; }
-.explorer-filters label { display: grid; gap: .25rem; }
+.explorer-filters label { display: grid; grid-template-columns:minmax(0,1fr); gap:.25rem; min-width:0; max-width:100%; }
+.explorer-filters select { min-width:0; max-width:100%; }
+#researchResults .tablewrap table { min-width:680px; }
+#researchResults td:nth-child(3){min-width:126px}
+@media(max-width:640px){
+  #researchFilters label{width:100%}
+  #researchResults .actions{flex-wrap:wrap}
+}
 .explorer-launch { flex-wrap: wrap; }
 #researchResults td:first-child .link { text-align: left; }
 
@@ -309,3 +316,6 @@ main { padding-top:22px; }
 #savedCalculator input{width:116px}
 #savedCalculator output{display:block;overflow-wrap:anywhere}
 #savedCalculator output:not(:empty){margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#pendingSummary .actions,#benchHistorySearch{flex-wrap:wrap;gap:8px;margin:12px 0}
+#pendingSummary button{font-size:14px;padding:8px 12px}
+#pendingSummary button[aria-pressed=true]{background:var(--blue);color:#fff}

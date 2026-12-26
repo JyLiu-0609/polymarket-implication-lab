@@ -24,6 +24,8 @@ p.add_argument('--pending-frontier',action='store_true',help='expect a pending, 
 p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
 p.add_argument('--workspace-archive',metavar='PRICED_STUDY',help='verify a combined workspace and reopen a priced record by ID')
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
+p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
+p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
 p.add_argument('--blocked-clock', action='store_true', help='verify a real blocked quote through the case drawer')
 p.add_argument('--request-day',metavar='YYYY-MM-DD',help='check first/revisit cohorts and offline ordering against the archived receipt')
 p.add_argument('--quote-timestamps',action='store_true',help='verify real observer book receipts and market timestamps')
@@ -84,7 +86,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -167,6 +169,56 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.admission_view:
+            until("!!document.querySelector('#coverageLedger')",checks=300)
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#openBacklog')",checks=300)
+            text=evaluate("document.querySelector('#queueAdmission').textContent")
+            assert '本轮未获队列名额' in text and '临时审核' in text and '50,000 / 50,000' in text,text
+            evaluate("document.querySelector('#queueAdmission').scrollIntoView({block:'center'})")
+            screenshot('queue-admission',False)
+            evaluate("document.querySelector('#openBacklog').click()")
+            until("!!document.querySelector('#pendingSummary')",checks=300)
+            assert evaluate("document.querySelector('#researchFilters select[name=status]').value")=='quote_pending'
+            assert not errors,errors
+            print('PASS: real capacity and navigation',text.strip())
+            raise SystemExit(0)
+        if args.pending_cohort:
+            until("!!document.querySelector('#candidateExplorer')",checks=400)
+            evaluate("document.querySelector('#candidateExplorer').click()")
+            until("!!document.querySelector('#researchResults [data-record]')",checks=300)
+            evaluate("document.querySelector('#researchFilters select[name=status]').value='quote_pending';"
+                     "document.querySelector('#researchFilters').requestSubmit()")
+            until("!!document.querySelector('#pendingSummary')",checks=300)
+            def pending_counts():
+                return evaluate("""Object.fromEntries([...document.querySelectorAll('#pendingSummary button')].map(
+                  b=>[b.dataset.pending,Number(b.textContent.split(' ').pop().replaceAll(',',''))]))""")
+            all_counts=pending_counts()
+            assert all_counts['']==sum(v for k,v in all_counts.items() if k),all_counts
+            assert all_counts['baseline'] and all_counts['past_end'],all_counts
+            screenshot('archived-backlog',False)
+            def select_reason(reason):
+                key=json.dumps(reason)
+                evaluate(f"[...document.querySelectorAll('[data-pending]')].find(b=>b.dataset.pending==={key}).click()")
+                until(f"document.querySelector('#pendingSummary [aria-pressed=true]')?.dataset.pending==={key}",checks=300)
+                width=evaluate("document.querySelectorAll('#researchResults [data-record]').length")
+                assert width==min(20,pending_counts()[reason])
+            select_reason('past_end')
+            assert '已过目录截止' in evaluate("document.querySelector('#researchResults tbody').textContent")
+            evaluate("document.querySelector('#researchResults [data-record]').click()")
+            until("!!document.querySelector('#researchBack') && !!document.querySelector('#researchResults pre.rule')",checks=300)
+            evaluate("document.querySelector('#researchBack').click()")
+            until("document.querySelector('#pendingSummary [aria-pressed=true]')?.dataset.pending==='past_end'",checks=300)
+            select_reason('recheck')
+            if pending_counts()['recheck']==0:
+                assert '没有匹配的记录' in evaluate("document.querySelector('#researchResults').textContent")
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            screenshot('archived-backlog-mobile',False)
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth"),evaluate(
+                "[...document.querySelectorAll('#sheet *')].filter(e=>e.getBoundingClientRect().right>375).slice(0,5).map(e=>[e.tagName,e.id,e.offsetWidth])")
+            print('PASS: archived unquoted candidates, deadline filter, rules, return, recheck scope and mobile',all_counts)
+            assert not errors,errors
+            raise SystemExit(0)
         if args.blocked_clock:
             until("!!document.querySelector('[data-case]')",checks=200)
             select="""[...document.querySelectorAll('[data-case]')].find(item=>

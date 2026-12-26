@@ -1,9 +1,10 @@
 """Read-only explorer queries over the metadata index and preserved collector queue."""
 from collections import defaultdict
 import json
+import time
 
 from .market_catalog import get, market_body, unpack
-from .util import Blocked, utc
+from .util import Blocked, epoch, utc
 
 
 def escape_like(value):
@@ -67,7 +68,60 @@ JOIN=""" FROM discovery_queue q
  LEFT JOIN discovery_rules rb ON rb.hash=json_extract(q.body,'$.rule_hash_b') """
 
 
-def candidate_list(db, *, search='', category='', status='', page=0, market_id=None, key=None):
+def pending_page(db, where, args, page, pending, title_a, title_b):
+    """Classify the versioned backlog once in the caller's read snapshot."""
+    counts = dict(recheck=0, past_end=0, changed=0, unknown=0, baseline=0)
+    if pending and pending not in counts:
+        raise Blocked('invalid_research_filters')
+    seen = exists(db,'discovery_seen')
+    groups_indexed = exists(db,'quoted_groups')
+    seen_join = (""" LEFT JOIN discovery_seen sa ON sa.id=q.a
+                     LEFT JOIN discovery_seen sb ON sb.id=q.b """ if seen else '')
+    seen_fields = "sa.rule_hash, sb.rule_hash" if seen else "NULL,NULL"
+    sql = f"""SELECT q.key, q.a, q.b, q.family, q.kind, {FAMILY}, {title_a}, {title_b},
+              ra.hash, rb.hash, {seen_fields},
+              json_extract(ra.body,'$.endDate'), json_extract(rb.body,'$.endDate')
+              {JOIN} {seen_join} {where} ORDER BY q.last_review DESC, q.key"""
+    now = time.time()
+    rows, pairs, groups, ready_groups = [], set(), set(), set()
+    previously_seen = ({r[0] for r in db.execute("SELECT family FROM quoted_groups")}
+                       if groups_indexed else None)
+    total = 0
+    for key,a,b,family,kind,sector,qa,qb,ha,hb,sa,sb,ea,eb in db.execute(sql,args):
+        if a == b:
+            reason = 'baseline'
+        else:
+            pairs.add(tuple(sorted((a,b))))
+            known = family and family != 'unclassified'
+            if known:
+                groups.add(family)
+            if not all((ha,hb,sa,sb)):
+                reason = 'unknown'
+            elif (ha,hb) != (sa,sb):
+                reason = 'changed'
+            else:
+                try:
+                    if any(type(value) not in (int,float,str) for value in (ea,eb)):
+                        raise Blocked('missing_deadline')
+                    reason = 'past_end' if min(epoch(ea),epoch(eb)) <= now else 'recheck'
+                except (Blocked,OverflowError):
+                    reason = 'unknown'
+            if known and reason == 'recheck':
+                ready_groups.add(family)
+        counts[reason] += 1
+        if pending and reason != pending:
+            continue
+        if page*20 <= total < (page+1)*20:
+            rows.append(dict(id=key,question_a=qa,question_b=qb,category=sector,
+                             status='proven',kind=kind,pending_state=reason))
+        total += 1
+    backlog = dict(as_of=utc(now), counts=counts, pairs=len(pairs), groups=len(groups),
+                   recheck_groups=len(ready_groups),
+                   unseen_groups=len(ready_groups-previously_seen) if groups_indexed else None)
+    return dict(total=total,rows=rows,page=page,size=20,scope='collector_queue',backlog=backlog)
+
+
+def candidate_list(db, *, search='', category='', status='', page=0, market_id=None, key=None, pending=''):
     filters(status,category,search,page)
     if not exists(db,'discovery_queue'):
         return dict(total=None,rows=[],categories=[],page=page,size=20,scope='collector_queue_unavailable')
@@ -100,9 +154,11 @@ def candidate_list(db, *, search='', category='', status='', page=0, market_id=N
         conditions.append(f"({title_a} LIKE ? ESCAPE '\\' OR {title_b} LIKE ? ESCAPE '\\' OR q.a=? OR q.b=?)")
         args.extend((escape_like(search),escape_like(search),search,search))
     where=' WHERE '+' AND '.join(conditions)
+    categories=[r[0] for r in db.execute('SELECT DISTINCT '+FAMILY+' FROM discovery_queue q ORDER BY 1')]
+    if status=='quote_pending':
+        return dict(pending_page(db,where,args,page,pending,title_a,title_b),categories=categories)
     source=JOIN if search else ' FROM discovery_queue q'
     total=db.execute('SELECT count(*)'+source+where,args).fetchone()[0]
-    categories=[r[0] for r in db.execute('SELECT DISTINCT '+FAMILY+' FROM discovery_queue q ORDER BY 1')]
     fields=f"q.key AS id,{title_a} AS question_a,{title_b} AS question_b,q.status,q.kind,{FAMILY} AS category"
     bounds=' ORDER BY q.last_review DESC,q.key LIMIT 20 OFFSET ?'
     if search:

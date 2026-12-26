@@ -227,7 +227,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         query=dict(search=param('q'),category=param('category'),status=param('status'),page=int(param('page','0')))
                         with store.snapshot() as view,view.connect() as db:
                             if parsed.path=='/api/research/candidates' and param('source')!='offline':
-                                result=candidate_list(db,**query,market_id=param('market') or None,key=param('id') or None)
+                                result=candidate_list(db,**query,market_id=param('market') or None,
+                                                      key=param('id') or None,pending=param('pending'))
                             else:
                                 with catalog_connection(storage/FILE,readonly=True) as index:
                                     if parsed.path=='/api/research/candidates':
