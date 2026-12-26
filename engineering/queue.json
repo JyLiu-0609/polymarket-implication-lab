@@ -1158,5 +1158,25 @@
       "Independently test role order, changed windows and exception scenarios. Check the three-case browser path against the frozen archive."
     ],
     "next_action": "Hold ranking unchanged. Review the two token directions against exact rule versions. Prioritize P0 evidence across distinct request batches."
+  },
+  {
+    "id": "orbit-follow-selection",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "aaab2e1c1d8e286d3eaa004bf94f7eef82fcc221",
+    "implementation": "72e9f6660df6345bbab51c45b461e62e681b0b2b",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Separate clock overlap and cost evidence from historical quote counts under equal follow-up budgets.",
+    "evidence": [
+      "docs/acceptance/orbit-follow-selection-2026-12-26.md",
+      "docs/acceptance/orbit-follow-selection-2026-12-26.json",
+      "tests/test_follow_selection.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Recount the two arms without observing outcomes, verify missing evidence and exact interval grouping.",
+      "Test the drill-down to tick, recovered cost and rule evidence. Keep zero certifiable recoveries distinct from unknown future value."
+    ],
+    "next_action": "Trace preservation of both legs’ certificates and contemporaneous clarification receipts in isolated replay before further ranking work. No backfill or production changes."
   }
 ]
