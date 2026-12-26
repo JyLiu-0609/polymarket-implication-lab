@@ -155,7 +155,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
                     'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
-                    'prerequisites':observer,'follow_selection':observer,
+                    'prerequisites':observer,'follow_selection':observer,'archive_replay':bool(workbench and observer),
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
@@ -263,7 +263,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             self.send(200,workbench_history.browse(q.get('q',[''])[0].strip(),
                                       int(q.get('page',['0'])[0]),priced_only=priced==['1']))
                         else:
-                            self.send(200,workbench_history.read(ident))
+                            self.send(200,workbench_history.read(ident,include_replay=True))
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
                     elif parsed.path=='/api/research/price-paths':

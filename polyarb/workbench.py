@@ -1,4 +1,5 @@
 """Local manual research on public books. No scanner or account writes."""
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import json
@@ -216,7 +217,91 @@ def _saved_books(row, a, b, reviewed_at):
     return parsed
 
 
-def verify_saved_price(row):
+TIMING_FAILURES = {'stale_book','asynchronous_books','request_latency_exceeded',
+                   'future_book_timestamp_or_clock_skew'}
+
+
+def _saved_scope(row,a,b):
+    """Bind empty clarification responses to the actual markets used for books."""
+    ids=frozenset((a['id'],b['id']))
+    separate=[frozenset([mid]) for mid in ids]
+    batched='_clarification_batch' in a or '_clarification_batch' in b
+    if batched:
+        batch=a['_clarification_batch']
+        if (len(ids)!=2 or digest(batch)!=digest(b['_clarification_batch'])
+                or set(batch['market_ids'])!=ids
+                or a['_clarification_check']['at']!=b['_clarification_check']['at']
+                or digest(batch['pages'])!=digest(a['_clarification_check']['pages'])):
+            raise ValueError('clarification batch differs from the pair')
+    for market in (a,b):
+        if ('_clarifications_checked_at' in market and
+                market['_clarifications_checked_at']!=market['_clarification_check']['at']):
+            raise ValueError('clarification time mismatch')
+    if 'metadata_reads' not in row:
+        return 'unrecorded'
+    # Older versions queried markets or clarifications individually.
+    # The per-leg order of parallel reads is immaterial. A retry is not a success.
+    scopes={'market_rules':[], 'clarifications':[]}
+    for read in row['metadata_reads']:
+        members=read['market_ids']
+        if (not isinstance(members,list) or not members or len(set(members))!=len(members)
+                or not set(members)<=ids or read['stage'] not in scopes):
+            raise ValueError('unexpected metadata source')
+        if read['state']=='ok':
+            scopes[read['stage']].append(frozenset(members))
+    if (Counter(scopes['market_rules']) not in (Counter([ids]),Counter(separate))
+            or Counter(scopes['clarifications'])!=Counter([ids] if batched else separate)):
+        raise ValueError('incomplete metadata coverage')
+    return 'batch' if batched else 'per_market'
+
+
+def _initial_gate(row,a,b,at,books,cfg,blocked):
+    """A failed watch keeps the initial books. Only a signal can replace them."""
+    status=row.get('retake',{}).get('status')
+    if 'initial_quote' not in row:
+        if status is not None and status!='initial_books_passed':
+            raise ValueError('missing initial books')
+        if blocked and status=='initial_books_passed':
+            raise ValueError('contradictory initial state')
+        return
+    initial=row['initial_quote']
+    first=_saved_books(initial,a,b,at)
+    if status=='synchronized_signal':
+        if initial['decision_epoch']>min(book.sent for book in books):
+            raise ValueError('retake precedes initial decision')
+    elif (not blocked or not status or status=='initial_books_passed'
+            or any(digest(row[k])!=digest(v) for k,v in initial.items())):
+        raise ValueError('unconfirmed retake cannot replace initial books')
+    try:
+        fresh(first,initial['decision_epoch'],cfg)
+    except Blocked as failure:
+        if (str(failure)!=initial['reason'] or str(failure) not in ('stale_book','asynchronous_books')
+                or any(book.received>initial['decision_epoch'] or book.exchange-book.received>2
+                       or book.received-book.sent>cfg['max_request_latency_seconds'] for book in first)):
+            raise
+    else:
+        raise ValueError('first pair was not blocked')
+
+
+def _clock_report(books,now,cfg,scope,failure):
+    """All applicable clocks, independent of the first gate's short circuit."""
+    age=cfg['max_book_age_seconds']
+    latency=cfg['max_request_latency_seconds']
+    skew=cfg['max_book_skew_seconds']
+    legs=[]
+    for b in books:
+        legs.append(dict(before_send=b.sent-b.exchange,age=now-min(b.sent,b.received,b.exchange),
+                         latency=b.received-b.sent,old_at_send=b.sent-b.exchange>age,
+                         old=now-min(b.sent,b.received,b.exchange)>age,slow=b.received-b.sent>latency,
+                         future=b.exchange-b.received>2))
+    exchange=abs(books[0].exchange-books[1].exchange)
+    receipt=abs(books[0].received-books[1].received)
+    return dict(state='timing_failure' if failure else 'price',first_gate=failure,
+                metadata_scope=scope,legs=legs,age_limit=age,latency_limit=latency,skew_limit=skew,
+                exchange_gap=exchange,receipt_gap=receipt,exchange_block=exchange>skew,receipt_block=receipt>skew)
+
+
+def verify_saved_price(row, *, timing_failure=False):
     """Check internal consistency under the captured policy, never today's quote."""
     try:
         cfg = row['config']
@@ -225,7 +310,8 @@ def verify_saved_price(row):
         at = row['review']['certificate']['as_of']
         now = row['decision_epoch']
         if (row['source'] != 'live_public_market_metadata_and_books'
-                or row.get('reason') or row['metadata_errors'] or row.get('rules_only')
+                or (not timing_failure and row.get('reason')) or row['metadata_errors'] or row.get('rules_only')
+                or set(row['markets'])!={mid_a,mid_b}
                 or (a['id'],b['id']) != (mid_a,mid_b)
                 or not epoch(row['started_at']) <= epoch(utc(at)) <= epoch(utc(now)) <= epoch(row['finished_at'])
                 or at > now):
@@ -234,6 +320,7 @@ def verify_saved_price(row):
             tradable(market,at)
             require_checked(market,at,cfg)
             require_checked(market,now,cfg)
+        scope=_saved_scope(row,a,b)
         proof = deterministic_review(a,b,at)
         if proof['status'] != 'proven' or digest(proof) != digest(row['review']):
             raise ValueError('proof does not reproduce')
@@ -243,21 +330,18 @@ def verify_saved_price(row):
         if assessed is not proof:
             raise ValueError('manual admission required')
         books = _saved_books(row,a,b,at)
-        if 'initial_quote' in row or row.get('retake',{}).get('status') == 'synchronized_signal':
-            initial = row['initial_quote']
-            first = _saved_books(initial,a,b,at)
-            if (row['retake']['status'] != 'synchronized_signal'
-                    or initial['decision_epoch'] > min(book.sent for book in books)):
-                raise ValueError('invalid retake sequence')
+        _initial_gate(row,a,b,at,books,cfg,timing_failure)
+        if timing_failure:
+            if (row['status']!='blocked' or row['result'] is not None or row['requested'] is not None
+                    or 'quantity_error' in row or any(b.received>now for b in books)):
+                raise ValueError('invalid timing rejection')
             try:
-                fresh(first,initial['decision_epoch'],cfg)
-            except Blocked as failure:
-                if str(failure) != initial['reason'] or str(failure) not in ('stale_book','asynchronous_books'):
+                fresh(books,now,cfg)
+            except Blocked as exc:
+                if str(exc)!=row['reason'] or row['reason'] not in TIMING_FAILURES:
                     raise
-            else:
-                raise ValueError('first pair was not blocked')
-        elif row.get('retake',{}).get('status','initial_books_passed') != 'initial_books_passed':
-            raise ValueError('unsuccessful retake')
+                return _clock_report(books,now,cfg,scope,str(exc))
+            raise ValueError('original clocks did not block pricing')
         curve = size_curve(a,b,*books,now,cfg)
         if row['status'] != curve['decision'] or digest(curve) != digest(row['result']):
             raise ValueError('curve does not reproduce')
@@ -268,11 +352,13 @@ def verify_saved_price(row):
             error = str(failure)
         if digest(expected) != digest(row['requested']) or error != row.get('quantity_error'):
             raise ValueError('requested size does not reproduce')
+        return _clock_report(books,now,cfg,scope,None)
     except (ValueError,TypeError,KeyError,IndexError,AttributeError,ArithmeticError,OSError) as exc:
-        raise Blocked('workbench_price_history_mismatch') from exc
+        raise Blocked('workbench_clock_history_mismatch' if timing_failure else 'workbench_price_history_mismatch') from exc
 
 
-def verify_history_row(result):
+def verify_history_row(result, *, include_replay=False):
+    replay=None
     if 'rule_document' in result:
         verify_saved_document(result)
     elif (result.get('review') or {}).get('reviewer') in DOCUMENT_REVIEWERS:
@@ -298,8 +384,10 @@ def verify_history_row(result):
     elif (result.get('result') is not None or result.get('requested') is not None
           or result.get('status') in ('positive_conditional_quote','no_positive_size')
           or 'quantity_error' in result):
-        verify_saved_price(result)
-    return result
+        replay=verify_saved_price(result)
+    elif isinstance(result.get('reason'),str) and result['reason'] in TIMING_FAILURES:
+        replay=verify_saved_price(result,timing_failure=True)
+    return dict(result,archive_replay=replay) if include_replay else result
 
 
 class History:
@@ -356,7 +444,7 @@ class History:
                 listed.append(dict(item,archive_sources=sorted(sources.split(',')) if sources else []))
             return dict(total=total,page=page,size=20,rows=listed)
 
-    def read(self, ident=None):
+    def read(self, ident=None, *, include_replay=False):
         if not self.path.is_file():
             if ident is None:
                 return []
@@ -372,7 +460,7 @@ class History:
             saved = json.loads(row[0])
             if saved.get('id') != ident or history_summary(saved) != json.loads(row[1]):
                 raise Blocked('workbench_history_identity_mismatch')
-            return verify_history_row(saved)
+            return verify_history_row(saved,include_replay=include_replay)
 
     def reprice(self, ident, quantity):
         """Read-only quantity study. No client, resampling or history write."""

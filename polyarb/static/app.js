@@ -971,6 +971,7 @@ const explorerStatus={...statusLabels,pool_archive:'留存规则 · 未重验',p
 const researchNames={existing_retrieval:'既有检索',event_first:'事件优先',core_plus_exploration:'混合探索'};
 const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
 const workbenchError={...statusLabels,
+  workbench_clock_history_mismatch:'原始规则、盘口或时钟不能复现存档中的拦截，已停止展示该条结论',
   workbench_price_history_mismatch:'原始规则、卖盘或成本与存档不符，无法复算这份报价',
   workbench_history_identity_mismatch:'存档编号或摘要不一致，无法显示研究记录',
   no_archived_price:'没有可复算的双腿价格',
@@ -1042,6 +1043,39 @@ const workbenchError={...statusLabels,
 const workbenchReason=x=>workbenchError[x]||reasonText(x)?.[0]||x||'未记录';
 let benchA='',benchB='',benchQuantity='10';
 const benchMarketNames=new Map();
+function benchReceipt(row){
+  if(!row.records?.length&&!row.decision_epoch)return '';
+  const r=state.deployment?.archive_replay&&row.archive_replay;
+  if(!r)return '<p class="smallcopy">此记录未完成盘口和决策复核。以下内容按原存档显示。</p>';
+  const sec=x=>Number.isFinite(x)?x.toFixed(3)+' 秒':'未知';
+  const labels=['A 否','B 是'];
+  const conditions=r.legs.flatMap((leg,i)=>{
+    const legIssues=[];
+    if(leg.old)legIssues.push(labels[i]+(leg.old_at_send?' 在请求发出前已过期':' 在决策时超龄'));
+    if(leg.slow)legIssues.push(labels[i]+' 请求超时');
+    if(leg.future)legIssues.push(labels[i]+' 时间戳超前');
+    return legIssues;
+  });
+  if(r.exchange_block)conditions.push('两腿交易所时间不同步');
+  if(r.receipt_block)conditions.push('两腿收到时间不同步');
+  const priced=r.state==='price';
+  const sources=({per_market:'逐市场澄清请求与合约编号相符',batch:'合并澄清请求与两腿相符',
+    unrecorded:'未保存请求清单，无法核查请求范围'})[r.metadata_scope]||'请求范围未知';
+  const label=(value,over)=>sec(value)+(over?' · 超限':'');
+  return `<section class="researchnote" id="benchReceipt" data-replay="${esc(r.state)}">
+    <b>${priced?'原定价和成本已复算':'原时效拦截已复现'}</b>
+    ${conditions.length?`<p>${esc(conditions.join('，'))}。</p>`:''}
+    <small>原规则证书、澄清记录与双腿卖盘已核对。${esc(sources)}。</small>
+    <details ${priced?'':'open'}><summary>逐腿时钟与当时标准</summary>
+      <div class="tablewrap"><table><thead><tr><th>买入方向</th><th>发出时距盘口时间</th><th>请求耗时</th><th>决策时年龄</th></tr></thead>
+      <tbody>${r.legs.map((leg,i)=>`<tr><td>${labels[i]}</td><td>${label(leg.before_send,leg.old_at_send)}</td><td>${label(leg.latency,leg.slow)}</td><td>${label(leg.age,leg.old)}</td></tr>`).join('')}</tbody></table></div>
+      <p>交易所时差 ${label(r.exchange_gap,r.exchange_block)}，收到时差 ${label(r.receipt_gap,r.receipt_block)}。</p>
+      <small>当时上限 · 年龄 ${sec(r.age_limit)} · 请求 ${sec(r.latency_limit)} · 时差 ${sec(r.skew_limit)}。按原始精度判定。</small>
+    </details>
+    <small>仅核对留存数据的内部一致性。${row.retake?'推送等待过程未由本次复算证明。':''}不能据此推断当前可成交。</small>
+  </section>`;
+}
+
 function bindSavedCalculator(box,row,visible){
   const form=box.querySelector('form'), quantity=form.querySelector('input'),
     button=form.querySelector('button'), output=box.querySelector('output');
@@ -1211,6 +1245,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
     result.innerHTML=`
       <div class="sectionhead"><h3>${historical?'历史研究记录':'本次已保存的研究'}</h3><small>${stamp(row.finished_at)}</small></div>
       <p id="benchOutcome">${esc(workbenchReason(row.reason||row.status))}</p>
+      ${historical?benchReceipt(row):''}
       ${row.rules_only?'<p id="benchRuleOnlyScope">只核查规则 · 本次未请求盘口</p>':''}
       ${row.rules_only&&state.deployment?.rule_comparison?'<section id="benchComparison" aria-live="polite">正在核对离线提名…</section>':''}
       ${row.source==='live_public_market_metadata'&&!row.rules_only?'<p>仅存失败摘要，规则和结论无法复算。</p>':''}

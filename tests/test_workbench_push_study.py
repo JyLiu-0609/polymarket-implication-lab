@@ -5,7 +5,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from polyarb.demo import DEMO_NOW
-from polyarb.util import Blocked, utc
+from polyarb.util import Blocked, digest, utc
 from polyarb.workbench_watch import watch_pair
 import test_workbench
 from test_workbench_watch import Socket
@@ -30,7 +30,11 @@ class WorkbenchPushStudy(TestCase):
         return result
 
     def run_sample(self, frames):
-        self.fixture.books['demo-150-no']['raw']['timestamp']=int((self.now-31)*1000)
+        # Stamp the synthetic REST envelope after setting the exchange time.
+        book=self.fixture.books['demo-150-no']
+        book['raw']['timestamp']=int((self.now-31)*1000)
+        book.pop('snapshot_id')
+        book['snapshot_id']=digest(book)
         def watch(*a,**k):
             return self.scout(frames,*a,**k)
         return self.fixture.run_sample(quantity='20',watch=watch)
@@ -47,6 +51,16 @@ class WorkbenchPushStudy(TestCase):
         self.fixture.history.save(row)
         saved=self.fixture.history.read(row['id'])
         self.assertEqual(saved['push_study']['decision'],'positive_conditional_quote')
+
+    def test_valid_push_cannot_vouch_for_a_broken_rest_snapshot(self):
+        row=self.run_sample([self.events])
+        self.assertEqual(row['push_study']['decision'],'positive_conditional_quote')
+        self.assertEqual(row['reason'],'stale_book')
+        row['records']=deepcopy(row['records'])
+        row['records'][0]['snapshot_id']='wrong'
+        self.fixture.history.save(row)
+        with self.assertRaisesRegex(Blocked,'workbench_clock_history_mismatch'):
+            self.fixture.history.read(row['id'])
 
     def test_unknown_delta_sequence_does_not_price_the_push(self):
         initial=deepcopy(self.events)

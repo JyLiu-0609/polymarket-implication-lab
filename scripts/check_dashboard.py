@@ -29,6 +29,7 @@ p.add_argument('--admission-view',action='store_true',help='open the queue from 
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
 p.add_argument('--slow-response',action='store_true',help='check a retained slow REST attempt against the detail API')
 p.add_argument('--observer-features',choices=['current','limited'],help='check the actual observer capabilities and read-only refresh')
+p.add_argument('--archive-evidence',action='store_true',help='check Dec 25–26 archived clock decisions in a populated read-only observer')
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
 p.add_argument('--event-reach',action='store_true',help='verify event-ID coverage and missing model slots on a populated local observer')
@@ -157,7 +158,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.pool_thresholds or args.prerequisite_cases or args.observer_features) and r.get('method')=='Network.requestWillBeSent':
+                if (args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -179,12 +180,46 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
-        if args.observer_features:command('Network.enable')
+        if args.observer_features or args.archive_evidence:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.archive_evidence:
+            assert args.url and evaluate("state.deployment?.archive_replay===true && state.deployment?.read_only===true")
+            evaluate("document.querySelector('#openWorkbench').click()")
+            until("!!document.querySelector('#benchHistoryQuery')")
+            for mid,other,kind,expected in [
+                    ('7298990','7298986','timing_failure',['在请求发出前已过期','43.720','46.463','42.727','0.000']),
+                    ('7715957','7715956','price',['28.092','0.426']),
+                    ('8029977','8029977','price',['26.436','0.000'])]:
+                data=evaluate(f"api('/api/research/workbench?mode=live&archive=1&q={mid}')")
+                study,=[row for row in data['rows'] if row['a']==mid and row['b']==other and
+                        (row['reason']=='stale_book' if kind=='timing_failure' else row['status']=='no_positive_size')]
+                selector=json.dumps(f'[data-study="{study["id"]}"]')
+                evaluate(f"""window.beforeLookup=document.querySelector('#benchHistoryQuery');
+                    beforeLookup.value='{mid}';document.querySelector('#benchHistorySearch').requestSubmit()""")
+                until(f"!beforeLookup.isConnected && !!document.querySelector({selector})")
+                evaluate(f"document.querySelector({selector}).click()")
+                until(f"""document.querySelector('#benchReceipt')?.dataset.replay==='{kind}' &&
+                    document.querySelector('#benchReceipt').textContent.includes('{expected[1]}')""")
+                evaluate("document.querySelector('#benchReceipt details').open=true")
+                receipt=evaluate("document.querySelector('#benchReceipt').innerText")
+                for label in expected+['逐市场','30.000','2.000']:
+                    assert label in receipt,(mid,label,receipt)
+                assert evaluate("!!document.querySelector('#savedCalculator')")==(kind=='price')
+                if mid=='7715957':
+                    evaluate("""document.querySelector('#savedQuantity').value='1';
+                        document.querySelector('#savedCalculator form').requestSubmit()""")
+                    until("document.querySelector('#savedCalculator output').textContent.includes('未满足最低份额')")
+                evaluate("document.querySelector('#benchReceipt').scrollIntoView({block:'center'})")
+                screenshot('archive-'+mid,False)
+                print('Replayed',mid,other,kind,flush=True)
+            assert not errors,errors
+            assert requests and all(req['method']=='GET' for req in requests)
+            print('PASS: archived REST clocks, two price decisions and below-minimum reprice, GET only.',flush=True)
+            raise SystemExit(0)
         if args.observer_features:
             assert args.url and evaluate("state.deployment?.observer===true && state.deployment?.read_only===true")
             def check_features():

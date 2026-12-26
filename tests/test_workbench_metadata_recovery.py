@@ -1,3 +1,4 @@
+import json
 from copy import deepcopy
 from decimal import Decimal
 from types import SimpleNamespace
@@ -10,7 +11,8 @@ from polyarb.certificates import leg
 from polyarb.demo import DEMO_NOW
 from polyarb.http import HttpStatusError
 from polyarb.markets import CLOB, GAMMA
-from polyarb.workbench import public_client, read_market_rules, sample
+from polyarb.util import dumps
+from polyarb.workbench import public_client, read_market_rules, sample, verify_history_row
 import test_workbench
 
 
@@ -67,6 +69,13 @@ class WorkbenchMetadataRecovery(TestCase):
         self.assertEqual([q['market_id'] for q in clarifications],[['100','101']])
         self.assertEqual([r['state'] for r in row['metadata_reads']],['ok','ok'])
         self.assertEqual([x[0] for x in self.calls].count(CLOB+'/books'),1)
+
+    def test_batched_retry_is_replayable_from_persisted_receipts(self):
+        self.clarification_failures=1
+        row=json.loads(dumps(self.run_sample()))
+        self.assertEqual([x['state'] for x in row['metadata_reads']],['ok','timeout','ok'])
+        replay=verify_history_row(row,include_replay=True)['archive_replay']
+        self.assertEqual((replay['state'],replay['metadata_scope']),('price','batch'))
 
     def test_transient_batch_failure_can_use_one_short_retry(self):
         self.fail_market_once=True
