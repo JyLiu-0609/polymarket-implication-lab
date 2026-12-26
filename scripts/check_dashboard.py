@@ -24,6 +24,8 @@ p.add_argument('--pending-frontier',action='store_true',help='expect a pending, 
 p.add_argument('--latest-listing',metavar='MARKET_ID',help='browse a live market from the saved newest-ID sample')
 p.add_argument('--workspace-archive',metavar='PRICED_STUDY',help='verify a combined workspace and reopen a priced record by ID')
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
+p.add_argument('--blocked-clock', action='store_true', help='verify a real blocked quote through the case drawer')
+p.add_argument('--request-day',metavar='YYYY-MM-DD',help='check first/revisit cohorts and offline ordering against the archived receipt')
 p.add_argument('--quote-timestamps',action='store_true',help='verify real observer book receipts and market timestamps')
 p.add_argument('--decision-delay-study',action='store_true',help='compare the historical price timing panel with its JSON receipt')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
@@ -162,6 +164,59 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.blocked_clock:
+            until("!!document.querySelector('[data-case]')",checks=200)
+            select="""[...document.querySelectorAll('[data-case]')].find(item=>
+                ['报价过旧','报价不同步'].includes(item.querySelector('.outcome small').textContent))"""
+            if not evaluate(f"!!({select})") and evaluate("!!document.querySelector('#picks .more')"):
+                evaluate("document.querySelector('#picks .more').click()")
+            assert evaluate(f"!!({select})"),'no retained timing block visible in this round'
+            evaluate(f"({select}).click()")
+            until("!!document.querySelector('#quoteOrigin')")
+            clocks=evaluate("detail.timing")
+            assert clocks['age_stage'] and clocks['skew_source']
+            assert evaluate("document.querySelector('#quoteOrigin').textContent.includes(detail.timing.exchange.toFixed(3)+' 秒')")
+            assert evaluate("document.querySelector('#quoteOrigin').textContent.includes(detail.timing.max_age_at_pair.toFixed(3)+' 秒')")
+            assert not errors,errors
+            screenshot('blocked-clock',False)
+            print('PASS: retained REST pair with verified clocks',clocks)
+            raise SystemExit(0)
+        if args.request_day:
+            day=args.request_day
+            receipt=json.loads((root/'docs/acceptance/orbit-request-quality-2026-12-26.json').read_text())
+            quality=receipt['source_details'][day]['quality']
+            comparison=receipt['results'][day]
+            until("!!document.querySelector('#dailyReport')",checks=400)
+            evaluate("document.querySelector('#dailyReport').click()")
+            until("!!document.querySelector('#reportDate')")
+            evaluate(f"document.querySelector('#reportDate').value={json.dumps(day)};document.querySelector('#reportDate').dispatchEvent(new Event('change'))")
+            until("!!document.querySelector('#quoteSector') && !document.querySelector('#reportDate').disabled",checks=400)
+            assert evaluate("document.querySelector('#reportDate').value")==day
+            def verify_table(target,expected,fields):
+                values=evaluate(f"""[...document.querySelectorAll('{target} tbody tr')].map(row=>
+                        [...row.querySelectorAll('td')].slice(1).map(td=>Number(td.textContent.replace(/,/g,''))))""")
+                assert values==[[row[field] for field in fields] for row in expected],values
+            def check_lanes(summary):
+                verify_table('#quoteLanes',[summary['first'],summary['revisit']],
+                             ('requests','groups','initial','recovered','priced','positive'))
+            check_lanes(quality)
+            evaluate("document.querySelector('#quoteSector').value='stocks';document.querySelector('#quoteSector').dispatchEvent(new Event('change'))")
+            check_lanes(quality['by_topic']['stocks'])
+            evaluate("document.querySelector('#quoteSector').value='';document.querySelector('#quoteSector').dispatchEvent(new Event('change'))")
+            check_lanes(quality)
+            evaluate("document.querySelector('#revisitStudy summary').click()")
+            verify_table('#revisitStudy',[comparison['baseline'],comparison['policy']],
+                         ('requests','priced','pairs','groups','other_classified_priced','positive'))
+            evaluate("document.querySelector('#requestQuality').scrollIntoView()")
+            screenshot('revisit-comparison',False)
+            evaluate("document.querySelector('#quoteCauses summary').click()")
+            verify_table('#quoteCauses',sorted(quality['reasons'].values(),key=lambda x:-x['initial']),
+                         ('initial','recovered','remaining'))
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            assert not errors,errors
+            print('PASS: archived request quality, sector filter, recovery reasons and equal-count revisit comparison',day)
+            raise SystemExit(0)
         if args.quote_timestamps:
             evidence=evaluate("({received:state.source.book_receipt_at,exchange:state.source.book_exchange_at})")
             assert evidence['received'] and evidence['exchange'],evidence

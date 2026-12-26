@@ -228,9 +228,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                         result=market_list(index,**query,market_id=param('id') or None,feed=param('feed','retained'))
                                     else:
                                         from .survey import report
-                                        day=report(store,activity=True)
+                                        day=report(view,activity=True)
                                         daily={k:day.get(k) for k in ('date','rounds','new_markets','first','first_priced',
-                                              'new_groups','attempts','repeats','valid_requests','positive','by_topic','blocked_requests',
+                                              'request_quality','new_groups','attempts','repeats','valid_requests','positive','by_topic','blocked_requests',
                                               'codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
                                         result=overview(index,db,dashboard_run(view,mode),daily)
                         self.send(200,result)
@@ -292,7 +292,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             raise Blocked('saved_market_evidence_unavailable')
                         from .timing import gaps
                         self.send(200,{'run_id':r['id'],'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
-                            'timing':gaps(store,c) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,
+                            'timing':gaps(store,c,markets,r.get('config')) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,
                             'books':[store.get('book',key) for key in c.get('book_ids',[])],
                             'plans':[p for p in store.all('plan') if p['candidate_id']==cid]})
                     elif parsed.path=='/api/quote':

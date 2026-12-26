@@ -322,29 +322,66 @@ function timingNote(t){
     <p>大数字是能计算成本的次数。原标准下，测试相同仓位、取消预留后有 ${r.without_reserve} 次达到收益门槛。</p>
     <p>另对 ${t.probe.first.pairs} 对组合连续读取两次。第一次有 ${x.first_blocked} 对不同步，其中 ${x.same_depth} 对再读时卖盘没变，${x.same_depth_and_timestamps} 对连两边时间戳也没变。可能是盘口平静，也可能读到了旧数据。只有 ${x.strict_recovery} 对在第二次按原标准算出了成本。实验不会发单。</p></details>`;
 }
+function quoteQualityTable(quality) {
+  const columns=[['请求','requests'],['事件组','groups'],['初始可定价','initial'],['推送补回','recovered'],['最终可定价','priced'],['达标','positive']];
+  const rows=[['首次',quality.first],['回访',quality.revisit]];
+  return coverageTable(rows,columns,'取价')+
+    '<p class="smallcopy">每次请求只记一次。初始快照和同轮推送使用同一批请求，推送有额外观察时间。事件组按公开 ID 去重，可能在两行重叠。</p>';
+}
+function qualityBreakdown(q){
+  if(!q)return '<p>没有逐对取价记录，分阶段结果未知。</p>';
+  const fields=Object.keys(q.by_topic).sort((a,b)=>q.by_topic[b].first.requests-q.by_topic[a].first.requests);
+  const labels={stale_book:'盘口过旧',asynchronous_books:'两腿不同步',empty_ask_book:'缺少卖盘',
+    orderbook_unavailable:'盘口缺失',request_latency_exceeded:'请求延迟超限',
+    'no_feasible_size:below_minimum_cash':'低于最小金额',
+    'no_feasible_size:below_minimum_cash,over_budget':'最低金额与预算冲突'};
+  const reasons=Object.entries(q.reasons||{}).sort((a,b)=>b[1].initial-a[1].initial)
+    .map(([key,counts])=>[labels[key]||statusLabels[key]||key,counts]);
+  return `<section id="requestQuality"><div class="reporthead">
+    <h3>同步报价找回了多少次定价？</h3>
+    <select id="quoteSector" aria-label="查看领域的取价结果"><option value="">全部领域</option>
+      ${fields.map(key=>`<option value="${esc(key)}">${esc(funnelNames[key]||key)}</option>`).join('')}</select></div>
+    <div id="quoteLanes">${quoteQualityTable(q)}</div>
+    ${q.unknown_rounds?`<p>${number(q.unknown_rounds)} 轮缺少可核对的补价或阻塞记录。受影响的初始数、补回数及全日原因分解未知。</p>`:''}
+    ${reasons.length?`<details id="quoteCauses"><summary>全领域 · 哪些问题仍在阻塞定价？</summary>
+      ${coverageTable(reasons,[['初始受阻','initial'],['同轮补回','recovered'],['仍受阻','remaining']],'记录原因')}
+      <p>失败原因仅保存到轮次，无法按领域拆分。每次请求只计首个拦截原因。</p></details>`:''}
+  </section>`;
+}
+function revisitStudy(study){
+  if(!study)return '<p>无法核对轮次先后顺序或逐对记录，回访对照未知。</p>';
+  if(!study.baseline.requests)return '<p>当天没有可比较的回访记录。</p>';
+  const {baseline,policy}=study;
+  const rate=row=>(100*row.priced/row.requests).toFixed(1)+'%';
+  return `<details id="revisitStudy"><summary>回访排序对照 · ${rate(baseline)} → ${rate(policy)} 可定价</summary>
+    <p>用已记录的回访做历史回放，每轮最多取 6 次。候选排序保留前两次，再优先选不同事件组和上次有价的组合。首次取价全部保留，单独统计。</p>
+    ${coverageTable([['原顺序',baseline],['候选排序',policy]],[['回访','requests'],['可定价','priced'],['去重对','pairs'],['事件组','groups'],['其他领域有价','other_classified_priced'],['达标','positive']],'顺序')}
+    <p>其他领域仅计已分类且排除体育与加密的请求。历史记录无法推断未尝试组合的价格，实际采集继续使用原排序。</p></details>`;
+}
 function showDay(d){
   const p=d.price_stages;
   const sectors=Object.entries(d.new_group_topics||{}).sort((a,b)=>b[1]-a[1]);
   const top=Math.max(1,...sectors.map(([,count])=>count));
   const examples=(d.new_events||[]).filter(e=>e.title).reverse();
-  const rescued=d.recovered_by_reason||{};
+  const q=d.request_quality;
   sheet(`<div class="reporthead"><h2>每日发现</h2><input type="date" id="reportDate" aria-label="选择台北日期" max="${esc(state.daily.date)}" value="${esc(d.date)}"></div>
-    <p>台北时间 · 有逐对明细的扫描共 ${number(d.rounds)} 轮，按首次取价记录去重。</p>
+    <p>台北时间 · 有逐对明细的扫描共 ${number(d.rounds)} 轮。完成轮次按初始快照归日，读取于 ${stamp(d.read_at)}。</p>
     ${d.legacy?`<div class="recovery"><b>另有 ${number(d.legacy.rounds)} 轮早期记录</b><p>两种记录共 ${number(d.rounds+d.legacy.rounds)} 轮，首次取价共 ${number(d.first+d.legacy.first)} 对。早期记录含 ${number(d.legacy.first)} 对首次取价和 ${number(d.legacy.repeats)} 次回访，无法完整拆分首次可定价数量。以下扫描指标只统计有明细的轮次。</p></div>`:''}
     ${d.cross_domain?`<button class="link" id="dayBridges">查看跨领域线索 ${right}</button>`:''}
     ${d.rounds?`<div class="reportnums">${[['新增事件组',d.new_groups],['其中可定价',d.priced_groups??'—'],['其中正收益',(d.new_events||[]).filter(e=>e.positive).length]].map(([title,value])=>`<div><small>${title}</small><strong>${value==='—'?value:number(value)}</strong></div>`).join('')}</div>
     <p>同一场比赛的多条总分线只算一个事件组。不同事件也可能受同一因素影响。</p>
+    ${qualityBreakdown(q)}
+    ${revisitStudy(d.revisit_replay)}
     ${p?`<h3>差价消失在哪一步？</h3>
     <p>有成本明细的 ${number(p.rounds)} 轮里，${number(p.requests||0)} 次取价有 ${number(p.priced||0)} 次满足双边试算条件。按请求统计，含回访。</p>
     ${p.priced?`<div class="reportnums">${[['扣费前有差价',p.gross],['扣费后有差价',p.after_fees],['预留后达标',p.qualified]].map(([label,count])=>`<div><small>${label}</small><strong>${number(count||0)}</strong></div>`).join('')}</div>`:'<p>可定价样本不足，收益未知。</p>'}
     ${p.priority_requests?`<p>回访中，优先查价的 ${number(p.priority_requests)} 次有 ${number(p.priority_priced||0)} 次可定价，常规轮查的 ${number(p.rotation_requests||0)} 次有 ${number(p.rotation_priced||0)} 次可定价。</p>`:''}
     ${p.no_stream_interval?`<p>其中 ${number(p.no_stream_interval)} 轮没有可核实的持续推送时长。单次快照仍单独核验。</p>`:''}` : ''}
-    ${d.recovery_rounds?`<div class="recovery"><b>同步报价多找回 ${number(d.recovered_requests)} 次可定价记录</b><p>启用后 ${number(d.recovery_rounds)} 轮共 ${number(d.recovery_attempts)} 次取价，能算成本的从 ${number(d.initial_priced)} 次增加到 ${number(d.initial_priced+d.recovered_requests)} 次。其中 ${number(rescued.stale_book||0)} 次原报价过旧，${number(rescued.asynchronous_books||0)} 次两边不同步。</p></div>`:''}
     ${sectors.length?`<h3>新事件来自哪里</h3>
     <div class="sectors">${sectors.map(([name,count])=>`<div><span>${esc(names[name]||name)}</span><progress value="${count}" max="${top}"></progress><b>${number(count)}</b></div>`).join('')}</div>`:''}
     ${examples.length?`<details id="newEvents"><summary>查看有标题记录的 ${examples.length} 个新事件</summary>${examples.map(e=>`<p><b>${esc(names[e.topic]||e.topic)} · ${e.positive?'有正收益':e.priced?'可定价':'暂无有效报价'}</b><br>${esc(e.title)}<br><small>${esc(e.group)}</small></p>`).join('')}</details>`:''}
     <h3>从合约到组合</h3>
-    <p>新见 ${number(d.new_markets)} 份合约，首次取价 ${number(d.first)} 对，其中 ${number(d.first_priced)} 对能计算成本，${number(d.first_positive)} 对达到收益要求。</p>
+    <p>新见 ${number(d.new_markets)} 份合约，首次取价 ${number(d.first)} 对。首轮可定价 ${displayCount(q?.first.priced)} 对，后续回访才可定价 ${displayCount(q?.later_priced)} 对。日内合计 ${number(d.first_priced)} 对可定价，${number(d.first_positive)} 对达标。</p>
     ${Object.keys(d.event_errors||{}).length?`<p>部分主题读取失败，已保留进度。受影响的目录包括 ${esc(Object.keys(d.event_errors).join('、'))}。</p>`:''}
     ${d.held_compute?`<p>另有 ${number(d.held_compute)} 对 GPU 租金合约待核实。指数失效时，两个合约可能采用不同的替代来源，暂不计入取价。</p>`:''}
     <h3>把旧组合的复查也算进来</h3>
@@ -357,6 +394,10 @@ function showDay(d){
     <p>已用 ${number(d.codex_slots??d.codex_calls)} 个名额，提名 ${number(d.codex_nominated)} 对，完整审核有结论 ${number(d.codex_reviews)} 对，支持 ${number(d.codex_verdicts.supported||0)} 对，失败 ${number(d.codex_errors)} 次。模型建议还需程序独立验证。${d.codex_daily_cap?'后台每日最多 '+number(d.codex_daily_cap)+' 次。':'后台自动审核未启用。'}</p>
     ${d.last_index?.possible_directions!=null?`<details><summary>为什么没有把所有组合都拿去报价？</summary><p>最近一轮开始时，扩展规则库按门槛能列出 ${number(d.last_index.possible_directions)} 个方向，还有 ${number(d.last_index.unrequested_at_start)} 对未取价。它们需要刷新规则和盘口，过期、不同步或深度不足都会被拦下。不同门槛可能属于同一场比赛。</p></details>`:''}`);
   if($('#dayBridges'))$('#dayBridges').onclick=()=>showBridges(d);
+  const sector=$('#quoteSector');
+  if(sector)sector.onchange=()=>{
+    $('#quoteLanes').innerHTML=quoteQualityTable(sector.value?q.by_topic[sector.value]:q);
+  };
   const date=$('#reportDate');
   date.onchange=async()=>{
     if(!date.value||!date.validity.valid)return;
@@ -452,7 +493,7 @@ function home() {
     ['可计算成本',displayCount(r?valid.length:null)],['达标快照',displayCount(r?positive.length:null)]
   ]:[
     ['首次取价',displayCount(today?state.daily.first:null)],['新增事件组',displayCount(today?state.daily.new_groups:null)],
-    ['首次组合可定价',displayCount(today?state.daily.first_priced:null)],['达标合约对',displayCount(today?state.daily.positive:null)]
+    ['首轮可定价',displayCount(today?state.daily.request_quality?.first.priced:null)],['达标合约对',displayCount(today?state.daily.positive:null)]
   ]);
   if(today){
     $('#metrics').insertAdjacentHTML('afterbegin',`<button id="dailyReport"><b>每日记录</b><span>趋势与历史日期 ${right}</span></button>`);
@@ -547,6 +588,18 @@ function sheet(html){
   $('#sheet').scrollTop=0;
 }
 let caseRequest=0;
+function quoteTimingExplanation(t){
+  if(!t?.age_stage)return '<p>缺少可复核的原始双腿时间，无法定位阻塞阶段。</p>';
+  const age={before_request:'请求发出时已有过期盘口',during_request:'发送到接收之间越过年龄上限',
+    waiting_for_pair:'等待另一腿时越过年龄上限',within_at_pair:'两腿收齐时仍在年龄上限内'};
+  const skew={exchange_only:'只有交易所时间差超限',receipt_only:'只有本地接收时间差超限',
+    both:'两种时间差均超限',neither:'两种时间差均在限值内'};
+  const seconds=value=>n(value).toFixed(3)+' 秒';
+  return `<div id="quoteOrigin" class="researchnote"><b>${esc(age[t.age_stage])} · ${esc(skew[t.skew_source])}</b>
+    <p>${t.same_response?'同一批次返回。':''}发出时最大盘口年龄 ${seconds(t.max_exchange_age_at_send)}，两腿收齐时 ${seconds(t.max_age_at_pair)}，上限 ${seconds(t.age_limit)}。</p>
+    <p>交易所时间差 ${seconds(t.exchange)}，本地接收差 ${seconds(t.arrival)}，差值上限 ${seconds(t.skew_limit)}。最长请求耗时 ${seconds(t.request)}。</p>
+    <small>根据原始 REST 快照复核。报价时间和实际决策时间可能不同，无法据此推断成交。</small></div>`;
+}
 async function openCase(c){
   if(!c || !state?.run)return;
   const sequence=++caseRequest, frozen=state.run, context=mode, section=tab;
@@ -559,7 +612,7 @@ async function openCase(c){
     const help=q?`<details id="costHelp"><summary>怎么算才达标</summary>
       <p>两边都买齐，按规则正常结算。含费成本最多 ${money(n(q.conditional_payout_floor)-n(q.buffer)-n(cfg.min_net_profit))}，整笔才能在预留后至少剩 ${money(cfg.min_net_profit)}。预留前，最低支付减去含费成本为 ${money(n(q.conditional_payout_floor)-n(q.spend))}。</p>
       <p>风险预留为每笔 ${money(cfg.fixed_cost)} 加每组 ${money(cfg.buffer_per_pair)}。用来给临时变价等误差留余量，尚未按实盘损失校准。模拟账户保留这笔资金，实际手续费已另计。只成交一边的损失可能更大。</p></details>`:
-      t?`<p>交易所时间差 ${n(t.exchange)} 秒，本地接收差 ${n(t.arrival)} 秒，最长请求耗时 ${n(t.request).toFixed(3)} 秒。重新收到同一份数据仍可能过期。后续只有收到合格的新盘口才重新估价。</p>`:'';
+      ['stale_book','asynchronous_books'].includes(c.quote_error)?quoteTimingExplanation(t):'';
     const text=q?`买入 ${esc(q.quantity)} 组，含费成本 ${money(q.spend)}，最低支付 ${money(q.conditional_payout_floor)}。预留 ${money(q.buffer)} 后，净下界为 ${money(q.net_floor)}。${n(q.quantity)>n(cfg.max_unhedged_shares)?'该规模超过单腿敞口上限。':''}`:esc(why[1]);
     sheet('<small>'+(mode==='demo'?'合成演示':(c.stream_tick?'同步补价 · ':'报价快照 · ')+esc(stamp(c.stream_checked_at||frozen.finished_at)))+'</small><h2>'+esc(describe(c)[2])+'</h2><p>'+text+'</p>'+help+'<div id="detail"></div>');
     renderDetail();
@@ -1121,7 +1174,7 @@ async function openCoverageLedger(){
       <h3>已归档候选状态</h3><dl class="fact-list">${Object.entries(d.queue||{}).map(([status,count])=>`<div><dt>${esc(explorerStatus[status]||status)}</dt><dd>${displayCount(count)}</dd></div>`).join('')}</dl>
       <h3>模型辅助发现</h3><p>当天保留的模型调用 ${displayCount(d.ai?.codex_calls)} 次、提名 ${displayCount(d.ai?.codex_nominated)} 条、审查回执 ${displayCount(d.ai?.codex_reviews)} 条。提名需经过独立证明，离线对照未调用模型。</p>
       <h3>首次取价与有效报价领域</h3><p>${esc(day?.date||'未知日期')} · 已保存逐对明细 · ${displayCount(day?.attempts)} 次请求，其中回访 ${displayCount(day?.repeats)}。</p>
-      ${coverageTable(dayRows,[['日内去重组合','unique'],['首次取价组合','first'],['有效报价组合','priced']])}
+      ${coverageTable(dayRows,[['日内去重组合','unique'],['首次取价组合','first'],['日内有价组合（含回访）','priced']])}
       ${bridges?`<details id="clauseBridgeStudy"><summary>跨事件结算条款检索</summary>
         <p>冻结 ${stamp(bridges.snapshot_at)} · 目录 ${displayCount(bridges.catalog_count)} 个 · 合格 ${displayCount(bridges.eligible_count)} 个。
         各组最多 ${displayCount(bridges.budget_per_arm)} 个审核名额，未请求盘口。</p>
@@ -1152,9 +1205,9 @@ async function openCoverage(){
   const body=$('#coverageBody');
   try{
     const data=await api('/api/discovery/coverage?mode=live');
-    const d=data.catalog, scan=data.scan, diary=state?.daily, c=data.comparison;
-    const requested=diary?.price_stages?.requests ?? diary?.attempts;
-    const share=requested&&diary?.repeats!=null?(100*diary.repeats/requested).toFixed(1)+'%':'未知';
+    const d=data.catalog, scan=data.scan, q=data.request_quality, c=data.comparison;
+    const requested=q?q.first.requests+q.revisit.requests:null;
+    const share=requested?(100*q.revisit.requests/requested).toFixed(1)+'%':'未知';
     const cross=Object.entries(scan?.by_topic||{}).filter(([key])=>key!=='baseline').map(([,row])=>row);
     const stages=[['目录合约',scan?.catalog],['符合条件',scan?.eligible],['候选事件组代理',scan?.candidate_groups],
       ...[['跨市场候选方向','candidates'],['已证明方向','proven'],['可定价','priced'],['达标','qualified']]
@@ -1167,10 +1220,8 @@ async function openCoverage(){
        ${keys.map(key=>`<option value="${esc(key)}">${esc(funnelNames[key]||key)}</option>`).join('')}</select>
       <div id="funnelTables"></div>
       <h3>今日请求分配</h3>
-      <p>${displayCount(diary?.repeats)} 次回访 / ${displayCount(requested)} 次尝试（${share}）；首次 ${displayCount(diary?.first)} 对，
-        ${displayCount(diary?.first_priced)} 对可定价，${displayCount(diary?.new_groups)} 个新事件组代理。分母为有逐对记录的完成轮次。</p>
-      <p>过旧 ${displayCount(diary?.blocked_requests?.stale_book)} · 两腿不同步 ${displayCount(diary?.blocked_requests?.asynchronous_books)} ·
-        可定价请求 ${displayCount(diary?.valid_requests)} · 达标无向组合 ${displayCount(diary?.positive)}。</p>
+      <p>${esc(data.survey_day||'台北日期未知')} · ${displayCount(q?.revisit.requests)} 次回访 / ${displayCount(requested)} 次尝试（${share}）。新增事件组 ${displayCount(data.new_groups)} 个。分母为同一读取时点有逐对记录的完成轮次。</p>
+      ${q?quoteQualityTable(q):'<p>暂无可核查的取价记录。</p>'}
       <h4>同轮、等请求量对照</h4>
       ${c?.matched_requests_per_arm?`<p>在同时含首次和回访的 ${c.matched_rounds} 轮，按保留顺序每组取 ${c.matched_requests_per_arm} 次。
       首次 ${c.arms.first.priced} 次可定价、覆盖 ${c.arms.first.groups} 个事件组代理；回访 ${c.arms.revisit.priced} 次可定价、覆盖 ${c.arms.revisit.groups} 个。

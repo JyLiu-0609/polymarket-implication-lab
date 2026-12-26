@@ -1,0 +1,22 @@
+{
+  "recorded_at": "2026-12-26T03:09:45.671782+00:00",
+  "days": {
+    "2026-12-23": {
+      "rounds": 455,
+      "sha256": "329c4be551312d5a7043d0d7bc45e05c543956fb0cb2b5f36e0015d0ac4d28c6"
+    },
+    "2026-12-24": {
+      "rounds": 555,
+      "sha256": "0cfda5ff3e2a8ab57d150e595a9d123d4f89e12382caf6bc03ceb3745929d4d2"
+    },
+    "2026-12-25": {
+      "rounds": 279,
+      "sha256": "686bf909f826accc34ca14c0824c2883f45e19e9a8cf26ea05473408c7856b82"
+    }
+  },
+  "kind": "retrospective_exploratory_seen_daily_totals",
+  "target": "More priced revisit selections without losing event-family breadth or non-sports/non-crypto priced requests on the pooled closed dates. Keep first requests fixed.",
+  "baseline": "Original order clipped at six saved revisits per round. All first requests remain independent of the six slots.",
+  "policy": "For each round reserve two slots for recorded order, then prefer different families and pairs most recently priced in their last selected observation. Keep original order for ties. Do not update using unselected outcomes. Reset memory at day boundary. Count new and repeat requests separately. One saved pair per round. Order by recorded publication.",
+  "scope": "Only logged opportunities. Exposure to the pool of pairs depends on actual production history. The paired comparison gives equal numbers of selections, not equal measured transport cost. Do not enable in production from this historical study."
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 import time
+import math
 
 from .breadth import refresh_population
 from .http import Http
@@ -13,19 +14,54 @@ from .store import Store
 from .util import Blocked, dec, digest, epoch, utc
 
 
-def gaps(store,candidate):
-    """Explain the two timestamps from the original REST request, if retained."""
+def gaps(store,candidate,markets=None,cfg=None):
+    """Describe the original REST pair. Never infer later decision or trade times."""
     refs=candidate.get('constraint_ids') or []
-    if len(refs)!=2:
+    if not isinstance(refs,list) or len(refs)!=2 or not all(isinstance(x,str) for x in refs):
         return None
-    a,b=[store.get('book',ref) for ref in refs]
-    if not a or not b or [digest(a),digest(b)]!=refs:
+    records=[store.get('book',ref) for ref in refs]
+    if not all(isinstance(r,dict) for r in records) or [digest(r) for r in records]!=refs:
         return None
     try:
-        return dict(exchange=round(abs(epoch(a['raw']['timestamp'])-epoch(b['raw']['timestamp'])),6),
-                    arrival=round(abs(a['received_at']-b['received_at']),6),
-                    request=round(max(r['received_at']-r['sent_at'] for r in (a,b)),6))
-    except (KeyError,TypeError,ValueError):
+        sent=[r['sent_at'] for r in records]
+        received=[r['received_at'] for r in records]
+        exchange=[epoch(r['raw']['timestamp']) for r in records]
+        if (not all(math.isfinite(x) for x in sent+received)
+                or any(t<s or e-t>2 for s,t,e in zip(sent,received,exchange))):
+            return None
+        exchange_gap=abs(exchange[0]-exchange[1])
+        arrival_gap=abs(received[0]-received[1])
+        result=dict(exchange=round(exchange_gap,6),arrival=round(arrival_gap,6),
+                    request=round(max(t-s for t,s in zip(received,sent)),6))
+        if markets is None or cfg is None:
+            return result
+        for r,key,side in zip(records,'ab',('no','yes')):
+            if r.get('origin')!='live' or r.get('method') not in ('POST /books','GET /book'):
+                return None
+            Book.parse(r,markets[candidate[key]],side)
+        ttl,skew=cfg['max_book_age_seconds'],cfg['max_book_skew_seconds']
+        if not all(math.isfinite(x) and x>=0 for x in (ttl,skew)):
+            return None
+        at_send=max(t-e for t,e in zip(sent,exchange))
+        at_receipt=max(t-min(s,e) for s,t,e in zip(sent,received,exchange))
+        at_pair=max(received)-min(exchange+sent)
+        if at_send>ttl:
+            stage='before_request'
+        elif at_receipt>ttl:
+            stage='during_request'
+        elif at_pair>ttl:
+            stage='waiting_for_pair'
+        else:
+            stage='within_at_pair'
+        skew_sources={(True,True):'both',(True,False):'exchange_only',
+                      (False,True):'receipt_only',(False,False):'neither'}
+        return dict(**result,age_stage=stage,
+                    skew_source=skew_sources[exchange_gap>skew,arrival_gap>skew],
+                    same_response=all(r['method']=='POST /books' for r in records)
+                        and sent[0]==sent[1] and received[0]==received[1],
+                    max_exchange_age_at_send=at_send,max_age_at_receipt=at_receipt,max_age_at_pair=at_pair,
+                    age_limit=ttl,skew_limit=skew)
+    except (Blocked,KeyError,TypeError,ValueError,OverflowError,AttributeError):
         return None
 
 
