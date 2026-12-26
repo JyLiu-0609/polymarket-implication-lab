@@ -38,20 +38,24 @@ def require(condition, reason):
         raise Blocked(reason)
 
 
+def validate_stream_refs(row,candidate,clock):
+    require(stream_live(clock['stream'],clock['at']) and clock['stream'].get('connection_healthy') is True
+            and clock['stream'].get('connection_session'), 'missing_live_session')
+    refs = row.get('refs') or []
+    require(len(refs)==2 and refs[0]['tape_session'] and refs[0]['tape_session']==refs[1]['tape_session']
+            and all(type(x['seq']) is int and x['seq']>0 and x['file'] for x in refs), 'invalid_stream_refs')
+    sources = candidate.get('constraint_ids') or []
+    require(len(sources)==2 and all(sources) and len(set(sources))==2
+            and sources==row.get('constraints'), 'wrong_constraint_sources')
+
+
 def validate_tick(row, candidate, clock):
     status = row['status']
     require(isinstance(status,str) and status and type(row['synchronized']) is bool, 'bad_status')
     priced = status in PRICED
     require(('best' in row)==priced, 'price_status_conflict')
     if status in TIMING or row['synchronized'] or priced:
-        require(stream_live(clock['stream'],clock['at']) and clock['stream'].get('connection_healthy') is True
-                and clock['stream'].get('connection_session'), 'missing_live_session')
-        refs = row.get('refs') or []
-        require(len(refs)==2 and refs[0]['tape_session'] and refs[0]['tape_session']==refs[1]['tape_session']
-                and all(type(x['seq']) is int and x['seq']>0 and x['file'] for x in refs), 'invalid_stream_refs')
-        sources = candidate.get('constraint_ids') or []
-        require(len(sources)==2 and all(sources) and len(set(sources))==2
-                and sources==row.get('constraints'), 'wrong_constraint_sources')
+        validate_stream_refs(row,candidate,clock)
     if status in TIMING:
         require(not row['synchronized'], 'clock_status_conflict')
     if priced:
@@ -184,6 +188,43 @@ def rule_receipt(review, a, b, at, cfg, source):
         return 'missing_or_mismatched',notices
 
 
+def paired_books(view,c,a,b,tick,row,cfg):
+    """Recover the same two depth frames and both original REST constraints."""
+    from .pricing import Book
+    from .util import digest
+    at=tick['at']
+    require(len(c['book_ids'])==2,'missing_saved_books')
+    books=[]
+    for i,(market,side) in enumerate(((a,'no'),(b,'yes'))):
+        ref = c['book_ids'][i]
+        book = view.get('book',ref)
+        require(book and digest(book)==ref and book.get('origin')=='live','missing_saved_books')
+        require(book['connection_session']==tick['stream']['connection_session']
+                and book['tape_ref']==row['refs'][i]
+                and book['constraints_source_snapshot']==c['constraint_ids'][i], 'book_tick_mismatch')
+        base = view.get('book',c['constraint_ids'][i])
+        require(base and digest(base)==c['constraint_ids'][i] and base.get('origin')=='live'
+                and base.get('method') in ('POST /books','GET /book'), 'missing_constraint_sources')
+        rest = Book.parse(base,market,side)
+        require(0<=rest.received-rest.sent<=cfg['max_request_latency_seconds']
+                and 0<=at-rest.received<=cfg['catalog_ttl_seconds']
+                and 0<=at-epoch(market['_fetched_at'])<=cfg['catalog_ttl_seconds'],
+                'invalid_or_stale_metadata')
+        require(all(base['raw'].get(k)==book['raw'].get(k)
+                    for k in ('market','asset_id','min_order_size','tick_size','neg_risk')),
+                'stream_constraints_differ_from_pair')
+        books.append(Book.parse(book,market,side))
+    return books
+
+
+def cost_fields(value):
+    keys=('quantity','a','b','fee_a','fee_b','spend','buffer','capital','snapshot_a','snapshot_b',
+          'age_a','age_b','skew_seconds','minimum_policy')
+    if 'conditions' in value:
+        keys+=('conditions',)
+    return {k:value[k] for k in keys}
+
+
 def replay_cost(view,run,candidate,markets,ticks):
     """Check only the actually saved upgrade at its original quantity.
 
@@ -191,7 +232,7 @@ def replay_cost(view,run,candidate,markets,ticks):
     another tick, compute a claimed profit or use these diagnostics in orders.
     """
     from .markets import rule_hash
-    from .pricing import Book, quote
+    from .pricing import quote
     from .util import digest
     c = candidate
     out = dict(state='unknown',certificate='unknown',clarifications='unknown')
@@ -213,35 +254,14 @@ def replay_cost(view,run,candidate,markets,ticks):
             require(c[key]==market['id'] and c['review']['rule_hash_'+key]==rule_hash(market),
                     'changed_rules')
         out['certificate'],out['clarifications']=rule_receipt(c['review'],a,b,at,cfg,source)
-        require(len(c['book_ids'])==2,'missing_saved_books')
-        books=[]
-        for i,(market,side) in enumerate(((a,'no'),(b,'yes'))):
-            ref = c['book_ids'][i]
-            book = view.get('book',ref)
-            require(book and digest(book)==ref and book.get('origin')=='live','missing_saved_books')
-            require(book['connection_session']==tick['stream']['connection_session']
-                    and book['tape_ref']==row['refs'][i]
-                    and book['constraints_source_snapshot']==c['constraint_ids'][i], 'book_tick_mismatch')
-            base = view.get('book',c['constraint_ids'][i])
-            require(base and digest(base)==c['constraint_ids'][i] and base.get('origin')=='live'
-                    and base.get('method') in ('POST /books','GET /book'), 'missing_constraint_sources')
-            rest = Book.parse(base,market,side)
-            require(0<=rest.received-rest.sent<=cfg['max_request_latency_seconds']
-                    and 0<=at-rest.received<=cfg['catalog_ttl_seconds']
-                    and 0<=at-epoch(market['_fetched_at'])<=cfg['catalog_ttl_seconds'],
-                    'invalid_or_stale_metadata')
-            require(all(base['raw'].get(k)==book['raw'].get(k)
-                        for k in ('market','asset_id','min_order_size','tick_size','neg_risk')),
-                    'stream_constraints_differ_from_pair')
-            books.append(Book.parse(book,market,side))
+        books=paired_books(view,c,a,b,tick,row,cfg)
         saved = c['curve']['best']
         require(digest(saved)==digest(row['best']), 'tick_cost_mismatch')
         check = quote(a,b,*books,saved['quantity'],at,cfg)
-        fields = ('quantity','a','b','fee_a','fee_b','spend','buffer','capital','snapshot_a','snapshot_b',
-                  'age_a','age_b','skew_seconds','minimum_policy')
-        if 'conditions' in saved:
-            fields+=('conditions',)
-        require(all(digest(check[k])==digest(saved[k]) for k in fields),'recomputed_cost_mismatch')
+        fields=cost_fields(saved)
+        require(all(digest(check[k])==digest(x) for k,x in fields.items()),'recomputed_cost_mismatch')
+        out['receipt_pin']=digest([run['id'],c['id'],n,at,c['book_ids'],c['constraint_ids'],
+                                   c['review'],a,b,cfg,fields])
         return dict(out,state='cost_matched',conditions_recorded='conditions' in saved,tick=n,quantity=check['quantity'],spend=check['spend'],
                     a=check['a']['notional'],b=check['b']['notional'],fee_a=check['a']['fees'],
                     fee_b=check['b']['fees'],buffer=check['buffer'])

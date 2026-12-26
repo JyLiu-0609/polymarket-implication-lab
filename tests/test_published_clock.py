@@ -27,8 +27,8 @@ class LocalBooks(DemoClient):
         for key,record in source.items():
             record.pop('snapshot_id')
             record.update(source=CLOB,method='POST /books',origin='live',
-                          sent_at=DEMO_NOW,received_at=DEMO_NOW)
-            record['raw']['timestamp']=str(int((DEMO_NOW-45)*1000))
+                          sent_at=self.issued_at,received_at=self.issued_at)
+            record['raw']['timestamp']=str(int((self.issued_at-45)*1000))
             record['raw']['asks'][1]['price']='.65'
             record['snapshot_id']=self.store.evidence('book',record)
             orders[key]=record
@@ -38,15 +38,22 @@ class LocalBooks(DemoClient):
 
 class PublishedClock(TestCase):
     def setUp(self):
+        self.prepare()
+        self.publish(DEMO_NOW)
+
+    def prepare(self):
         tmp=TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.archive=RollingStore(tmp.name)
         self.archive.put('control','watch',True)
         self.cfg=dict(load_config(),background=True,catalog_mode='sweep',measurement_only=True,
                       discovery_stream_seconds=60,max_book_pairs=1)
-        clock=[DEMO_NOW]
+
+    def publish(self,at):
+        clock=[at]
         now=lambda:clock[0]
         client=LocalBooks(self.archive)
+        client.issued_at=at
         client.http=Mock()
         client.http.get.return_value=[]
         with patch('time.time',side_effect=now), patch('polyarb.pipeline.MarketClient',return_value=client), \

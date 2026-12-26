@@ -82,6 +82,17 @@ def serve_check(root, workbench=False):
                 code,reloaded=request('/api/state?mode=live&revision='+old)
                 assert code==200 and not reloaded['unchanged'] and reloaded['deployment']==state['deployment']
             assert state['deployment']['prerequisites'] is True and state['deployment']['follow_selection'] is True
+            assert state['deployment']['cost_receipts'] is bool(workbench)
+            prefix='/api/research/follow-cost?mode='
+            evicted='&round=live-'+'0'*12+'&candidate='+'0'*16+'&pin='+'0'*64
+            disabled=(422,dict(error='workbench_requires_live_local_observer'))
+            assert request(prefix+'demo'+evicted)==disabled
+            if workbench:
+                assert request(prefix+'live'+evicted)==(422,dict(error='saved_price_evicted'))
+                for suffix in ('&mode=demo','&quantity=12&quantity=1','&file=unused','&pin='):
+                    assert request(prefix+'live'+evicted+suffix)==(422,dict(error='invalid_saved_price'))
+            else:
+                assert request(prefix+'live'+evicted)==disabled
             assert state['scout'] is None and state['source']['watch_requested'] is True
             actions=dict(scan=False,watch=False,reason='collector_owned_elsewhere',refresh=True)
             assert state['actions']==(dict(actions,workbench=True) if workbench else actions)

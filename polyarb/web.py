@@ -156,6 +156,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
                     'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
                     'prerequisites':observer,'follow_selection':observer,'archive_replay':bool(workbench and observer),
+                    'cost_receipts':bool(observer and workbench),
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
@@ -171,7 +172,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             try:
                 if parsed.path.startswith('/api/'):
                     store,r,mode=self.context(q,parsed.path not in (
-                        '/api/state','/api/research/price-paths','/api/research/follow','/api/research/reviews','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
+                        '/api/state','/api/research/price-paths','/api/research/follow','/api/research/follow-cost','/api/research/reviews','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
                         '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail','/api/discovery/coverage',
                         '/api/research/markets','/api/research/candidates','/api/research/overview','/api/research/workbench',
                         '/api/forward','/api/forward/detail','/api/evidence'),
@@ -278,6 +279,26 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             raise Blocked('coverage_requires_live_source')
                         from .review_window import read_history
                         self.send(200,read_history(store))
+                    elif parsed.path=='/api/research/follow-cost':
+                        if mode!='live' or not observer or not workbench:
+                            raise Blocked('workbench_requires_live_local_observer')
+                        from .receipt import capture, verify
+                        import re
+                        parts=parse_qs(parsed.query,keep_blank_values=True)
+                        required={'mode','round','candidate','pin'}
+                        if (set(parts) not in (required,required|{'quantity'})
+                                or any(len(v)!=1 for v in parts.values())
+                                or not re.fullmatch('live-[0-9a-f]{12}',parts['round'][0])
+                                or not re.fullmatch('[0-9a-f]{16}',parts['candidate'][0])
+                                or not re.fullmatch('[0-9a-f]{64}',parts['pin'][0])):
+                            raise Blocked('invalid_saved_price')
+                        pin=parts['pin'][0]
+                        data=capture(store,parts['round'][0],parts['candidate'][0],pin)
+                        if 'quantity' in parts:
+                            self.send(200,dict(pin=pin,result=verify(data,parts['quantity'][0])))
+                        else:
+                            # Preserve the original JSON number representations across a JS download.
+                            self.send(200,dict(pin=pin,file=dumps(data)))
                     elif parsed.path=='/api/research/follow':
                         if mode!='live' or not observer:
                             raise Blocked('coverage_requires_live_source')

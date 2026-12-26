@@ -29,6 +29,7 @@ p.add_argument('--admission-view',action='store_true',help='open the queue from 
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
 p.add_argument('--slow-response',action='store_true',help='check a retained slow REST attempt against the detail API')
 p.add_argument('--observer-features',choices=['current','limited'],help='check the actual observer capabilities and read-only refresh')
+p.add_argument('--portable-cost',action='store_true',help='download one local cost receipt and replay it offline')
 p.add_argument('--retained-examples',action='store_true',help='open a later retained pair from price paths on an observer')
 p.add_argument('--archive-evidence',action='store_true',help='check Dec 25–26 archived clock decisions in a populated read-only observer')
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
@@ -159,7 +160,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
+                if (args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -181,7 +182,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
-        if args.observer_features or args.retained_examples or args.archive_evidence:command('Network.enable')
+        if args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
@@ -245,6 +246,65 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate("!!document.querySelector('option[value=prerequisites]')===(state.deployment.prerequisites===true)")
             assert not errors and requests and all(q['method']=='GET' for q in requests)
             print('PASS: read-only refresh, capabilities, actual candidate source selector, GETs',len(requests))
+            raise SystemExit(0)
+        if args.portable_cost:
+            assert args.url and evaluate("state.deployment.cost_receipts && state.deployment.read_only")
+            evaluate("document.querySelector('#followReplay').click()")
+            until("!!document.querySelector('#followRound')")
+            rounds=evaluate("api('/api/research/follow?mode=live')")['rounds']
+            for r in rounds:
+                entry=next((e for e in r.get('entries',[]) if e.get('cost',{}).get('receipt_pin')),None)
+                if entry:
+                    break
+            assert entry,'no retained priced upgrade in the current eight rounds'
+            index=evaluate(f"""[...document.querySelectorAll('#followRound option')].findIndex(o=>
+              o.textContent.startsWith(stamp({json.dumps(r['at'])})))""")
+            assert index>=0
+            for selector,number in [('#followRound',index),('#followPick',r['entries'].index(entry))]:
+                evaluate(f"""document.querySelector('{selector}').value='{number}';
+                    document.querySelector('{selector}').dispatchEvent(new Event('change'))""")
+            until("!!document.querySelector('#followShares')")
+            assert evaluate("document.querySelector('#followWindow').dataset.run")==r['id']
+            cost=entry['cost']
+            def measure(q):
+                evaluate(f"""document.querySelector('#followShares').value={json.dumps(q)};
+                    document.querySelector('#followSize').requestSubmit()""")
+                until("!document.querySelector('#followShares').disabled")
+                return evaluate("document.querySelector('#followAnswer').textContent")
+            response=measure(cost['quantity'])
+            assert '含费支出 $'+cost['spend'] in response,response
+            assert '最低份额' in measure('0.01')
+            trial=measure('12')
+            assert '12 组' in trial,trial
+            evaluate("document.querySelector('#followSize').scrollIntoView({block:'center'})")
+            screenshot('cost-study',False)
+            with tempfile.TemporaryDirectory() as path:
+                command('Page.setDownloadBehavior',{'behavior':'allow','downloadPath':path})
+                evaluate("document.querySelector('#saveFollow').click()")
+                until("!document.querySelector('#saveFollow').disabled")
+                answer=evaluate("document.querySelector('#followAnswer').textContent")
+                assert '已请求下载' in answer,answer
+                expected=Path(path)/f"orbit-cost-{r['id']}-{entry['id']}.json"
+                for _ in range(100):
+                    if expected.is_file():break
+                    time.sleep(.05)
+                assert expected.is_file()
+                argv=[sys.executable,str(root/'scripts/replay_saved_quote.py'),str(expected),'--shares','12']
+                v=json.loads(subprocess.check_output(argv,cwd=path))
+                assert v['run']==r['id'] and (v['a'],v['b'])==(entry['a'],entry['b'])
+                assert v['spend']==cost['spend'] and v['tick']==cost['tick'] and not v['execution_ready']
+                alt=v['alternative']
+                if 'spend' in alt:
+                    assert '含费支出 $'+alt['spend'] in trial
+                else:
+                    assert '含费支出' not in trial and alt['reason'] in ('below_minimum_cash','insufficient_ask_depth','below_minimum_shares','over_budget')
+                print('Compared original',v['quantity'],v['spend'],'and 12 shares',alt,'bytes',expected.stat().st_size,flush=True)
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#followSize').scrollIntoView({block:'center'})")
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            screenshot('cost-receipt-mobile',False)
+            assert not errors and requests and all(req['method']=='GET' for req in requests)
+            print('PASS: archived price, minimum, quantity, actual browser download and offline CLI, GET only.')
             raise SystemExit(0)
         if args.retained_examples:
             assert args.url and evaluate("state.deployment.observer && !state.actions.scan")

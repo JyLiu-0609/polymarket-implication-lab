@@ -751,6 +751,69 @@ function followTone(code){
   if(code==='asynchronous_books')return 'apart';
   return 'other';
 }
+function followCalculator(box,r,e){
+  const cost=e.cost;
+  if(!state.deployment?.cost_receipts||!state.actions.workbench||!cost?.receipt_pin||cost.state!=='cost_matched')return;
+  box.querySelector('.follow-cost').insertAdjacentHTML('beforeend',`
+    <form id="followSize">
+      <label for="followShares">按第 ${number(cost.tick)} 次卖盘试算</label>
+      <input id="followShares" inputmode="decimal" maxlength="21" required value="${esc(cost.quantity)}" aria-label="历史试算份额">
+      <button type="submit">复算成本</button>
+      <button type="button" class="link" id="saveFollow">保存单笔证据</button>
+    </form><output id="followAnswer" role="status"></output>
+    <small>只用原时点的盘口。文件保存原份额和双腿依据，不含账户。仅供本地复核。</small>`);
+  const form=box.querySelector('#followSize'),input=form.querySelector('input');
+  const answer=box.querySelector('#followAnswer'),save=form.querySelector('#saveFollow');
+  const explanations={below_minimum_cash:'未达到单腿最低金额',below_minimum_shares:'未达到最低份额',
+    over_budget:'超出当时的资金上限',above_share_limit:'超出当时的份额上限',
+    insufficient_ask_depth:'卖盘深度不足',invalid_share_precision_or_quantity:'份额不符合当时精度'};
+  let busy=false;
+  input.oninput=()=>{answer.textContent='';};
+  async function read(download){
+    if(busy)return;
+    const amount=input.value.trim();
+    if(!download&&!/^\d{1,12}(?:\.\d{1,8})?$/.test(amount)){
+      answer.textContent='请输入正数，最多八位小数。';return;
+    }
+    const params=new URLSearchParams({mode:'live',round:r.id,candidate:e.id,pin:cost.receipt_pin});
+    if(!download)params.set('quantity',amount);
+    busy=true;
+    for(const control of form.elements)control.disabled=true;
+    answer.textContent='正在按原记录复核…';
+    try{
+      const x=await api('/api/research/follow-cost?'+params);
+      if(!form.isConnected||!$('#sheet').open||mode!=='live')return;
+      if(x.pin!==cost.receipt_pin)throw Error('saved_price_changed');
+      if(download){
+        const doc=JSON.parse(x.file);
+        if(doc.body.run!==r.id||doc.body.candidate.id!==e.id||doc.body.tick.number!==cost.tick)
+          throw Error('saved_price_changed');
+        const a=document.createElement('a');
+        const url=URL.createObjectURL(new Blob([x.file],{type:'application/json'}));
+        a.href=url;
+        a.download='orbit-cost-'+r.id+'-'+e.id+'.json';
+        document.body.append(a);a.click();a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+        answer.textContent='已请求下载原始份额证据。可用 scripts/replay_saved_quote.py 离线复算。';
+      }else{
+        const v=x.result;
+        if(v.run!==r.id||v.a!==e.a||v.b!==e.b||v.tick!==cost.tick||v.spend!==cost.spend)
+          throw Error('saved_price_changed');
+        const q=v.alternative;
+        answer.textContent=q.reason?amount+' 组 · '+(explanations[q.reason]||q.reason):
+          q.quantity+' 组 · 含费支出 $'+q.spend+' · 其中 A 费用 $'+q.fees_a+'，B 费用 $'+q.fees_b+' · 另预留 $'+q.buffer+' · 资金占用 $'+q.capital;
+      }
+    }catch(err){
+      if(form.isConnected)answer.textContent=actionMessage(err);
+    }finally{
+      busy=false;
+      for(const control of form.elements)control.disabled=false;
+    }
+  }
+  form.onsubmit=event=>{event.preventDefault();read(false);};
+  save.onclick=()=>read(true);
+}
+
 function savedFollowCost(x){
   if(!x)return '';
   if(x.state!=='cost_matched'){
@@ -881,6 +944,7 @@ async function openFollow(target=null){
           <output id="followSample"></output>`}
         ${savedFollowCost(e.cost)}
         ${state.actions.workbench?'<button class="link" id="followTransfer">带入双腿研究台 '+right+'</button>':''}`;
+      followCalculator(box,r,e);
       const buttons=[...box.querySelectorAll('.follow-strip button')];
       buttons.forEach((node,k)=>node.onclick=()=>{
         buttons.forEach(item=>item.setAttribute('aria-pressed',String(node===item)));
@@ -2191,6 +2255,12 @@ function renderCandidates() {
 }
 function detailError(error) {
   return ({
+    saved_price_evicted:'原轮次已移出缓存，不能保存或复算。请重新读取补价回放。',
+    saved_price_changed:'原报价已变化，本次没有改用其他价格。请重新打开记录。',
+    invalid_saved_price:'未找到匹配的原始双腿证据。',
+    saved_price_trace_incomplete:'原始观察不完整，无法复算。',
+    invalid_receipt_quantity:'请输入正数，最多八位小数。',
+    receipt_too_large:'证据超过单笔大小限制，本次未导出。',
     snapshot_no_longer_retained:'该轮证据已超过留存范围。可刷新查看最新记录。',
     candidate_not_found:'该候选不在选中的扫描记录中。',
     saved_market_evidence_unavailable:'该轮没有保留完整的合约证据。',
