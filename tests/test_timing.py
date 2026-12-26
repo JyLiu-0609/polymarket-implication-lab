@@ -86,3 +86,41 @@ class TimingTests(unittest.TestCase):
                 timing.resample(s,self.cfg,{})
             s.put('control',k,False)
         self.assertFalse(s.trades())
+
+    def diagnose(self, left=None, right=None):
+        refs=[self.store.evidence('book',r) for r in (left or self.ra,right or self.rb)]
+        c=dict(a=self.a['id'],b=self.b['id'],constraint_ids=refs)
+        markets={m['id']:m for m in (self.a,self.b)}
+        return timing.gaps(self.store,c,markets,self.cfg)
+
+    def test_blocked_pair_distinguishes_exchange_skew_from_delivery(self):
+        result=self.diagnose()
+        self.assertEqual(result['skew_source'],'exchange_only')
+        self.assertTrue(result['same_response'])
+        self.assertEqual(result['exchange'],6.557)
+        self.assertEqual(result['arrival'],0)
+        self.assertIsNone(self.diagnose(self.rb,self.ra))
+
+    def test_distinguish_stale_at_send_in_transit_and_at_pair_assembly(self):
+        self.cfg.update(max_book_age_seconds=30,max_book_skew_seconds=2)
+        for row in (self.ra,self.rb):
+            row.update(sent_at=100,received_at=101)
+            row['raw']['timestamp']=71
+        self.assertEqual(self.diagnose()['age_stage'],'within_at_pair')
+        self.ra['raw']['timestamp']=70
+        self.assertEqual(self.diagnose()['age_stage'],'during_request')
+        self.ra['raw']['timestamp']=69
+        self.assertEqual(self.diagnose()['age_stage'],'before_request')
+        self.ra['raw']['timestamp']=71
+        self.rb.update(sent_at=103,received_at=104)
+        self.rb['raw']['timestamp']=102
+        self.assertEqual(self.diagnose()['age_stage'],'waiting_for_pair')
+        self.assertEqual(self.diagnose()['skew_source'],'both')
+        self.assertFalse(self.diagnose()['same_response'])
+
+    def test_unknown_or_invalid_rest_timing_is_never_a_valid_clock(self):
+        self.ra['raw']['timestamp']='invalid'
+        self.assertIsNone(self.diagnose())
+        self.ra['raw']['timestamp']=self.ra['received_at']
+        self.ra['sent_at']=self.ra['received_at']+1
+        self.assertIsNone(self.diagnose())
