@@ -191,7 +191,10 @@ ARCHIVE_SCHEMA = ('CREATE TABLE IF NOT EXISTS workspace_history_sources '
 
 
 def history_summary(row):
-    return {key: row.get(key) for key in ('id', 'a', 'b', 'quantity', 'status', 'reason', 'finished_at')}
+    values={key: row.get(key) for key in ('id', 'a', 'b', 'quantity', 'status', 'reason', 'finished_at')}
+    if 'deadline_context' in row:
+        values['deadline_pin']=row['deadline_context']['pin']
+    return values
 
 
 def _saved_books(row, a, b, reviewed_at):
@@ -349,6 +352,9 @@ def verify_saved_price(row, *, timing_failure=False):
 
 def verify_history_row(result, *, include_replay=False):
     replay=None
+    if 'deadline_context' in result:
+        from .deadline_windows import saved_reference
+        saved_reference(result)
     if 'rule_document' in result:
         verify_saved_document(result)
     elif (result.get('review') or {}).get('reviewer') in DOCUMENT_REVIEWERS:

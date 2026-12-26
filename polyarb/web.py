@@ -4,6 +4,7 @@ import math
 import base64
 import hmac
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -261,8 +262,12 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             from .rule_comparison import compare
                             from .market_catalog import FILE, connection
                             saved=workbench_history.read(ident)
-                            with connection(storage/FILE,readonly=True) as index:
-                                result=compare(index,saved,q.get('nomination',[None])[0])
+                            nomination=q.get('nomination',[None])[0]
+                            if 'deadline_context' in saved:
+                                result=compare(None,saved,nomination)
+                            else:
+                                with connection(storage/FILE,readonly=True) as index:
+                                    result=compare(index,saved,nomination)
                             self.send(200,result)
                         elif 'reprice' in q:
                             if len(q['reprice']) != 1 or len(q.get('id',[])) != 1:
@@ -294,7 +299,6 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         if mode!='live' or not observer or not workbench:
                             raise Blocked('workbench_requires_live_local_observer')
                         from .receipt import capture, verify
-                        import re
                         parts=parse_qs(parsed.query,keep_blank_values=True)
                         required={'mode','round','candidate','pin'}
                         if (set(parts) not in (required,required|{'quantity'})
@@ -531,6 +535,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         raise Blocked('invalid_workbench_sync')
                     if type(rules_only) is not bool or rules_only and synchronize:
                         raise Blocked('invalid_workbench_rule_only')
+                    if 'deadline_pin' in body and (not rules_only or not isinstance(body['deadline_pin'],str)
+                            or not re.fullmatch(r'[0-9a-f]{64}',body['deadline_pin'])):
+                        raise Blocked('invalid_deadline_reference')
                     watch=None
                     if synchronize:
                         from functools import partial
@@ -544,11 +551,19 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             self.send(429,{'error':'workbench_request_cooldown'});return
                         if live.get('control','emergency_stop',False):
                             self.send(409,{'error':'emergency_stop'});return
+                        ref=None
+                        if 'deadline_pin' in body:
+                            from .market_catalog import FILE, connection
+                            from .deadline_windows import freeze
+                            with connection(storage/FILE,readonly=True) as db:
+                                ref=freeze(db,a,b,body['deadline_pin'],time.time())
                         workbench_last=now
                         def stopped():
                             return live.get('control','emergency_stop',False)
                         result=sample(a,b,quantity,cfg,public_client(cfg,stopped=stopped),
                                       watch=watch,compare_push=compare_push,stopped=stopped,rules_only=rules_only)
+                        if ref is not None:
+                            result['deadline_context']=ref
                         workbench_history.save(result)
                     finally:
                         workbench_lock.release()

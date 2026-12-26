@@ -1143,6 +1143,8 @@ const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
 const workbenchError={...statusLabels,
   workbench_clock_history_mismatch:'原始规则、盘口或时钟不能复现存档中的拦截，已停止展示该条结论',
   workbench_price_history_mismatch:'原始规则、卖盘或成本与存档不符，无法复算这份报价',
+  deadline_reference_mismatch:'所选目录版本、方向或留存证据不一致。请返回截止日核查重新选择。',
+  invalid_deadline_reference:'截止日版本对照仅支持只核查规则。',
   workbench_history_identity_mismatch:'存档编号或摘要不一致，无法显示研究记录',
   no_archived_price:'没有可复算的双腿价格',
 
@@ -1291,9 +1293,35 @@ function bindSavedCalculator(box,row,visible){
   };
 }
 
+function officeQuestions(note){
+  if(!note)return '';
+  const exception={
+    detention_or_removal:'原文还列明被拘留、实质免职或永久无法履职。分别核查触发时刻与官方认定。',
+    acting_excluded:'继续以代理或看守身份履职本身不算离任。另查拘留、实质免职、永久不能履职的条款。',
+    announcement_by_cutoff:'公告条件使用 by。若公告正好落在截止时刻，需要核查边界解释。'
+  }[note.exception];
+  return `<section class="officeQuestions"><h4>原目录中的离任条款 · 待复核</h4>
+    <p>辞职或免职公告可以早于实际生效日。${esc(exception)}</p>
+    <p>反向反例 · 假设此前没有触发事件，首次合格公告在 ${stamp(note.after_a,{year:true})}（台北）。A 否、B 是，买入 B 否与 A 是每组支付 ${number(note.reverse_payout)} 美元。</p>
+    <small>正向仍需确认两边对创建前公告的处理一致，核查官方来源及报道共识。上述情景仅检验原规则，未断言事件发生。</small></section>`;
+}
+
+function deadlineContext(report,row){
+  const link=report.deadline;
+  if(!link)return '';
+  const source={batch:'同批核查两份市场澄清',per_market:'分别核查两份市场澄清',
+    incomplete:'当前读取不完整',needs_review:'澄清或时间证据需补查'};
+  return `<div id="benchDeadline" data-pin="${esc(link.pin)}">
+    <p>原目录事件 ${esc(link.event)} · ${esc(source[link.scope]||'证据未知')}。仅核查规则，无取价授权。</p>
+    ${link.gap?`<p>待查早段 · ${esc(link.gap[0])} 至 ${esc(link.gap[1])}</p>`:''}
+    ${officeQuestions(link.office)}
+    <details id="deadlineOriginal"><summary>查看选择时的两份原文</summary>${row.deadline_context.markets.map(renderResearchRules).join('')}</details>
+  </div>`;
+}
+
 async function compareStudy(box,row,reference){
   const params=new URLSearchParams({mode:'live',id:row.id,compare:'1'});
-  if(reference&&row.a===reference.a.id&&row.b===reference.b.id)params.set('nomination',reference.id);
+  if(!row.deadline_context&&reference&&row.a===reference.a.id&&row.b===reference.b.id)params.set('nomination',reference.id);
   const labels={matched:'两腿的留存字段一致',changed:'规则或结算条件有变化',
     clarification_gap:'旧目录缺少澄清核查，不能断定规则刚刚变化',
     missing_current:'本次读取不完整，无法比较',incomplete_frozen:'提名缺少完整版本或时间',
@@ -1305,18 +1333,19 @@ async function compareStudy(box,row,reference){
   try{
     const report=await api('/api/research/workbench?'+params);
     if(!box.isConnected)return;
-    if(report.study!==row.id||report.pair?.[0]!==row.a||report.pair?.[1]!==row.b||
+    if(report.deadline?.pin!==row.deadline_context?.pin||report.study!==row.id||report.pair?.[0]!==row.a||report.pair?.[1]!==row.b||
        !Object.hasOwn(labels,report.state)||(params.has('nomination')&&report.legs&&report.nomination!==reference.id))
       throw Error('comparison_not_bound');
     const legs=report.legs||[];
     const component=report.component;
-    box.innerHTML=`<h4>${component?'组合条款版本对照':'同方向提名对照'} · ${esc(labels[report.state])}</h4>
+    box.innerHTML=`<h4>${report.deadline?'截止日目录对照':component?'组合条款版本对照':'同方向提名对照'} · ${esc(labels[report.state])}</h4>
+      ${deadlineContext(report,row)}
       ${component?`<p>第 ${number(component.index+1)} 条 · 本次只比较目录与核查记录中的市场字段。未重新下载附件，未获独立证明。</p>`:''}
       ${legs.length?`<small>冻结于 ${stamp(report.frozen,{year:true})} · 复核于 ${stamp(report.checked_at,{year:true})}（台北）</small>
       <dl class="fact-list">${legs.map((item,i)=>`<div><dt>${i?'B':'A'} · ${esc(item.market)} · ${esc(item.label||'未列标签')}</dt>
           <dd>${item.changed.length?`差异 ${esc(item.changed.map(k=>k==='clarifications'?'官方澄清':k).join('、'))}`:item.frozen_hash===item.current_hash?'字段一致':'版本不同'}
           · 异常结算 ${esc(item.fallback||'未提供')} · ${item.clarification==='empty_verified_at_read'?'当时无澄清':'澄清需复核'}</dd></div>`).join('')}</dl>
-      ${legs.some(l=>!l.prior_check)?(component?'<p>目录入库时未留存两腿完整澄清核查。</p>':'<p>提名时未留存两腿完整澄清核查。对照仅覆盖已记录字段。</p>'):''}
+      ${legs.some(l=>!l.prior_check)?(component||report.deadline?'<p>目录入库时未留存两腿完整澄清核查。</p>':'<p>提名时未留存两腿完整澄清核查。对照仅覆盖已记录字段。</p>'):''}
       ${legs.some(l=>l.earlier_notices>0)?'<p>有官方澄清早于目录采集时间。请对照下方原文复核。</p>':''}
       <p>${report.shared_body?'两份正文相同，仍需核对标题中的主体、日期或数字。':'两份正文不同，请逐项核对。'}
       ${report.fallback_differs?'两腿异常结算字段不同。':''}版本一致也不能证明 A ⇒ B。</p>
@@ -1325,7 +1354,7 @@ async function compareStudy(box,row,reference){
     box.dataset.state=report.state;
   }catch(error){
     if(!box.isConnected)return;
-    box.textContent='无法核对提名 · '+workbenchReason(error.message);
+    box.textContent='无法比较规则 · '+workbenchReason(error.message);
     box.dataset.state='error';
   }
 }
@@ -1392,7 +1421,7 @@ async function repeatBooks(box,openRecord){
   }
 }
 
-function openWorkbench(a=benchA,b=benchB,nomination=null){
+function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
   if(mode!=='live'||!state?.actions?.workbench)return;
   benchA=String(a??'');benchB=String(b??'');
   const sideField=side=>`<div><label>市场 ${side}<input id="bench${side}" inputmode="numeric" pattern="[1-9][0-9]{0,15}" required></label>
@@ -1405,13 +1434,19 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
     '<p><label><input type="checkbox" id="benchSynchronize"> 盘口陈旧或不同步时，等待至多 8 秒再尝试复取</label></p>'+
     '<p><label><input type="checkbox" id="benchPushStudy"> 对比同步推送与 REST 复取的定价证据</label></p>'+
     (nomination&&state.deployment?.rule_comparison?'<p id="benchCompareInfo">已带入冻结提名。点击「只核查规则」可比较同方向的规则版本，不取盘口。</p>':'')+
+    (deadline?'<p id="deadlineBinding" role="status"></p>':'')+
     '<p id="benchStatus" role="status"></p><div id="benchResult"></div>'+
     (state.deployment?.repeat_books?'<details id="benchRepeats"><summary>比较历次盘口</summary><section id="benchRepeatData"></section></details>':'')+
     '<div id="benchHistory"></div>');
   const aField=$('#benchA'),bField=$('#benchB'),quantityField=$('#benchQuantity');
   aField.value=benchA;bField.value=benchB;quantityField.value=benchQuantity;
+  const sameSelection=()=>deadline&&deadline.a===aField.value&&deadline.b===bField.value;
+  if(deadline)$('#benchSubmit').before($('#benchRulesOnly'));
   function saveDraft(){
     benchA=aField.value;benchB=bField.value;benchQuantity=quantityField.value;
+    if(deadline)$('#deadlineBinding').textContent=sameSelection()?
+      '已带入截止日原文版本。点「只核查规则」保存两次读取的对照，不请求盘口。':
+      '组合已变更，本次将不会使用原截止日版本。';
     for(const side of ['A','B']){
       const field=side==='A'?aField:bField;
       $('#benchName'+side).textContent=benchMarketNames.get(field.value)||'';
@@ -1649,6 +1684,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
     if(repeats)repeats.open=false;
     saveDraft();
     const rules_only=event.submitter?.id==='benchRulesOnly';
+    const binding=rules_only&&sameSelection()?{deadline_pin:deadline.pin}:{};
     const quantity=benchQuantity,synchronize=!rules_only&&synchronizeOption.checked,compare_push=!rules_only&&pushOption.checked;
     pending=true;
     ++historyDetail;
@@ -1661,7 +1697,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
     try{
       const row=await api('/api/research/workbench',{method:'POST',timeoutMs:synchronize?40000:25000,
         headers:{'Content-Type':'application/json','X-Lab-Action':'1'},
-        body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity,synchronize,compare_push,rules_only})});
+        body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity,synchronize,compare_push,rules_only,...binding})});
       if(visible()){status.textContent='结果已保存。';show(row,false);await history();}
     }catch(error){
       if(visible()){
@@ -1846,14 +1882,14 @@ async function openDeadlineWindows(){
       detail.innerHTML=`<h3>${esc(name(r))} · 事件 ${esc(r.event)}</h3>
         <p>A · ${esc(a.question)}<br>B · ${esc(b.question)}</p>
         <p>离线提名 A → B · ${esc(archived(r.nominations))}　B → A · ${esc(archived(r.opposite))}</p>
-        ${extra}${inspect(r)?'<p>反向假设检验 · 若 A 否、B 是，例如事件只在两截止日之间生效，则买入 B 否和 A 是每组支付 0 美元。此情景是否可能仍需查规则。</p>':''}
+        ${extra}${officeQuestions(r.office)}${inspect(r)&&!r.office?'<p>反向假设检验 · 若 A 否、B 是，例如事件只在两截止日之间生效，则买入 B 否和 A 是每组支付 0 美元。此情景是否可能仍需查规则。</p>':''}
         <div class="tablewrap"><table><thead><tr><th>市场</th><th>原截止时间</th><th>回退条款</th></tr></thead>
         <tbody>${[a,b].map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.endDate||'未知')}</td><td>${esc(m.fallbackResolutionType||'未知')}</td></tr>`).join('')}</tbody></table></div>
         ${state.actions?.workbench&&inspect(r)?'<button id="deadlineBench" class="link">带入研究台核查当前规则</button>':''}
         ${renderResearchRules(a)}${renderResearchRules(b)}`;
       if(el('deadlineBench'))el('deadlineBench').onclick=()=>{
         for(const m of [a,b])benchMarketNames.set(m.id,m.question);
-        openWorkbench(r.a,r.b);
+        openWorkbench(r.a,r.b,null,r);
       };
       detail.scrollIntoView({block:'start'});
     }

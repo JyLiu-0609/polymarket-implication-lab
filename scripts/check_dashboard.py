@@ -5,6 +5,7 @@ Without --url, starts an empty local lab and checks live/teaching modes offline.
 import argparse
 import base64
 import json
+import re
 import shutil
 import socket
 import subprocess
@@ -32,6 +33,9 @@ p.add_argument('--observer-features',choices=['current','limited'],help='check t
 p.add_argument('--portable-cost',action='store_true',help='download one local cost receipt and replay it offline')
 p.add_argument('--retained-examples',action='store_true',help='open a later retained pair from price paths on an observer')
 p.add_argument('--archive-evidence',action='store_true',help='check Dec 25–26 archived clock decisions in a populated read-only observer')
+deadline=p.add_mutually_exclusive_group()
+deadline.add_argument('--read-deadline-rules',nargs=2,metavar=('A','B'),help='explicit live public rule read, no pricing')
+deadline.add_argument('--reopen-deadline',help='read an existing deadline comparison without contacting Gamma')
 p.add_argument('--deadline-windows',action='store_true',help='inspect the retained deadline pairs on the fixed observer')
 p.add_argument('--repeat-books',action='store_true',help='inspect archived W1 and W2 on combined observer')
 p.add_argument('--domain-outcomes',action='store_true',help='inspect fixed domain outcomes with the corresponding catalog')
@@ -105,7 +109,11 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if args.read_deadline_rules and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) for mid in args.read_deadline_rules):
+    p.error('two market IDs required')
+if args.reopen_deadline and not re.fullmatch(r'[a-f0-9]{32}',args.reopen_deadline):
+    p.error('invalid stored study ID')
+if (args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -164,7 +172,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
+                if (args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -466,6 +474,57 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert not errors,errors
             print('PASS: delayed filter, bound REST clocks and independent stale/skew checks',clocks)
             raise SystemExit(0)
+        if args.read_deadline_rules or args.reopen_deadline:
+            command('Network.enable')
+            if args.read_deadline_rules:
+                pair=args.read_deadline_rules
+                evaluate("document.querySelector('#candidateExplorer').click()")
+                until("!!document.querySelector('#openDeadlines')")
+                evaluate("document.querySelector('#openDeadlines').click()")
+                until("!!document.querySelector('#deadlineSearch')")
+                evaluate(f"var q=document.querySelector('#deadlineSearch');q.value='{pair[0]}';q.oninput()")
+                evaluate(f"""document.querySelector('[data-dates="{'-'.join(pair)}"]').click()""")
+                assert evaluate("document.querySelectorAll('#deadlineDetail pre.rule').length")==2
+                evaluate("document.querySelector('#deadlineBench').click()")
+                until("!!document.querySelector('#deadlineBinding')")
+                assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==pair
+                assert '已带入' in evaluate("document.querySelector('#deadlineBinding').textContent")
+                evaluate("document.querySelector('#benchRulesOnly').click()")
+                until("!!document.querySelector('#benchOutcome')||!!document.querySelector('#benchStatus')?.dataset.failure",290)
+                if evaluate("!!document.querySelector('#benchStatus').dataset.failure"):
+                    raise AssertionError(evaluate("document.querySelector('#benchStatus').textContent"))
+            else:
+                evaluate("document.querySelector('#openWorkbench').click()")
+                until("!!document.querySelector('#benchHistoryQuery')")
+                evaluate(f"document.querySelector('#benchHistoryQuery').value={json.dumps(args.reopen_deadline)};"
+                         "document.querySelector('#benchHistorySearch').requestSubmit()")
+                selector=json.dumps(f'[data-study="{args.reopen_deadline}"]')
+                until(f"!!document.querySelector({selector}) && document.querySelectorAll('[data-study]').length===1")
+                evaluate(f"document.querySelector({selector}).click()")
+                until("document.querySelector('#benchResult h3')?.textContent==='历史研究记录'")
+                pair=evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")
+            until("!!document.querySelector('#benchComparison')?.dataset.state")
+            assert evaluate("document.querySelectorAll('#deadlineOriginal pre.rule').length")==2
+            assert '本次未请求盘口' in evaluate("document.querySelector('#benchRuleOnlyScope').textContent")
+            assert not evaluate("!!document.querySelector('#benchReceipt,#savedCalculator')")
+            stage=evaluate("document.querySelector('#benchComparison').dataset.state")
+            assert stage in ('matched','missing_current','changed','clarification_gap','unverified_clarifications','unverified_time')
+            pin=evaluate("document.querySelector('#benchDeadline').dataset.pin")
+            posts=[r for r in requests if r['method']!='GET']
+            if args.read_deadline_rules:
+                assert len(posts)==1 and posts[0]['url'].endswith('/api/research/workbench')
+                data=json.loads(posts[0]['postData'])
+                assert data['rules_only'] and not data['synchronize'] and data['deadline_pin']==pin
+            else:
+                assert requests and not posts
+                command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#deadlineOriginal').open=true;"
+                     "document.querySelector('#benchComparison').scrollIntoView({block:'start'})")
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            assert not errors,errors
+            screenshot(('deadline-read-' if posts else 'deadline-reopen-')+pair[0],False)
+            print('PASS: bound deadline comparison',pair,stage,'POST count',len(posts))
+            raise SystemExit(0)
         if args.deadline_windows:
             command('Network.enable')
             evaluate("document.querySelector('#candidateExplorer').click()")
@@ -510,6 +569,9 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until("!!document.querySelector('#benchRulesOnly')")
             assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==['8013996','8013995']
             assert requests and all(r['method']=='GET' for r in requests) and not errors,errors
+            assert '已带入' in evaluate("document.querySelector('#deadlineBinding').textContent")
+            evaluate("var a=document.querySelector('#benchA');a.value='9';a.oninput()")
+            assert '已变更' in evaluate("document.querySelector('#deadlineBinding').textContent")
             print('PASS: 7 vs 12 IDs, paging, archived-ID filter, gap, differing fallback, mobile, NDAA review handoff. GET only.')
             raise SystemExit(0)
         if args.repeat_books:

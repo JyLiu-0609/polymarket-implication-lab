@@ -117,6 +117,9 @@ def serve_check(root, workbench=False):
                 assert request(route,valid.replace(b'"100"',b'"A/B"'),address)[0]==422
                 invalid_sync=valid[:-1]+b',"synchronize":"true"}'
                 assert request(route,invalid_sync,address)==(422,{'error':'invalid_workbench_sync'})
+                for body in (dict(deadline_pin='0'*64),dict(deadline_pin='short',rules_only=True)):
+                    invalid=json.dumps(dict(json.loads(valid),**body)).encode()
+                    assert request(route,invalid,address)==(422,{'error':'invalid_deadline_reference'})
                 writer.put('control','emergency_stop',True)
                 assert request(route,valid,address)==(409,{'error':'emergency_stop'})
                 with writer.connect() as db:

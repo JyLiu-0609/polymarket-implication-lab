@@ -48,6 +48,16 @@ def compare(db, study, nomination=None):
     verify_history_row(study)
     a,b = study['a'],study['b']
     report = dict(study=study['id'], pair=[a,b], checked_at=study['finished_at'])
+    if 'deadline_context' in study:
+        if nomination is not None:
+            raise Blocked('deadline_reference_mismatch')
+        from .deadline_windows import saved_reference
+        report['deadline']=saved_reference(study)
+        if study['metadata_errors']:
+            return dict(report,state='missing_current')
+        pair=study['deadline_context']['markets']
+        observed=max((m['_fetched_at'] for m in pair),key=epoch)
+        return compare_fields(report,study,pair,observed,None,{},None)
     if study['metadata_errors']:
         return dict(report,state='missing_current')
     if nomination is not None:
