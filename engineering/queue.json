@@ -956,5 +956,26 @@
       "Reconcile the preselected summaries and review slots without replacement. Confirm the user can inspect the 30 statuses, check costs separately from rule evidence and transfer to the Workbench without network pricing."
     ],
     "next_action": "Independent review of the current draft. Do not change production timing. Keep the six forward cases gated. Review exposure time and gaps before any independent current-rule timing validation. Continue the separately frozen later-day replay on completed dates only."
+  },
+  {
+    "id": "orbit-prior-coverage",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "49b8c159ab80e4f421dfe0d17fd76e661701b94a",
+    "implementation": "25392a2a57d3de1756c72654084985a9e76f0497",
+    "stage": "historical_join_and_browser_verified_independent_pending",
+    "goal": "Determine whether extra historical price observations extend event coverage.",
+    "evidence": [
+      "docs/acceptance/orbit-follow-windows-2026-12-26.md",
+      "docs/acceptance/orbit-prior-prices-2026-12-26.json",
+      "scripts/replay_prior_prices.py",
+      "tests/test_prior_coverage.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Verify all earlier summaries precede scan start. Preserve failures and unknown histories. Distinguish previously priced groups, unordered market pairs and additional observations.",
+      "Independently replay the matched sets and browser flow. Do not infer a new event or valid rule from an additional price."
+    ],
+    "next_action": "Retain existing ranking and monitoring. Review current draft and six admissions in their authorized windows. Compare the already frozen six-visit policy on fully closed subsequent dates. Assess marginal coverage before adoption."
   }
 ]

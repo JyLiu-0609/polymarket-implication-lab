@@ -29,10 +29,26 @@ The later sample supports waiting for new depth when a first reading fails. It d
 
 The observer API was exercised against real retained rounds in an isolated local Chrome profile, with a second check at a 390-pixel viewport. The first amount check exposed missing currency symbols. After the fix the browser compared both leg amounts, spend, reserve and fee fields to the response, opened the cost breakdown, and transferred the ordered pair without submitting a request. Live observer checks covered both initial and completed states. No collector, ledger or approval settings were modified.
 
+## Did the later checks cover new events?
+
+This was a separate exploratory analysis after seeing both batches. Through the last follow-up on December 26, the retained December 23–26 Taipei survey had 1,432 summaries and 32,414 requests. For each of the 16 rounds, use only the earlier summaries written **before its scan began**. Count prior prices by unordered pair and separately by the collector's exact family label. Preserve actual history in both arms. No assumption is made about counterfactual scheduling feedback. The history starts with the earliest retained initial snapshot on December 23 at 00:01:43. It excludes earlier history and cannot rule out missing intervals.
+
+| Previously blocked requests that later priced | Previously priced pair | Prior attempts without a price | Group with prior price |
+| --- | ---: | ---: | ---: |
+| Both schedules (6) | 2 | 4 | 6 |
+| Spread only (11) | 4 | 7 | 11 |
+| Early only (0) | 0 | 0 | 0 |
+| Neither schedule, found in all ticks (6) | 4 | 2 | 6 |
+
+All 11 spread-only pairs had no earlier price that day. Over the longer prefix, six sports pairs and one stocks pair had attempts with no prior recorded price. The other four had already priced. **None extended coverage to a group without a prior price.** Group labels cannot establish economic independence, and earlier matches do not establish identical directions or rule versions. The original blocked observations remain in the data. This is why discovery should be measured separately from quote recovery.
+
+The API uses one ascending pass over prior summaries per local date. It exposes the retained range, the number of attempts, earlier recorded prices, same-day prices, the last priced round and group history. A separate exhaustive lookup agreed on all 23 cases. [Anonymous earlier counts](orbit-prior-prices-2026-12-26.json) cover all timing requests that priced on any of the 30 ticks. The public check validates membership and re-aggregates these inputs. Reconstructing the raw join also requires the private summary extract and both original samples. Open a pair in **补价回放** and expand its history to check the same distinction on current data.
+
 ## Reproduction
 
 ```sh
 python3 scripts/replay_follow_windows.py
+python3 scripts/replay_prior_prices.py
 python3 -m unittest discover -s tests -v
 python3 scripts/check_orbit_observer.py
 python3 scripts/smoke_web.py
