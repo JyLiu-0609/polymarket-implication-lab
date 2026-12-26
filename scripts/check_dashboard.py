@@ -27,6 +27,7 @@ p.add_argument('--queue-challenges',action='store_true',help='exercise the seale
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
 p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
+p.add_argument('--event-reach',action='store_true',help='verify event-ID coverage and missing model slots on a populated local observer')
 p.add_argument('--price-paths',action='store_true',help='cross-check populated one-day and four-day event histories on a local observer')
 p.add_argument('--review-window',action='store_true',help='check version history on the rolling read-only observer')
 p.add_argument('--follow-replay',action='store_true',help='verify archived tick outcomes with the running observer')
@@ -235,6 +236,55 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate("[document.querySelector('#benchA').value,document.querySelector('#benchB').value]")==[w['a'],w['b']]
             assert not errors,errors
             print('PASS: archived price contribution, timing, filters, rapid window changes, source and ordered transfer')
+            raise SystemExit(0)
+        if args.event_reach:
+            until("!!document.querySelector('#dailyReport')&&state.daily?.rounds>0",checks=300)
+            assert evaluate("state.daily.codex_daily_cap===null")
+            evaluate("document.querySelector('#dailyReport').click()")
+            daily_text=evaluate("document.querySelector('#sheet').innerText")
+            print('Daily cap is null. Incorrectly labelled disabled:', '后台自动审核未启用' in daily_text)
+            screenshot('observer-cap',False)
+            assert '每日审核额度未知' in daily_text and '后台自动审核未启用' not in daily_text
+            evaluate("document.querySelector('#sheet').close()")
+            until("!!document.querySelector('#reviewLedger')")
+            evaluate("document.querySelector('#reviewLedger').click()")
+            until("!!document.querySelector('#eventReach')",checks=300)
+            evaluate("document.querySelector('#eventReach summary').click()")
+            with urllib.request.urlopen(args.url.rstrip('/')+'/api/research/reviews?mode=live',timeout=18) as response:
+                ledger=json.load(response)
+            assert float(evaluate("document.querySelector('#reviewWindow').dataset.through"))==ledger['through'],'rolling window changed'
+            assert sum(ledger['scan_calls'].values())==ledger['rounds']
+            scope=evaluate("document.querySelector('#scanCallScope').innerText")
+            assert str(ledger['scan_calls'].get('zero',0))+' 轮上限为 0' in scope and '另行调度' in scope
+            print('In-scan model limits, daily allowance unknown',ledger['scan_calls'])
+            reach=ledger['reach']
+            matrix=evaluate("Array.from(document.querySelectorAll('#eventReach tbody tr'),r=>Array.from(r.cells).slice(1).map(x=>Number(x.innerText.replaceAll(',',''))))")
+            for before,row in zip(['unseen','attempted','priced'],matrix,strict=True):
+                expected=[sum(b==before and s==stage for b,s in reach['by_id'].values())
+                          for stage in ('no_slot','other','unquoted','blocked','priced')]
+                assert row==[sum(expected),*expected],(before,row,expected)
+            print('Matched event ID outcomes',reach['rounds'],matrix)
+            screenshot('review-events',False)
+            evaluate("document.querySelector('#findAwaiting').click()")
+            pending={k for k,v in reach['by_id'].items() if v==['unseen','no_slot']}
+            expected=sum(any(pending.intersection(t['events']) for t in v['visits']) for v in ledger['versions'])
+            assert evaluate("document.querySelector('#reviewTotal').innerText").startswith(f'{expected:,} ')
+            print('Directions involving an event without prior requests and no review slot',expected)
+            if expected:
+                evaluate("document.querySelector('.review-row').click()")
+                until("!!document.querySelector('#transferReview')")
+                assert '先前未见请求 · 本窗口最佳记录为全缺审核名额' in evaluate("document.querySelector('#eventTrajectory').innerText")
+                assert '本轮无可用模型审核名额' in evaluate("document.querySelector('#reviewProof').textContent")
+                evaluate("document.querySelector('#eventTrajectory').scrollIntoView({block:'center'})")
+                screenshot('review-event-detail',False)
+                evaluate("document.querySelector('#reviewBack').click()")
+            for option,before in [('absent','unseen'),('noPriorPrice','attempted'),('already','priced')]:
+                evaluate(f"document.querySelector('#reviewFilter').value='{option}';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
+                ids={k for k,v in reach['by_id'].items() if v[0]==before}
+                n=sum(any(ids.intersection(t['events']) for t in v['visits']) for v in ledger['versions'])
+                assert evaluate("document.querySelector('#reviewTotal').innerText").startswith(f'{n:,} ')
+            assert not errors,errors
+            print('PASS event-level reach, slot filter, detail when available and evidence scope')
             raise SystemExit(0)
         if args.review_window:
             until("!!document.querySelector('#reviewLedger')")

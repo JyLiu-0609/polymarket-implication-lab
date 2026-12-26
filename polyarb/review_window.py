@@ -1,6 +1,6 @@
 """Read-only review history and a paired replay on logged candidate sets."""
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta
 import re
 from zoneinfo import ZoneInfo
 
@@ -217,6 +217,94 @@ def compare(rounds, trace=None):
                 proof_groups_lost=len(base_groups-alt_groups))
 
 
+
+def event_ids(label):
+    """A compound label is a set of participating event IDs, not another event."""
+    if not isinstance(label,str) or not re.fullmatch(r'events:[1-9][0-9]*(?:,[1-9][0-9]*)*',label):
+        return ()
+    parts=label[7:].split(',')
+    return tuple(parts) if len(parts)==len(set(parts)) else ()
+
+
+def earlier_requests(db, cutoff):
+    """Count only published surveys preceding the entire review window."""
+    from .price_paths import attribute
+    from .survey import TAIPEI
+    import json
+    try:
+        end=datetime.fromtimestamp(epoch(cutoff),TAIPEI)
+        start=end.replace(hour=0,minute=0,second=0,microsecond=0)-timedelta(days=3)
+        days=[(start+timedelta(days=i)).date().isoformat() for i in range(4)]
+        records=[]
+        for key,body,written in db.execute("""SELECT key,body,updated FROM objects
+                WHERE kind='scout_round' AND updated>=? AND updated<? ORDER BY updated,key""",
+                (start.timestamp(),epoch(cutoff))):
+            r=json.loads(body)
+            require(r['id']==key,'wrong_prior_key')
+            if epoch(r['at'])>=start.timestamp():
+                records.append((r,written))
+        meta=dict(begin=days[0],cutoff=cutoff,rounds=len(records))
+        if not records:
+            return dict(meta,state='empty')
+        report=attribute(records)
+        prior=[(x['group'],x['kind']!='never') for x in report['items']]
+        return dict(meta,state='recorded',prior=prior,unclassified=report['unclassified'],
+                    missing_days=[d for d in days if d not in report['rounds_by_day']])
+    except (KeyError,ValueError,OverflowError,OSError,TypeError,AttributeError,IndexError):
+        return dict(state='unknown')
+
+
+def event_reach(prior, rounds, positions):
+    """Partition unique event IDs by prior visibility and furthest recorded outcome."""
+    pending_groups(rounds,positions)
+    before={}
+    for label,priced in prior:
+        require(type(priced) is bool,'invalid_prior_price')
+        for eid in event_ids(label):
+            if priced or eid not in before:
+                before[eid]='priced' if priced else 'attempted'
+    stages=('no_slot','other','unquoted','blocked','priced')
+    buckets={key:dict.fromkeys(stages,0) for key in ('unseen','attempted','priced')}
+    best={}
+    unknown=0
+    for pool,missing in zip(rounds,positions):
+        missing=set(missing)
+        for j,(_,_,label,_,proof,status) in enumerate(pool):
+            ids=event_ids(label)
+            if not ids:
+                unknown+=1
+                continue
+            require(status in STAGES and (proof or status=='unrequested'),'wrong_stage')
+            if status=='unrequested':
+                rank=2 if proof else 0 if j in missing else 1
+            else:
+                rank=4 if status.endswith('_priced') else 3
+            for eid in ids:
+                best[eid]=max(best.get(eid,0),rank)
+    by_id={}
+    for eid,rank in best.items():
+        pre=before.get(eid,'unseen')
+        buckets[pre][stages[rank]]+=1
+        by_id[eid]=[pre,stages[rank]]
+    return dict(events=len(by_id),unknown_visits=unknown,buckets=buckets,by_id=by_id)
+
+
+def scan_calls(run):
+    """Classify a scan's synchronous limit only, never infer advisor quota."""
+    ai=run.get('ai')
+    cfg=run.get('config')
+    if not isinstance(ai,dict) or not isinstance(cfg,dict):
+        return 'unknown'
+    n,cap=ai.get('calls_this_scan'),ai.get('call_cap')
+    if (type(n) is not int or type(cap) is not int or type(ai.get('configured')) is not bool
+            or type(cfg.get('model_call_limit')) is not int or cfg['model_call_limit']!=cap
+            or not 0<=n<=cap):
+        return 'unknown'
+    if not ai['configured']:
+        return 'unknown' if n else 'unconfigured'
+    return 'zero' if not cap else 'used' if n==cap else 'remaining'
+
+
 def read_history(store):
     """Join only complete retained summary/run pairs within one read transaction."""
     from .pipeline import latest
@@ -227,6 +315,8 @@ def read_history(store):
             return dict(state='empty',rounds=0)
         rounds=[]
         positions=[]
+        scan_counts=Counter()
+        cutoff=None
         details={}
         previous=0
         for rid,published in summaries:
@@ -235,6 +325,8 @@ def read_history(store):
                 r=latest(view,run_id=rid)
                 require(r and rid==s['id'] and previous<epoch(s['survey']['started']),'missing_or_overlapping_round')
                 previous=published
+                cutoff=cutoff or s['survey']['started']
+                scan_counts[scan_calls(r)]+=1
                 body=compact(r)
                 pool=checked(dict(s,started=s['survey']['started'],published=published,run=body))
                 positions.append(without_slot(body))
@@ -249,6 +341,11 @@ def read_history(store):
             except (KeyError,IndexError,TypeError,ValueError,OverflowError,AttributeError,OSError) as exc:
                 return dict(state='unknown',rounds=len(summaries),run=rid,
                             reason=str(exc) if isinstance(exc,Blocked) else 'missing_review_evidence')
+        reach=earlier_requests(db,cutoff)
+    if reach['state']=='recorded':
+        prior=reach.pop('prior')
+        reach['unparsed_prior']=sum(not event_ids(g) for g,_ in prior)
+        reach.update(event_reach(prior,rounds,positions))
     trace={}
     results=compare(rounds,trace)
     pending,only=pending_groups(rounds,positions)
@@ -256,6 +353,7 @@ def read_history(store):
         version['deadline_hint']=deadline_hint(version['title_a'],version['title_b'])
         for visit in version['visits']:
             visit['pending_group']=visit['group'] in only
+            visit['events']=event_ids(visit['group'])
             visit['contribution']=trace.get((visit.pop('index'),version['key']))
     return dict(state='recorded',rounds=len(rounds),slots=SLOTS,from_at=summaries[0][1],
-                through=summaries[-1][1],pending=pending,results=results,versions=list(details.values()))
+                through=summaries[-1][1],scan_calls=dict(scan_counts),reach=reach,pending=pending,results=results,versions=list(details.values()))

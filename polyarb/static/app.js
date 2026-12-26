@@ -486,7 +486,7 @@ function showDay(d){
     ${timingNote(d.timing)}
     <h3>Codex 规则审核</h3>
     ${d.disjoint?`<p>无共同关键词实验中，模型今天看了 ${number(d.disjoint.events)} 个事件，其中 ${number(d.disjoint.first_in_experiments)} 个首次进入这项实验。提名 ${d.disjoint.nominated} 对，旧筛选没有选中的有 ${d.disjoint.outside_baseline} 对。</p>`:''}
-    <p>已用 ${number(d.codex_slots??d.codex_calls)} 个名额，提名 ${number(d.codex_nominated)} 对，完整审核有结论 ${number(d.codex_reviews)} 对，支持 ${number(d.codex_verdicts.supported||0)} 对，失败 ${number(d.codex_errors)} 次。模型建议还需程序独立验证。${d.codex_daily_cap?'后台每日最多 '+number(d.codex_daily_cap)+' 次。':'后台自动审核未启用。'}</p>
+    <p>已用 ${number(d.codex_slots??d.codex_calls)} 个名额，提名 ${number(d.codex_nominated)} 对，完整审核有结论 ${number(d.codex_reviews)} 对，支持 ${number(d.codex_verdicts.supported||0)} 对，失败 ${number(d.codex_errors)} 次。模型建议还需程序独立验证。${d.codex_daily_cap==null?'每日审核额度未知，无法从此页确认后台是否启用。':d.codex_daily_cap?'后台每日最多 '+number(d.codex_daily_cap)+' 次。':'后台自动审核未启用。'}</p>
     ${d.last_index?.possible_directions!=null?`<details><summary>为什么没有把所有组合都拿去报价？</summary><p>最近一轮开始时，扩展规则库按门槛能列出 ${number(d.last_index.possible_directions)} 个方向，还有 ${number(d.last_index.unrequested_at_start)} 对未取价。它们需要刷新规则和盘口，过期、不同步或深度不足都会被拦下。不同门槛可能属于同一场比赛。</p></details>`:''}`);
   if($('#dayPaths'))$('#dayPaths').onclick=()=>openPricePaths(d.date);
   if($('#dayBridges'))$('#dayBridges').onclick=()=>showBridges(d);
@@ -1547,12 +1547,42 @@ async function openReviewWindow(){
   const rows=data.versions.slice().sort((a,b)=>b.visits.length-a.visits.length);
   const stages={unrequested:'未取价',first_priced:'首次取价 · 有价',first_blocked:'首次取价 · 受阻',
     repeat_priced:'回访 · 有价',repeat_blocked:'回访 · 受阻'};
+  const reach=data.reach,prior=reach?.state==='recorded';
+  const priorText={unseen:'未见请求',attempted:'请求过、未见有价',priced:'已有价'};
+  const furthest={no_slot:'全缺审核名额',other:'其他未证',unquoted:'有证明未取价',blocked:'已取价受阻',priced:'有价'};
+  const events=t=>(t.events||[]).filter(id=>prior&&reach.by_id[id]);
+  const fits=(t,f)=>events(t).some(id=>{
+    const [before,after]=reach.by_id[id];
+    return f==='absent'&&before==='unseen'||f==='awaiting'&&before==='unseen'&&after==='no_slot'
+      ||f==='noPriorPrice'&&before==='attempted'||f==='already'&&before==='priced';
+  });
+  const eventNote=t=>events(t).map(id=>{
+    const [before,after]=reach.by_id[id];
+    return '事件 '+id+' · 先前'+priorText[before]+' · 本窗口最佳记录为'+furthest[after];
+  }).join(' / ');
+  const reachView=()=>{
+    if(!reach)return '';
+    if(!prior)return '<p>先前取价轨迹未知 · '+(reach.state==='empty'?'窗口开始前没有留存记录':'历史记录缺失或不一致')+'。仅展示本窗口审核。</p>';
+    const summary=Object.entries(priorText).map(([key,label])=>{
+      const bucket=reach.buckets[key];
+      return [label,{...bucket,total:Object.values(bucket).reduce((n,v)=>n+v,0)}];
+    });
+    return `<details id="eventReach"><summary>未见在先取价的 ${number(summary[0][1].total)} 个事件，卡在哪一步？</summary>
+      <p>拆开跨事件标签，共 ${number(reach.events)} 个事件 ID。对照 ${esc(reach.begin)} 起至 ${stamp(reach.cutoff)} 审核开始前归档的 ${number(reach.rounds)} 轮。</p>
+      ${coverageTable(summary,[['事件数','total'],...Object.entries(furthest).map(([k,v])=>[v,k])],'此前取价')}
+      <p>同一 ID 只算一次，取本窗口走得最远的一步。组合中任一方向有价，涉及的两个事件都记作参与过有价组合。未见请求只表示在先记录中没找到。不同 ID 也可能受同一事件驱动。</p>
+      <p>全缺审核名额指涉及该 ID 的记录全部缺名额。其他未证包括仍需证据、人工核查或被否定。有条件证明不保证可成交。</p>
+      <p class="smallcopy">先前未分类请求 ${number(reach.unclassified)} 次，无法拆分标签 ${number(reach.unparsed_prior)} 个。本窗口无法拆分的审核 ${number(reach.unknown_visits)} 次。仅限留存记录。${reach.missing_days.length?'缺少日期 '+esc(reach.missing_days.join('、')):''}</p>
+      <button class="link" id="findAwaiting">查看未见请求且全缺名额的方向 ${right}</button></details>`;
+  };
   const missingDate=v=>v.deadline_hint&&v.visits.some(t=>t.pending_group);
   host.dataset.through=String(data.through);
   host.innerHTML=`<small>${stamp(1000*data.from_at)} 至 ${stamp(1000*data.through)} · 台北 · ${data.rounds} 轮</small>
     <div class="follow-stats" id="reviewCounts">${statTiles([['审核次数',number(x.reviews)],['方向和版本去重',number(x.versions)],['重复审核',number(x.reviews-x.versions)]])}</div>
     <p>涉及 ${number(x.pairs)} 个无向市场对，${number(x.groups)} 个已知事件组。临时审核 ${number(x.temporary)} 次，去重后 ${number(x.temporary_versions)} 个方向版本。</p>
     <p class="smallcopy">反向或规则版本不同会分开计数。同一版本也需要复核最新状态。窗口内第一次出现不代表首次发现，事件组按原标签统计。</p>
+    ${reachView()}
+    ${data.scan_calls?`<p class="smallcopy" id="scanCallScope">扫描内审核 · ${number(data.scan_calls.zero||0)} 轮上限为 0，${number(data.scan_calls.used||0)} 轮用完正额度，${number(data.scan_calls.remaining||0)} 轮有余量，${number(data.scan_calls.unconfigured||0)} 轮未配置，${number(data.scan_calls.unknown||0)} 轮记录不足。后台每日审核另行调度，不能从扫描内名额推断每日额度已用完。</p>`:''}
     ${data.pending?`<details id="reviewPending"><summary>整个窗口都缺模型审核名额 · ${number(data.pending.only_groups)} 组</summary>
       <p>共 ${number(data.pending.visits)} 次记录缺名额，涉及 ${number(data.pending.versions)} 个方向版本和 ${number(data.pending.groups)} 个已知组。其中 ${number(data.pending.only_groups)} 组的每次审核都缺名额，共 ${number(data.pending.only_versions)} 个方向版本。</p>
       <p class="smallcopy">只统计本窗口留存的审核。未审不代表不成立，也不能推断提高额度会得到证明。${number(rows.filter(missingDate).length)} 个方向版本的标题仅截止日不同，可从下方筛选。</p></details>`:''}
@@ -1562,6 +1592,7 @@ async function openReviewWindow(){
       <p>分散选样多覆盖 ${data.results.proof_groups_gained} 个有条件证明的组，漏掉 ${data.results.proof_groups_lost} 个。只比较留存的已审方向和历史报价交集。未取价的结果未知，未重跑盘口、复核当前规则或更改线上排序。</p></details>
     <div class="review-tools"><input id="reviewQuery" type="search" maxlength="120" placeholder="合约标题、市场 ID 或事件组" aria-label="筛选审核记录">
       <select id="reviewFilter" aria-label="核查范围"><option value="all">全部方向</option><option value="repeat">重复审核</option>
+      ${prior?'<option value="absent">涉及未见取价的事件</option><option value="awaiting">未见取价且全缺名额</option><option value="noPriorPrice">曾取价但未见有价</option><option value="already">此前已有价</option>':''}
       ${data.pending?'<option value="pending">整组缺模型审核名额</option><option value="date">缺名额 · 同标题不同截止日</option>':''}<option value="gain">分散选样多覆盖的证明组</option><option value="lost">分散选样漏掉的证明组</option><option value="temporary">有临时审核</option><option value="requested">有取价记录</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
     <div id="reviewList"></div><section id="reviewTrace" hidden></section>`;
   const list=$('#reviewList'),trace=$('#reviewTrace');
@@ -1570,7 +1601,7 @@ async function openReviewWindow(){
     request++;trace.hidden=true;list.hidden=false;
     const q=$('#reviewQuery').value.trim().toLowerCase(),f=$('#reviewFilter').value;
     const selected=rows.filter(v=>(!q||[v.a,v.b,...v.visits.map(t=>t.group),v.title_a,v.title_b].join(' ').toLowerCase().includes(q))&&
-      (f==='all'||v.visits.some(t=>t.contribution===f)||(f==='date'&&missingDate(v))||(f==='pending'&&v.visits.some(t=>t.pending_group))||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
+      (f==='all'||v.visits.some(t=>t.contribution===f||fits(t,f))||(f==='date'&&missingDate(v))||(f==='pending'&&v.visits.some(t=>t.pending_group))||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
       (f==='requested'&&v.visits.some(t=>t.stage!=='unrequested'))||(f==='first'&&v.visits.some(t=>t.stage.startsWith('first_')))||(f==='noQuote'&&v.visits.every(t=>t.stage==='unrequested'))));
     const part=selected.slice(page*8,page*8+8);
     list.innerHTML=`<div class="sectionhead"><small id="reviewTotal">${number(selected.length)} 个方向版本 · 第 ${page+1} 页</small>
@@ -1588,12 +1619,13 @@ async function openReviewWindow(){
     trace.innerHTML=`<button class="link" id="reviewBack">返回结果</button><p>${esc(v.title_a||v.a)}<br>→ ${esc(v.title_b||v.b)}</p>
       <small>方向版本 ${esc(v.key.slice(0,12))} · 按归档顺序选择一次审核</small>
       <div id="reviewVisits">${v.visits.map((t,i)=>`<button data-visit="${i}">${stamp(t.at)} · ${t.temporary?'临时审核':'队列审核'} · ${esc(stages[t.stage])}${t.contribution==='gain'?' · 分散多覆盖':t.contribution==='lost'?' · 分散漏掉':''}</button>`).join('')}</div>
-      <div id="reviewProof"></div>`;
+      <p class="smallcopy" id="eventTrajectory"></p><div id="reviewProof"></div>`;
     $('#reviewBack').onclick=draw;
     const steps=[...trace.querySelectorAll('[data-visit]')];
     steps.forEach((btn,i)=>btn.onclick=async()=>{
       const t=v.visits[i],ticket=++request,body=$('#reviewProof');
       steps.forEach(item=>item.setAttribute('aria-pressed',String(btn===item)));
+      $('#eventTrajectory').textContent=eventNote(t);
       body.textContent='正在核对原规则…';
       try{
         const p=new URLSearchParams({mode:'live',run:t.run,id:t.id,review_key:v.key});
@@ -1621,10 +1653,14 @@ async function openReviewWindow(){
       if(selectedFilter==='requested')return t.stage!=='unrequested';
       if(selectedFilter==='first')return t.stage.startsWith('first_');
       if(selectedFilter==='temporary')return t.temporary;
-      return t.contribution===selectedFilter;
+      return t.contribution===selectedFilter||fits(t,selectedFilter);
     });
     (steps[chosen]||steps.at(-1)).click();
   }
+  if($('#findAwaiting'))$('#findAwaiting').onclick=()=>{
+    $('#reviewQuery').value='';$('#reviewFilter').value='awaiting';page=0;draw();
+    $('#reviewFilter').scrollIntoView({block:'center'});
+  };
   $('#reviewQuery').oninput=$('#reviewFilter').onchange=()=>{page=0;draw();};
   draw();
 }
