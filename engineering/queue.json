@@ -851,5 +851,25 @@
       "Preserve current collector policy pending independent review and evidence on coverage and real-world cost."
     ],
     "next_action": "Read completed daily ledgers after midnight Taipei, pin the cohort digest before scoring, and record each elapsed day once. No new sampling or model calls."
+  },
+  {
+    "id": "orbit-archived-size-replay",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "638f5483f08a495368420f77cb0ecf7e092a08c2",
+    "implementation": "bf2e12871eae0ead90f14d97209d62ade525b8ff",
+    "stage": "real_archive_browser_and_grid_checked_independent_review_pending",
+    "goal": "Regenerate historical prices and compare sizes against the original asks without re-sampling.",
+    "acceptance": [
+      "Reproduce the original failure and reject edits to decision, rules, clocks, quantities and fills. Keep both valid priced and blocked cases.",
+      "Validate prices against separate quantity enumeration, history filtering, invalid sizes, exposure label and two browser reloads. Preserve original history.",
+      "Independent reviewer checks the exact candidate and reproduces tests, disclosing any unavailable private input."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-archived-sizing-2026-12-26.md",
+      "tests/test_workbench_reprice.py",
+      "scripts/check_workbench_grid.py"
+    ],
+    "next_action": "Review the frozen draft head. Preserve the six independent rule gates and the untouched future revisit cohort. Skip this implementation on resume."
   }
 ]

@@ -428,7 +428,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                         command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
                         assert evaluate("document.querySelector('#savedCalculator').scrollWidth<=document.querySelector('#savedCalculator').clientWidth")
                         assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
-                        command('Emulation.clearDeviceMetricsOverride')
+                        command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
                         print('PASS: archived order minimum, custom size, original fees and cash floor',amount,cost,net)
 
                 elif args.workbench_saved_creation:
