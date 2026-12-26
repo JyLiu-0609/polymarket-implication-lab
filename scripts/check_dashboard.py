@@ -27,6 +27,7 @@ p.add_argument('--queue-challenges',action='store_true',help='exercise the seale
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
 p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
+p.add_argument('--price-paths',action='store_true',help='cross-check populated one-day and four-day event histories on a local observer')
 p.add_argument('--review-window',action='store_true',help='check version history on the rolling read-only observer')
 p.add_argument('--follow-replay',action='store_true',help='verify archived tick outcomes with the running observer')
 p.add_argument('--blocked-clock', action='store_true', help='verify a real blocked quote through the case drawer')
@@ -175,6 +176,66 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.price_paths:
+            until("!!document.querySelector('#priceAttribution')")
+            evaluate("document.querySelector('#priceAttribution').click()")
+            until("!!document.querySelector('#pathCount')",checks=300)
+            def filter_path(key,value):
+                evaluate(f"document.querySelector('#{key}').value={json.dumps(value)};document.querySelector('#{key}').dispatchEvent(new Event('change'))")
+            def check_path(days):
+                url_path=evaluate("performance.getEntriesByType('resource').filter(x=>x.name.includes('/api/research/price-paths?')).at(-1).name")
+                assert url_path.startswith(args.url.rstrip('/')+'/api/research/price-paths?')
+                assert 'days='+str(days) in url_path
+                rr=json.loads(urllib.request.urlopen(url_path,timeout=15).read())
+                g=rr['groups'];extra=g['only_follow']
+                actual=evaluate("Array.from(document.querySelectorAll('#pathTotals strong'),x=>Number(x.innerText.replaceAll(',','')))")
+                assert actual==[g['snapshot']+g['earlier'],sum(g.values())-g['never'],extra],(actual,g)
+                assert evaluate("document.querySelector('#pathCount').textContent").startswith(str(extra)+' ')
+                print('Matched',days,'days',rr['rounds'],g,rr['new'])
+                return rr
+            rr=check_path(4)
+            screenshot('price-paths',False)
+            evaluate("document.querySelector('#pathSectors summary').click()")
+            totals=evaluate("Array.from(document.querySelectorAll('#pathSectors tbody tr'),r=>Array.from(r.cells).slice(1).map(x=>Number(x.innerText.replaceAll(',',''))))")
+            assert list(map(sum,zip(*totals)))==[rr['requests']-rr['unclassified'],sum(rr['groups'].values()),
+                sum(rr['new'].values()),sum(rr['new'].values())-rr['new']['never'],rr['new']['only_follow']]
+            evaluate("document.querySelector('#pathSectors').scrollIntoView({block:'start'})")
+            screenshot('price-domains',False)
+            evaluate("document.querySelector('#pathSectors summary').click()")
+            filter_path('pathNew','1')
+            assert evaluate("document.querySelector('#pathCount').textContent").startswith(str(rr['new']['only_follow'])+' ')
+            if rr['new']['only_follow']>6:
+                evaluate("document.querySelector('#pathNext').click()")
+                assert '第 2 页' in evaluate("document.querySelector('#pathCount').innerText")
+            filter_path('pathNew','')
+            filter_path('pathKind','earlier')
+            evaluate("document.querySelector('.pathRow summary').click()")
+            assert '其后首次有价快照' in evaluate("document.querySelector('.pathRow').innerText")
+            evaluate("document.querySelector('.pathRow').scrollIntoView({block:'center'})")
+            screenshot('price-earlier',False)
+            filter_path('pathDays','1')
+            filter_path('pathDays','4')
+            filter_path('pathDays','1')
+            until("!!document.querySelector('#pathCount')",checks=300)
+            day=check_path(1)
+            topic=next(x['topic'] for x in day['items'] if x['kind']=='only_follow')
+            filter_path('pathTopic',topic)
+            match=[x for x in day['items'] if x['kind']=='only_follow' and x['topic']==topic]
+            assert evaluate("document.querySelector('#pathCount').textContent").startswith(str(len(match))+' ')
+            evaluate("document.querySelector('.pathRow summary').click()")
+            w=match[0]['witness']
+            assert w['run'] in evaluate("document.querySelector('.pathRow').innerText")
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#pathScope summary').click()")
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            evaluate("document.querySelector('#pathTotals').scrollIntoView({block:'center'})")
+            screenshot('price-mobile',False)
+            evaluate("document.querySelector('[data-path]').click()")
+            until("!!document.querySelector('#benchForm')")
+            assert evaluate("[document.querySelector('#benchA').value,document.querySelector('#benchB').value]")==[w['a'],w['b']]
+            assert not errors,errors
+            print('PASS: archived price contribution, timing, filters, rapid window changes, source and ordered transfer')
+            raise SystemExit(0)
         if args.review_window:
             until("!!document.querySelector('#reviewLedger')")
             evaluate("document.querySelector('#reviewLedger').click()")

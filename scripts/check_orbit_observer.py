@@ -110,6 +110,12 @@ def serve_check(root, workbench=False):
             early=request('/api/state?mode=live')[1]
             assert early['source']['quote_stage']=='initial_only'
             assert early['source']['follow_finished_at'] is None
+            scope='/api/research/price-paths?mode=live&date=2026-12-23&days='
+            assert request(scope+'1')[1]['state']=='empty'
+            assert request(scope+'4')[1]['state']=='empty'
+            assert request(scope+'10')==(422,{'error':'invalid_price_period'})
+            assert request(scope+'4&days=1')==(422,{'error':'invalid_price_period'})
+            assert request(scope.replace('live','demo')+'4')==(422,{'error':'coverage_requires_live_source'})
             assert request('/api/research/reviews?mode=live')==(200,{'state':'empty','rounds':0})
             assert request('/api/research/reviews?mode=demo')==(422,{'error':'coverage_requires_live_source'})
             assert request('/api/research/follow?mode=live')==(200,{'state':'empty','rounds':[]})

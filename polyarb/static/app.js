@@ -361,6 +361,97 @@ function revisitStudy(study){
       <p>首次请求已定价 ${number(b.first_priced_pairs)} 对。计入回访后，同一市场对当天只算一次。候选排序比原顺序多覆盖 <b>${number(b.gained)}</b> 对，少覆盖 <b>${number(b.lost)}</b> 对。可定价事件组 ${number(b.baseline_groups)} → ${number(b.policy_groups)}，排除未知组。</p></div>`:''}
     <p>其他领域仅计已分类且排除体育与加密的请求。回放限于已记录的组合，实际采集继续使用原排序。</p></details>`;
 }
+function openPricePaths(date){
+  if(mode!=='live'||!state.deployment?.price_paths)return;
+  sheet(`<small>广域采集器 · 台北时间</small><div class="reporthead"><h2>补价覆盖了哪些事件？</h2>
+    <select id="pathDays" aria-label="统计天数"><option value="4">截至所选日的四天</option><option value="1">仅所选日</option></select></div>
+    <div id="pathReport" aria-live="polite"></div>`);
+  const host=$('#pathReport'),period=$('#pathDays');
+  let active;
+  async function load(){
+    active?.abort();
+    const token=active=new AbortController();
+    const valid=()=>active===token&&host.isConnected&&mode==='live'&&$('#sheet').open;
+    host.innerHTML='<p>正在核对逐对记录、补价归因及归档顺序…</p>';
+    try{
+      const q=new URLSearchParams({date,mode:'live',days:period.value});
+      const d=await api('/api/research/price-paths?'+q,{signal:token.signal});
+      if(!valid())return;
+      if(d.state==='recorded')return render(d);
+      host.innerHTML=`<p>${esc(d.begin)} 至 ${esc(d.through)} · ${d.state==='empty'?'没有留存记录。':'缺少完整记录或归档相互矛盾，无法核对覆盖。'} ${esc(d.reason||'')}</p>`;
+    }catch(err){
+      if(!valid())return;
+      host.innerHTML='<p>读取失败 · '+esc(actionMessage(err))+'</p>';
+    }
+    host.insertAdjacentHTML('beforeend','<button class="link" id="retryPaths">重新读取</button>');
+    $('#retryPaths').onclick=load;
+  }
+  function render(d){
+    const kinds={only_follow:'仅靠补价',earlier:'补价更早',snapshot:'初始快照先有价',never:'始终无价'};
+    const topics=[...new Set(d.items.map(x=>x.topic))].sort();
+    const name=t=>t==='mixed'?'多领域':funnelNames[t]||t;
+    const g=d.groups,rest=g.snapshot+g.earlier;
+    const sectors=topics.map(t=>{
+      const entries=d.items.filter(x=>x.topic===t),fresh=entries.filter(x=>x.new_group);
+      return [name(t),{attempts:entries.reduce((n,x)=>n+x.attempts,0),groups:entries.length,
+        fresh:fresh.length,quoted:fresh.filter(x=>x.kind!=='never').length,
+        added:fresh.filter(x=>x.kind==='only_follow').length}];
+    }).sort((a,b)=>b[1].attempts-a[1].attempts);
+    const summary=[['事件组',g],['其中首次取价组',d.new],['其中多事件标签',d.composite],['无向市场对',d.pairs]];
+    const cols=[['快照先有价','snapshot'],['补价更早','earlier'],['仅靠补价','only_follow'],['始终无价','never']];
+    host.innerHTML=`<p>${esc(d.begin)} 至 ${esc(d.through)} · 截至归档 ${stamp(d.last_publication)} · 读取于 ${stamp(d.read_at)}</p>
+      ${d.missing_days.length?'<p class="recovery">缺少日期记录 · '+esc(d.missing_days.join('、'))+'。以下只统计已留存部分。</p>':''}
+      <div class="reportnums" id="pathTotals">${[['初始快照有价组',rest],['计入补价后',rest+g.only_follow],['仅靠补价的组',g.only_follow]].map(([k,n])=>`<div><small>${k}</small><strong>${number(n)}</strong></div>`).join('')}</div>
+      <p>只看初始快照也能覆盖 ${number(rest)} 组，其中 ${number(g.earlier)} 组靠推送更早得到价格。另有 ${number(g.only_follow)} 组只在推送补价时有价，其中 ${number(d.new.only_follow)} 组在本窗口首次发起取价。</p>
+      <details id="pathSectors"><summary>首次取价来自哪些领域？</summary>
+        <p>只统计有组标签的请求。新组按采集器首次取价标记，组内任意一对在窗口内有价即计一次。不同期限和门槛可能共用一个经济事件。</p>
+        ${coverageTable(sectors,[['全部请求','attempts'],['事件组','groups'],['新组','fresh'],['新组有价','quoted'],['新组仅靠补价','added']])}
+      </details>
+      <details id="pathScope"><summary>统计口径和观察空档</summary>
+        ${coverageTable(summary,cols,'统计单位')}
+        <p>同一批 ${number(d.requests)} 次请求，初始有价 ${number(d.initial)} 次，同轮补回 ${number(d.recovered)} 次。窗口按初始快照日期划分，包含尚未结束的日期时结果会变。按轮次比较，同轮先计初始快照。未定价保留未知收益。</p>
+        <p>从 ${stamp(d.first_start)} 开始的 ${number(d.rounds)} 轮 · 有效观察 ${number(d.observed_seconds)} / 请求 ${number(d.requested_seconds)} 秒。未完整结束 ${number(d.rounds-(d.states.completed||0))} 轮，只有非完整补价记录支持的组 ${number(d.incomplete_only)} 个。</p>
+        <p>事件组来自归档标签，不能保证经济独立。未分类请求 ${number(d.unclassified)} 次，不计入组。首次标记来自采集库。原调度与后续请求保持不变，补价使用额外时间。历史有价不等于盈利或现在可交易。</p>
+      </details>
+      <div class="review-tools">
+        <select id="pathKind" aria-label="价格来源">${Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v} · ${number(g[k])}</option>`).join('')}<option value="">所有路径</option></select>
+        <select id="pathTopic" aria-label="按领域筛选"><option value="">所有领域</option>${topics.map(t=>`<option value="${esc(t)}">${esc(name(t))}</option>`).join('')}</select>
+        <select id="pathNew" aria-label="首次取价组"><option value="">所有事件组</option><option value="1">窗口内首次取价</option></select>
+      </div><div id="pathEntries"></div>`;
+    if(!g.only_follow)$('#pathKind').value='';
+    const list=$('#pathEntries');
+    let page=0;
+    const showWitness=(w,title)=>`<p>${title} · 第 ${number(w.index)} 轮 · NO(${esc(w.a)}) + YES(${esc(w.b)})<br>
+      <small>初始快照 ${stamp(w.at)} · 归档 ${stamp(w.published)} · ${esc(w.run)}</small><br>
+      ${w.reason?'初始受阻 · '+esc(followStatus(w.reason))+' · ':''}${esc(w.stream_state)} · 有效观察 ${number(w.seconds)} 秒</p>`;
+    function draw(){
+      const k=$('#pathKind').value,t=$('#pathTopic').value,only=$('#pathNew').value;
+      const all=d.items.filter(x=>(!k||x.kind===k)&&(!t||x.topic===t)&&(!only||x.new_group));
+      const shown=all.slice(page*6,page*6+6);
+      list.innerHTML=`<div class="sectionhead"><small id="pathCount">${number(all.length)} 个事件组 · 第 ${page+1} 页</small>
+        <div><button id="pathPrev" class="link" ${page?'':'disabled'}>上一页</button>
+        <button id="pathNext" class="link" ${page*6+6<all.length?'':'disabled'}>下一页</button></div></div>
+        ${shown.map((x,i)=>`<details class="pathRow"><summary>${esc(name(x.topic))} · ${esc(x.title||x.group)} · ${esc(kinds[x.kind])}${x.new_group?' · 新组':''}</summary>
+          ${x.title?'<p>'+esc(x.group)+' · 组内标题示例取自 '+esc(x.title_day)+'，未必对应下方两腿。</p>':''}
+          <small>涉及 ${number(x.pairs)} 对 · ${number(x.attempts)} 次请求</small>
+          ${showWitness(x.witness,x.kind==='never'?'首个受阻样本':x.kind==='snapshot'?'首次有价快照':'首次有价补回')}
+          ${x.kind==='earlier'?showWitness(x.snapshot,'其后首次有价快照')+(x.witness.a===x.snapshot.a&&x.witness.b===x.snapshot.b?'':'<p>这两条样本的市场对或方向不同，只能比较事件组的首次有价轮次。</p>'):''}
+          <small>展示首个匹配样本。组内多对可能同时有价，归档时间不是成交时间。</small>
+          ${state.actions?.workbench?`<button class="link" data-path="${i}">带入原方向核查规则 ${right}</button>`:''}</details>`).join('')||'<p>没有符合筛选条件的事件组。</p>'}`;
+      $('#pathPrev').onclick=()=>{page--;draw();};
+      $('#pathNext').onclick=()=>{page++;draw();};
+      list.querySelectorAll('[data-path]').forEach(btn=>btn.onclick=()=>{
+        const w=shown[Number(btn.dataset.path)].witness;
+        openWorkbench(w.a,w.b);
+      });
+    }
+    for(const id of ['#pathKind','#pathTopic','#pathNew'])$(id).onchange=()=>{page=0;draw();};
+    draw();
+  }
+  period.onchange=load;
+  load();
+}
+
 function showDay(d){
   const p=d.price_stages;
   const sectors=Object.entries(d.new_group_topics||{}).sort((a,b)=>b[1]-a[1]);
@@ -373,6 +464,7 @@ function showDay(d){
     ${d.cross_domain?`<button class="link" id="dayBridges">查看跨领域线索 ${right}</button>`:''}
     ${d.rounds?`<div class="reportnums">${[['新增事件组',d.new_groups],['其中可定价',d.priced_groups??'—'],['其中正收益',(d.new_events||[]).filter(e=>e.positive).length]].map(([title,value])=>`<div><small>${title}</small><strong>${value==='—'?value:number(value)}</strong></div>`).join('')}</div>
     <p>同一场比赛的多条总分线只算一个事件组。不同事件也可能受同一因素影响。</p>
+    ${state.deployment?.price_paths&&mode==='live'?'<button id="dayPaths" class="link">哪些事件靠补价获得价格？ '+right+'</button>':''}
     ${qualityBreakdown(q)}
     ${revisitStudy(d.revisit_replay)}
     ${p?`<h3>差价消失在哪一步？</h3>
@@ -396,6 +488,7 @@ function showDay(d){
     ${d.disjoint?`<p>无共同关键词实验中，模型今天看了 ${number(d.disjoint.events)} 个事件，其中 ${number(d.disjoint.first_in_experiments)} 个首次进入这项实验。提名 ${d.disjoint.nominated} 对，旧筛选没有选中的有 ${d.disjoint.outside_baseline} 对。</p>`:''}
     <p>已用 ${number(d.codex_slots??d.codex_calls)} 个名额，提名 ${number(d.codex_nominated)} 对，完整审核有结论 ${number(d.codex_reviews)} 对，支持 ${number(d.codex_verdicts.supported||0)} 对，失败 ${number(d.codex_errors)} 次。模型建议还需程序独立验证。${d.codex_daily_cap?'后台每日最多 '+number(d.codex_daily_cap)+' 次。':'后台自动审核未启用。'}</p>
     ${d.last_index?.possible_directions!=null?`<details><summary>为什么没有把所有组合都拿去报价？</summary><p>最近一轮开始时，扩展规则库按门槛能列出 ${number(d.last_index.possible_directions)} 个方向，还有 ${number(d.last_index.unrequested_at_start)} 对未取价。它们需要刷新规则和盘口，过期、不同步或深度不足都会被拦下。不同门槛可能属于同一场比赛。</p></details>`:''}`);
+  if($('#dayPaths'))$('#dayPaths').onclick=()=>openPricePaths(d.date);
   if($('#dayBridges'))$('#dayBridges').onclick=()=>showBridges(d);
   const sector=$('#quoteSector');
   if(sector)sector.onchange=()=>{
@@ -525,6 +618,10 @@ function home() {
     $('#marketExplorer').onclick=()=>openResearchExplorer('markets');
     $('#candidateExplorer').onclick=()=>openResearchExplorer('candidates');
     $('#coverageLedger').onclick=openCoverageLedger;
+    if(state.deployment?.price_paths){
+      $('#followReplay').insertAdjacentHTML('beforebegin','<button class="link" id="priceAttribution">事件首次有价</button>');
+      $('#priceAttribution').onclick=()=>openPricePaths(state.daily?.date||new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date()));
+    }
     if(state.deployment?.review_window){
       $('#followReplay').insertAdjacentHTML('beforebegin','<button class="link" id="reviewLedger">审核去重</button>');
       $('#reviewLedger').onclick=openReviewWindow;

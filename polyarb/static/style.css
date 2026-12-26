@@ -375,3 +375,9 @@ main { padding-top:22px; }
 #reviewWindow .tablewrap{max-width:100%}
 #reviewWindow table{min-width:500px}
 #reviewWindow th{white-space:nowrap}
+
+#pathDays{background:white;color:inherit;max-width:100%;border-radius:8px;padding:7px 10px;border:1px solid var(--line)}
+#pathReport{overflow-wrap:anywhere}
+.pathRow{border-top:1px solid var(--line);padding:11px 0}
+.pathRow summary{cursor:pointer;font-weight:550}
+.pathRow button{display:block;margin-top:8px}

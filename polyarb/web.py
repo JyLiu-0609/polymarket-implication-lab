@@ -154,7 +154,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             return report(Store.readonly(directory) if read_only else Store(directory))
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
-                    'observer':observer,'queue_challenges':observer,'review_window':observer,
+                    'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
@@ -170,7 +170,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             try:
                 if parsed.path.startswith('/api/'):
                     store,r,mode=self.context(q,parsed.path not in (
-                        '/api/state','/api/research/follow','/api/research/reviews','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
+                        '/api/state','/api/research/price-paths','/api/research/follow','/api/research/reviews','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
                         '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail','/api/discovery/coverage',
                         '/api/research/markets','/api/research/candidates','/api/research/overview','/api/research/workbench',
                         '/api/forward','/api/forward/detail','/api/evidence'),
@@ -263,6 +263,13 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             self.send(200,workbench_history.read(ident))
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/research/price-paths':
+                        if mode!='live' or not observer:
+                            raise Blocked('coverage_requires_live_source')
+                        from .price_paths import history
+                        if len(q.get('date',[]))!=1 or q.get('days') not in (['1'],['4']):
+                            raise Blocked('invalid_price_period')
+                        self.send(200,history(store,q['date'][0],int(q['days'][0])))
                     elif parsed.path=='/api/research/reviews':
                         if mode!='live' or not observer:
                             raise Blocked('coverage_requires_live_source')

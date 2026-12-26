@@ -1,0 +1,191 @@
+"""Observed reach over the same retained requests, without rescheduling them."""
+from collections import Counter
+from datetime import date, timedelta
+import json
+import math
+
+from .observation_window import PRICED, require
+from .survey import day
+from .util import Blocked, epoch, utc
+
+
+def _verified(r):
+    s=r['survey']
+    rows=s['rows']
+    st=r['stream']
+    require(isinstance(s.get('recovered'),list),'missing_recovery_history')
+    recovered=s['recovered']
+    claims={(a,b):reason for a,b,reason in recovered}
+    require(len(claims)==len(recovered) and all(isinstance(x,str) and x for x in claims.values()),
+            'bad_recoveries')
+    require(st['run']==r['id'] and all(type(st[k]) in (int,float) and math.isfinite(st[k])
+            for k in ('requested_seconds','covered_seconds'))
+            and 0<=st['covered_seconds']<=st['requested_seconds'],'bad_observation')
+    if st['state']=='no_eligible_pairs':
+        require(not claims and st['covered_seconds']==0 and not st.get('recovered_pairs')
+                and not st.get('recovered_by_reason'),'bad_empty_follow')
+    else:
+        require(type(st['recovered_pairs']) is int and st['recovered_pairs']==len(claims)
+                and dict(Counter(claims.values()))==st['recovered_by_reason']
+                and st.get('finished_at'),'bad_follow')
+    checks=r['checks']
+    require(len(rows)==len(checks) and all(type(r[k]) is int for k in ('first','repeat','positive','valid'))
+            and r['first']+r['repeat']==len(rows)
+            and all(type(n) is int and n>=0 for n in r['blocked'].values())
+            and sum(r['blocked'].values())==len(rows)-r['valid'],'bad_request_counts')
+    seen=set()
+    first=valid=positive=0
+    for (lo,hi,topic,group,new,ok,edge,filled),(a,b,label,fresh,status) in zip(rows,checks):
+        pair=(lo,hi)
+        require(all(isinstance(k,str) and k for k in (a,b,topic)) and a!=b
+                and [lo,hi]==sorted((a,b)) and pair not in seen and label==group
+                and (group is None or isinstance(group,str))
+                and all(type(k) is bool for k in (new,ok,edge,filled,fresh))
+                and new==fresh and status in (*PRICED,'quote_blocked')
+                and ok==(status in PRICED) and edge==(status==PRICED[1])
+                and (ok or pair not in claims),'bad_request')
+        seen.add(pair)
+        first+=new
+        valid+=ok
+        positive+=edge
+        reason=claims.get(pair)
+        stage='miss' if not ok else 'follow' if reason else 'snapshot'
+        yield pair,group,topic,dict(a=a,b=b,stage=stage,reason=reason,first_request=new)
+    require(claims.keys()<=seen and (first,valid,positive)==(r['first'],r['valid'],r['positive']),
+            'unmatched_receipt')
+
+
+def _kind(snap,follow):
+    if snap is None:
+        return 'only_follow' if follow is not None else 'never'
+    # We do not know the intra-round order of legs across requests. If a snapshot
+    # exists in this round, follow-up gets no credit for first reaching this key.
+    return 'earlier' if follow is not None and follow<snap else 'snapshot'
+
+
+def _totals(clocks):
+    n=Counter(_kind(*x) for x in clocks.values())
+    return {k:n[k] for k in ('snapshot','earlier','only_follow','never')}
+
+
+def attribute(records):
+    seen=set()
+    previous=0
+    items={}
+    pair_times={}
+    group_times={}
+    stages=Counter()
+    states=Counter()
+    counts=Counter()
+    coverage=requested=0
+    unknown=0
+    for index,(r,written) in enumerate(records,1):
+        s,st=r['survey'],r['stream']
+        issued,at=epoch(s['started']),epoch(r['at'])
+        require(isinstance(r['id'],str) and r['id'] and r['id'] not in seen and day(at)==s['day']
+                and previous<issued<=at<=epoch(st.get('finished_at',at))<=written
+                and math.isfinite(written),'inconsistent_round_order')
+        seen.add(r['id'])
+        previous=written
+        counts[s['day']]+=1
+        states[st['state']]+=1
+        coverage+=st['covered_seconds']
+        requested+=st['requested_seconds']
+        titles={g:title for g,_,title in s['new_events'] if isinstance(title,str)}
+        require(type(r['first_groups']) is int and len(titles)==len(s['new_events'])==r['first_groups']
+                and not titles.keys() & items.keys() and titles.keys()<={x[2] for x in r['checks']}
+                and all(g and g!='unclassified' for g in titles),'invalid_group_receipt')
+        for pair,group,topic,receipt in _verified(r):
+            stage=receipt['stage']
+            stages[stage]+=1
+            step=0 if stage=='snapshot' else 1
+            clock=pair_times.setdefault(pair,[None,None])
+            if stage!='miss' and clock[step] is None:
+                clock[step]=index
+            if not group or group=='unclassified':
+                unknown+=1
+                continue
+            times=group_times.setdefault(group,[None,None])
+            if stage!='miss' and times[step] is None:
+                times[step]=index
+            item=items.setdefault(group,dict(group=group,title='',title_day=None,topic=topic,attempts=0,
+                                   pairs=set(),snapshot=None,follow=None,miss=None,
+                                   new_group=group in titles,complete_follow=False))
+            if item['topic']!=topic:
+                item['topic']='mixed'
+            item['attempts']+=1
+            item['pairs'].add(pair)
+            if not item['title']:
+                item['title']=titles.get(group,'')[:180]
+                if item['title']:
+                    item['title_day']=s['day']
+            if stage=='follow' and st['state']=='completed' and st['covered_seconds']>0:
+                item['complete_follow']=True
+            if not item[stage]:
+                item[stage]=dict(receipt,run=r['id'],index=index,at=r['at'],published=utc(written),
+                                 stream_state=st['state'],seconds=st['covered_seconds'])
+    for k,x in items.items():
+        x['kind']=_kind(*group_times[k])
+        x['pairs']=len(x['pairs'])
+        x['witness']=x['miss'] if x['kind']=='never' else x['snapshot'] if x['kind']=='snapshot' else x['follow']
+        x['first_priced_round']=None if x['kind']=='never' else x['witness']['index']
+        del x['miss']
+    new={g:group_times[g] for g,i in items.items() if i['new_group']}
+    composite={g:v for g,v in group_times.items() if g.startswith('events:') and ',' in g}
+    partial=sum(i['kind']=='only_follow' and not i['complete_follow'] for i in items.values())
+    return dict(new=_totals(new),composite=_totals(composite),incomplete_only=partial,
+                rounds=len(seen),requests=sum(stages.values()),initial=stages['snapshot'],
+                recovered=stages['follow'],unclassified=unknown,rounds_by_day=dict(counts),
+                observed_seconds=round(coverage,3),requested_seconds=requested,states=dict(states),
+                groups=_totals(group_times),pairs=_totals(pair_times),items=list(items.values()))
+
+
+def history(store,through,days):
+    try:
+        end=date.fromisoformat(through)
+        if days not in (1,4) or through!=end.isoformat():
+            raise ValueError
+        dates=[(end-timedelta(days=i)).isoformat() for i in reversed(range(days))]
+    except (ValueError,TypeError,OverflowError):
+        raise Blocked('invalid_price_period') from None
+    from .survey import TAIPEI
+    from datetime import datetime
+    start=datetime.fromisoformat(dates[0]).replace(tzinfo=TAIPEI)
+    bounds=(utc(start.timestamp()),utc((start+timedelta(days=days)).timestamp()))
+    records=[]
+    meta=dict(begin=dates[0],through=through,read_at=utc())
+    try:
+        with store.snapshot() as view,view.connect() as db:
+            meta['read_at']=utc()
+            rows=db.execute("""SELECT key,body,updated FROM objects WHERE kind='scout_round'
+                    AND ((json_extract(body,'$.at')>=? AND json_extract(body,'$.at')<?)
+                     OR json_extract(body,'$.survey.day') BETWEEN ? AND ?) ORDER BY updated,key""",
+                    (*bounds,dates[0],through))
+            for key,body,written in rows:
+                r=json.loads(body)
+                require(r['id']==key and r.get('survey',{}).get('day') in dates,'missing_survey')
+                records.append((r,written))
+            # Earlier examples are display metadata only. Never join a later
+            # market description into an earlier sample or change a group flag.
+            examples={}
+            if records:
+                for g,when,title in db.execute("""
+                    SELECT json_extract(j.value,'$[0]'),json_extract(o.body,'$.survey.day'),
+                           json_extract(j.value,'$[2]')
+                    FROM objects o, json_each(o.body,'$.survey.new_events') j
+                    WHERE o.kind='scout_round' AND o.updated<?
+                      AND json_extract(o.body,'$.survey.day')<? AND j.type='array'
+                    ORDER BY o.updated,o.key""",(start.timestamp(),dates[0])):
+                    if isinstance(g,str) and isinstance(title,str) and title:
+                        examples[g]=(when,title[:180])
+        if not records:
+            return dict(meta,state='empty')
+        report=attribute(records)
+        for item in report['items']:
+            if not item['new_group'] and item['group'] in examples:
+                item['title_day'],item['title']=examples[item['group']]
+        return dict(meta,state='recorded',**report,first_start=records[0][0]['survey']['started'],
+                    last_publication=utc(records[-1][1]),
+                    missing_days=[d for d in dates if d not in report['rounds_by_day']])
+    except (KeyError,TypeError,ValueError,AttributeError,IndexError,OverflowError,OSError) as exc:
+        return dict(meta,state='unknown',reason=str(exc) if isinstance(exc,Blocked) else 'invalid_price_history')

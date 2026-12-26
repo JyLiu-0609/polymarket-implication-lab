@@ -1,0 +1,140 @@
+import copy
+import tempfile
+import unittest
+from collections import Counter
+
+from polyarb import price_paths as p
+from polyarb.store import Store
+from polyarb.util import Blocked, epoch, utc
+
+
+def fact(n,*rows):
+    # A/B reflect the order of the trade. Survey stores a canonical unordered pair.
+    begin=epoch('2026-12-23T01:00:00Z')+n*100
+    checks=[]; survey=[]; recovered=[]
+    for a,b,g,stage in rows:
+        ok=stage!='miss'
+        checks.append([a,b,g,False,'no_positive_size' if ok else 'quote_blocked'])
+        survey.append([*sorted((a,b)),'politics',g,False,ok,False,False])
+        if stage=='push':
+            recovered.append([*sorted((a,b)),'stale_book'])
+    r=dict(id=str(n),at=utc(begin+10),first=0,repeat=len(rows),positive=0,
+           valid=sum(q[5] for q in survey),blocked=dict(stale_book=sum(not q[5] for q in survey)),
+           checks=checks,first_groups=0,
+           survey=dict(rows=survey,day='2026-12-23',recovered=recovered,new_events=[],started=utc(begin)),
+           stream=dict(run=str(n),requested_seconds=60,covered_seconds=55,state='completed',
+                       finished_at=utc(begin+70),recovered_pairs=len(recovered),
+                       recovered_by_reason=dict(Counter(x[2] for x in recovered))))
+    return r,begin+71
+
+
+class PricePaths(unittest.TestCase):
+    def test_same_round_initial_priority_then_later_rest_and_repeated_requests(self):
+        early=fact(0,('b','a','events:1','push'),('c','d','events:1','rest'),
+                   ('g','f','events:2','miss'),('i','j','events:3','push'))
+        second=fact(1,('f','g','events:2','push'),('i','j','events:3','rest'))
+        end=fact(2,('g','f','events:2','push'),('x','z','events:4','miss'))
+        report=p.attribute([early,second,end])
+        self.assertEqual(report['groups'],dict(snapshot=1,earlier=1,only_follow=1,never=1))
+        self.assertEqual(report['pairs'],dict(snapshot=1,earlier=1,only_follow=2,never=1))
+        self.assertEqual([report[k] for k in ('requests','initial','recovered')],[8,2,4])
+        two=next(x for x in report['items'] if x['group']=='events:2')
+        self.assertEqual([two[k] for k in ('attempts','pairs','first_priced_round')],[3,1,2])
+        self.assertEqual(two['witness']['a'],'f')
+        self.assertEqual(two['witness']['reason'],'stale_book')
+        # Only the later receipt separates a head start from a unique observation.
+        self.assertEqual(p.attribute([early])['groups']['only_follow'],1)
+        self.assertEqual(report['items'][0]['witness']['a'],'c')
+
+    def test_not_a_group_and_missing_or_contradictory_data(self):
+        x=fact(0,('a','b','unclassified','rest'))
+        self.assertEqual(p.attribute([x])['unclassified'],1)
+        self.assertEqual(p.attribute([x])['items'],[])
+        y=fact(1,('b','a','events:7','push'))
+        for edit in (lambda r:r['survey'].pop('recovered'),
+                     lambda r:r['survey']['recovered'][0].reverse(),
+                     lambda r:r['checks'][0].__setitem__(2,'other'),
+                     lambda r:r['stream'].update(recovered_pairs=0),
+                     lambda r:r['stream'].update(covered_seconds=1000),
+                     lambda r:r.update(valid=0),
+                     lambda r:r.update(positive=1),
+                     lambda r:r['survey']['rows'][0].__setitem__(5,1)):
+            record=copy.deepcopy(y)
+            edit(record[0])
+            with self.assertRaises(Blocked):p.attribute([record])
+        with self.assertRaises(Blocked):p.attribute([y,x])
+        with self.assertRaises(Blocked):p.attribute([x,x])
+        with self.assertRaises(Blocked):p.attribute([fact(0,('b','a','events:1','rest'),('a','b','events:1','push'))])
+
+    def test_selected_dates_missing_legacy_and_empty(self):
+        with tempfile.TemporaryDirectory() as d:
+            s=Store(d)
+            self.assertEqual(p.history(s,'2026-12-23',1)['state'],'empty')
+            r,t=fact(1,('b','a','events:2','push'))
+            s.put('scout_round',r['id'],r)
+            with s.connect() as db:
+                db.execute("UPDATE objects SET updated=? WHERE kind='scout_round'",(t,))
+            self.assertEqual(p.history(s,'2026-12-24',1)['state'],'empty')
+            data=p.history(s,'2026-12-24',4)
+            self.assertEqual(data['groups']['only_follow'],1)
+            self.assertEqual(len(data['missing_days']),3)
+            s.put('scout_round','legacy',dict(id='legacy',at=r['at']))
+            self.assertEqual(p.history(s,'2026-12-23',1)['state'],'unknown')
+            for day,count in [('2026-02-29',1),('2026-12-24',2)]:
+                with self.assertRaises(Blocked):p.history(s,day,count)
+
+    def test_original_group_marker_and_unreliable_follow(self):
+        x,at=fact(1,('b','a','events:1','push'))
+        x.update(first_groups=1)
+        x['survey']['new_events']=[['events:1','politics','']]
+        x['stream'].update(state='observation_gap',covered_seconds=0)
+        result=p.attribute([(x,at)])
+        self.assertEqual(result['new']['only_follow'],1)
+        self.assertEqual(result['incomplete_only'],1)
+        self.assertTrue(result['items'][0]['new_group'])
+        self.assertEqual(result['items'][0]['witness']['stream_state'],'observation_gap')
+        # A later complete observation supports the group, without moving its first hit.
+        later=fact(2,('f','e','events:1','push'))
+        result=p.attribute([(x,at),later])
+        self.assertEqual(result['incomplete_only'],0)
+        self.assertEqual(result['items'][0]['witness']['index'],1)
+        with self.assertRaises(Blocked):
+            p.attribute([fact(0,('a','b','events:1','miss')),(x,at)])
+        x['survey']['new_events'][0][0]='events:unknown'
+        with self.assertRaises(Blocked):p.attribute([(x,at)])
+
+    def test_group_display_title_can_come_only_from_prior_archives(self):
+        with tempfile.TemporaryDirectory() as d:
+            store=Store(d)
+            for n,day,example in [(-864,'2026-12-22','Earlier'),(0,'2026-12-23',None),
+                                  (864,'2026-12-24','Future')]:
+                r,t=fact(n,('b','a','events:1,2','push'))
+                r['survey']['day']=day
+                if example:
+                    r['survey']['new_events']=[['events:1,2','politics',example]]
+                    r['first_groups']=1
+                store.put('scout_round',r['id'],r)
+                with store.connect() as db:
+                    db.execute("UPDATE objects SET updated=? WHERE key=?",(t,r['id']))
+            report=p.history(store,'2026-12-23',1)
+            self.assertEqual(report['items'][0]['title'],'Earlier')
+            self.assertEqual(report['items'][0]['title_day'],'2026-12-22')
+            self.assertEqual(report['composite']['only_follow'],1)
+            self.assertEqual(sum(report['new'].values()),0)
+            self.assertEqual(report['rounds'],1)
+
+    def test_anonymous_rounds_and_edited_projection(self):
+        import json
+        from scripts.replay_price_paths import FROZEN, replay
+        data=json.loads(FROZEN.read_text())
+        result=replay(data)
+        self.assertEqual(result['total']['groups'],dict(snapshot=64,earlier=105,only_follow=22,never=21))
+        self.assertEqual(result['total']['new_only_topics'],dict(sports=8,crypto=4))
+        topics=result['total']['domains']
+        self.assertEqual(sum(v['requests'] for v in topics.values()),32735)
+        self.assertEqual(sum(sum(v['new'].values()) for t,v in topics.items() if t not in ('sports','crypto')),2)
+        self.assertEqual(result['2026-12-25']['incomplete_only'],1)
+        self.assertEqual(result['total']['incomplete_only'],0)
+        data['rounds'].pop()
+        with self.assertRaisesRegex(ValueError,'different projection'):
+            replay(data)
