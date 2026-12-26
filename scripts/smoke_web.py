@@ -25,6 +25,39 @@ with tempfile.TemporaryDirectory(prefix='implication-web-') as directory:
   detail=read('/api/detail?mode=demo&id='+c['id']);assert len(detail['books'])==2
   q=read('/api/quote?mode=demo&id='+c['id']+'&quantity=20')['quote']
   assert q['net_floor']=='1.7850',q
+  # Exercise the legacy decision clock and version pin in a disposable demo store.
+  from copy import deepcopy
+  from polyarb.store import Store
+  from polyarb.util import utc,epoch
+  sandbox=Store(Path(directory)/'demo')
+  historic=deepcopy(state['run'])
+  historic['id']='demo-clock-test'
+  sandbox.put('run_markets',historic['id'],sandbox.get('run_markets',state['run']['id']))
+  leg=next(x for x in historic['candidates'] if x['id']==c['id'])
+  leg.pop('decision_at',None)
+  when=max(x['received_at'] for x in detail['books'])+1.5
+  leg.update(stream_tick=3,stream_checked_at=utc(when))
+  for side,book in zip('ab',detail['books']):
+   leg['curve']['best']['age_'+side]=when-epoch(book['raw']['timestamp'])
+  sandbox.put('run',historic['id'],historic)
+  endpoint='/api/quote?mode=demo&run='+historic['id']+'&id='+c['id']+'&quantity=20'
+  errors=[]
+  if read(endpoint)['sampled_at']!=utc(when):errors.append('receipt time substituted for decision time')
+  def refused(path,reason):
+   try:read(path)
+   except urllib.error.HTTPError as e:
+    assert e.code==422 and json.load(e)['error']==reason
+    return
+   errors.append('expected '+reason)
+  refused(endpoint+'&version=previous','saved_quote_changed')
+  leg.pop('stream_tick')
+  leg.pop('stream_checked_at')
+  sandbox.put('run',historic['id'],historic)
+  if read(endpoint)['sampled_at']!=utc(when):errors.append('recorded per-leg ages ignored')
+  leg['curve']['best']['age_b']+=1
+  sandbox.put('run',historic['id'],historic)
+  refused(endpoint,'saved_quote_time_mismatch')
+  assert not errors,errors
   bundle=read('/api/export?mode=demo');assert bundle['markets'] and bundle['timeline']
   for trade in state['trades']:
    assert read('/api/evidence?mode=demo&kind=book&id='+trade['execution_snapshot_a'])['raw']['asks']

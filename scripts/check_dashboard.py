@@ -884,6 +884,23 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert not evaluate("!!document.querySelector('#watch') || !!document.querySelector('#openWorkbench')")
         evaluate("document.querySelector('#tryExample').click()")
         until("document.querySelector('#sheet').open && !!document.querySelector('#detail')")
+        # Hold one real demo calculator response behind an edit to the input.
+        assert evaluate("!!document.querySelector('#calculate')")
+        evaluate("""window.originalCalcFetch=window.fetch;
+            window.fetch=(url,...opts)=>String(url).startsWith('/api/quote?')?
+            new Promise(resolve=>{window.releaseQuote=()=>resolve(window.originalCalcFetch(url,...opts))}):
+            window.originalCalcFetch(url,...opts);
+            document.querySelector('#quantity').value='20';
+            document.querySelector('#calculate').click();
+            document.querySelector('#quantity').value='37';
+            document.querySelector('#quantity').dispatchEvent(new Event('input'));
+            window.fetch=window.originalCalcFetch;
+            window.releaseQuote();""")
+        until("!document.querySelector('#calculate').disabled && !activeRead")
+        time.sleep(.35)
+        assert '37份' not in evaluate("document.querySelector('#calcresult').textContent"),'old quote labelled as the edited quantity'
+        evaluate("document.querySelector('#calculate').click()")
+        until("document.querySelector('#calcresult').textContent.includes('37份')")
         evaluate("document.querySelector('#closeSheet').click()")
         evaluate("document.querySelector('[data-tab=research]').click()")
         until("document.querySelectorAll('[data-id]').length > 0")
