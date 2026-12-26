@@ -18,6 +18,7 @@ def classify(records,markets):
     labels=set()
     matched=set()
     gaps=[]
+    late=0
     for r in records:
         for c in r['run']['candidates']:
             if c['family'] not in groups or c['queue_key'] in seen:
@@ -39,13 +40,14 @@ def classify(records,markets):
                 continue
             labels.add(c['family'])
             stats[d['window']]+=1
+            late+=int(d.get('late_confirmation') is True)
             if d['window'] in ('contained','ends_later','earlier_start'):
                 matched.add(c['family'])
             if d['window']=='earlier_start':
                 gaps.append(d['gap_us'])
     require(len(seen)==sum(stats.values()),'unbalanced')
     return dict(groups=len(groups),versions=len(seen),hint_groups=len(labels),explicit_groups=len(matched),
-                categories=dict(sorted(stats.items())),gap_microseconds=sorted(gaps))
+                three_day_hits=late,categories=dict(sorted(stats.items())),gap_microseconds=sorted(gaps))
 
 
 if __name__=='__main__':

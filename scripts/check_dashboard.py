@@ -215,6 +215,18 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('#reviewBack').click()")
             else:
                 assert '0 个方向版本' in evaluate("document.querySelector('#reviewTotal').textContent")
+            evaluate("document.querySelector('#reviewQuery').value='7398143';document.querySelector('#reviewQuery').dispatchEvent(new Event('input'))")
+            if evaluate("Array.from(document.querySelectorAll('.review-row small')).some(x=>x.textContent.startsWith('7398143 → 7398142 ·'))"):
+                evaluate("Array.from(document.querySelectorAll('.review-row small')).find(x=>x.textContent.startsWith('7398143 → 7398142 ·')).closest('button').click()")
+                until("!!document.querySelector('#reviewDates')")
+                # A later rule change must never be tested against a stale explanation.
+                if evaluate("Array.from(document.querySelectorAll('#reviewProof pre')).every(p=>p.textContent.includes('may remain open for three calendar days (ET) after the specified date'))") and evaluate("document.querySelector('#reviewDates').textContent.includes('时间范围在 B 内')"):
+                    assert '另有确认期限' in evaluate("document.querySelector('#reviewDates').textContent")
+                    evaluate("document.querySelector('#reviewDates').scrollIntoView({block:'center'})")
+                    screenshot('confirmation-window',False)
+                    print('Observed actual Taiz timing and separate confirmation notice')
+                evaluate("document.querySelector('#reviewBack').click()")
+            evaluate("document.querySelector('#reviewQuery').value='';document.querySelector('#reviewQuery').dispatchEvent(new Event('input'))")
             for scope in ['gain','lost']:
                 evaluate(f"document.querySelector('#reviewFilter').value='{scope}';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
                 if evaluate("!!document.querySelector('.review-row')"):

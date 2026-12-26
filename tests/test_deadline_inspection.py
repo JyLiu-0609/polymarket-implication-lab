@@ -68,3 +68,11 @@ class DateInspection(unittest.TestCase):
                          {'unavailable':1})
         c['reason']='live_AI_not_configured'
         self.assertEqual(classify([x],{ha:a,hb:b})['versions'],0)
+
+    def test_containment_cannot_dispose_of_later_confirmation(self):
+        a,b=case()
+        text=a['description']+' This market may remain open for three calendar days (ET) after the specified date.'
+        d=deadline_detail(dict(a,description=text),dict(b,description=text))
+        self.assertEqual(d['window'],'contained')
+        self.assertTrue(d['late_confirmation'])
+        self.assertIsNone(deadline_detail(a,b)['late_confirmation'])

@@ -1417,6 +1417,7 @@ function reviewDeadline(d){
     <p>标题所列日期 A ${esc(d.dates[0])} → B ${esc(d.dates[1])}</p>
     ${d.starts?`<p>创建时间 A ${esc(d.starts[0])}<br>创建时间 B ${esc(d.starts[1])}</p>`:''}
     ${d.gap_us>0?`<p>A 比 B 早开始 ${esc((d.gap_us/1000000).toFixed(6))} 秒</p>`:''}
+    ${d.late_confirmation===true?'<p><b>另有确认期限</b> · 截止后可能再等待三个美东日历日。分别核对事件发生时间与证据确认时间。</p>':''}
     <p>${esc(reason[d.window]||'缺少时间核查依据。')} 此提示不提供定价许可。</p></section>`;
 }
 

@@ -61,6 +61,9 @@ def deadline_detail(a,b):
             return dict(answer,window='exception')
         if not re.search(r'\bbetween market creation and the (?:listed|specified) date, 11:59 PM ET\b',text):
             return dict(answer,window='unbound')
+        # A lack of lexical hits is not evidence that no other exception exists.
+        answer['late_confirmation']=True if re.search(
+            r'\bmay remain open for three calendar days \(ET\) after the specified date\b',text,re.I) else None
         diff=begins[1]-begins[0]
         us=(diff.days*86400+diff.seconds)*1000000+diff.microseconds
         return dict(answer,starts=[a['createdAt'],b['createdAt']],gap_us=max(0,us),
