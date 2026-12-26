@@ -1433,22 +1433,22 @@ async function openReviewWindow(){
       <p>分散选样多覆盖 ${data.results.proof_groups_gained} 个有条件证明的组，漏掉 ${data.results.proof_groups_lost} 个。只比较留存的已审方向和历史报价交集。未取价的结果未知，未重跑盘口、复核当前规则或更改线上排序。</p></details>
     <div class="review-tools"><input id="reviewQuery" type="search" maxlength="120" placeholder="合约标题、市场 ID 或事件组" aria-label="筛选审核记录">
       <select id="reviewFilter" aria-label="核查范围"><option value="all">全部方向</option><option value="repeat">重复审核</option>
-      <option value="temporary">有临时审核</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
+      <option value="gain">分散选样多覆盖的证明组</option><option value="lost">分散选样漏掉的证明组</option><option value="temporary">有临时审核</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
     <div id="reviewList"></div><section id="reviewTrace" hidden></section>`;
   const list=$('#reviewList'),trace=$('#reviewTrace');
   let page=0,request=0;
   function draw(){
     request++;trace.hidden=true;list.hidden=false;
     const q=$('#reviewQuery').value.trim().toLowerCase(),f=$('#reviewFilter').value;
-    const selected=rows.filter(v=>(!q||[v.a,v.b,v.group,v.title_a,v.title_b].join(' ').toLowerCase().includes(q))&&
-      (f==='all'||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
+    const selected=rows.filter(v=>(!q||[v.a,v.b,...v.visits.map(t=>t.group),v.title_a,v.title_b].join(' ').toLowerCase().includes(q))&&
+      (f==='all'||v.visits.some(t=>t.contribution===f)||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
       (f==='first'&&v.visits.some(t=>t.stage.startsWith('first_')))||(f==='noQuote'&&v.visits.every(t=>t.stage==='unrequested'))));
     const part=selected.slice(page*8,page*8+8);
     list.innerHTML=`<div class="sectionhead"><small id="reviewTotal">${number(selected.length)} 个方向版本 · 第 ${page+1} 页</small>
       <div><button class="link" id="reviewPrev" ${page?'':'disabled'}>上一页</button>
       <button class="link" id="reviewNext" ${(page+1)*8<selected.length?'':'disabled'}>下一页</button></div></div>
       ${part.map((v,i)=>`<button class="review-row" data-i="${i}"><span>${esc(v.title_a||v.a)}<br>→ ${esc(v.title_b||v.b)}
-        <small>${esc(v.a)} → ${esc(v.b)} · ${esc(v.group||'事件组未知')} · ${esc(statusLabels[v.visits.at(-1).decision]||v.visits.at(-1).decision)}</small></span>
+        <small>${esc(v.a)} → ${esc(v.b)} · ${esc(v.visits.at(-1).group||'事件组未知')} · ${esc(statusLabels[v.visits.at(-1).decision]||v.visits.at(-1).decision)}</small></span>
         <b>${v.visits.length} 次</b></button>`).join('')||'<p>没有符合筛选条件的记录。</p>'}`;
     $('#reviewNext').onclick=()=>{page++;draw();};
     $('#reviewPrev').onclick=()=>{page--;draw();};
@@ -1458,7 +1458,7 @@ async function openReviewWindow(){
     list.hidden=true;trace.hidden=false;
     trace.innerHTML=`<button class="link" id="reviewBack">返回结果</button><p>${esc(v.title_a||v.a)}<br>→ ${esc(v.title_b||v.b)}</p>
       <small>方向版本 ${esc(v.key.slice(0,12))} · 按归档顺序选择一次审核</small>
-      <div id="reviewVisits">${v.visits.map((t,i)=>`<button data-visit="${i}">${stamp(t.at)} · ${t.temporary?'临时审核':'队列审核'} · ${esc(stages[t.stage])}</button>`).join('')}</div>
+      <div id="reviewVisits">${v.visits.map((t,i)=>`<button data-visit="${i}">${stamp(t.at)} · ${t.temporary?'临时审核':'队列审核'} · ${esc(stages[t.stage])}${t.contribution==='gain'?' · 分散多覆盖':t.contribution==='lost'?' · 分散漏掉':''}</button>`).join('')}</div>
       <div id="reviewProof"></div>`;
     $('#reviewBack').onclick=draw;
     const steps=[...trace.querySelectorAll('[data-visit]')];
@@ -1473,7 +1473,9 @@ async function openReviewWindow(){
         const c=r.candidate;
         if(r.run_id!==t.run||c.id!==t.id||c.queue_key!==v.key||c.a!==v.a||c.b!==v.b||
            c.review.status!==t.decision||c.review.reason!==t.reason)throw Error('saved_review_changed');
-        body.innerHTML=`<p><b>${esc(statusLabels[t.decision]||t.decision)}</b> · ${esc(t.reason)}</p>
+        body.innerHTML=`<p><b>${esc(statusLabels[t.decision]||t.decision)}</b> · ${esc(reasonText(t.reason)[0])}</p>
+          <details><summary>核查依据与记录编号</summary><p>${esc(t.reason)}<br>${esc(t.group||'事件组未知')} · ${esc(t.run)}</p>
+            <p>${esc(c.review.counterexample_attempt||'未留存反例检查')}</p></details>
           ${c.quote_error?'<p>'+esc(reasonText(c.quote_error)[0])+'</p>':''}
           ${[r.a,r.b].map((leg,j)=>`<details><summary>${j?'B':'A'} · ${esc(leg.question)}</summary>
           <pre class="rule">${esc(leg.description||'结算正文缺失')}</pre><small>来源 · ${esc(leg.resolutionSource||'未单列')}</small></details>`).join('')}
@@ -1482,7 +1484,8 @@ async function openReviewWindow(){
         if($('#transferReview'))$('#transferReview').onclick=()=>openWorkbench(v.a,v.b);
       }catch(error){if(current()&&ticket===request)body.textContent='本次证据不可用，记录可能已滚动移出或规则版本不符。'+actionMessage(error);}
     });
-    steps.at(-1).click();
+    const chosen=v.visits.findIndex(t=>t.contribution===$('#reviewFilter').value);
+    (steps[chosen]||steps.at(-1)).click();
   }
   $('#reviewQuery').oninput=$('#reviewFilter').onchange=()=>{page=0;draw();};
   draw();
@@ -1977,6 +1980,16 @@ function runningStatus(f) {
 }
 function reasonText(reason) {
   const s = String(reason || "");
+  if(s==='not_sampled_in_this_round')return ['本轮未取价','这个方向没有进入本轮盘口请求，无法判断成本或收益。'];
+  if(s==='model_budget_exhausted')return ['本轮无可用模型审核名额','不能把缺少模型审核视为否定结论。'];
+  if(s==='historical_AI_review_replay_not_live_AI')return ['历史模型回执待复核','此次没有发起新模型审核。'];
+  if(s==='common_observations_and_nested_thresholds')return ['同一观测口径下门槛嵌套','须另核规则例外和澄清。'];
+  if(s==='same_month_low_and_nested_thresholds')return ['同一月份的低价门槛嵌套','触及更低门槛时也触及较高门槛。'];
+  if(s==='same_noon_close_and_nested_thresholds')return ['同一中午收盘价的门槛嵌套','须另核规则例外和澄清。'];
+  if(s==='discretionary_replacement_source')return ['备用数据源有裁量空间','暂不能确认为同一口径。'];
+  if(s==='extra_A_interval_requires_complete_original_exchange_history')return ['缺少额外观察区间的历史行情','需核实较早时段是否已经触及。'];
+  if(s==='predicate_source_metric_or_threshold_mismatch')return ['来源、指标或门槛不匹配','这两个合约不可直接推导。'];
+  if(['weaker_predicate_does_not_imply_stronger','lower_threshold_does_not_imply_higher','higher_low_does_not_imply_lower'].includes(s))return ['门槛方向无法推出','满足较宽条件时，仍可能不满足较严格条件。'];
   if(s==='verified_shared_predicate_and_nested_cutoffs')return ['相同结算条件下，较严格门槛蕴含较宽松门槛','完整规则下已核对共同的判定条件与门槛方向。'];
   if(s==='identical_explicit_full_rules_and_resolution_parameters')return ['完整规则和结算参数相同','两次结算使用相同事件条件。'];
   if(s==='specific_event_implies_general')return ['特定事件满足更广的条件','已核对完整规则、观察区间和结算来源。'];

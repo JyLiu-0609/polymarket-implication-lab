@@ -140,6 +140,18 @@ def serve_check(root, workbench=False):
             assert request(route.replace('mode=live','mode=demo'))==(422,dict(error='coverage_requires_live_source'))
 
             detail_url='/api/detail?mode=live&run=record-one&id=first-pair'
+            from polyarb.markets import rule_hash
+            from polyarb.util import digest as fingerprint
+            markets=writer.get('run_markets','record-one')
+            key=fingerprint(['a','b',rule_hash(markets['a']),rule_hash(markets['b'])])
+            run=writer.get('run','record-one')
+            run['candidates'][0]['queue_key']=key
+            writer.put('run','record-one',run)
+            assert request(detail_url+'&review_key='+key)[0]==200
+            assert request(detail_url+'&review_key=wrong')==(422,dict(error='saved_review_changed'))
+            writer.put('run_markets','record-one',dict(markets,a=dict(markets['a'],description='changed')))
+            assert request(detail_url+'&review_key='+key)==(422,dict(error='saved_review_changed'))
+            writer.put('run_markets','record-one',markets)
             status,detail=request(detail_url)
             assert status==200 and detail['run_id']=='record-one' and detail['a']['id']=='a'
             assert request(detail_url.replace('record-one','record-absent'))==(

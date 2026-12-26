@@ -186,6 +186,17 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('#reviewContrast summary').click()")
             assert evaluate("document.querySelectorAll('#reviewContrast tbody tr').length")==2
             screenshot('review-overview',False)
+            for scope in ['gain','lost']:
+                evaluate(f"document.querySelector('#reviewFilter').value='{scope}';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
+                if evaluate("!!document.querySelector('.review-row')"):
+                    evaluate("document.querySelector('.review-row').click()")
+                    until("!!document.querySelector('#transferReview')")
+                    visit=evaluate("document.querySelector('#reviewVisits [aria-pressed=true]').textContent")
+                    assert ('分散多覆盖' if scope=='gain' else '分散漏掉') in visit
+                    screenshot('review-'+scope,False)
+                    print('Matched group witness',scope,visit)
+                    evaluate("document.querySelector('#reviewBack').click()")
+            evaluate("document.querySelector('#reviewFilter').value='all';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
             evaluate("document.querySelector('#reviewNext').click()")
             assert '第 2 页' in evaluate("document.querySelector('#reviewTotal').textContent")
             evaluate("document.querySelector('#reviewPrev').click()")
@@ -205,10 +216,10 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until("!!document.querySelector('#transferReview')")
             assert evaluate("document.querySelector('#reviewVisits button').getAttribute('aria-pressed')")=='true'
             assert evaluate("document.querySelectorAll('#reviewProof pre').length")==2
-            evaluate("document.querySelector('#reviewProof summary').click()")
+            evaluate("document.querySelectorAll('#reviewProof summary')[1].click()")
             assert evaluate("document.querySelector('#reviewProof pre').textContent.length")>40
             screenshot('review-version',False)
-            evaluate("document.querySelector('#reviewProof summary').click()")
+            evaluate("document.querySelectorAll('#reviewProof summary')[1].click()")
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
             evaluate("document.querySelector('#reviewVisits').scrollIntoView({block:'center'})")

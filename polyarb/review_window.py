@@ -98,20 +98,28 @@ def totals(rows):
                 unrequested=stages['unrequested'])
 
 
-def compare(rounds):
+def compare(rounds, trace=None):
     """Two independent histories. Pricing measures overlap with logged requests."""
     def arm(diversify):
         keys=set()
         groups=set()
         choices=[]
-        for pool in rounds:
+        selected_proofs={}
+        for i,pool in enumerate(rounds):
             choice=assign(pool,keys,groups,diversify)
             choices.extend(choice)
+            for key,_,group,_,proved,_ in choice:
+                if group is not None and proved:
+                    selected_proofs[(i,key)]=group
             keys.update(r[0] for r in choice)
             groups.update(r[2] for r in choice if r[2] is not None)
-        return totals(choices),{r[2] for r in choices if r[2] is not None and r[4]}
-    baseline,base_groups=arm(False)
-    alternate,alt_groups=arm(True)
+        return totals(choices),selected_proofs
+    baseline,old=arm(False)
+    alternate,new=arm(True)
+    base_groups,alt_groups=set(old.values()),set(new.values())
+    if trace is not None:
+        trace.update({k:'gain' for k,g in new.items() if g not in base_groups})
+        trace.update({k:'lost' for k,g in old.items() if g not in alt_groups})
     return dict(all_logged=totals([r for pool in rounds for r in pool]),
                 recorded=baseline,diverse=alternate,proof_groups_gained=len(alt_groups-base_groups),
                 proof_groups_lost=len(base_groups-alt_groups))
@@ -141,9 +149,15 @@ def read_history(store):
                     series=details.setdefault(key,dict(key=key,a=c['a'],b=c['b'],group=item[2],
                         title_a=c.get('question_a'),title_b=c.get('question_b'),visits=[]))
                     series['visits'].append(dict(run=rid,id=c['id'],at=s['at'],temporary=item[3],
+                        index=len(rounds)-1,group=item[2],
                         decision=c['review']['status'],stage=item[5],reason=c['review']['reason']))
             except (KeyError,IndexError,TypeError,ValueError,OverflowError,AttributeError,OSError) as exc:
                 return dict(state='unknown',rounds=len(summaries),run=rid,
                             reason=str(exc) if isinstance(exc,Blocked) else 'missing_review_evidence')
+    trace={}
+    results=compare(rounds,trace)
+    for version in details.values():
+        for visit in version['visits']:
+            visit['contribution']=trace.get((visit.pop('index'),version['key']))
     return dict(state='recorded',rounds=len(rounds),slots=SLOTS,from_at=summaries[0][1],
-                through=summaries[-1][1],results=compare(rounds),versions=list(details.values()))
+                through=summaries[-1][1],results=results,versions=list(details.values()))
