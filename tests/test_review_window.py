@@ -96,3 +96,26 @@ class ReviewWindowTests(unittest.TestCase):
                 pending_groups([[a]],bad)
         with self.assertRaises(Blocked):
             pending_groups([[d]],[[0]])
+
+    def test_fixed_cohort_projection_is_verifiable(self):
+        import json
+        from scripts.replay_review_allocation import REPORT, verify
+        data=json.loads(REPORT.read_text())
+        verify(data)
+        for change in ('time','key','price','totals','plan'):
+            with self.subTest(change=change), self.assertRaises(Blocked):
+                x=json.loads(REPORT.read_text())
+                group=x['later']
+                record=group['rows'][0]
+                if change=='time':
+                    record['start']=x['first']['rows'][-1]['start']
+                elif change=='key':
+                    record['items'][1][0]=record['items'][0][0]
+                elif change=='price':
+                    row=next(a for a in record['items'] if not a[4])
+                    row[5]='first_priced'
+                elif change=='totals':
+                    group['results']['recorded']['priced']+=1
+                else:
+                    x['plan']['budget']='changed'
+                verify(x)

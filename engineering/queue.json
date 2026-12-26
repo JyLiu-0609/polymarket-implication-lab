@@ -977,5 +977,27 @@
       "Independently replay the matched sets and browser flow. Do not infer a new event or valid rule from an additional price."
     ],
     "next_action": "Retain existing ranking and monitoring. Review current draft and six admissions in their authorized windows. Compare the already frozen six-visit policy on fully closed subsequent dates. Assess marginal coverage before adoption."
+  },
+  {
+    "id": "orbit-review-allocation",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "e0e9e7cd93440635154ee252170f34117083bd5d",
+    "implementation": "fd93d8d2f96e0f66695e6ebf6b3719a37e8615fe",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Detect repeated temporary reviews and measure marginal coverage from the same number of reviews.",
+    "evidence": [
+      "docs/acceptance/orbit-review-allocation-2026-12-26.md",
+      "docs/acceptance/orbit-review-allocation-2026-12-26.json",
+      "tests/test_temporary_reviews.py",
+      "tests/test_review_window.py",
+      "scripts/replay_review_allocation.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Independently reproduce four old failures and compare with fixed counts. Preserve reverse direction, changes to rules, rechecks and the unknown branch.",
+      "Reconcile both cohorts and proof group differences without future information. Trace a missing-slot group, an unrequested review, rules and ordered transfer in Chrome."
+    ],
+    "next_action": "Inspect versions for groups where every visit lacked a model slot. Test whether deadlines align and which versions require missing historical evidence. No new model allowance, activation or live repricing. Keep forward cases gated."
   }
 ]
