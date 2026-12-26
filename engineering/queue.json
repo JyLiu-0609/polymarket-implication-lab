@@ -999,5 +999,25 @@
       "Reconcile both cohorts and proof group differences without future information. Trace a missing-slot group, an unrequested review, rules and ordered transfer in Chrome."
     ],
     "next_action": "Inspect versions for groups where every visit lacked a model slot. Test whether deadlines align and which versions require missing historical evidence. No new model allowance, activation or live repricing. Keep forward cases gated."
+  },
+  {
+    "id": "orbit-review-deadlines",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "8934f5c3bf1d76b324dc7706ceb94bc87d975ebf",
+    "implementation": "7b65d1a6b95c6c6b3ce6819a043ef1b4dd7cecb7",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Help users check explicit time windows in groups not reviewed by a model. No new proof authority.",
+    "evidence": [
+      "docs/acceptance/orbit-review-allocation-2026-12-26.md",
+      "scripts/audit_deadline_scope.py",
+      "tests/test_deadline_inspection.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Reconcile the 387 and 664 scoped versions with both frozen samples. Confirm reverse direction, earlier-start gaps, missing fields, changed rules and separate confirmation deadlines remain distinct.",
+      "Verify real browser flow and no effect on audit, pricing, budget, existing six forward approvals or collector."
+    ],
+    "next_action": "Review the two evidence cutoffs for 7398143 and 7398142 independently, including source changes and ambiguous evidence. Require explicit historical support for earlier starts. In parallel retain the frozen subsequent full-day comparisons and all existing review gates."
   }
 ]
