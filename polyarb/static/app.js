@@ -695,6 +695,10 @@ const explorerStatus={...statusLabels,unreviewed:'待审核',eligible:'入库时
 const researchNames={existing_retrieval:'既有检索',event_first:'事件优先',core_plus_exploration:'混合探索'};
 const labelTopic=(key)=>researchNames[key]||funnelNames[key]||key;
 const workbenchError={...statusLabels,
+  workbench_price_history_mismatch:'原始规则、卖盘或成本与存档不符，无法复算这份报价',
+  workbench_history_identity_mismatch:'存档编号或摘要不一致，无法显示研究记录',
+  no_archived_price:'没有可复算的双腿价格',
+
   market_metadata_unavailable:'无法取得完整的当前规则或澄清',
   invalid_workbench_history_query:'历史筛选超出范围',
   no_current_independent_proof:'当前规则未能证明 A ⇒ B',
@@ -758,6 +762,50 @@ const workbenchError={...statusLabels,
 const workbenchReason=x=>workbenchError[x]||reasonText(x)?.[0]||x||'未记录';
 let benchA='',benchB='',benchQuantity='10';
 const benchMarketNames=new Map();
+function bindSavedCalculator(box,row,visible){
+  const form=box.querySelector('form'), quantity=form.querySelector('input'),
+    button=form.querySelector('button'), output=box.querySelector('output');
+  let inFlight=false;
+  const showAmount=value=>esc(value)+' 美元';
+  const legs=(quote)=>['a','b'].map((key,i)=>{
+    const leg=quote[key];
+    return `<div><dt>${i?'B 是':'A 否'}</dt><dd>${leg.fills.map(level=>
+      esc(level.shares)+' × '+esc(level.price)).join(' + ')} · 费用 ${showAmount(leg.fees)}</dd></div>`;
+  }).join('');
+  quantity.oninput=()=>output.replaceChildren();
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(inFlight||!visible())return;
+    inFlight=true;
+    const size=quantity.value.trim();
+    button.disabled=quantity.disabled=true;
+    output.textContent='正在按存档盘口复算…';
+    try{
+      const params=new URLSearchParams({mode:'live',id:row.id,reprice:size});
+      const trial=await api('/api/research/workbench?'+params);
+      if(!visible()||!box.isConnected)return;
+      if(trial.id!==row.id||trial.basis!=='archived_sell_books'||trial.quantity!==size||
+          trial.decided_at!==row.decided_at)throw Error('workbench_price_history_mismatch');
+      const q=trial.quote;
+      if(!q){
+        output.textContent=size+' 份 · '+workbenchReason(trial.reason);
+        return;
+      }
+      if(q.snapshot_a!==row.result.best.snapshot_a||q.snapshot_b!==row.result.best.snapshot_b||
+          q.execution_ready!==false)throw Error('workbench_price_history_mismatch');
+      output.innerHTML=`<b>${esc(size)} 份 · 条件净下界 ${showAmount(q.net_floor)}</b>
+        <p>含费成本 ${showAmount(q.spend)} ＋ 预留 ${showAmount(q.buffer)} ＝ 资金占用 ${showAmount(q.capital)}。最低支付 ${showAmount(q.conditional_payout_floor)}。</p>
+        ${n(size)>n(row.config.max_unhedged_shares)?'<p>超过单腿敞口上限，仅供研究。</p>':''}
+        <details><summary>查看逐档买入与两腿费用</summary><dl class="fact-list">${legs(q)}</dl></details>`;
+    }catch(error){
+      if(visible()&&box.isConnected)output.textContent=workbenchReason(error.message);
+    }finally{
+      button.disabled=quantity.disabled=false;
+      inFlight=false;
+    }
+  };
+}
+
 function openWorkbench(a=benchA,b=benchB){
   if(mode!=='live'||!state?.actions?.workbench)return;
   benchA=String(a??'');benchB=String(b??'');
@@ -924,22 +972,32 @@ function openWorkbench(a=benchA,b=benchB){
         <details><summary>逐腿费用与最低订单</summary><dl class="fact-list">${displayed.conditions.map((c,i)=>
           `<div><dt>${i?'B 是':'A 否'}</dt><dd>费用 ${money((i?displayed.b:displayed.a).fees)} · 最低 ${esc(c.minimum_shares)} 份及 ${money(c.minimum_cash)}
             · 价格档距 ${esc(c.tick)} · 费用来源 ${esc(c.source)}</dd></div>`).join('')}</dl></details>`:''}
+      ${best?`<section id="savedCalculator">
+        <div class="sectionhead"><h3>用当时的卖盘试算</h3><small>${historical?'原报价已复算一致':'已保存盘口'}</small></div>
+        <p>固定在 ${stamp(row.decided_at)} · 按当时规则和预算可定价 ${esc(row.result.grid.feasible_min)}–${esc(row.result.grid.feasible_max)} 份。只读回放，不会重新取价或写入历史。</p>
+        <form><label for="savedQuantity">配对份额</label>
+          <input id="savedQuantity" inputmode="decimal" value="${esc(best.quantity)}" required>
+          <button class="primary">复算历史成本</button></form>
+        <output role="status" aria-live="polite"></output>
+      </section>`:''}
       <details><summary>完整证据及参数 · ${esc(row.id)}</summary><pre class="rule">${esc(JSON.stringify(row,(key,value)=>['pdf_base64','trace'].includes(key)?undefined:value,2))}</pre></details>`;
+    if(best)bindSavedCalculator(result.querySelector('#savedCalculator'),row,visible);
   }
-  let historyPage=0,historyQuery='',historyRequest=0,historyDetail=0;
+  let historyPage=0,historyQuery='',historyRequest=0,historyDetail=0,pricedOnly=false;
   async function history(){
     const request=++historyRequest;
     try{
-      const params=new URLSearchParams({mode:'live',archive:'1',page:String(historyPage),q:historyQuery});
+      const params=new URLSearchParams({mode:'live',archive:'1',page:String(historyPage),q:historyQuery,priced:pricedOnly?'1':'0'});
       const data=await api('/api/research/workbench?'+params);
       if(!visible()||request!==historyRequest)return;
       list.innerHTML=`<h3>研究历史</h3><form id="benchHistorySearch" class="actions">
         <label for="benchHistoryQuery">查找已保存的研究</label>
         <input id="benchHistoryQuery" maxlength="32" value="${esc(historyQuery)}" placeholder="市场 ID 或研究记录 ID">
-        <button>查询</button></form><p id="benchHistoryCount">${displayCount(data.total)} 条记录</p>`+
+        <button>查询</button><button type="button" id="pricedOnly" class="link" aria-pressed="${pricedOnly}">${pricedOnly?'显示全部记录':'只看有报价的记录'}</button></form><p id="benchHistoryCount">${displayCount(data.total)} 条记录</p>`+
         (data.rows.length?data.rows.map(row=>
         `<p><button type="button" class="link" data-study="${esc(row.id)}">${esc(row.a)} → ${esc(row.b)}</button>
-        · ${stamp(row.finished_at)} · ${esc(workbenchReason(row.reason||row.status))}
+        · ${stamp(row.finished_at)} · ${['positive_conditional_quote','no_positive_size'].includes(row.status)?'有报价 · 打开时复算':esc(workbenchReason(row.reason||row.status))}
+        ${row.title_a||row.title_b?`<br><small>${esc(row.title_a||row.a)}${row.b===row.a?' · 同合约':` → ${esc(row.title_b||row.b)}`}</small>`:''}
         ${row.archive_sources?.length?' · 归档 '+esc(row.archive_sources.join('、')):''}</p>`).join('')
         :'<p>没有符合条件的研究记录。</p>')+
         (data.total>data.size?`<div class="actions"><button type="button" data-history-page="prev"
@@ -951,6 +1009,12 @@ function openWorkbench(a=benchA,b=benchB){
         historyPage=0;
         history();
       };
+      list.querySelector('#pricedOnly').onclick=()=>{
+        pricedOnly=!pricedOnly;
+        historyQuery=list.querySelector('input').value.trim();
+        historyPage=0;
+        history();
+      };
       list.querySelectorAll('[data-history-page]').forEach(button=>button.onclick=()=>{
         historyPage+=button.dataset.historyPage==='next'?1:-1;
         history();
@@ -958,11 +1022,14 @@ function openWorkbench(a=benchA,b=benchB){
       list.querySelectorAll('[data-study]').forEach(button=>button.onclick=async()=>{
         if(pending)return;
         const detail=++historyDetail;
+        result.replaceChildren();
+        status.textContent='正在检查研究存档…';
         try{
           const row=await api('/api/research/workbench?mode=live&id='+encodeURIComponent(button.dataset.study));
           if(visible()&&!pending&&detail===historyDetail){
             aField.value=row.a;bField.value=row.b;quantityField.value=row.quantity;
             saveDraft();
+            status.textContent='';
             show(row,true);
           }
         }catch(error){if(visible()&&detail===historyDetail)status.textContent=workbenchReason(error.message);}

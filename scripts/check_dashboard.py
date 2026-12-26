@@ -49,6 +49,7 @@ saved.add_argument('--workbench-saved-creation',metavar='STUDY',help='verify the
 saved.add_argument('--workbench-saved-rule-outcome',nargs=2,metavar=('STUDY','OUTCOME'),
                    help='check an archived rule-only result, including blocked rule or clarification reads')
 saved.add_argument('--workbench-saved-price',metavar='STUDY',help='verify the saved pricing table without requesting new books')
+p.add_argument('--check-reprice',nargs=3,metavar=('QUANTITY','SPEND','NET'),help='verify an archived quantity without external reads')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
 if args.portfolio_frontier and not args.deadline_frontier:
@@ -77,6 +78,8 @@ if args.workbench_push_study and not args.workbench_pair:
     p.error('--workbench-push-study requires --workbench-pair')
 if args.workbench_depth and not args.workbench_sync:
     p.error('--workbench-depth requires --workbench-sync')
+if args.check_reprice and not args.workbench_saved_price:
+    p.error('--check-reprice requires --workbench-saved-price')
 if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
@@ -390,7 +393,14 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             selector=json.dumps(f'[data-study="{saved_id}"]')
             for _ in range(2):
                 evaluate("document.querySelector('#openWorkbench').click()")
-                until(f"!!document.querySelector({selector})")
+                until("!!document.querySelector('#benchHistoryQuery')")
+                if args.workbench_saved_price:
+                    evaluate("document.querySelector('#pricedOnly').click()")
+                    until("document.querySelector('#pricedOnly')?.getAttribute('aria-pressed')==='true'")
+                    assert evaluate("!!document.querySelector('#benchHistory [data-study]')")
+                evaluate(f"document.querySelector('#benchHistoryQuery').value={json.dumps(saved_id)};"
+                         "document.querySelector('#benchHistorySearch').requestSubmit()")
+                until(f"!!document.querySelector({selector}) && document.querySelectorAll('[data-study]').length===1")
                 evaluate(f"document.querySelector({selector}).click()")
                 until("document.querySelector('#benchResult h3')?.textContent==='历史研究记录'")
                 if args.workbench_saved_price:
@@ -398,6 +408,29 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                     assert {'份额','含费成本','其中费用','最低支付','净下界'}.issubset(headers),headers
                     assert '卖盘证据' in evaluate("document.querySelector('#benchResult').textContent")
                     screenshot('workbench-saved-price',False)
+                    assert '原报价已复算一致' in evaluate("document.querySelector('#savedCalculator').textContent")
+                    def reprice(quantity, expected):
+                        evaluate(f"""document.querySelector('#savedQuantity').value={json.dumps(quantity)};
+                            document.querySelector('#savedCalculator form').requestSubmit()""")
+                        until("!document.querySelector('#savedQuantity').disabled")
+                        output=evaluate("document.querySelector('#savedCalculator output').textContent")
+                        assert expected in output,(quantity,output)
+                    reprice('1','未满足最低份额')
+                    if args.check_reprice:
+                        amount,cost,net=args.check_reprice
+                        reprice(amount,'条件净下界 '+net+' 美元')
+                        output=evaluate("document.querySelector('#savedCalculator output').textContent")
+                        assert '含费成本 '+cost+' 美元' in output,output
+                        assert 'A 否' in output and 'B 是' in output
+                        evaluate("document.querySelector('#savedCalculator details summary').click()")
+                        evaluate("document.querySelector('#savedCalculator').scrollIntoView({block:'center'})")
+                        screenshot('reprice-'+saved_id[:6],False)
+                        command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+                        assert evaluate("document.querySelector('#savedCalculator').scrollWidth<=document.querySelector('#savedCalculator').clientWidth")
+                        assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+                        command('Emulation.clearDeviceMetricsOverride')
+                        print('PASS: archived order minimum, custom size, original fees and cash floor',amount,cost,net)
+
                 elif args.workbench_saved_creation:
                     evaluate("document.querySelector('#benchDeadlineWindow').open=true")
                     boundary=evaluate("document.querySelector('#benchDeadlineWindow dd').textContent")

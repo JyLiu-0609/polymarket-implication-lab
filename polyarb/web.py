@@ -199,10 +199,18 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                     elif parsed.path=='/api/research/workbench':
                         if not workbench or mode!='live':
                             raise Blocked('workbench_requires_live_local_observer')
+                        q=parse_qs(parsed.query,keep_blank_values=True)
                         ident=q.get('id',[None])[0]
-                        if ident is None and q.get('archive',['0'])[0]=='1':
+                        if 'reprice' in q:
+                            if len(q['reprice']) != 1 or len(q.get('id',[])) != 1:
+                                raise Blocked('invalid_workbench_history_query')
+                            self.send(200,workbench_history.reprice(ident,q['reprice'][0]))
+                        elif ident is None and q.get('archive',['0'])[0]=='1':
+                            priced=q.get('priced',['0'])
+                            if priced not in (['0'],['1']):
+                                raise Blocked('invalid_workbench_history_query')
                             self.send(200,workbench_history.browse(q.get('q',[''])[0].strip(),
-                                                                   int(q.get('page',['0'])[0])))
+                                      int(q.get('page',['0'])[0]),priced_only=priced==['1']))
                         else:
                             self.send(200,workbench_history.read(ident))
                     elif parsed.path=='/api/forward':

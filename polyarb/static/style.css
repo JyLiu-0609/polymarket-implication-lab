@@ -302,3 +302,10 @@ main { padding-top:22px; }
 .explorer-filters label { display: grid; gap: .25rem; }
 .explorer-launch { flex-wrap: wrap; }
 #researchResults td:first-child .link { text-align: left; }
+
+#savedCalculator{margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:#f8fafc;font-variant-numeric:tabular-nums}
+#savedCalculator h3{margin:0}
+#savedCalculator .sectionhead,#savedCalculator form{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#savedCalculator input{width:116px}
+#savedCalculator output{display:block;overflow-wrap:anywhere}
+#savedCalculator output:not(:empty){margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}

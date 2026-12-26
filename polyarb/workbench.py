@@ -11,7 +11,7 @@ from .certificates import checked_market, checked_pair_clarifications, require_c
 from .ledger import code_version
 from . import benchmark_rules, fed_rate_rules, manual_deadlines, treasury_rules
 from .logic import deterministic_review
-from .markets import MarketClient, token, tradable
+from .markets import CLOB, MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
 from .workbench_metadata import WorkbenchMetadataHttp
 from .workbench_watch import replay_push, verify_saved_push
@@ -193,6 +193,85 @@ def history_summary(row):
     return {key: row.get(key) for key in ('id', 'a', 'b', 'quantity', 'status', 'reason', 'finished_at')}
 
 
+def _saved_books(row, a, b, reviewed_at):
+    """Rebuild the two archived REST legs and their displayed clocks."""
+    sides = ((a, 'no'), (b, 'yes'))
+    tokens = [token(market, side) for market, side in sides]
+    records = row['records']
+    if len(set(tokens)) != 2 or len(records) != 2:
+        raise ValueError('missing distinct legs')
+    for record in records:
+        body = {k:v for k,v in record.items() if k != 'snapshot_id'}
+        if (digest(body) != record['snapshot_id'] or record['source'] != CLOB
+                or record['method'] not in ('GET /book','POST /books')
+                or record.get('request_latency_measured', True) is not True
+                or record['sent_at'] < reviewed_at):
+            raise ValueError('invalid REST evidence')
+    witness = {}
+    parsed = book_pair(witness, sides, tokens, dict(zip(tokens,records)),
+                       row['book_errors'], row['decision_epoch'])
+    if any(digest(row[key]) != digest(witness[key]) for key in
+           ('decided_at','timing','exchange_skew_seconds','receipt_skew_seconds')):
+        raise ValueError('inconsistent archived timing')
+    return parsed
+
+
+def verify_saved_price(row):
+    """Check internal consistency under the captured policy, never today's quote."""
+    try:
+        cfg = row['config']
+        mid_a,mid_b,quantity = inputs(row, cfg)
+        a,b = (row['markets'][mid] for mid in (mid_a,mid_b))
+        at = row['review']['certificate']['as_of']
+        now = row['decision_epoch']
+        if (row['source'] != 'live_public_market_metadata_and_books'
+                or row.get('reason') or row['metadata_errors'] or row.get('rules_only')
+                or (a['id'],b['id']) != (mid_a,mid_b)
+                or not epoch(row['started_at']) <= epoch(utc(at)) <= epoch(utc(now)) <= epoch(row['finished_at'])
+                or at > now):
+            raise ValueError('invalid price context')
+        for market in a,b:
+            tradable(market,at)
+            require_checked(market,at,cfg)
+            require_checked(market,now,cfg)
+        proof = deterministic_review(a,b,at)
+        if proof['status'] != 'proven' or digest(proof) != digest(row['review']):
+            raise ValueError('proof does not reproduce')
+        # A document or manual-review case cannot be promoted by changing its status.
+        assessed,_ = assess(a,b,at,cfg,proof,clock=lambda:at,
+                            load_document=None,stopped=lambda:True)
+        if assessed is not proof:
+            raise ValueError('manual admission required')
+        books = _saved_books(row,a,b,at)
+        if 'initial_quote' in row or row.get('retake',{}).get('status') == 'synchronized_signal':
+            initial = row['initial_quote']
+            first = _saved_books(initial,a,b,at)
+            if (row['retake']['status'] != 'synchronized_signal'
+                    or initial['decision_epoch'] > min(book.sent for book in books)):
+                raise ValueError('invalid retake sequence')
+            try:
+                fresh(first,initial['decision_epoch'],cfg)
+            except Blocked as failure:
+                if str(failure) != initial['reason'] or str(failure) not in ('stale_book','asynchronous_books'):
+                    raise
+            else:
+                raise ValueError('first pair was not blocked')
+        elif row.get('retake',{}).get('status','initial_books_passed') != 'initial_books_passed':
+            raise ValueError('unsuccessful retake')
+        curve = size_curve(a,b,*books,now,cfg)
+        if row['status'] != curve['decision'] or digest(curve) != digest(row['result']):
+            raise ValueError('curve does not reproduce')
+        expected = error = None
+        try:
+            expected = quote(a,b,*books,quantity,now,cfg)
+        except Blocked as failure:
+            error = str(failure)
+        if digest(expected) != digest(row['requested']) or error != row.get('quantity_error'):
+            raise ValueError('requested size does not reproduce')
+    except (ValueError,TypeError,KeyError,IndexError,AttributeError,ArithmeticError,OSError) as exc:
+        raise Blocked('workbench_price_history_mismatch') from exc
+
+
 def verify_history_row(result):
     if 'rule_document' in result:
         verify_saved_document(result)
@@ -210,6 +289,10 @@ def verify_history_row(result):
         treasury_rules.verify_saved(result)
     if result.get('rules_only') or result.get('status')=='rules_reviewed':
         verify_rules_only(result)
+    elif (result.get('result') is not None or result.get('requested') is not None
+          or result.get('status') in ('positive_conditional_quote','no_positive_size')
+          or 'quantity_error' in result):
+        verify_saved_price(result)
     return result
 
 
@@ -237,7 +320,7 @@ class History:
                     SELECT 1 FROM workspace_history_sources AS old WHERE old.id=samples.id)
                 ORDER BY seq DESC LIMIT -1 OFFSET 100)''')
 
-    def browse(self, search='', page=0):
+    def browse(self, search='', page=0, *, priced_only=False):
         if not isinstance(search,str) or len(search)>32 or type(page) is not int or not 0<=page<=200:
             raise Blocked('invalid_workbench_history_query')
         if not self.path.is_file():
@@ -247,15 +330,25 @@ class History:
             archived=db.execute("SELECT 1 FROM sqlite_master WHERE name='workspace_history_sources'").fetchone()
             labels=("(SELECT group_concat(label) FROM workspace_history_sources AS old WHERE old.id=samples.id)"
                     if archived else 'NULL')
-            where=(" WHERE id=? OR json_extract(summary,'$.a')=? OR json_extract(summary,'$.b')=?" if search else '')
+            clauses = []
+            if search:
+                clauses.append("(id=? OR json_extract(summary,'$.a')=? OR json_extract(summary,'$.b')=?)")
+            if priced_only:
+                clauses.append("json_extract(summary,'$.status') IN ('no_positive_size','positive_conditional_quote')")
+            where = ' WHERE ' + ' AND '.join(clauses) if clauses else ''
             params=(search,search,search) if search else ()
             total=db.execute('SELECT count(*) FROM samples'+where,params).fetchone()[0]
-            rows=db.execute(f"SELECT summary,{labels} FROM samples"+where+
+            rows=db.execute(f"SELECT summary,{labels},body FROM samples"+where+
                             " ORDER BY json_extract(summary,'$.finished_at') DESC,seq DESC LIMIT 20 OFFSET ?",
                             (*params,page*20))
-            return dict(total=total,page=page,size=20,rows=[
-                dict(json.loads(summary),archive_sources=sorted(sources.split(',')) if sources else [])
-                for summary,sources in rows])
+            listed = []
+            for summary,sources,body in rows:
+                item = json.loads(summary)
+                markets = json.loads(body).get('markets',{})
+                for side in ('a','b'):
+                    item['title_'+side] = markets.get(item.get(side),{}).get('question')
+                listed.append(dict(item,archive_sources=sorted(sources.split(',')) if sources else []))
+            return dict(total=total,page=page,size=20,rows=listed)
 
     def read(self, ident=None):
         if not self.path.is_file():
@@ -267,10 +360,34 @@ class History:
                 return [json.loads(r[0]) for r in db.execute('SELECT summary FROM samples ORDER BY seq DESC LIMIT 20')]
             if not re.fullmatch(r'[0-9a-f]{32}', ident):
                 raise Blocked('invalid_workbench_observation_id')
-            row = db.execute('SELECT body FROM samples WHERE id = ?', (ident,)).fetchone()
+            row = db.execute('SELECT body,summary FROM samples WHERE id = ?', (ident,)).fetchone()
             if not row:
                 raise Blocked('workbench_observation_not_found')
-            return verify_history_row(json.loads(row[0]))
+            saved = json.loads(row[0])
+            if saved.get('id') != ident or history_summary(saved) != json.loads(row[1]):
+                raise Blocked('workbench_history_identity_mismatch')
+            return verify_history_row(saved)
+
+    def reprice(self, ident, quantity):
+        """Read-only quantity study. No client, resampling or history write."""
+        if not ident:
+            raise Blocked('invalid_workbench_observation_id')
+        row = self.read(ident)
+        if not row.get('result'):
+            raise Blocked('no_archived_price')
+        cfg = row['config']
+        aid,bid,q = inputs(dict(a=row['a'],b=row['b'],quantity=quantity),cfg)
+        a,b = row['markets'][aid],row['markets'][bid]
+        ba,bb = (Book.parse(record,market,side) for record,market,side in
+                 zip(row['records'],(a,b),('no','yes')))
+        response = dict(id=ident,basis='archived_sell_books',decided_at=row['decided_at'],
+                        quantity=quantity,quote=None,reason=None)
+        try:
+            response['quote'] = json.loads(dumps(quote(a,b,ba,bb,q,row['decision_epoch'],cfg)))
+        except Blocked as exc:
+            response['reason'] = str(exc)
+        return response
+
 
 
 def verify_rules_only(row):
