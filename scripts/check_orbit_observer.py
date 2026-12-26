@@ -104,6 +104,26 @@ def serve_check(root, workbench=False):
             assert hashlib.sha256(writer.path.read_bytes()).hexdigest()==digest
             assert writer.get('control','watch') is True and writer.get('control','emergency_stop') is None
             assert not (source/'demo').exists() and not (source/'scan.lock').exists()
+            # Legacy scouts first publish a REST-only run and attach the follow-up later.
+            provisional={**state['run'],'config':{'discovery_stream_seconds':60}}
+            writer.put('run','record-one',provisional)
+            early=request('/api/state?mode=live')[1]
+            assert early['source']['quote_stage']=='initial_only'
+            assert early['source']['follow_finished_at'] is None
+            assert request('/api/research/follow?mode=live')==(200,{'state':'empty','rounds':[]})
+            assert request('/api/research/follow?mode=demo')==(422,{'error':'coverage_requires_live_source'})
+            end=utc()
+            stream=dict(run='record-one',state='completed',finished_at=end)
+            writer.put('run','record-one',{**provisional,'stream_observation':stream})
+            assert request('/api/state?mode=live')[1]['source']['quote_stage']=='unconfirmed'
+            writer.put('scout_round','record-one',dict(id='record-one',at=provisional['finished_at'],stream=stream))
+            after=request('/api/state?mode=live')[1]
+            assert after['source']['quote_stage']=='follow_complete'
+            assert after['source']['follow_finished_at']==end
+            assert request('/api/research/follow?mode=live')[1]['rounds'][0]['state']=='unknown'
+            writer.put('scout_round','record-one',dict(id='record-one',at=provisional['finished_at'],stream={}))
+            revised=request('/api/state?mode=live&revision='+after['revision'])[1]
+            assert revised['source']['quote_stage']=='unconfirmed'
             # A legacy collector can update the stored run after streaming without moving the pointer.
             writer.put('run','record-one',{**state['run'],'valid_quotes':2})
             assert request(compact_url)[1]['run']['valid_quotes']==2
