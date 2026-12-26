@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 from polyarb.certificates import URL
 from polyarb.demo import DemoClient, fixtures, DEMO_NOW
-from polyarb.markets import MarketClient
+from polyarb.markets import CLOB, MarketClient
 from polyarb.store import Store
-from polyarb.util import Blocked, load_config
+from polyarb.util import Blocked, digest, load_config
 from polyarb.workbench import History, QuoteEvidence, inputs, sample
 
 
@@ -26,6 +26,12 @@ class WorkbenchTests(TestCase):
                           for i, m in enumerate(fixtures()[-2:])]
         self.books = {tid:dict(record, origin='live', method='POST /books')
                       for tid,record in records.items()}
+        # The synthetic client models the REST envelope. Bind its changed
+        # timestamps and method instead of retaining the original demo digest.
+        for book in self.books.values():
+            book.update(source=CLOB, sent_at=demo.clock)
+            book.pop('snapshot_id')
+            book['snapshot_id'] = digest(book)
         self.now = demo.clock
         self.client = TestClient(self.a, self.b, self.books)
 
