@@ -27,6 +27,7 @@ p.add_argument('--queue-challenges',action='store_true',help='exercise the seale
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
 p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
+p.add_argument('--review-window',action='store_true',help='check version history on the rolling read-only observer')
 p.add_argument('--follow-replay',action='store_true',help='verify archived tick outcomes with the running observer')
 p.add_argument('--blocked-clock', action='store_true', help='verify a real blocked quote through the case drawer')
 p.add_argument('--request-day',metavar='YYYY-MM-DD',help='check first/revisit cohorts and offline ordering against the archived receipt')
@@ -174,6 +175,50 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.review_window:
+            until("!!document.querySelector('#reviewLedger')")
+            evaluate("document.querySelector('#reviewLedger').click()")
+            until("!!document.querySelector('#reviewTotal')",checks=300)
+            assert evaluate("reasonText('not_sampled_in_this_round')[0]")=='本轮未取价'
+            stats=evaluate("Array.from(document.querySelectorAll('#reviewCounts strong'),x=>Number(x.textContent.replaceAll(',','')))")
+            assert stats[0]==stats[1]+stats[2] and stats[2]>0,stats
+            assert evaluate("document.querySelector('#reviewTotal').textContent").startswith(f'{stats[1]:,} ')
+            evaluate("document.querySelector('#reviewContrast summary').click()")
+            assert evaluate("document.querySelectorAll('#reviewContrast tbody tr').length")==2
+            screenshot('review-overview',False)
+            evaluate("document.querySelector('#reviewNext').click()")
+            assert '第 2 页' in evaluate("document.querySelector('#reviewTotal').textContent")
+            evaluate("document.querySelector('#reviewPrev').click()")
+            def set_review_filter(q):
+                evaluate(f"document.querySelector('#reviewQuery').value={json.dumps(q)};document.querySelector('#reviewQuery').dispatchEvent(new Event('input'))")
+            set_review_filter('no such input _unmatched_')
+            assert evaluate("document.querySelectorAll('.review-row').length")==0
+            set_review_filter('')
+            evaluate("document.querySelector('#reviewFilter').value='repeat';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
+            ids=evaluate("document.querySelector('.review-row small').textContent.split(' · ')[0].split(' → ')")
+            assert len(ids)==2,ids
+            set_review_filter(ids[0])
+            evaluate("document.querySelector('.review-row').click()")
+            until("!!document.querySelector('#transferReview')")
+            assert evaluate("document.querySelectorAll('#reviewVisits button').length")>=2
+            evaluate("document.querySelector('#reviewVisits button').click()")
+            until("!!document.querySelector('#transferReview')")
+            assert evaluate("document.querySelector('#reviewVisits button').getAttribute('aria-pressed')")=='true'
+            assert evaluate("document.querySelectorAll('#reviewProof pre').length")==2
+            evaluate("document.querySelector('#reviewProof summary').click()")
+            assert evaluate("document.querySelector('#reviewProof pre').textContent.length")>40
+            screenshot('review-version',False)
+            evaluate("document.querySelector('#reviewProof summary').click()")
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            evaluate("document.querySelector('#reviewVisits').scrollIntoView({block:'center'})")
+            screenshot('review-mobile',False)
+            evaluate("document.querySelector('#transferReview').click()")
+            until("!!document.querySelector('#benchForm')")
+            assert evaluate("[document.querySelector('#benchA').value,document.querySelector('#benchB').value]")==ids
+            assert not errors,errors
+            print('PASS: retained reviews, versions, repeats, matched arms, pagination, empty result, historical rules, mobile and ordered transfer',stats,ids)
+            raise SystemExit(0)
         if args.follow_replay:
             assert evaluate("state.deployment.observer && !state.actions.watch && !state.actions.scan")
             until("!!document.querySelector('#followReplay')")

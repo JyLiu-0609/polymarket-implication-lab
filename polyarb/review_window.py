@@ -1,0 +1,149 @@
+"""Read-only review history and a paired replay on logged candidate sets."""
+from collections import Counter
+
+from .observation_window import PRICED, require
+from .util import Blocked, digest, epoch
+
+SLOTS = 48
+STAGES = ('unrequested','first_priced','first_blocked','repeat_priced','repeat_blocked')
+
+
+def compact(run):
+    """Keep only the fields used to check and compare the two selections."""
+    data={k:run[k] for k in ('id','mode','started_at','finished_at','coverage','quote_attempts',
+                            'review_counts','valid_quotes','positive_snapshot_quotes')}
+    data['candidates']=[]
+    for c in run['candidates']:
+        item={k:c[k] for k in ('a','b','queue_key','family','retrieval','rule_hash_a','rule_hash_b',
+                'transient','first_quote','status','origin','proof_withdrawn') if k in c}
+        item['decision']=c['review']['status']
+        data['candidates'].append(item)
+    return data
+
+
+def checked(record):
+    """Reject missing decisions, mixed rounds or incompatible observation units."""
+    r=record['run']
+    require(r and r['mode']=='LIVE_PUBLIC_DATA_PAPER_ONLY' and r['id']==record['id']
+            and r['started_at']==record['started'] and r['finished_at']==record['at']
+            and epoch(record['started'])<=epoch(record['at'])<=record['published'],'missing_or_wrong_run')
+    cov=r['coverage']
+    items=r['candidates']
+    require(cov['semantic_pairs_reviewed']==len(items) and cov['baselines']==0
+            and len({c['queue_key'] for c in items})==len(items)
+            and cov['transient_reviews']==sum(c.get('transient') is True for c in items)
+            and dict(Counter(c['decision'] for c in items))==r['review_counts'],'wrong_review_population')
+    receipts=[]
+    priced=positive=0
+    out=[]
+    for c in items:
+        key=c['queue_key']
+        require(c['a']!=c['b'] and c['origin']=='live' and not c.get('proof_withdrawn')
+                and key==digest([c[k] for k in ('a','b','rule_hash_a','rule_hash_b')]),'wrong_review_version')
+        status=c['status']
+        stage='unrequested'
+        if 'first_quote' in c:
+            first=c['first_quote']
+            require(type(first) is bool and c['decision']=='proven'
+                    and status in (*PRICED,'quote_blocked'),'invalid_request')
+            receipts.append([c['a'],c['b'],c['family'],first,status])
+            priced+=int(status in PRICED)
+            positive+=int(status=='positive_conditional_quote')
+            stage=('first_' if first else 'repeat_')+('priced' if status in PRICED else 'blocked')
+        elif c['decision']=='proven':
+            require(status in ('deferred_by_book_budget','quote_blocked'),'unbound_price')
+        else:
+            require(status==c['decision'] and status in ('rejected','needs_review','needs_evidence',
+                    'needs_human_review','disproven'),'invalid_review')
+        group=c['family'] if c['family'] and c['family']!='unclassified' else None
+        out.append((key,tuple(sorted((c['a'],c['b']))),group,
+                    c.get('transient') is True,c['decision']=='proven',stage))
+    require(receipts==record['checks'] and len(receipts)==r['quote_attempts']==record['first']+record['repeat']
+            and sum(x[3] for x in receipts)==record['first']
+            and priced==record['valid']==r['valid_quotes']
+            and positive==r['positive_snapshot_quotes'],'inconsistent_quote_population')
+    return out
+
+
+def assign(pool, seen_keys, seen_groups, diversify):
+    """Only key, group and original order enter the choice."""
+    n=min(len(pool),SLOTS)
+    if not diversify or n==len(pool):
+        return pool[:n]
+    chosen=pool[:n//2]
+    rest=pool[n//2:]
+    used={x[2] for x in chosen}
+    while len(chosen)<n:
+        def rank(i):
+            key,_,group=rest[i][:3]
+            return (bool(group and group not in used),bool(group and group not in seen_groups),
+                    key not in seen_keys)
+        item=rest.pop(max(range(len(rest)),key=rank))
+        chosen.append(item)
+        used.add(item[2])
+    return chosen
+
+
+def totals(rows):
+    proofs=[r for r in rows if r[4]]
+    stages=Counter(r[5] for r in rows)
+    temporary=[r for r in rows if r[3]]
+    unique=lambda a,k:len({r[k] for r in a if r[k] is not None})
+    return dict(reviews=len(rows),versions=unique(rows,0),pairs=unique(rows,1),
+                groups=unique(rows,2),unknown_groups=sum(r[2] is None for r in rows),
+                temporary=len(temporary),temporary_versions=unique(temporary,0),
+                proved=len(proofs),proved_versions=unique(proofs,0),proved_groups=unique(proofs,2),
+                first=stages['first_priced']+stages['first_blocked'],
+                priced=stages['first_priced']+stages['repeat_priced'],
+                unrequested=stages['unrequested'])
+
+
+def compare(rounds):
+    """Two independent histories. Pricing measures overlap with logged requests."""
+    def arm(diversify):
+        keys=set()
+        groups=set()
+        choices=[]
+        for pool in rounds:
+            choice=assign(pool,keys,groups,diversify)
+            choices.extend(choice)
+            keys.update(r[0] for r in choice)
+            groups.update(r[2] for r in choice if r[2] is not None)
+        return totals(choices),{r[2] for r in choices if r[2] is not None and r[4]}
+    baseline,base_groups=arm(False)
+    alternate,alt_groups=arm(True)
+    return dict(all_logged=totals([r for pool in rounds for r in pool]),
+                recorded=baseline,diverse=alternate,proof_groups_gained=len(alt_groups-base_groups),
+                proof_groups_lost=len(base_groups-alt_groups))
+
+
+def read_history(store):
+    """Join only complete retained summary/run pairs within one read transaction."""
+    from .pipeline import latest
+    with store.snapshot() as view,view.connect() as db:
+        summaries=list(db.execute("""SELECT key,updated FROM objects WHERE kind='scout_round'
+                                      ORDER BY updated DESC,key DESC LIMIT 8"""))[::-1]
+        if not summaries:
+            return dict(state='empty',rounds=0)
+        rounds=[]
+        details={}
+        previous=0
+        for rid,published in summaries:
+            try:
+                s=view.get('scout_round',rid)
+                r=latest(view,run_id=rid)
+                require(r and rid==s['id'] and previous<epoch(s['survey']['started']),'missing_or_overlapping_round')
+                previous=published
+                pool=checked(dict(s,started=s['survey']['started'],published=published,run=compact(r)))
+                rounds.append(pool)
+                for item,c in zip(pool,r['candidates']):
+                    key=item[0]
+                    series=details.setdefault(key,dict(key=key,a=c['a'],b=c['b'],group=item[2],
+                        title_a=c.get('question_a'),title_b=c.get('question_b'),visits=[]))
+                    series['visits'].append(dict(run=rid,id=c['id'],at=s['at'],temporary=item[3],
+                        decision=c['review']['status'],stage=item[5],reason=c['review']['reason']))
+            except (KeyError,IndexError,TypeError,ValueError,OverflowError,AttributeError,OSError) as exc:
+                return dict(state='unknown',rounds=len(summaries),run=rid,
+                            reason=str(exc) if isinstance(exc,Blocked) else 'missing_review_evidence')
+    return dict(state='recorded',rounds=len(rounds),slots=SLOTS,from_at=summaries[0][1],
+                through=summaries[-1][1],results=compare(rounds),versions=list(details.values()))

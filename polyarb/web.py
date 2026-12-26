@@ -154,7 +154,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             return report(Store.readonly(directory) if read_only else Store(directory))
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
-                    'observer':observer,'queue_challenges':observer,
+                    'observer':observer,'queue_challenges':observer,'review_window':observer,
                     'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
@@ -170,7 +170,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             try:
                 if parsed.path.startswith('/api/'):
                     store,r,mode=self.context(q,parsed.path not in (
-                        '/api/state','/api/research/follow','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
+                        '/api/state','/api/research/follow','/api/research/reviews','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
                         '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail','/api/discovery/coverage',
                         '/api/research/markets','/api/research/candidates','/api/research/overview','/api/research/workbench',
                         '/api/forward','/api/forward/detail','/api/evidence'),
@@ -263,6 +263,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             self.send(200,workbench_history.read(ident))
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/research/reviews':
+                        if mode!='live' or not observer:
+                            raise Blocked('coverage_requires_live_source')
+                        from .review_window import read_history
+                        self.send(200,read_history(store))
                     elif parsed.path=='/api/research/follow':
                         if mode!='live' or not observer:
                             raise Blocked('coverage_requires_live_source')
@@ -353,6 +358,12 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         markets=store.get('run_markets',r['id'],{})
                         if c['a'] not in markets or c['b'] not in markets:
                             raise Blocked('saved_market_evidence_unavailable')
+                        if 'review_key' in q:
+                            from .markets import rule_hash
+                            key=digest([c['a'],c['b'],rule_hash(markets[c['a']]),rule_hash(markets[c['b']])])
+                            if (q['review_key']!=[key] or c.get('queue_key')!=key
+                                    or q.get('run')!=[r['id']] or c.get('proof_withdrawn')):
+                                raise Blocked('saved_review_changed')
                         from .timing import gaps
                         self.send(200,{'run_id':r['id'],'version':snapshot_version(r,c,markets),'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
                             'timing':gaps(store,c,markets,r.get('config')) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,

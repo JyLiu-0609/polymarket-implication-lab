@@ -356,3 +356,22 @@ main { padding-top:22px; }
 #priorPair{display:block;font-size:13px;margin:0 0 14px;line-height:1.55}
 #priorPair summary{color:var(--blue);cursor:pointer}
 #priorPair p{font-size:13px;margin:4px 0}
+
+#reviewWindow{width:min(680px,calc(90vw - 60px));max-width:100%;overflow-wrap:anywhere}
+#reviewWindow p{font-size:14px;line-height:1.6;margin:10px 0}
+#reviewCounts{margin:12px 0}
+#reviewWindow summary{font-size:14px;color:var(--blue);cursor:pointer}
+#reviewContrast{padding:10px 0}
+#reviewWindow details{margin:8px 0}
+.review-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.review-tools :is(input,select){min-width:0;max-width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:white;font-size:14px}
+.review-tools input{flex:1 1 240px}
+#reviewList .review-row{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;color:inherit;text-align:left;border-radius:0;border-top:1px solid var(--line);gap:12px;padding:12px 4px;font-size:14px;line-height:1.5}
+#reviewList .review-row:hover{background:#f5f8fc}
+.review-row small{display:block;margin-top:4px}
+.review-row b{white-space:nowrap;font-size:13px}
+#reviewVisits button{display:block;width:100%;color:inherit;background:#f3f6fa;font-size:13px;text-align:left;margin-top:4px}
+#reviewVisits [aria-pressed=true]{background:#e4efff;color:#174c9a}
+#reviewWindow .tablewrap{max-width:100%}
+#reviewWindow table{min-width:500px}
+#reviewWindow th{white-space:nowrap}

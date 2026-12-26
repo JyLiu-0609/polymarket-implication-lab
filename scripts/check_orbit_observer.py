@@ -110,6 +110,8 @@ def serve_check(root, workbench=False):
             early=request('/api/state?mode=live')[1]
             assert early['source']['quote_stage']=='initial_only'
             assert early['source']['follow_finished_at'] is None
+            assert request('/api/research/reviews?mode=live')==(200,{'state':'empty','rounds':0})
+            assert request('/api/research/reviews?mode=demo')==(422,{'error':'coverage_requires_live_source'})
             assert request('/api/research/follow?mode=live')==(200,{'state':'empty','rounds':[]})
             assert request('/api/research/follow?mode=demo')==(422,{'error':'coverage_requires_live_source'})
             end=utc()
@@ -120,6 +122,7 @@ def serve_check(root, workbench=False):
             after=request('/api/state?mode=live')[1]
             assert after['source']['quote_stage']=='follow_complete'
             assert after['source']['follow_finished_at']==end
+            assert request('/api/research/reviews?mode=live')[1]['state']=='unknown'
             assert request('/api/research/follow?mode=live')[1]['rounds'][0]['state']=='unknown'
             writer.put('scout_round','record-one',dict(id='record-one',at=provisional['finished_at'],stream={}))
             revised=request('/api/state?mode=live&revision='+after['revision'])[1]

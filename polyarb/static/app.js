@@ -525,7 +525,12 @@ function home() {
     $('#marketExplorer').onclick=()=>openResearchExplorer('markets');
     $('#candidateExplorer').onclick=()=>openResearchExplorer('candidates');
     $('#coverageLedger').onclick=openCoverageLedger;
-    $('#followReplay').onclick=openFollow;
+    if(state.deployment?.review_window){
+      $('#followReplay').insertAdjacentHTML('beforebegin','<button class="link" id="reviewLedger">审核去重</button>');
+      $('#reviewLedger').onclick=openReviewWindow;
+    }
+    if(src.quote_stage!==undefined)$('#followReplay').onclick=openFollow;
+    else $('#followReplay').replaceWith(Object.assign(document.createElement('small'),{textContent:'此旧服务不支持补价回放与审核去重'}));
   }
   if(issue&&!demo) {
     const stampText=state.last_failure?.at ? stamp(state.last_failure.at)+' · ' : '';
@@ -1398,6 +1403,91 @@ function archivedTimingStudy(body,study){
   scope.onchange=render;
   render();
 }
+async function openReviewWindow(){
+  if(mode!=='live'||!state.deployment?.review_window)return;
+  sheet('<small>广域采集器 · 已归档轮次</small><h2>审核去重</h2><div id="reviewWindow" aria-live="polite">正在核对方向、规则版本和取价记录…</div>');
+  const host=$('#reviewWindow');
+  const current=()=>host.isConnected&&mode==='live'&&$('#sheet').open;
+  function retry(message){
+    host.innerHTML='<p>'+esc(message)+'</p><button class="link">重新读取</button>';
+    host.querySelector('button').onclick=openReviewWindow;
+  }
+  let data;
+  try{data=await api('/api/research/reviews?mode=live');}
+  catch(error){if(current())retry('读取失败 · '+actionMessage(error));return;}
+  if(!current())return;
+  if(data.state==='empty'){retry('暂无留存的审核轮次。');return;}
+  if(data.state!=='recorded'){retry('审核数量未知，轮次证据缺失或矛盾。'+(data.reason||''));return;}
+  const {all_logged:x,recorded:a,diverse:b}=data.results;
+  const rows=data.versions.slice().sort((a,b)=>b.visits.length-a.visits.length);
+  const stages={unrequested:'未取价',first_priced:'首次取价 · 有价',first_blocked:'首次取价 · 受阻',
+    repeat_priced:'回访 · 有价',repeat_blocked:'回访 · 受阻'};
+  host.dataset.through=String(data.through);
+  host.innerHTML=`<small>${stamp(1000*data.from_at)} 至 ${stamp(1000*data.through)} · 台北 · ${data.rounds} 轮</small>
+    <div class="follow-stats" id="reviewCounts">${statTiles([['审核次数',number(x.reviews)],['方向和版本去重',number(x.versions)],['重复审核',number(x.reviews-x.versions)]])}</div>
+    <p>涉及 ${number(x.pairs)} 个无向市场对，${number(x.groups)} 个已知事件组。临时审核 ${number(x.temporary)} 次，去重后 ${number(x.temporary_versions)} 个方向版本。</p>
+    <p class="smallcopy">反向或规则版本不同会分开计数。同一版本也需要复核最新状态。窗口内第一次出现不代表首次发现，事件组按原标签统计。</p>
+    <details id="reviewContrast"><summary>相同审核名额下，分散选样有用吗？</summary>
+      <p>每轮最多 ${data.slots} 个方向。两组保留前一半名额，实验组优先选择本轮未选、较早轮次未选的已知事件组，再考虑未选版本。</p>
+      ${coverageTable([['原顺序',a],['分散选样',b]],[['审核','reviews'],['事件组','groups'],['有条件证明的组','proved_groups'],['有报价记录','priced'],['未取价','unrequested']],'离线回放')}
+      <p>分散选样多覆盖 ${data.results.proof_groups_gained} 个有条件证明的组，漏掉 ${data.results.proof_groups_lost} 个。只比较留存的已审方向和历史报价交集。未取价的结果未知，未重跑盘口、复核当前规则或更改线上排序。</p></details>
+    <div class="review-tools"><input id="reviewQuery" type="search" maxlength="120" placeholder="合约标题、市场 ID 或事件组" aria-label="筛选审核记录">
+      <select id="reviewFilter" aria-label="核查范围"><option value="all">全部方向</option><option value="repeat">重复审核</option>
+      <option value="temporary">有临时审核</option><option value="first">有首次取价</option><option value="noQuote">从未取价（窗口内）</option></select></div>
+    <div id="reviewList"></div><section id="reviewTrace" hidden></section>`;
+  const list=$('#reviewList'),trace=$('#reviewTrace');
+  let page=0,request=0;
+  function draw(){
+    request++;trace.hidden=true;list.hidden=false;
+    const q=$('#reviewQuery').value.trim().toLowerCase(),f=$('#reviewFilter').value;
+    const selected=rows.filter(v=>(!q||[v.a,v.b,v.group,v.title_a,v.title_b].join(' ').toLowerCase().includes(q))&&
+      (f==='all'||(f==='repeat'&&v.visits.length>1)||(f==='temporary'&&v.visits.some(t=>t.temporary))||
+      (f==='first'&&v.visits.some(t=>t.stage.startsWith('first_')))||(f==='noQuote'&&v.visits.every(t=>t.stage==='unrequested'))));
+    const part=selected.slice(page*8,page*8+8);
+    list.innerHTML=`<div class="sectionhead"><small id="reviewTotal">${number(selected.length)} 个方向版本 · 第 ${page+1} 页</small>
+      <div><button class="link" id="reviewPrev" ${page?'':'disabled'}>上一页</button>
+      <button class="link" id="reviewNext" ${(page+1)*8<selected.length?'':'disabled'}>下一页</button></div></div>
+      ${part.map((v,i)=>`<button class="review-row" data-i="${i}"><span>${esc(v.title_a||v.a)}<br>→ ${esc(v.title_b||v.b)}
+        <small>${esc(v.a)} → ${esc(v.b)} · ${esc(v.group||'事件组未知')} · ${esc(statusLabels[v.visits.at(-1).decision]||v.visits.at(-1).decision)}</small></span>
+        <b>${v.visits.length} 次</b></button>`).join('')||'<p>没有符合筛选条件的记录。</p>'}`;
+    $('#reviewNext').onclick=()=>{page++;draw();};
+    $('#reviewPrev').onclick=()=>{page--;draw();};
+    list.querySelectorAll('.review-row').forEach(btn=>btn.onclick=()=>show(part[Number(btn.dataset.i)]));
+  }
+  function show(v){
+    list.hidden=true;trace.hidden=false;
+    trace.innerHTML=`<button class="link" id="reviewBack">返回结果</button><p>${esc(v.title_a||v.a)}<br>→ ${esc(v.title_b||v.b)}</p>
+      <small>方向版本 ${esc(v.key.slice(0,12))} · 按归档顺序选择一次审核</small>
+      <div id="reviewVisits">${v.visits.map((t,i)=>`<button data-visit="${i}">${stamp(t.at)} · ${t.temporary?'临时审核':'队列审核'} · ${esc(stages[t.stage])}</button>`).join('')}</div>
+      <div id="reviewProof"></div>`;
+    $('#reviewBack').onclick=draw;
+    const steps=[...trace.querySelectorAll('[data-visit]')];
+    steps.forEach((btn,i)=>btn.onclick=async()=>{
+      const t=v.visits[i],ticket=++request,body=$('#reviewProof');
+      steps.forEach(item=>item.setAttribute('aria-pressed',String(btn===item)));
+      body.textContent='正在核对原规则…';
+      try{
+        const p=new URLSearchParams({mode:'live',run:t.run,id:t.id,review_key:v.key});
+        const r=await api('/api/detail?'+p);
+        if(!current()||request!==ticket)return;
+        const c=r.candidate;
+        if(r.run_id!==t.run||c.id!==t.id||c.queue_key!==v.key||c.a!==v.a||c.b!==v.b||
+           c.review.status!==t.decision||c.review.reason!==t.reason)throw Error('saved_review_changed');
+        body.innerHTML=`<p><b>${esc(statusLabels[t.decision]||t.decision)}</b> · ${esc(t.reason)}</p>
+          ${c.quote_error?'<p>'+esc(reasonText(c.quote_error)[0])+'</p>':''}
+          ${[r.a,r.b].map((leg,j)=>`<details><summary>${j?'B':'A'} · ${esc(leg.question)}</summary>
+          <pre class="rule">${esc(leg.description||'结算正文缺失')}</pre><small>来源 · ${esc(leg.resolutionSource||'未单列')}</small></details>`).join('')}
+          <p class="smallcopy">采集器的历史核查，未确认最新澄清或交易条件。</p>
+          ${state.actions?.workbench?'<button id="transferReview" class="link">带入双腿研究台 '+right+'</button>':''}`;
+        if($('#transferReview'))$('#transferReview').onclick=()=>openWorkbench(v.a,v.b);
+      }catch(error){if(current()&&ticket===request)body.textContent='本次证据不可用，记录可能已滚动移出或规则版本不符。'+actionMessage(error);}
+    });
+    steps.at(-1).click();
+  }
+  $('#reviewQuery').oninput=$('#reviewFilter').onchange=()=>{page=0;draw();};
+  draw();
+}
+
 async function openCoverageLedger(){
   sheet('<h2>目录与研究覆盖</h2><div id="researchLedger">正在读取…</div>');
   const body=$('#researchLedger');
