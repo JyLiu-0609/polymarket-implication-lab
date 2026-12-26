@@ -1138,5 +1138,25 @@
     "next_action": "Recheck independently. Confirm whether the same pattern recurs across future distinct batches before considering a transport change. Keep the first-attempt denominator, quality gates and equal-budget control.",
     "implementation": "561d56aa387780d7ac6e03f51f80e369fb9e255b",
     "stage": "handler_and_render_verified_browser_and_independent_pending"
+  },
+  {
+    "id": "orbit-prerequisites",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "48105c0e5a578d9a6ebdbfd2a3240994784bd3ab",
+    "implementation": "66945d51c2637265a23412a9545170927abad791",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Check cross-event prerequisites against the same deterministic review budget. Keep leads separate from pricing.",
+    "evidence": [
+      "docs/acceptance/orbit-prerequisites-2026-12-26.md",
+      "docs/acceptance/orbit-prerequisites-2026-12-26.json",
+      "tests/test_prerequisites.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Recount both arms across two reads and distinguish event labels from unseen pairs. Check subject deduplication, prior exclusions and pending-only writes.",
+      "Independently test role order, changed windows and exception scenarios. Check the three-case browser path against the frozen archive."
+    ],
+    "next_action": "Hold ranking unchanged. Review the two token directions against exact rule versions. Prioritize P0 evidence across distinct request batches."
   }
 ]

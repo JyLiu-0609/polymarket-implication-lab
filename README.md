@@ -2,6 +2,8 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
+In **候选档案**, select **跨事件前置条件** to inspect [cross-event leads](docs/acceptance/orbit-prerequisites-2026-12-26.md), read the settlement caveats and open the ordered pair in the workbench. Preview a rolling collector with `python3 scripts/discover_prerequisites.py --collector "$COLLECTOR"`. This step never requests a quote.
+
 Open **补价回放** on a local observer to [compare two four-check schedules](docs/acceptance/orbit-follow-windows-2026-12-26.md), inspect each recorded tick and check saved cost evidence. Run `python3 scripts/replay_follow_windows.py` for the anonymous comparison. A cost match alone cannot establish a valid implication.
 
 Use **目录与覆盖** to [check queue capacity and expired candidates](docs/acceptance/orbit-queue-coverage-2026-12-26.md). Run `python3 scripts/check_queue_capacity.py` for the anonymous coverage comparison.
