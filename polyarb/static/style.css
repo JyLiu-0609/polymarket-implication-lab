@@ -319,3 +319,37 @@ main { padding-top:22px; }
 #pendingSummary .actions,#benchHistorySearch{flex-wrap:wrap;gap:8px;margin:12px 0}
 #pendingSummary button{font-size:14px;padding:8px 12px}
 #pendingSummary button[aria-pressed=true]{background:var(--blue);color:#fff}
+
+#followWindow{width:min(676px,calc(90vw - 68px));max-width:100%;overflow-wrap:anywhere}
+#followWindow select{max-width:100%;padding:7px 10px;border:1px solid #d8dee8;border-radius:9px;background:#fff;color:inherit;font:inherit}
+#followPick{display:block;width:100%;margin:6px 0}
+#followWindow p{font-size:14px;line-height:1.6;margin:9px 0 14px}
+.follow-summary{margin:16px 0 10px;font-size:14px}
+.follow-summary b{margin-right:6px}
+.follow-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.follow-stats>div{background:#f4f6f9;padding:12px;border-radius:10px}
+.follow-stats strong{display:block;font-size:21px;font-weight:560;margin-top:4px}
+#followPair{padding:4px 0 12px}
+#followPair b{font-size:14px}
+.follow-key{display:flex;gap:12px;font-size:12px;flex-wrap:wrap}
+.follow-key span:before{content:"";display:inline-block;background:var(--tone);width:9px;height:9px;border-radius:3px;margin-right:4px}
+.follow-strip{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin:10px 0}
+#followPair .priced{--tone:#8cdec4}
+#followPair .old{--tone:#ffd8ac}
+#followPair .apart{--tone:#b2d5ff}
+#followPair .other{--tone:#e6eaf2}
+.follow-strip button{border-radius:6px;background:var(--tone);padding:10px 0;font-size:12px;color:#192839}
+.follow-strip [aria-pressed=true]{outline:2px solid #25354a;outline-offset:1px}
+#followSample{display:block;font-size:14px;font-weight:550;min-height:22px}
+#followTransfer{padding-left:0}
+@media(max-width:650px){
+  #followWindow{width:calc(90vw - 48px)}
+  .follow-strip{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .follow-stats>div{padding:9px 6px}
+  .follow-stats strong{font-size:16px}
+  .follow-stats small{font-size:11px}
+}
+.follow-cost{padding:12px 14px;background:#f4f7fb;border-radius:10px;margin:12px 0 4px;font-size:14px}
+.follow-cost details{margin:6px 0}
+.follow-cost summary{color:var(--blue);font-size:13px}
+.follow-cost>small{display:block;margin-top:9px}

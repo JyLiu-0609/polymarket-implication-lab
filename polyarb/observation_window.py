@@ -1,0 +1,237 @@
+"""Read-only audit of saved follow-up ticks. Never produces a quote or order."""
+from collections import Counter
+import math
+
+from .health import coverage_interval, stream_live
+from .util import Blocked, epoch, utc
+
+TIMING = ('stale_book', 'asynchronous_books')
+PRICED = ('no_positive_size', 'positive_conditional_quote')
+WINDOWS = {'early':[2,3,4,5], 'spread':[2,10,20,30]}
+
+
+def quote_stage(view, run):
+    """A legacy run can be visible before the summary for the same ID."""
+    if not run:
+        return 'unknown', None
+    follow = run.get('stream_observation')
+    if not follow:
+        if run.get('publication')=='final':
+            return 'snapshot_final', None
+        if run.get('config',{}).get('discovery_stream_seconds'):
+            return 'initial_only', None
+        return 'snapshot', None
+    summary = view.get('scout_round',run['id'])
+    try:
+        if (not summary or summary['id']!=run['id'] or summary['at']!=run['finished_at']
+                or summary['stream']!=follow or follow['run']!=run['id']
+                or epoch(follow['finished_at'])<epoch(run['finished_at'])):
+            return 'unconfirmed', None
+        stage = 'follow_complete' if follow['state']=='completed' else 'follow_partial'
+        return stage, follow['finished_at']
+    except (KeyError, TypeError, Blocked, ValueError, OverflowError):
+        return 'unconfirmed', None
+
+
+def require(condition, reason):
+    if not condition:
+        raise Blocked(reason)
+
+
+def validate_tick(row, candidate, clock):
+    status = row['status']
+    require(isinstance(status,str) and status and type(row['synchronized']) is bool, 'bad_status')
+    priced = status in PRICED
+    require(('best' in row)==priced, 'price_status_conflict')
+    if status in TIMING or row['synchronized'] or priced:
+        require(stream_live(clock['stream'],clock['at']) and clock['stream'].get('connection_healthy') is True
+                and clock['stream'].get('connection_session'), 'missing_live_session')
+        refs = row.get('refs') or []
+        require(len(refs)==2 and refs[0]['tape_session'] and refs[0]['tape_session']==refs[1]['tape_session']
+                and all(type(x['seq']) is int and x['seq']>0 and x['file'] for x in refs), 'invalid_stream_refs')
+        sources = candidate.get('constraint_ids') or []
+        require(len(sources)==2 and all(sources) and len(set(sources))==2
+                and sources==row.get('constraints'), 'wrong_constraint_sources')
+    if status in TIMING:
+        require(not row['synchronized'], 'clock_status_conflict')
+    if priced:
+        require(row['synchronized'] and float(row['best']['quantity'])>0
+                and math.isfinite(float(row['best']['quantity'])), 'missing_price_evidence')
+    return status
+
+
+def audit(summary, run, ticks):
+    """Reconcile existing decisions and timed rows, without replaying raw depth."""
+    unknown = dict(id=summary.get('id'), at=summary.get('at'),state='unknown',
+                   requests=len(summary['checks']) if isinstance(summary.get('checks'),list) else None)
+    try:
+        return _audit(summary,run,ticks)
+    except Blocked as e:
+        return dict(unknown,reason=str(e))
+    except (KeyError,ValueError,TypeError,AttributeError,IndexError,OverflowError,OSError):
+        return dict(unknown,reason='incomplete_trace')
+
+
+def _audit(summary, run, ticks):
+    require(run, 'not_retained')
+    s = summary['stream']
+    require(run['mode']=='LIVE_PUBLIC_DATA_PAPER_ONLY' and run['id']==summary['id']==s['run']
+            and run['finished_at']==summary['at'] and run['stream_observation']==s, 'wrong_round')
+    require(s['state']=='completed' and s['observation_only'] is False, 'not_completed')
+    require(s['interval_seconds']==2 and s['requested_seconds']==60 and s['ticks']==len(ticks)==30,
+            'different_or_short_window')
+    start,end = epoch(s['started_at']),epoch(s['finished_at'])
+    require(epoch(summary['at'])<=start<end, 'invalid_times')
+    candidates = [c for c in run['candidates'] if 'first_quote' in c]
+    by_id = {c['id']:c for c in candidates}
+    require(len(by_id)==len(candidates)==run['quote_attempts']==summary['first']+summary['repeat']
+            and sum(c['first_quote'] is True for c in candidates)==summary['first']
+            and [[c[k] for k in ('a','b','family','first_quote','status')] for c in candidates]==summary['checks']
+            and sum(c['status'] in PRICED for c in candidates)==run['valid_quotes']==summary['valid'],
+            'inconsistent_requests')
+    require(not any(c.get('proof_withdrawn') for c in candidates), 'withdrawn_proof')
+    series = {}
+    seen = Counter()
+    times = []
+    synchronized = set()
+    covered = 0.
+    previous = None
+    for tick in ticks:
+        require(tick and tick['session']==run['id'], 'missing_or_wrong_tick')
+        at = tick['at']
+        require(math.isfinite(at) and start-1e-6<=at<=min(start+60,end)
+                and (previous is None or at>previous['at']), 'invalid_times')
+        covered += coverage_interval(previous,tick,2)[0]
+        previous = tick
+        times.append(at-start)
+        ids = {r['id'] for r in tick['rows']}
+        require(len(ids)==len(tick['rows'])==s['admitted'] and ids<=by_id.keys()
+                and (len(times)==1 or ids==series.keys()), 'inconsistent_members')
+        for row in tick['rows']:
+            cid = row['id']
+            status = validate_tick(row,by_id[cid],tick)
+            series.setdefault(cid,[]).append(status)
+            seen[status]+=1
+            if row['synchronized']:
+                synchronized.add(cid)
+    require(dict(seen)==s['observations'] and len(synchronized)==s['synchronized_pairs']
+            and abs(covered-s['covered_seconds'])<=0.001, 'inconsistent_observations')
+    require(sum(any(v in PRICED for v in q) for q in series.values())==s['valid_pairs'],
+            'inconsistent_priced_count')
+    entries=[]
+    for c in candidates:
+        initial = c.get('initial_quote',c.get('initial',c))
+        why = initial.get('quote_error') or initial['status']
+        statuses = series.get(c['id'])
+        slots = [i+1 for i,x in enumerate(statuses or []) if x in PRICED]
+        if why in TIMING:
+            require(bool(slots)==(c['status'] in PRICED), 'upgrade_mismatch')
+            if slots:
+                k = c['stream_tick']
+                require(k in slots and statuses[k-1]==c['status']
+                        and utc(ticks[k-1]['at'])==c['stream_checked_at'], 'wrong_upgrade_tick')
+        entries.append(dict(id=c['id'],a=c['a'],b=c['b'],group=c['family'],initial=why,final=c['status'],
+                            observations=statuses,priced_ticks=slots if statuses else None))
+    return dict(state='recorded',id=run['id'],at=summary['at'],started=s['started_at'],ended=s['finished_at'],
+                requests=len(candidates),elapsed=times,covered=round(covered,3),entries=entries)
+
+
+def replay_cost(view,run,candidate,markets,ticks):
+    """Check only the actually saved upgrade at its original quantity.
+
+    A recorded outcome may lack current rule evidence. Do not replace it with
+    another tick, compute a claimed profit or use these diagnostics in orders.
+    """
+    from .certificates import check_binding, require_checked
+    from .markets import rule_hash
+    from .pricing import Book, quote
+    from .util import digest
+    c = candidate
+    out = dict(state='unknown',certificate='unknown',clarifications='unknown')
+    try:
+        n = c['stream_tick']
+        require(type(n) is int and 1<=n<=len(ticks),'wrong_upgrade_tick')
+        tick = ticks[n-1]
+        at = tick['at']
+        rows = [row for row in tick['rows'] if row['id']==c['id']]
+        require(tick['session']==run['id'] and utc(at)==c['stream_checked_at'] and len(rows)==1,
+                'wrong_upgrade_tick')
+        row = rows[0]
+        require(validate_tick(row,c,tick)==c['status'] and c['status'] in PRICED
+                and not c.get('proof_withdrawn'), 'wrong_upgrade_status')
+        a,b = (markets[c[k]] for k in ('a','b'))
+        cfg = run['config']
+        for key,market in zip('ab',(a,b)):
+            require(c[key]==market['id'] and c['review']['rule_hash_'+key]==rule_hash(market),
+                    'changed_rules')
+        try:
+            check_binding(c['review'],a,b)
+            out['certificate']='bound'
+        except Blocked:
+            out['certificate']='missing_or_mismatched'
+        try:
+            for market in (a,b):
+                require_checked(market,at,cfg)
+            out['clarifications']='checked_empty'
+        except Blocked:
+            out['clarifications']='not_cleared'
+        require(len(c['book_ids'])==2,'missing_saved_books')
+        books=[]
+        for i,(market,side) in enumerate(((a,'no'),(b,'yes'))):
+            ref = c['book_ids'][i]
+            book = view.get('book',ref)
+            require(book and digest(book)==ref and book.get('origin')=='live','missing_saved_books')
+            require(book['connection_session']==tick['stream']['connection_session']
+                    and book['tape_ref']==row['refs'][i]
+                    and book['constraints_source_snapshot']==c['constraint_ids'][i], 'book_tick_mismatch')
+            base = view.get('book',c['constraint_ids'][i])
+            require(base and digest(base)==c['constraint_ids'][i] and base.get('origin')=='live'
+                    and base.get('method') in ('POST /books','GET /book'), 'missing_constraint_sources')
+            rest = Book.parse(base,market,side)
+            require(0<=rest.received-rest.sent<=cfg['max_request_latency_seconds']
+                    and 0<=at-rest.received<=cfg['catalog_ttl_seconds']
+                    and 0<=at-epoch(market['_fetched_at'])<=cfg['catalog_ttl_seconds'],
+                    'invalid_or_stale_metadata')
+            require(all(base['raw'].get(k)==book['raw'].get(k)
+                        for k in ('market','asset_id','min_order_size','tick_size','neg_risk')),
+                    'stream_constraints_differ_from_pair')
+            books.append(Book.parse(book,market,side))
+        saved = c['curve']['best']
+        require(digest(saved)==digest(row['best']), 'tick_cost_mismatch')
+        check = quote(a,b,*books,saved['quantity'],at,cfg)
+        fields = ('quantity','a','b','fee_a','fee_b','spend','buffer','capital','snapshot_a','snapshot_b',
+                  'age_a','age_b','skew_seconds','minimum_policy')
+        if 'conditions' in saved:
+            fields+=('conditions',)
+        require(all(digest(check[k])==digest(saved[k]) for k in fields),'recomputed_cost_mismatch')
+        return dict(out,state='cost_matched',conditions_recorded='conditions' in saved,tick=n,quantity=check['quantity'],spend=check['spend'],
+                    a=check['a']['notional'],b=check['b']['notional'],fee_a=check['a']['fees'],
+                    fee_b=check['b']['fees'],buffer=check['buffer'])
+    except Blocked as e:
+        return dict(out,reason=str(e))
+    except (KeyError,AttributeError,TypeError,ValueError,ArithmeticError,IndexError,OSError):
+        return dict(out,reason='incomplete_saved_cost')
+
+
+def read_rounds(store):
+    from .pipeline import latest
+    with store.snapshot() as view:
+        rounds=[]
+        for summary in view.all('scout_round',limit=8):
+            rid = summary['id']
+            run = latest(view,run_id=rid)
+            count = (summary.get('stream') or {}).get('ticks')
+            ticks = [view.get('discovery_tick',f'{rid}/{i+1}') for i in range(30)] if run and count==30 else []
+            result = audit(summary,run,ticks)
+            if result['state']=='recorded':
+                labels = {c['id']:c for c in run['candidates']}
+                markets = view.get('run_markets',rid,{})
+                for row in result['entries']:
+                    c=labels[row['id']]
+                    if row['initial'] in TIMING and row['priced_ticks']:
+                        row['cost']=replay_cost(view,run,c,markets,ticks)
+                    row.update({k:c.get(k) for k in ('question_a','question_b')})
+            rounds.append(result)
+    if not rounds:
+        return dict(state='empty',rounds=[])
+    return dict(state='available',rounds=rounds,windows=WINDOWS)

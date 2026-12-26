@@ -136,7 +136,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             try:
                 if parsed.path.startswith('/api/'):
                     store,r,mode=self.context(q,parsed.path not in (
-                        '/api/state','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
+                        '/api/state','/api/research/follow','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
                         '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail','/api/discovery/coverage',
                         '/api/research/markets','/api/research/candidates','/api/research/overview','/api/research/workbench',
                         '/api/forward','/api/forward/detail','/api/evidence'),
@@ -162,6 +162,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             else:
                                 r=dashboard_run(view,mode)
                             progress=json.loads(marker['body']) if marker else None
+                            from .observation_window import quote_stage
+                            stage,follow_at=quote_stage(view,r) if mode=='live' else (None,None)
                             published=r.get('published_at') if r else None
                             completed=r.get('finished_at') if r else None
                             book=view.get('connection','last_book_success') if mode=='live' else None
@@ -174,6 +176,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                 source={'kind':'synthetic_demo' if mode=='demo' else 'collector_database'
                                                if observer else 'local_database',
                                         'last_success':published or completed,'snapshot_at':completed,
+                                        'quote_stage':stage,'follow_finished_at':follow_at,
                                         'published_at':published,'catalog_at':r.get('catalog_at') if r else None,
                                         'run_id':r.get('id') if r else None,'age_seconds':scan_age,
                                         'book_receipt_at':book_time(book.get('at')),
@@ -226,6 +229,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             self.send(200,workbench_history.read(ident))
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/research/follow':
+                        if mode!='live' or not observer:
+                            raise Blocked('coverage_requires_live_source')
+                        from .observation_window import read_rounds
+                        self.send(200,read_rounds(store))
                     elif parsed.path in ('/api/research/markets','/api/research/candidates','/api/research/overview'):
                         # The source store stays query-only. The separately owned market index
                         # also opens read-only and must already have been built by the operator.

@@ -467,7 +467,10 @@ function home() {
     ? (src.watch_requested===false?'监测开关暂停':freshStage?'近期记录 · '+(state.progress.stage==='catalog'?'采集目录':'核验盘口'):
       src.stale===true?'未见近期成功轮次':src.stale===false?'近期有成功轮次':'采集状态未知')
     : busy?'单次扫描中':worker.pausing?'暂停中':active?'持续扫描已启用':actions.watch?'持续扫描已暂停':'采集状态未知';
-  const headline=demo?'演示工作区':!r?'等待已保存的扫描':positive.length?'有达标报价快照':valid.length?'已核对报价，未发现达标组合':'当前快照的有效报价不足';
+  const stageLabels={initial_only:'初始快照 · 补价结果待确认',unconfirmed:'补价记录待核对',follow_partial:'补价观察不完整',follow_complete:'补价观察已结束'};
+  const phase=demo?'':stageLabels[src.quote_stage]||'';
+  const provisional=['initial_only','unconfirmed'].includes(src.quote_stage);
+  const headline=demo?'演示工作区':!r?'等待已保存的扫描':provisional?'已读取初始快照，补价结果待核对':positive.length?'有达标报价快照':valid.length?'已核对报价，未发现达标组合':'当前快照的有效报价不足';
   const summary=demo?'合约、盘口和成交为合成样本。':!r?'数据源尚未提供可展示的已完成轮次。':
     '本轮有 '+displayCount(r.quote_attempts)+' 次报价尝试，'+displayCount(r.valid_quotes)+' 次可以定价，'+displayCount(r.positive_snapshot_quotes)+' 次达标。';
   const policy=isExternal?'只读镜像。持续扫描和单次市场扫描由原采集器管理。':
@@ -480,8 +483,8 @@ function home() {
     '<button class="link" id="activity">运行详情 '+right+'</button>';
   $('#decision').innerHTML=`<div class="terminal panel">
     <div class="terminal-body"><div class="status"><i class="${src.stale||issue?'warn':active||busy?'on':''}"></i>${label}${!demo&&src.stale?' · 最近轮次已超过 5 分钟':''}</div>
-    <h1>${headline}</h1><p>${summary}</p><div class="actions">${button}</div><p id="sourceReadStatus" class="smallcopy read-status" role="status"></p>${demo?'':`<p class="smallcopy">${policy}</p>`}</div>
-    <dl class="terminal-meta"><div><dt>最近成功扫描 · 台北</dt><dd data-run="${esc(r?.id||'')}">${stamp(src.snapshot_at||r?.finished_at)}</dd></div>
+    <h1>${headline}</h1><p>${summary}</p>${phase?'<small id="quoteStage">'+esc(phase)+(src.follow_finished_at?' · '+esc(stamp(src.follow_finished_at))+' 台北':'')+'</small>':''}<div class="actions">${button}</div><p id="sourceReadStatus" class="smallcopy read-status" role="status"></p>${demo?'':`<p class="smallcopy">${policy}</p>`}</div>
+    <dl class="terminal-meta"><div><dt>初始快照 · 台北</dt><dd data-run="${esc(r?.id||'')}">${stamp(src.snapshot_at||r?.finished_at)}</dd></div>
     <div><dt>目录采集 · 台北</dt><dd>${stamp(src.catalog_at||r?.catalog_at)}</dd></div>
     <div><dt>结果发布时间 · 台北</dt><dd>${src.published_at?stamp(src.published_at):'未留存'}</dd></div>
     <div><dt>本轮可定价双腿 · 台北</dt><dd>${stamp(r?.latest_valid_pair_at)}</dd></div>
@@ -518,10 +521,11 @@ function home() {
   }
   if($('#coverageFunnel'))$('#coverageFunnel').onclick=openCoverage;
   if(isExternal&&!demo&&$('#coverageFunnel')){
-    $('#coverageFunnel').insertAdjacentHTML('afterend','<div class="actions explorer-launch"><button class="link" id="marketExplorer">市场目录</button><button class="link" id="candidateExplorer">候选档案</button><button class="link" id="coverageLedger">目录与覆盖</button></div>');
+    $('#coverageFunnel').insertAdjacentHTML('afterend','<div class="actions explorer-launch"><button class="link" id="marketExplorer">市场目录</button><button class="link" id="candidateExplorer">候选档案</button><button class="link" id="coverageLedger">目录与覆盖</button><button class="link" id="followReplay">补价回放</button></div>');
     $('#marketExplorer').onclick=()=>openResearchExplorer('markets');
     $('#candidateExplorer').onclick=()=>openResearchExplorer('candidates');
     $('#coverageLedger').onclick=openCoverageLedger;
+    $('#followReplay').onclick=openFollow;
   }
   if(issue&&!demo) {
     const stampText=state.last_failure?.at ? stamp(state.last_failure.at)+' · ' : '';
@@ -591,6 +595,109 @@ function sheet(html){
   $('#sheet').scrollTop=0;
 }
 let caseRequest=0;
+function followStatus(code){
+  const labels={stale_book:'盘口过旧',asynchronous_books:'双腿不同步',waiting_for_depth:'等待双腿盘口',
+    empty_ask_book:'没有卖盘',no_positive_size:'可定价，未达标',positive_conditional_quote:'有条件达标快照',
+    stale_metadata:'规则记录过期',request_latency_exceeded:'请求耗时超限',quote_blocked:'未能定价',
+    'no_feasible_size:below_minimum_cash':'金额未达起订要求',
+    'no_feasible_size:below_minimum_cash,over_budget':'最低金额与预算冲突'};
+  return labels[code]||code||'未知';
+}
+function followTone(code){
+  if(['no_positive_size','positive_conditional_quote'].includes(code))return 'priced';
+  if(code==='stale_book')return 'old';
+  if(code==='asynchronous_books')return 'apart';
+  return 'other';
+}
+function savedFollowCost(x){
+  if(!x)return '';
+  if(x.state!=='cost_matched'){
+    const reason=({missing_saved_books:'缺少原始卖盘或版本不符',recomputed_cost_mismatch:'复算金额与留存结果不符',
+      book_tick_mismatch:'盘口与推送记录不一致',missing_constraint_sources:'缺少原始订单约束'})[x.reason];
+    return '<p>留存成本无法复核 · '+esc(reason||x.reason||'缺少证据')+'</p>';
+  }
+  const rule=x.certificate==='bound'?'证书与历史规则相符':'缺少有效规则证书';
+  const notices=x.clarifications==='checked_empty'?'已核查无澄清':'澄清核查未通过或缺证';
+  return `<div class="follow-cost"><b>第 ${number(x.tick)} 次 · 历史成本复算相符</b>
+    <p>${esc(x.quantity)} 组 · 含费支出 ${esc(x.spend)} · 另预留 ${esc(x.buffer)}</p>
+    <details><summary>查看两腿金额与费用</summary>
+      <p>A 否 · ${esc(x.a)} ＋ 手续费 ${esc(x.fee_a)}<br>B 是 · ${esc(x.b)} ＋ 手续费 ${esc(x.fee_b)}</p>
+      <small>使用归档时的两份推送卖盘、订单约束和指定份额。${x.conditions_recorded?'':'旧档未单独留存定价条件清单。'}仅核算已保存的一次补价。</small>
+    </details><small>${esc(rule)} · ${esc(notices)}。未据此确认可交易或盈利。</small></div>`;
+}
+async function openFollow(){
+  if(mode!=='live'||!state.deployment.observer)return;
+  sheet('<small>广域采集器 · 历史数据</small><h2>补价回放</h2><div id="followWindow" aria-live="polite">正在核对最近 8 轮记录…</div>');
+  const host=$('#followWindow');
+  let data;
+  try{data=await api('/api/research/follow?mode=live');}
+  catch(error){
+    if(!host.isConnected)return;
+    host.innerHTML='<p>回放未读到数据 · '+esc(actionMessage(error))+'</p><button class="link">重试</button>';
+    host.querySelector('button').onclick=openFollow;
+    return;
+  }
+  if(!host.isConnected||mode!=='live'||!$('#sheet').open)return;
+  if(!data?.rounds?.length){host.textContent='尚无已归档轮次。没有记录时无法估算补价效果。';return;}
+  const stampTime=(at)=>stamp(at).split(' ').pop();
+  host.innerHTML=`<div class="reporthead"><label>初始快照 · 台北 <select id="followRound">
+    ${data.rounds.map((r,i)=>`<option value="${i}">${esc(stamp(r.at))}${r.state!=='recorded'?' · 缺证':''}</option>`).join('')}
+    </select></label><small id="followCoverage"></small></div><div id="followBody"></div>`;
+  function chooseRound(){
+    const r=data.rounds[Number($('#followRound').value)];
+    const body=$('#followBody');
+    host.dataset.run=r.id;
+    $('#followCoverage').textContent=r.state==='recorded'?'连接有效 '+r.covered.toFixed(1)+' / 60 秒':'';
+    if(r.state!=='recorded'){
+      body.innerHTML='<p>本轮逐次记录不完整或无法核对，补价效果未知。可选择其他轮次。</p><small>'+esc(r.reason)+'</small>';
+      return;
+    }
+    const timing=r.entries.filter(e=>['stale_book','asynchronous_books'].includes(e.initial));
+    const observed=timing.filter(e=>e.observations);
+    const priced=observed.filter(e=>e.priced_ticks.length);
+    const hits=name=>priced.filter(e=>e.priced_ticks.some(k=>data.windows[name].includes(k))).length;
+    const start=priced[0]||observed[0]||r.entries[0];
+    body.innerHTML=`<div class="follow-summary"><b>${timing.length} 次</b>初始报价过旧或不同步 · 本轮共 ${r.requests} 次请求</div>
+      ${observed.length?`<div class="follow-stats">
+        <div><small>前段 4 次</small><strong id="hitsEarly">${hits('early')} / ${observed.length}</strong></div>
+        <div><small>分散 4 次</small><strong id="hitsSpread">${hits('spread')} / ${observed.length}</strong></div>
+        <div><small>全部 30 次</small><strong id="hitsFull">${priced.length} / ${observed.length}</strong></div></div>
+        <p class="smallcopy">对同一批受阻请求，数一数有多少曾经可以定价。前段查第 2、3、4、5 次，分散查第 2、10、20、30 次，后者等待更久。</p>`:''}
+      ${timing.length>observed.length?`<p>另有 ${timing.length-observed.length} 次未留存对应观察，结果未知。</p>`:''}
+      ${start?`<label>选择组合<select id="followPick">${r.entries.map((e,i)=>`<option value="${i}">${esc(e.a)} → ${esc(e.b)} · ${esc(followStatus(e.initial))}${e.priced_ticks?.length?' · 有定价':''}</option>`).join('')}</select></label>
+        <div id="followPair"></div>`:'本轮没有可查看的请求。'}
+      <small>来源 ${esc(r.id)} · 观察结束 ${esc(stampTime(r.ended))}。颜色表示原采集器的历史判断，未逐次复算，也不代表当前报价或成交。</small>`;
+    if(!start)return;
+    const pick=$('#followPick');
+    function choosePair(){
+      const e=r.entries[Number(pick.value)], box=$('#followPair');
+      const label=k=>'第 '+(k+1)+' 次 · '+r.elapsed[k].toFixed(2)+' 秒 · '+followStatus(e.observations[k]);
+      const first=e.priced_ticks?.[0];
+      box.innerHTML=`<p><b>A</b> ${esc(e.question_a||e.a)}<br><b>B</b> ${esc(e.question_b||e.b)}</p>
+        <b>初始 · ${esc(followStatus(e.initial))}</b>
+        ${!e.observations?'<p>未找到这对合约的推送记录，后续状态未知。</p>':`
+          <p>${first?'推送观察开始后 '+r.elapsed[first-1].toFixed(2)+' 秒首次可定价。':'这 30 次记录中未见可定价状态。'}</p>
+          <div class="follow-key">${[['priced','可定价'],['old','过旧'],['apart','不同步'],['other','其他']].map(([cls,name])=>`<span class="${cls}">${name}</span>`).join('')}</div>
+          <div class="follow-strip" aria-label="逐次查看盘口状态">${e.observations.map((code,k)=>`<button class="${followTone(code)}" aria-label="${esc(label(k))}" title="${esc(label(k))}">${k+1}</button>`).join('')}</div>
+          <output id="followSample"></output>`}
+        ${savedFollowCost(e.cost)}
+        ${state.actions.workbench?'<button class="link" id="followTransfer">带入双腿研究台 '+right+'</button>':''}`;
+      const buttons=[...box.querySelectorAll('.follow-strip button')];
+      buttons.forEach((node,k)=>node.onclick=()=>{
+        buttons.forEach(item=>item.setAttribute('aria-pressed',String(node===item)));
+        $('#followSample').textContent=label(k);
+      });
+      buttons[first?first-1:0]?.click();
+      if($('#followTransfer'))$('#followTransfer').onclick=()=>{
+        for(const side of ['a','b'])benchMarketNames.set(e[side],e['question_'+side]||'');
+        openWorkbench(e.a,e.b);
+      };
+    }
+    pick.value=String(r.entries.indexOf(start));pick.onchange=choosePair;choosePair();
+  }
+  $('#followRound').onchange=chooseRound;chooseRound();
+}
+
 function quoteTimingExplanation(t){
   if(!t?.age_stage)return '<p>缺少可复核的原始双腿时间，无法定位阻塞阶段。</p>';
   const age={before_request:'请求发出时已有过期盘口',during_request:'发送到接收之间越过年龄上限',
@@ -1407,10 +1514,10 @@ async function activity(){
   const mark=state.source?.progress_at;
   const info=state.deployment?.observer?'从原采集器持有的 SQLite 研究库读取，未启动额外采集器。':'本机服务的扫描状态。';
   sheet(`<h2>运行详情</h2><p>${info}</p><small>接口 ${displayCount(state.deployment?.api_version)} · 代码 ${esc(state.deployment?.code_id?.slice(0,12)||'未知')}</small>
-    <dl class="fact-list"><div><dt>已记录的运行阶段</dt><dd>${esc(saved?.stage || (saved?.running===false?'空闲':'未知'))} · ${stamp(mark)}${state.source?.progress_recent===false?' · 旧标记':''}</dd></div>
+    <dl class="fact-list"><div><dt>已记录的扫描阶段</dt><dd>${esc(saved?.stage || (saved?.running===false?'初始扫描结束':'未知'))} · ${stamp(mark)}${state.source?.progress_recent===false?' · 旧标记':''}</dd></div>
     <div><dt>最近录得异常</dt><dd>${state.last_failure?.at?esc(stamp(state.last_failure.at))+' · ':''}${esc(state.last_failure?.error || '无可用异常记录')}</dd></div></dl>
   <div id="day">正在读取过去 24 小时的记录…</div>
-  <dl class="fact-list"><div><dt>最近完成</dt><dd>${esc(stamp(state.run?.finished_at))}</dd></div>
+  <dl class="fact-list"><div><dt>初始快照</dt><dd>${esc(stamp(state.run?.finished_at))}</dd></div>
   <div><dt>本次启动后完成</dt><dd>${number(w.rounds)} 轮</dd></div>
   <div><dt>本次启动后首次取价的事件组</dt><dd>${number(w.totals?.first_groups)}</dd></div>
   <div><dt>本次启动后首次取价</dt><dd>${number(w.totals?.first)} 对</dd></div>

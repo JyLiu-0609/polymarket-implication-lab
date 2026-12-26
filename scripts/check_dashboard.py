@@ -27,6 +27,7 @@ p.add_argument('--queue-challenges',action='store_true',help='exercise the seale
 p.add_argument('--clause-bridge-case',nargs=3,metavar=('RECORD','A','B'),help='verify an actual cross-event rule lead and its counterexamples')
 p.add_argument('--admission-view',action='store_true',help='open the queue from the integrated coverage ledger')
 p.add_argument('--pending-cohort',action='store_true',help='check unquoted candidate breakdown against retained queue')
+p.add_argument('--follow-replay',action='store_true',help='verify archived tick outcomes with the running observer')
 p.add_argument('--blocked-clock', action='store_true', help='verify a real blocked quote through the case drawer')
 p.add_argument('--request-day',metavar='YYYY-MM-DD',help='check first/revisit cohorts and offline ordering against the archived receipt')
 p.add_argument('--quote-timestamps',action='store_true',help='verify real observer book receipts and market timestamps')
@@ -90,7 +91,7 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
-if (args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -173,6 +174,65 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.follow_replay:
+            assert evaluate("state.deployment.observer && !state.actions.watch && !state.actions.scan")
+            until("!!document.querySelector('#followReplay')")
+            stage=evaluate("state.source.quote_stage")
+            assert stage in ('initial_only','follow_complete','follow_partial','unconfirmed')
+            assert evaluate("!!document.querySelector('#quoteStage')")
+            if stage=='initial_only':
+                assert evaluate("document.querySelector('#quoteStage').textContent.includes('待确认')")
+            screenshot('round-stage',False)
+            evaluate("document.querySelector('#followReplay').click()")
+            until("!!document.querySelector('#followRound')")
+            results=evaluate("api('/api/research/follow?mode=live')")
+            assert len(results['rounds'])>=2
+            def pick(selector,index):
+                evaluate(f"document.querySelector('{selector}').value='{index}';document.querySelector('{selector}').dispatchEvent(new Event('change'))")
+            visited=[]
+            for i in [1,0]:
+                pick('#followRound',i)
+                rid=evaluate("document.querySelector('#followWindow').dataset.run")
+                r=next(x for x in results['rounds'] if x['id']==rid)
+                if r['state']!='recorded':
+                    assert evaluate("document.querySelector('#followBody').textContent.includes('未知')")
+                    continue
+                cohort=[e for e in r['entries'] if e['initial'] in ('stale_book','asynchronous_books') and e['observations']]
+                if not cohort:
+                    continue
+                for selector,slots in (('#hitsEarly',[2,3,4,5]),('#hitsSpread',[2,10,20,30]),('#hitsFull',range(1,31))):
+                    hits=sum(any(e['observations'][j-1] in ('no_positive_size','positive_conditional_quote') for j in slots) for e in cohort)
+                    assert evaluate(f"document.querySelector('{selector}').textContent")==f'{hits} / {len(cohort)}'
+                index=next((j for j,e in enumerate(r['entries']) if e in cohort and e['priced_ticks']),r['entries'].index(cohort[0]))
+                pick('#followPick',index)
+                chosen=r['entries'][index]
+                assert evaluate("document.querySelectorAll('.follow-strip button').length")==30
+                for j in [0,29,(chosen['priced_ticks'] or [2])[0]-1]:
+                    evaluate(f"document.querySelectorAll('.follow-strip button')[{j}].click()")
+                    assert f'第 {j+1} 次' in evaluate("document.querySelector('#followSample').textContent")
+                    assert evaluate(f"document.querySelectorAll('.follow-strip button')[{j}].getAttribute('aria-pressed')")=='true'
+                if chosen.get('cost',{}).get('state')=='cost_matched':
+                    cost=chosen['cost']
+                    assert '$'+cost['spend'] in evaluate("document.querySelector('.follow-cost').textContent")
+                    evaluate("document.querySelector('.follow-cost summary').click()")
+                    text=evaluate("document.querySelector('.follow-cost').textContent")
+                    assert all('$'+cost[key] in text for key in ('a','b','fee_a','fee_b','buffer'))
+                    if cost['certificate']!='bound':
+                        assert '缺少有效规则证书' in text
+                    evaluate("document.querySelector('.follow-cost summary').click()")
+                visited.append((rid,chosen['a'],chosen['b']))
+            assert visited and visited[-1][0]==evaluate("document.querySelector('#followWindow').dataset.run")
+            screenshot('follow-window',False)
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+            evaluate("document.querySelector('.follow-strip').scrollIntoView({block:'center'})")
+            screenshot('follow-mobile',False)
+            evaluate("document.querySelector('#followTransfer').click()")
+            until("!!document.querySelector('#benchForm')")
+            assert evaluate("[document.querySelector('#benchA').value,document.querySelector('#benchB').value]")==list(visited[-1][1:])
+            assert not errors,errors
+            print('PASS: observer, stage, two rounds, observed timing subsets, 30 recorded slots, mobile, transfer without submitting',stage,visited)
+            raise SystemExit(0)
         if args.admission_view:
             until("!!document.querySelector('#coverageLedger')",checks=300)
             evaluate("document.querySelector('#coverageLedger').click()")
