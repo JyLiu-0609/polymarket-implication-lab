@@ -287,7 +287,13 @@ def verify_history_row(result):
         benchmark_rules.verify_saved(result)
     elif (result.get('review') or {}).get('reviewer')==treasury_rules.REVIEWER:
         treasury_rules.verify_saved(result)
-    if result.get('rules_only') or result.get('status')=='rules_reviewed':
+    # Historical blocked summaries have no rules or review. Preserve them as
+    # summaries only. They cannot enter a price or a rule comparison.
+    if (result.get('source')=='live_public_market_metadata' and result.get('status')=='blocked'
+            and set(result)==set(history_summary(result))|{'source'}):
+        return result
+    if (result.get('rules_only') or result.get('status')=='rules_reviewed'
+            or result.get('source')=='live_public_market_metadata'):
         verify_rules_only(result)
     elif (result.get('result') is not None or result.get('requested') is not None
           or result.get('status') in ('positive_conditional_quote','no_positive_size')
@@ -391,20 +397,65 @@ class History:
 
 
 def verify_rules_only(row):
-    if (row.get('rules_only') is not True or row.get('source')!='live_public_market_metadata'
-            or row.get('records')!=[] or row.get('timing')!=[] or row.get('result') is not None
-            or row.get('requested') is not None or row.get('retake') or row.get('push_comparison_requested')):
-        raise Blocked('workbench_rule_only_history_mismatch')
-    if row.get('status')=='rules_reviewed':
+    """Replay a metadata-only decision, including a failed proof. No network."""
+    try:
+        if (row.get('rules_only') is not True or row.get('source')!='live_public_market_metadata'
+                or row['records']!=[] or row['timing']!=[] or row['result'] is not None
+                or row['requested'] is not None or row.get('retake') or row.get('push_comparison_requested')
+                or any(k in row for k in ('push_study','quantity_error','book_errors','initial_quote','decision_epoch'))):
+            raise ValueError('unexpected price evidence')
+        markets,errors = row['markets'],row['metadata_errors']
+        ids = (row['a'],row['b'])
+        start,end = epoch(row['started_at']),epoch(row['finished_at'])
+        if (start>end or set(markets) & set(errors) or set(markets) | set(errors) != set(ids)
+                or any(m['id']!=key for key,m in markets.items())):
+            raise ValueError('inconsistent rule inputs')
+        if errors:
+            # Transport errors cannot be reconstructed from a stored error string.
+            if ('review' in row or row['status']!='blocked' or row['reason']!='market_metadata_unavailable'
+                    or not all(isinstance(e,str) and e for e in errors.values())):
+                raise ValueError('missing inputs cannot have a verdict')
+            return
+        a,b = (markets[mid] for mid in ids)
+        review = row['review']
+        at = review['certificate']['as_of']
+        if not start <= epoch(utc(at)) <= end:
+            raise ValueError('decision outside metadata read')
+        if '_clarification_batch' in a or '_clarification_batch' in b:
+            batch = a['_clarification_batch']
+            if batch!=b['_clarification_batch'] or sorted(batch['market_ids'])!=sorted(ids):
+                raise ValueError('wrong clarification pair')
+        # Dedicated document, deadline and threshold verifiers above already
+        # rebuild their own archived measurements and block all price actions.
+        if review['reviewer'] in DOCUMENT_REVIEWERS or review['reviewer'] in (
+                manual_deadlines.REVIEWER, fed_rate_rules.REVIEWER,
+                benchmark_rules.REVIEWER, treasury_rules.REVIEWER):
+            if row['status']!='blocked' or row['reason']!=review['reason']:
+                raise ValueError('specialized rule result changed')
+            return
+        base = deterministic_review(a,b,at)
+        if digest(base)!=digest(review):
+            raise ValueError('rule verdict does not reproduce')
+        expected = ('rules_reviewed','rule_only_no_book_request')
         try:
-            a,b=(row['markets'][row[key]] for key in ('a','b'))
-            at=row['review']['certificate']['as_of']
-            if (not epoch(row['started_at'])<=at<=epoch(row['finished_at'])
-                    or row['reason']!='rule_only_no_book_request'
-                    or row['review']['status']!='proven' or deterministic_review(a,b,at)!=row['review']):
-                raise ValueError('saved rule-only decision mismatch')
             for market in (a,b):
                 tradable(market,at)
                 require_checked(market,at,row['config'])
-        except (Blocked,AttributeError,KeyError,TypeError,ValueError,OverflowError) as exc:
-            raise Blocked('workbench_rule_only_history_mismatch') from exc
+            def no_remote_document():
+                # Unsuccessful external file reads leave no bytes for replay.
+                if row['reason'] in ('rule_document_unavailable','rule_document_changed',
+                                     'rule_document_format','emergency_stop'):
+                    raise Blocked(row['reason'])
+                raise ValueError('missing external document decision')
+            checked,_ = assess(a,b,at,row['config'],base,clock=lambda:at,
+                               load_document=no_remote_document,stopped=lambda:False)
+            if checked is not base:
+                raise ValueError('specialized decision was discarded')
+            if base['status']!='proven':
+                expected = ('blocked','no_current_independent_proof')
+        except Blocked as failure:
+            expected = ('blocked',str(failure))
+        if (row['status'],row['reason'])!=expected:
+            raise ValueError('wrong rule gate')
+    except (AttributeError,KeyError,TypeError,ValueError,OverflowError,OSError,IndexError) as exc:
+        raise Blocked('workbench_rule_only_history_mismatch') from exc
