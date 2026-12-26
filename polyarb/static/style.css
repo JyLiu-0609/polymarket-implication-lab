@@ -469,6 +469,7 @@ main { padding-top:22px; }
 .officeQuestions{border-left:2px solid var(--blue);padding-left:13px;margin:15px 0}
 .officeQuestions h4{font-size:15px;margin:0 0 8px}
 .officeQuestions p,#benchDeadline p{font-size:14px;line-height:1.55;margin:7px 0}
+#benchComparison{scroll-margin-top:78px}
 #deadlineOriginal{margin:12px 0}
 #deadlineOriginal summary{color:var(--blue);cursor:pointer}
 #deadlineBinding{font-size:14px;color:var(--muted)}

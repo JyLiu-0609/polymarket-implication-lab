@@ -522,6 +522,10 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                      "document.querySelector('#benchComparison').scrollIntoView({block:'start'})")
             assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
             assert not errors,errors
+            assert evaluate("""document.querySelector('#benchComparison').getBoundingClientRect().top
+                        >=document.querySelector('#closeSheet').getBoundingClientRect().bottom"""),'comparison covered by close control'
+            if evaluate("!!document.querySelector('.officeQuestions')"):
+                assert '不能证明' in evaluate("document.querySelector('#benchDeadline').textContent")
             screenshot(('deadline-read-' if posts else 'deadline-reopen-')+pair[0],False)
             print('PASS: bound deadline comparison',pair,stage,'POST count',len(posts))
             raise SystemExit(0)

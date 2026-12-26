@@ -1313,6 +1313,7 @@ function deadlineContext(report,row){
     incomplete:'当前读取不完整',needs_review:'澄清或时间证据需补查'};
   return `<div id="benchDeadline" data-pin="${esc(link.pin)}">
     <p>原目录事件 ${esc(link.event)} · ${esc(source[link.scope]||'证据未知')}。仅核查规则，无取价授权。</p>
+    ${row.deadline_context.markets.some(m=>!m._clarification_check)?'<p>旧目录缺少独立的澄清记录。本次核查不能证明当时没有澄清。</p>':''}
     ${link.gap?`<p>待查早段 · ${esc(link.gap[0])} 至 ${esc(link.gap[1])}</p>`:''}
     ${officeQuestions(link.office)}
     <details id="deadlineOriginal"><summary>查看选择时的两份原文</summary>${row.deadline_context.markets.map(renderResearchRules).join('')}</details>
@@ -1520,7 +1521,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
       <p id="benchOutcome">${esc(workbenchReason(row.reason||row.status))}</p>
       ${historical?benchReceipt(row):''}
       ${row.rules_only?'<p id="benchRuleOnlyScope">只核查规则 · 本次未请求盘口</p>':''}
-      ${row.rules_only&&state.deployment?.rule_comparison?'<section id="benchComparison" aria-live="polite">正在核对离线提名…</section>':''}
+      ${row.rules_only&&state.deployment?.rule_comparison?'<section id="benchComparison" aria-live="polite">正在比对已保存的规则…</section>':''}
       ${row.source==='live_public_market_metadata'&&!row.rules_only?'<p>仅存失败摘要，规则和结论无法复算。</p>':''}
       ${row.retake?`<p>同步复取 · ${esc(workbenchReason(row.retake.status))}
         ${row.initial_quote?` · 初次 ${esc(workbenchReason(row.initial_quote.reason))} ${stamp(row.initial_quote.decided_at)}`:''}</p>`:''}
