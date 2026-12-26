@@ -2,7 +2,7 @@
 
 Retrieval groups are scheduling buckets, never proofs of event independence.
 """
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 import json
 import time
 from .util import Blocked, digest, utc, dec
@@ -171,6 +171,53 @@ def family(a,b):
     return 'events:'+','.join(sorted(ea&eb or ea|eb)) if ea|eb else 'unclassified'
 
 
+def check_selection(candidates, coverage):
+    """Reconcile new receipt classifications. No reconstruction of lost ledgers."""
+    from .reconciliation import require
+    counts = Counter(c.get('review_history') for c in candidates)
+    require(coverage.get('review_count_scope')=='directed_rule_key_retained_receipts_v1'
+            and not set(counts)-{'not_recorded','queue','revision_or_request'}
+            and all(type(coverage.get(k)) is int and coverage[k]==counts[label] for k,label in (
+                ('new_semantic_pairs_selected','not_recorded'),('prior_in_queue','queue'),
+                ('prior_outside_queue','revision_or_request')))
+            and len({c['queue_key'] for c in candidates})==len(candidates)
+            and all(c['queue_key']==digest([c['a'],c['b'],c['rule_hash_a'],c['rule_hash_b']])
+                    for c in candidates), 'wrong_review_history')
+
+
+def selection_history(store, semantic, known):
+    """Classify selected version keys without reusing a previous verdict.
+
+    A temporary check leaves a review_revision but has no queue row. A
+    discovery_quote can also survive on older databases without that ledger.
+    Evidence absence is scoped to these indices, not a lifetime first.
+    """
+    unchecked = {c['queue_key'] for c in semantic if not known[c['queue_key']]['last_review']}
+    prior = set()
+    if unchecked:
+        with store.connect() as db:
+            # Partial index only on receipts for which no durable row existed.
+            # Avoid walking the full ledger on every scan at saturation.
+            db.execute("""CREATE INDEX IF NOT EXISTS temporary_review_keys
+                ON objects(json_extract(body,'$.key'))
+                WHERE kind='review_revision' AND json_extract(body,'$.previous') IS NULL""")
+            for key in unchecked:
+                row = db.execute("""SELECT 1 FROM objects WHERE kind='discovery_quote' AND key=?
+                    UNION ALL SELECT 1 FROM objects WHERE kind='review_revision'
+                    AND json_extract(body,'$.previous') IS NULL
+                    AND json_extract(body,'$.key')=? LIMIT 1""",(key,key)).fetchone()
+                if row:
+                    prior.add(key)
+    for c in semantic:
+        key = c['queue_key']
+        c['review_history'] = ('queue' if key not in unchecked else
+                               'revision_or_request' if key in prior else 'not_recorded')
+    return dict(new_semantic_pairs_selected=len(unchecked-prior),
+                prior_outside_queue=len(prior),
+                prior_in_queue=sum(c['review_history']=='queue' for c in semantic),
+                review_count_scope='directed_rule_key_retained_receipts_v1')
+
+
 def select(ranked, baselines, markets, cfg, store):
     init(store);byid={str(m['id']):m for m in markets}
     limit=cfg.get('discovery_queue_limit',50000)
@@ -262,7 +309,7 @@ def select(ranked, baselines, markets, cfg, store):
     chosen=semantic+control
     return chosen,{'semantic_pairs_retrieved':len(ranked),'semantic_pairs_reviewed':len(semantic),
                    'baselines':len(control),'selection_limit':cfg['candidate_limit'],
-                   'new_semantic_pairs_selected':sum(known[c['queue_key']]['last_review']==0 for c in semantic),
+                   **selection_history(store,semantic,known),
                    'confirmed_watchlist_rechecks':confirmed,
                    'template_priority_checks':len(watch)-confirmed,
                    'retrieval_groups_selected':len({c['family'] for c in semantic}),

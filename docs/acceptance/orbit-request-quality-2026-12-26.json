@@ -1,0 +1,1030 @@
+{
+  "results": {
+    "2026-12-23": {
+      "baseline": {
+        "groups": 99,
+        "other_classified_priced": 204,
+        "pairs": 2142,
+        "positive": 0,
+        "priced": 511,
+        "priced_by_topic": {
+          "crypto": 59,
+          "earnings": 26,
+          "entertainment": 15,
+          "institutions": 1,
+          "rates": 13,
+          "science": 2,
+          "sports": 248,
+          "stocks": 147
+        },
+        "priced_groups": 70,
+        "requests": 2400
+      },
+      "breadth": {
+        "baseline_groups": 174,
+        "baseline_pairs": 4775,
+        "first_priced_pairs": 4402,
+        "gained": 0,
+        "lost": 24,
+        "policy_groups": 174,
+        "policy_pairs": 4751
+      },
+      "first_requests": 14970,
+      "policy": {
+        "groups": 101,
+        "other_classified_priced": 245,
+        "pairs": 2096,
+        "positive": 0,
+        "priced": 555,
+        "priced_by_topic": {
+          "crypto": 60,
+          "earnings": 31,
+          "entertainment": 16,
+          "institutions": 1,
+          "rates": 16,
+          "science": 2,
+          "sports": 250,
+          "stocks": 179
+        },
+        "priced_groups": 73,
+        "requests": 2400
+      }
+    },
+    "2026-12-24": {
+      "baseline": {
+        "groups": 107,
+        "other_classified_priced": 256,
+        "pairs": 2939,
+        "positive": 0,
+        "priced": 840,
+        "priced_by_topic": {
+          "crypto": 167,
+          "earnings": 28,
+          "energy": 3,
+          "entertainment": 34,
+          "institutions": 2,
+          "legislation": 1,
+          "rates": 20,
+          "science": 3,
+          "sports": 417,
+          "stocks": 165
+        },
+        "priced_groups": 85,
+        "requests": 3328
+      },
+      "breadth": {
+        "baseline_groups": 91,
+        "baseline_pairs": 917,
+        "first_priced_pairs": 158,
+        "gained": 0,
+        "lost": 14,
+        "policy_groups": 91,
+        "policy_pairs": 903
+      },
+      "first_requests": 707,
+      "policy": {
+        "groups": 107,
+        "other_classified_priced": 265,
+        "pairs": 2896,
+        "positive": 0,
+        "priced": 854,
+        "priced_by_topic": {
+          "crypto": 174,
+          "earnings": 28,
+          "energy": 3,
+          "entertainment": 37,
+          "institutions": 2,
+          "legislation": 1,
+          "rates": 20,
+          "science": 3,
+          "sports": 415,
+          "stocks": 171
+        },
+        "priced_groups": 85,
+        "requests": 3328
+      }
+    },
+    "2026-12-25": {
+      "baseline": {
+        "groups": 86,
+        "other_classified_priced": 58,
+        "pairs": 1637,
+        "positive": 0,
+        "priced": 320,
+        "priced_by_topic": {
+          "crypto": 98,
+          "earnings": 15,
+          "entertainment": 1,
+          "rates": 3,
+          "sports": 164,
+          "stocks": 39
+        },
+        "priced_groups": 54,
+        "requests": 1668
+      },
+      "breadth": {
+        "baseline_groups": 61,
+        "baseline_pairs": 368,
+        "first_priced_pairs": 49,
+        "gained": 0,
+        "lost": 3,
+        "policy_groups": 61,
+        "policy_pairs": 365
+      },
+      "first_requests": 137,
+      "policy": {
+        "groups": 86,
+        "other_classified_priced": 59,
+        "pairs": 1629,
+        "positive": 0,
+        "priced": 321,
+        "priced_by_topic": {
+          "crypto": 98,
+          "earnings": 15,
+          "entertainment": 1,
+          "rates": 3,
+          "sports": 164,
+          "stocks": 40
+        },
+        "priced_groups": 54,
+        "requests": 1668
+      }
+    }
+  },
+  "sample_digest": "8eda61ffc0866992db0171bd0fc7e2fdeb4917de21701bce27c00dab21b93cc9",
+  "source_details": {
+    "2026-12-23": {
+      "covered_seconds": 24285.971,
+      "end": "2026-12-23T15:42:32.002167+00:00",
+      "quality": {
+        "by_topic": {
+          "consumer": {
+            "first": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 5
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 15
+            }
+          },
+          "crypto": {
+            "first": {
+              "groups": 34,
+              "initial": 65,
+              "positive": 0,
+              "priced": 158,
+              "recovered": 93,
+              "requests": 734
+            },
+            "revisit": {
+              "groups": 34,
+              "initial": 23,
+              "positive": 0,
+              "priced": 76,
+              "recovered": 53,
+              "requests": 787
+            }
+          },
+          "earnings": {
+            "first": {
+              "groups": 3,
+              "initial": 2,
+              "positive": 0,
+              "priced": 20,
+              "recovered": 18,
+              "requests": 23
+            },
+            "revisit": {
+              "groups": 3,
+              "initial": 8,
+              "positive": 0,
+              "priced": 36,
+              "recovered": 28,
+              "requests": 48
+            }
+          },
+          "energy": {
+            "first": {
+              "groups": 1,
+              "initial": 1,
+              "positive": 0,
+              "priced": 1,
+              "recovered": 0,
+              "requests": 6
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 32
+            }
+          },
+          "entertainment": {
+            "first": {
+              "groups": 5,
+              "initial": 10,
+              "positive": 0,
+              "priced": 25,
+              "recovered": 15,
+              "requests": 66
+            },
+            "revisit": {
+              "groups": 6,
+              "initial": 6,
+              "positive": 0,
+              "priced": 33,
+              "recovered": 27,
+              "requests": 84
+            }
+          },
+          "equities": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 29
+            }
+          },
+          "institutions": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 1,
+              "recovered": 1,
+              "requests": 1
+            }
+          },
+          "legislation": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 1
+            }
+          },
+          "politics": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 17
+            }
+          },
+          "rates": {
+            "first": {
+              "groups": 6,
+              "initial": 4,
+              "positive": 0,
+              "priced": 7,
+              "recovered": 3,
+              "requests": 80
+            },
+            "revisit": {
+              "groups": 8,
+              "initial": 5,
+              "positive": 0,
+              "priced": 23,
+              "recovered": 18,
+              "requests": 271
+            }
+          },
+          "science": {
+            "first": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 2
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 2,
+              "recovered": 2,
+              "requests": 4
+            }
+          },
+          "sports": {
+            "first": {
+              "groups": 118,
+              "initial": 1115,
+              "positive": 0,
+              "priced": 4093,
+              "recovered": 2978,
+              "requests": 13767
+            },
+            "revisit": {
+              "groups": 30,
+              "initial": 161,
+              "positive": 0,
+              "priced": 513,
+              "recovered": 352,
+              "requests": 2891
+            }
+          },
+          "stocks": {
+            "first": {
+              "groups": 19,
+              "initial": 49,
+              "positive": 0,
+              "priced": 98,
+              "recovered": 49,
+              "requests": 287
+            },
+            "revisit": {
+              "groups": 19,
+              "initial": 101,
+              "positive": 0,
+              "priced": 232,
+              "recovered": 131,
+              "requests": 610
+            }
+          }
+        },
+        "first": {
+          "groups": 188,
+          "initial": 1246,
+          "positive": 0,
+          "priced": 4402,
+          "recovered": 3156,
+          "requests": 14970
+        },
+        "later_priced": 363,
+        "reasons": {
+          "asynchronous_books": {
+            "initial": 3176,
+            "recovered": 1258,
+            "remaining": 1918
+          },
+          "empty_ask_book": {
+            "initial": 69,
+            "recovered": 0,
+            "remaining": 69
+          },
+          "market_expired_or_unknown_end": {
+            "initial": 10,
+            "recovered": 0,
+            "remaining": 10
+          },
+          "no_feasible_size:below_minimum_cash": {
+            "initial": 180,
+            "recovered": 2,
+            "remaining": 178
+          },
+          "no_feasible_size:below_minimum_cash,over_budget": {
+            "initial": 186,
+            "recovered": 1,
+            "remaining": 185
+          },
+          "orderbook_unavailable": {
+            "initial": 43,
+            "recovered": 0,
+            "remaining": 43
+          },
+          "request_latency_exceeded": {
+            "initial": 86,
+            "recovered": 0,
+            "remaining": 86
+          },
+          "stale_book": {
+            "initial": 14460,
+            "recovered": 2507,
+            "remaining": 11953
+          }
+        },
+        "revisit": {
+          "groups": 107,
+          "initial": 304,
+          "positive": 0,
+          "priced": 916,
+          "recovered": 612,
+          "requests": 4790
+        },
+        "unknown_rounds": 0
+      },
+      "start": "2026-12-22T16:01:05.423001+00:00"
+    },
+    "2026-12-24": {
+      "covered_seconds": 30007.465,
+      "end": "2026-12-24T13:18:59.481829+00:00",
+      "quality": {
+        "by_topic": {
+          "consumer": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 13
+            }
+          },
+          "crypto": {
+            "first": {
+              "groups": 30,
+              "initial": 35,
+              "positive": 0,
+              "priced": 119,
+              "recovered": 84,
+              "requests": 587
+            },
+            "revisit": {
+              "groups": 33,
+              "initial": 68,
+              "positive": 0,
+              "priced": 221,
+              "recovered": 153,
+              "requests": 1584
+            }
+          },
+          "earnings": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 3,
+              "initial": 10,
+              "positive": 0,
+              "priced": 35,
+              "recovered": 25,
+              "requests": 57
+            }
+          },
+          "energy": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 1,
+              "positive": 0,
+              "priced": 4,
+              "recovered": 3,
+              "requests": 28
+            }
+          },
+          "entertainment": {
+            "first": {
+              "groups": 4,
+              "initial": 2,
+              "positive": 0,
+              "priced": 5,
+              "recovered": 3,
+              "requests": 14
+            },
+            "revisit": {
+              "groups": 6,
+              "initial": 20,
+              "positive": 0,
+              "priced": 57,
+              "recovered": 37,
+              "requests": 158
+            }
+          },
+          "equities": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 23
+            }
+          },
+          "institutions": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 2,
+              "recovered": 2,
+              "requests": 2
+            }
+          },
+          "legislation": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 1,
+              "positive": 0,
+              "priced": 1,
+              "recovered": 0,
+              "requests": 2
+            }
+          },
+          "politics": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 6
+            }
+          },
+          "rates": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 8,
+              "initial": 9,
+              "positive": 0,
+              "priced": 28,
+              "recovered": 19,
+              "requests": 267
+            }
+          },
+          "science": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 3,
+              "recovered": 3,
+              "requests": 6
+            }
+          },
+          "sports": {
+            "first": {
+              "groups": 2,
+              "initial": 2,
+              "positive": 0,
+              "priced": 28,
+              "recovered": 26,
+              "requests": 59
+            },
+            "revisit": {
+              "groups": 32,
+              "initial": 245,
+              "positive": 0,
+              "priced": 905,
+              "recovered": 660,
+              "requests": 3868
+            }
+          },
+          "stocks": {
+            "first": {
+              "groups": 10,
+              "initial": 2,
+              "positive": 0,
+              "priced": 6,
+              "recovered": 4,
+              "requests": 47
+            },
+            "revisit": {
+              "groups": 20,
+              "initial": 94,
+              "positive": 0,
+              "priced": 242,
+              "recovered": 148,
+              "requests": 632
+            }
+          }
+        },
+        "first": {
+          "groups": 46,
+          "initial": 41,
+          "positive": 0,
+          "priced": 158,
+          "recovered": 117,
+          "requests": 707
+        },
+        "later_priced": 9,
+        "reasons": {
+          "asynchronous_books": {
+            "initial": 1438,
+            "recovered": 541,
+            "remaining": 897
+          },
+          "empty_ask_book": {
+            "initial": 53,
+            "recovered": 0,
+            "remaining": 53
+          },
+          "no_feasible_size:": {
+            "initial": 1,
+            "recovered": 0,
+            "remaining": 1
+          },
+          "no_feasible_size:below_minimum_cash": {
+            "initial": 71,
+            "recovered": 0,
+            "remaining": 71
+          },
+          "no_feasible_size:below_minimum_cash,over_budget": {
+            "initial": 143,
+            "recovered": 5,
+            "remaining": 138
+          },
+          "orderbook_unavailable": {
+            "initial": 46,
+            "recovered": 0,
+            "remaining": 46
+          },
+          "request_latency_exceeded": {
+            "initial": 131,
+            "recovered": 0,
+            "remaining": 131
+          },
+          "stale_book": {
+            "initial": 4981,
+            "recovered": 621,
+            "remaining": 4360
+          }
+        },
+        "revisit": {
+          "groups": 109,
+          "initial": 448,
+          "positive": 0,
+          "priced": 1498,
+          "recovered": 1050,
+          "requests": 6646
+        },
+        "unknown_rounds": 0
+      },
+      "start": "2026-12-23T16:00:53.471661+00:00"
+    },
+    "2026-12-25": {
+      "covered_seconds": 14675.312,
+      "end": "2026-12-25T15:58:48.635903+00:00",
+      "quality": {
+        "by_topic": {
+          "consumer": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 10
+            }
+          },
+          "crypto": {
+            "first": {
+              "groups": 22,
+              "initial": 26,
+              "positive": 0,
+              "priced": 47,
+              "recovered": 21,
+              "requests": 130
+            },
+            "revisit": {
+              "groups": 32,
+              "initial": 64,
+              "positive": 0,
+              "priced": 156,
+              "recovered": 92,
+              "requests": 762
+            }
+          },
+          "earnings": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 3,
+              "initial": 0,
+              "positive": 0,
+              "priced": 16,
+              "recovered": 16,
+              "requests": 21
+            }
+          },
+          "energy": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 3
+            }
+          },
+          "entertainment": {
+            "first": {
+              "groups": 4,
+              "initial": 0,
+              "positive": 0,
+              "priced": 2,
+              "recovered": 2,
+              "requests": 7
+            },
+            "revisit": {
+              "groups": 5,
+              "initial": 1,
+              "positive": 0,
+              "priced": 2,
+              "recovered": 1,
+              "requests": 55
+            }
+          },
+          "equities": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 18
+            }
+          },
+          "institutions": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 1
+            }
+          },
+          "politics": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 1,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 8
+            }
+          },
+          "rates": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 8,
+              "initial": 0,
+              "positive": 0,
+              "priced": 3,
+              "recovered": 3,
+              "requests": 174
+            }
+          },
+          "sports": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 20,
+              "initial": 89,
+              "positive": 0,
+              "priced": 358,
+              "recovered": 269,
+              "requests": 1953
+            }
+          },
+          "stocks": {
+            "first": {
+              "groups": 0,
+              "initial": 0,
+              "positive": 0,
+              "priced": 0,
+              "recovered": 0,
+              "requests": 0
+            },
+            "revisit": {
+              "groups": 19,
+              "initial": 20,
+              "positive": 0,
+              "priced": 56,
+              "recovered": 36,
+              "requests": 329
+            }
+          }
+        },
+        "first": {
+          "groups": 26,
+          "initial": 26,
+          "positive": 0,
+          "priced": 49,
+          "recovered": 23,
+          "requests": 137
+        },
+        "later_priced": 0,
+        "reasons": {
+          "asynchronous_books": {
+            "initial": 572,
+            "recovered": 148,
+            "remaining": 424
+          },
+          "empty_ask_book": {
+            "initial": 28,
+            "recovered": 0,
+            "remaining": 28
+          },
+          "no_feasible_size:": {
+            "initial": 3,
+            "recovered": 0,
+            "remaining": 3
+          },
+          "no_feasible_size:below_minimum_cash": {
+            "initial": 50,
+            "recovered": 0,
+            "remaining": 50
+          },
+          "no_feasible_size:below_minimum_cash,over_budget": {
+            "initial": 55,
+            "recovered": 1,
+            "remaining": 54
+          },
+          "orderbook_unavailable": {
+            "initial": 16,
+            "recovered": 0,
+            "remaining": 16
+          },
+          "request_latency_exceeded": {
+            "initial": 10,
+            "recovered": 0,
+            "remaining": 10
+          },
+          "stale_book": {
+            "initial": 2537,
+            "recovered": 291,
+            "remaining": 2246
+          }
+        },
+        "revisit": {
+          "groups": 92,
+          "initial": 174,
+          "positive": 0,
+          "priced": 591,
+          "recovered": 417,
+          "requests": 3334
+        },
+        "unknown_rounds": 0
+      },
+      "start": "2026-12-24T17:05:47.207291+00:00"
+    }
+  }
+}

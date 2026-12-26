@@ -1,0 +1,319 @@
+{
+  "prefix": "7cbb9ffb067fa7a75afc00c939cca520096a4b5d637444958a5900d68544fab1",
+  "windows": "a8e3677307ac5c90c8d3d74c355d047c85c08cc0a9bcbdbe1da369f56f24ba26",
+  "rows": [
+    {
+      "at": "2026-12-26T04:38:20.707070+00:00",
+      "earlier": 1423,
+      "matches": [
+        [
+          8,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:36:37.356565+00:00",
+      "earlier": 1422,
+      "matches": [
+        [
+          1,
+          "sports",
+          4,
+          1,
+          0,
+          true
+        ],
+        [
+          4,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ],
+        [
+          8,
+          "sports",
+          4,
+          1,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:34:59.064562+00:00",
+      "earlier": 1421,
+      "matches": [
+        [
+          1,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:33:14.961898+00:00",
+      "earlier": 1420,
+      "matches": [
+        [
+          0,
+          "earnings",
+          4,
+          3,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:31:19.790251+00:00",
+      "earlier": 1419,
+      "matches": [
+        [
+          9,
+          "stocks",
+          4,
+          1,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:29:40.643906+00:00",
+      "earlier": 1418,
+      "matches": [
+        [
+          1,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ],
+        [
+          8,
+          "earnings",
+          4,
+          3,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:28:02.441344+00:00",
+      "earlier": 1417,
+      "matches": [
+        [
+          0,
+          "stocks",
+          4,
+          3,
+          0,
+          true
+        ],
+        [
+          9,
+          "earnings",
+          4,
+          1,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:26:27.560725+00:00",
+      "earlier": 1416,
+      "matches": []
+    },
+    {
+      "at": "2026-12-26T04:40:07.064158+00:00",
+      "earlier": 1424,
+      "matches": [
+        [
+          9,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:41:49.315600+00:00",
+      "earlier": 1425,
+      "matches": [
+        [
+          0,
+          "stocks",
+          5,
+          1,
+          0,
+          true
+        ],
+        [
+          7,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:43:31.878809+00:00",
+      "earlier": 1426,
+      "matches": [
+        [
+          6,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:45:32.517766+00:00",
+      "earlier": 1427,
+      "matches": [
+        [
+          5,
+          "stocks",
+          3,
+          0,
+          0,
+          true
+        ],
+        [
+          6,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ],
+        [
+          8,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:47:25.937042+00:00",
+      "earlier": 1428,
+      "matches": [
+        [
+          8,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ],
+        [
+          9,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:49:13.519857+00:00",
+      "earlier": 1429,
+      "matches": [
+        [
+          1,
+          "sports",
+          4,
+          1,
+          0,
+          true
+        ],
+        [
+          4,
+          "sports",
+          4,
+          0,
+          0,
+          true
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-26T04:51:02.033447+00:00",
+      "earlier": 1430,
+      "matches": []
+    },
+    {
+      "at": "2026-12-26T04:52:45.865533+00:00",
+      "earlier": 1431,
+      "matches": [
+        [
+          7,
+          "sports",
+          4,
+          1,
+          0,
+          true
+        ]
+      ]
+    }
+  ],
+  "results": {
+    "shared": {
+      "requests": 6,
+      "previously_priced": 2,
+      "already_priced_today": 0,
+      "group_priced": 6,
+      "topic_sports": 5,
+      "topic_earnings": 1,
+      "only_blocked": 4,
+      "only_blocked_sports": 4
+    },
+    "spread_only": {
+      "requests": 11,
+      "only_blocked": 7,
+      "already_priced_today": 0,
+      "group_priced": 11,
+      "topic_sports": 6,
+      "only_blocked_sports": 6,
+      "previously_priced": 4,
+      "topic_stocks": 4,
+      "topic_earnings": 1,
+      "only_blocked_stocks": 1
+    },
+    "early_only": {},
+    "neither": {
+      "requests": 6,
+      "only_blocked": 2,
+      "already_priced_today": 0,
+      "group_priced": 6,
+      "topic_sports": 5,
+      "only_blocked_sports": 2,
+      "previously_priced": 4,
+      "topic_earnings": 1
+    }
+  }
+}

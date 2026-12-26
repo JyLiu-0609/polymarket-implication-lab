@@ -1,0 +1,42 @@
+{
+  "study": "W2",
+  "registered_at": "2026-12-25T13:22:07.425531+00:00",
+  "rounds": 2,
+  "cases": [
+    {
+      "anchor": "Unrelated impeachment vs specific article control",
+      "pair": [
+        "7709431",
+        "1643703"
+      ],
+      "rules": [
+        "6f73646b3c27ae2d4eb3d1356acdf342bcc2274ef5911d9e1c708dd13b8b3dc9",
+        "95423dd2d1da028a53aad8fdf5a79e0534cc40c8ad1ccf235e89541976fb1052"
+      ]
+    },
+    {
+      "anchor": "Previously observed Werwulf Tomatometer control",
+      "pair": [
+        "7298990",
+        "7298986"
+      ],
+      "rules": [
+        "2d9066d36e5ebc5e0fa9503818879112b89502618df72b046dfa210c4a719079",
+        "100936e9cba3b70edb418f19939a84577b0a78a8d75f3abdaf3c609318ad6824"
+      ]
+    },
+    {
+      "anchor": "Previously observed Anthropic earnings guidance control",
+      "pair": [
+        "7715957",
+        "7715956"
+      ],
+      "rules": [
+        "7cbfc79e75dbd72095440e96f67c0c9a74478d1e117e89963d327d7247f87b27",
+        "ff543917389be6b8fcee965c3f653742ff8dcc8751af3869f9d2ee7ac74e26af"
+      ]
+    }
+  ],
+  "limit": "Six visits, one local public Workbench attempt per visit, plus a separate browser control. Six seconds between attempts. Each initial read uses existing request limits; one shared 8-second signal and at most one additional REST batch. No price is executed.",
+  "scope": "Known rules and previously observed economic anchors for transport timing only. No claim of new discovery. Compare only matching rule-version attempts and preserve missing signals."
+}

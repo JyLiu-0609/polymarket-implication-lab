@@ -1,0 +1,289 @@
+{
+  "source_sha256": "ab9a75b845fa6013bc4ae97c0a0dbf95cedc610c4f4d8bfca76b55f5df4a7fcb",
+  "output_sha256": "e232add84d1421d73b93dadad04ee899b8ccc60723bb44a13e7580c205062a5c",
+  "protocol": "Exploratory. Selected after examining terms. Historical public metadata, later public PDFs, no new books or admission. Local source required for replay.",
+  "baseline": "950b2095ff5c62f943aa520903ea0163a27ac185",
+  "implementation": "653961da246a3d013c60d42c962f1fd6c234b806",
+  "revision": "1664d3fe8ec1c69b93c5998f718a7ab2a21b3307",
+  "retained_rows": 22277,
+  "archived_nominations": 196,
+  "scope": {
+    "invalid": 0,
+    "matched": 21,
+    "parents": 3,
+    "scanned": 3517
+  },
+  "control_directions": 23839,
+  "all_links": {
+    "by_operator": {
+      "all": 10,
+      "veto": 11
+    },
+    "by_state": {
+      "counterexample": 9,
+      "screened": 6,
+      "unresolved": 6
+    },
+    "distinct_parent_clauses": 9,
+    "in_archive": 0,
+    "no_shared_title_terms": 11,
+    "pairs": 21
+  },
+  "absent_both_orders": {
+    "by_operator": {
+      "all": 7,
+      "veto": 11
+    },
+    "by_state": {
+      "counterexample": 9,
+      "screened": 3,
+      "unresolved": 6
+    },
+    "distinct_parent_clauses": 8,
+    "in_archive": 0,
+    "no_shared_title_terms": 11,
+    "pairs": 18
+  },
+  "checked_files": {
+    "1060714": "8d38fa9b81941a7341e6680be9577af62209f88ff74b227976a995a1475222c6",
+    "1346522": "716aabda39aaa11ac491d765aebe93660e14b441ea3a1a73135d2a38a1566978",
+    "694027": "eb24b5a59331a33a39f6205793385e9a3673e2565950f378e71b8f50c6304956"
+  },
+  "market_pairs": [
+    [
+      "1060714",
+      "666861",
+      1,
+      "unresolved",
+      "cutoff_unclear",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "1633611",
+      2,
+      "counterexample",
+      "later_event",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "1811266",
+      2,
+      "counterexample",
+      "later_event",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "567621",
+      2,
+      "unresolved",
+      "cutoff_unclear",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "559651",
+      3,
+      "unresolved",
+      "earlier_scope",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "2749367",
+      9,
+      "unresolved",
+      "cutoff_unclear",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "8014135",
+      10,
+      "counterexample",
+      "later_event",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "8014136",
+      10,
+      "counterexample",
+      "later_event",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "8014137",
+      10,
+      "counterexample",
+      "later_event",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "997488",
+      10,
+      "unresolved",
+      "cutoff_unclear",
+      0,
+      false,
+      false
+    ],
+    [
+      "1060714",
+      "897843",
+      11,
+      "unresolved",
+      "earlier_quake",
+      0,
+      false,
+      false
+    ],
+    [
+      "694027",
+      "2264328",
+      1,
+      "counterexample",
+      "later_effect",
+      2,
+      false,
+      false
+    ],
+    [
+      "694027",
+      "5998480",
+      1,
+      "counterexample",
+      "later_effect",
+      2,
+      false,
+      false
+    ],
+    [
+      "694027",
+      "5998481",
+      1,
+      "counterexample",
+      "later_effect",
+      2,
+      false,
+      false
+    ],
+    [
+      "694027",
+      "7506891",
+      1,
+      "counterexample",
+      "later_effect",
+      2,
+      false,
+      false
+    ],
+    [
+      "694027",
+      "6280832",
+      2,
+      "screened",
+      "pledge",
+      1,
+      false,
+      false
+    ],
+    [
+      "694027",
+      "6280833",
+      2,
+      "screened",
+      "pledge",
+      1,
+      false,
+      false
+    ],
+    [
+      "694027",
+      "665353",
+      2,
+      "screened",
+      "pledge",
+      1,
+      false,
+      false
+    ],
+    [
+      "694027",
+      "6638498",
+      3,
+      "screened",
+      "signature",
+      3,
+      true,
+      false
+    ],
+    [
+      "694027",
+      "6638499",
+      3,
+      "screened",
+      "signature",
+      3,
+      true,
+      false
+    ],
+    [
+      "694027",
+      "665224",
+      3,
+      "screened",
+      "signature",
+      3,
+      true,
+      false
+    ]
+  ],
+  "columns": [
+    "A",
+    "B",
+    "clause_1_based",
+    "developer_screen",
+    "case",
+    "common_title_terms",
+    "control_AB",
+    "control_BA"
+  ],
+  "current_rules_only": {
+    "694027/665353": {
+      "finished_utc": "2026-12-26T08:11:02.326981+00:00",
+      "state": "blocked",
+      "reason": "no_current_independent_proof",
+      "comparison": "both stored market fields matched",
+      "books": 0,
+      "pdf_rechecked_by_workbench": false
+    },
+    "694027/665224": {
+      "state": "browser_wait_expired_no_saved_record",
+      "cause": null
+    }
+  },
+  "independent_review": "pending"
+}

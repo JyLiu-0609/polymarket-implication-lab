@@ -1,0 +1,325 @@
+{
+  "existing": {
+    "source_at": "2026-12-25T10:31:49.478275+00:00",
+    "stored_market_records": 18411,
+    "retained_for_replay": 10000,
+    "retention_exclusions": {
+      "outside_retention_window": 8411
+    },
+    "excluded_event_ids": 308,
+    "placement_slots_per_pass": 12,
+    "actual_quote_requests": 0,
+    "valid_quotes": null,
+    "model_calls": 0,
+    "by_path": {
+      "threshold_review_frontier": 8
+    },
+    "by_topic": {
+      "technology": 8
+    },
+    "by_status": {
+      "unreviewed": 8
+    },
+    "rows": [
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903904",
+        "b": "4903905",
+        "family": "events:1073286",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "8029866",
+        "b": "8029865",
+        "family": "events:1613919",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903871",
+        "b": "4903872",
+        "family": "events:1073269",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "7669210",
+        "b": "7669209",
+        "family": "events:1525554",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903909",
+        "b": "4903910",
+        "family": "events:1073287",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "7405527",
+        "b": "7405524",
+        "family": "events:1470407",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903914",
+        "b": "4903915",
+        "family": "events:1073288",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903865",
+        "b": "4903867",
+        "family": "events:1073268",
+        "retrieval": "threshold_review_frontier"
+      }
+    ],
+    "passes": [
+      {
+        "searched_markets": 183,
+        "excluded": {
+          "no_matching_reviewed_predicate_or_threshold": 115,
+          "existing_family": 41
+        },
+        "candidate_families": 8,
+        "available_slots": 12,
+        "persisted_event_families": 8,
+        "proof_checks": {}
+      },
+      {
+        "searched_markets": 183,
+        "excluded": {
+          "no_matching_reviewed_predicate_or_threshold": 115,
+          "existing_family": 64
+        },
+        "candidate_families": 0,
+        "available_slots": 12,
+        "persisted_event_families": 0,
+        "proof_checks": {}
+      },
+      {
+        "searched_markets": 183,
+        "excluded": {
+          "no_matching_reviewed_predicate_or_threshold": 115,
+          "existing_family": 64
+        },
+        "candidate_families": 0,
+        "available_slots": 12,
+        "persisted_event_families": 0,
+        "proof_checks": {}
+      },
+      {
+        "searched_markets": 183,
+        "excluded": {
+          "no_matching_reviewed_predicate_or_threshold": 115,
+          "existing_family": 64
+        },
+        "candidate_families": 0,
+        "available_slots": 12,
+        "persisted_event_families": 0,
+        "proof_checks": {}
+      }
+    ]
+  },
+  "deadline": {
+    "source_at": "2026-12-25T10:31:49.478275+00:00",
+    "stored_market_records": 18411,
+    "retained_for_replay": 10000,
+    "retention_exclusions": {
+      "outside_retention_window": 8411
+    },
+    "excluded_event_ids": 308,
+    "placement_slots_per_pass": 12,
+    "actual_quote_requests": 0,
+    "valid_quotes": null,
+    "model_calls": 0,
+    "by_path": {
+      "threshold_review_frontier": 8,
+      "deadline_review_frontier": 3
+    },
+    "by_topic": {
+      "technology": 9,
+      "business": 2
+    },
+    "by_status": {
+      "unreviewed": 11
+    },
+    "rows": [
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903904",
+        "b": "4903905",
+        "family": "events:1073286",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "8029866",
+        "b": "8029865",
+        "family": "events:1613919",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903871",
+        "b": "4903872",
+        "family": "events:1073269",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "7669210",
+        "b": "7669209",
+        "family": "events:1525554",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903909",
+        "b": "4903910",
+        "family": "events:1073287",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "7405527",
+        "b": "7405524",
+        "family": "events:1470407",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4713828",
+        "b": "4713829",
+        "family": "events:1045555",
+        "retrieval": "deadline_review_frontier",
+        "deadline_anchor": "a3ca3d7d38b98aa042ee50789e3bdaa687192f4834f8df3c57e9b52a81d94383"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903914",
+        "b": "4903915",
+        "family": "events:1073288",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "technology",
+        "status": "unreviewed",
+        "a": "4903865",
+        "b": "4903867",
+        "family": "events:1073268",
+        "retrieval": "threshold_review_frontier"
+      },
+      {
+        "topic": "business",
+        "status": "unreviewed",
+        "a": "7818413",
+        "b": "7818414",
+        "family": "events:1560714",
+        "retrieval": "deadline_review_frontier",
+        "deadline_anchor": "d183e9c27b714dfc3ce17c1d842e6373fb71451e6257a062017ffbe4d55c79be"
+      },
+      {
+        "topic": "business",
+        "status": "unreviewed",
+        "a": "3231229",
+        "b": "3231230",
+        "family": "events:774075",
+        "retrieval": "deadline_review_frontier",
+        "deadline_anchor": "6dbd27e9f14b3b86f45db388e86e0e92cc5c69e682524c323bf819655ca80dd4"
+      }
+    ],
+    "passes": [
+      {
+        "searched_markets": 183,
+        "excluded": {
+          "no_matching_reviewed_predicate_or_threshold": 42,
+          "existing_family": 41
+        },
+        "candidate_families": 11,
+        "available_slots": 12,
+        "persisted_event_families": 11,
+        "proof_checks": {},
+        "deadline_markets": 73,
+        "deadline_anchors": 3
+      },
+      {
+        "searched_markets": 183,
+        "excluded": {
+          "no_matching_reviewed_predicate_or_threshold": 42,
+          "existing_family": 72
+        },
+        "candidate_families": 0,
+        "available_slots": 12,
+        "persisted_event_families": 0,
+        "proof_checks": {},
+        "deadline_markets": 65,
+        "deadline_anchors": 0
+      },
+      {
+        "searched_markets": 183,
+        "excluded": {
+          "no_matching_reviewed_predicate_or_threshold": 42,
+          "existing_family": 72
+        },
+        "candidate_families": 0,
+        "available_slots": 12,
+        "persisted_event_families": 0,
+        "proof_checks": {},
+        "deadline_markets": 65,
+        "deadline_anchors": 0
+      },
+      {
+        "searched_markets": 183,
+        "excluded": {
+          "no_matching_reviewed_predicate_or_threshold": 42,
+          "existing_family": 72
+        },
+        "candidate_families": 0,
+        "available_slots": 12,
+        "persisted_event_families": 0,
+        "proof_checks": {},
+        "deadline_markets": 65,
+        "deadline_anchors": 0
+      }
+    ]
+  },
+  "retained_by_sector": {
+    "business": 128,
+    "crypto": 183,
+    "energy": 13,
+    "entertainment": 39,
+    "geopolitics": 5,
+    "politics": 28,
+    "rates": 4,
+    "sports": 5003,
+    "technology": 81,
+    "unknown": 4516
+  },
+  "non_dominant_exclusions_by_gate": {
+    "market_expired_or_unknown_end": 2,
+    "negative_risk_or_unknown_unsupported": 105,
+    "not_accepting_orders": 3,
+    "not_yes_no_market": 5
+  }
+}

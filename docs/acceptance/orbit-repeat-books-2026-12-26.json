@@ -1,0 +1,49 @@
+{
+  "w1": {
+    "adjacent": {
+      "both": 1,
+      "gain": 2,
+      "gain_at_requested": 1,
+      "loss": 1,
+      "neither": 2
+    },
+    "clocks": {
+      "advanced": 8,
+      "advanced_same_asks": 1,
+      "legs": 12
+    },
+    "directions": 3,
+    "first_gate": {
+      "asynchronous_books": 3,
+      "priced": 3,
+      "stale_book": 3
+    },
+    "positive": 0,
+    "priceable": 3,
+    "requested": 1,
+    "visits": 9
+  },
+  "w2": {
+    "adjacent": {
+      "both": 0,
+      "gain": 0,
+      "gain_at_requested": 0,
+      "loss": 0,
+      "neither": 3
+    },
+    "clocks": {
+      "advanced": 5,
+      "advanced_same_asks": 4,
+      "legs": 6
+    },
+    "directions": 3,
+    "first_gate": {
+      "asynchronous_books": 3,
+      "stale_book": 3
+    },
+    "positive": 0,
+    "priceable": 0,
+    "requested": 0,
+    "visits": 6
+  }
+}

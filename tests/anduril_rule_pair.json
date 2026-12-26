@@ -1,0 +1,88 @@
+[
+  {
+    "id": "7818374",
+    "question": "Anduril IPO by June 30, 2027?",
+    "conditionId": "0x0104c71f7913bbcbf1926ca123f864e6c4000000000000000000000000000000",
+    "slug": "anduril-ipo-by-june-30-2027",
+    "resolutionSource": "",
+    "endDate": "2027-07-01T03:59:00Z",
+    "liquidity": "369.2698",
+    "startDate": "2026-12-14T15:29:20Z",
+    "description": "This market tracks whether Anduril Industries, the defense technology company, prices an initial public offering (IPO) as defined in the full rules, such as a traditional underwritten IPO on the New York Stock Exchange, Nasdaq or one of the non-US exchanges named in the full rules; direct listings and mergers with special purpose acquisition companies (SPACs) do not count.\n\nThis market will resolve to \"Yes\" if Anduril prices a qualifying IPO by June 30, 2027, 11:59 PM ET. Otherwise, it will resolve to \"No\".\n\nFor full rules, see: https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "active": true,
+    "closed": false,
+    "createdAt": "2026-12-14T15:28:58.509799Z",
+    "updatedAt": "2026-12-25T09:02:06.018441Z",
+    "archived": false,
+    "groupItemTitle": "June 30, 2027",
+    "liquidityNum": 369.2698,
+    "clobTokenIds": "[\"460754532874643145687142005606913758990219513159996048718711364043176673280\", \"460754532874643145687142005606913758990219513159996048718711364043176673281\"]",
+    "positionIds": [
+      "460754532874643145687142005606913758990219513159996048718711364043176673280",
+      "460754532874643145687142005606913758990219513159996048718711364043176673281"
+    ],
+    "acceptingOrders": true,
+    "negRisk": false,
+    "events": [
+      {
+        "id": "1560708",
+        "title": "Anduril IPO by ___?",
+        "slug": "anduril-ipo-by"
+      }
+    ],
+    "bestBid": 0.03,
+    "bestAsk": 0.27,
+    "umaResolutionStatuses": "[]",
+    "fallbackResolutionType": "equal_split",
+    "requestId": "0x0104c71f7913bbcbf1926ca123f864e6c4000000000000000000000000000000",
+    "resolutionMechanism": "oracle",
+    "tradingEligible": true,
+    "version": "v2",
+    "_fetched_at": "2026-12-25T10:28:34.937553+00:00",
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds"
+  },
+  {
+    "id": "7818375",
+    "question": "Anduril IPO by December 31, 2027?",
+    "conditionId": "0x015447d1ff3272e642db048ef72d544f50000000000000000000000000000000",
+    "slug": "anduril-ipo-by-december-31-2027",
+    "resolutionSource": "",
+    "endDate": "2028-01-01T04:59:00Z",
+    "liquidity": "578.585",
+    "startDate": "2026-12-14T15:29:20Z",
+    "description": "This market tracks whether Anduril Industries, the defense technology company, prices an initial public offering (IPO) as defined in the full rules, such as a traditional underwritten IPO on the New York Stock Exchange, Nasdaq or one of the non-US exchanges named in the full rules; direct listings and mergers with special purpose acquisition companies (SPACs) do not count.\n\nThis market will resolve to \"Yes\" if Anduril prices a qualifying IPO by December 31, 2027, 11:59 PM ET. Otherwise, it will resolve to \"No\".\n\nFor full rules, see: https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "active": true,
+    "closed": false,
+    "createdAt": "2026-12-14T15:28:59.15603Z",
+    "updatedAt": "2026-12-25T10:24:08.943554Z",
+    "archived": false,
+    "groupItemTitle": "December 31, 2027",
+    "liquidityNum": 578.585,
+    "clobTokenIds": "[\"601223687519514055329281480041010005675383392674382761352895840834017034240\", \"601223687519514055329281480041010005675383392674382761352895840834017034241\"]",
+    "positionIds": [
+      "601223687519514055329281480041010005675383392674382761352895840834017034240",
+      "601223687519514055329281480041010005675383392674382761352895840834017034241"
+    ],
+    "acceptingOrders": true,
+    "negRisk": false,
+    "events": [
+      {
+        "id": "1560708",
+        "title": "Anduril IPO by ___?",
+        "slug": "anduril-ipo-by"
+      }
+    ],
+    "bestBid": 0.11,
+    "bestAsk": 0.87,
+    "umaResolutionStatuses": "[]",
+    "fallbackResolutionType": "equal_split",
+    "requestId": "0x015447d1ff3272e642db048ef72d544f50000000000000000000000000000000",
+    "resolutionMechanism": "oracle",
+    "tradingEligible": true,
+    "version": "v2",
+    "_fetched_at": "2026-12-25T10:28:34.937553+00:00",
+    "_source": "https://gamma-api.polymarket.com/markets/keyset?explicit_seeds"
+  }
+]

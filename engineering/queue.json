@@ -78,6 +78,42 @@
     ]
   },
   {
+    "id": "orbit-v1-workbench-and-frontier-review",
+    "baseline": "6450e630b44086fd8ed6e5dea902d4ed9cbe32f2",
+    "candidate": "d153e6c28911f5be1a793c9da829a5cb1486d9cf",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "stage": "live_browser_and_h3_measured_independent_review_pending",
+    "goal": "Review end-to-end workbench selection, bounded novel case staging and matched H3 evidence in an independent context.",
+    "acceptance": [
+      "Re-run actual catalog selection by title, both-leg rule validation, persisted history, mobile layout, and stale rejection without collector writes.",
+      "Verify three real proof families, exact textual and listed-threshold binds, fixed-window denominators, missed intervals and economic duplicate attribution.",
+      "Verify the frontier preserves the strict quoted-family history, rejects unknown history, caps checks, and skips existing family nominations.",
+      "Do not infer a production or broad market lift. Freeze new event families and an equal price-check budget before any additional policy experiment.",
+      "Keep retained-rule and shared-threshold leads pending. Reproduce zero new entries on the repeated run, and confirm no quote decisions were created by any metadata-only pass.",
+      "Verify bounded user opt-in, disabled single-leg fallback, fresh same-source REST confirmation, no retry after a consumed trigger check, explicit timeout and normal history."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-heldout-2026-12-25.md"
+    ],
+    "reproduce": [
+      [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      [
+        "python",
+        "scripts/check_orbit_observer.py"
+      ]
+    ],
+    "next_action": "Independently verify the pinned workbench, family evidence and H4 timing before a release claim. Keep the existing metered review schedule."
+  },
+  {
     "id": "orbit-live-workbench-review",
     "baseline": "259e85509aba0e397b25bf76699944e675e9582a",
     "candidate": "53256a1b0ac58a56b2becc5041e7ed8991b00b10",
@@ -176,14 +212,17 @@
     "baseline": "424a9d41be82fdf1e04953b0f1c0bb8ccbe86110",
     "branch": "codex/orbit-research-sprint",
     "priority": 1,
-    "stage": "planned",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "delivery_branch": "codex/orbit-heldout",
+    "implementation": "9abafecd4d24f9484cfc7ecbef369d4564d44b80",
+    "evidence": ["polyarb/resources/domain_outcomes.json", "scripts/replay_domain_outcomes.py", "scripts/check_dashboard.py --domain-outcomes", "STATUS.md"],
     "goal": "Measure what independent event families and relationships are missed outside the two dominant pricing domains without changing live data collection.",
     "acceptance": [
       "Freeze cutoffs, available catalog, economic event proxies, eligible population and a fixed per-arm budget before selection.",
       "Report outright proof, rejection, unknown, and quotes only when contemporaneous evidence exists; zero is valid.",
       "Separate title domains from logically certified outcomes and quantify missing linked rules. No M5 or model budget increase."
     ],
-    "next_action": "Replay same-budget sector-stratified candidate nomination using only retained, as-of public inputs. Preserve all present controls."
+    "next_action": "Review the retained six-tag placements and exclusions, time-linked legs, unknowns and curve grouping. Keep the portfolio holdout gate and unchanged quote policy."
   },
   {
     "id": "orbit-product-review",
@@ -375,5 +414,1098 @@
       "docs/acceptance/quote-windows-2026-12-24.json",
       "docs/acceptance/BC-study.md"
     ]
+  },
+  {
+    "branch": "codex/orbit-heldout",
+    "baseline": "6450e630b44086fd8ed6e5dea902d4ed9cbe32f2",
+    "candidate": "7249c59d35cb18ad2ffabce2e2bee90be04f40f1",
+    "evidence": [
+      "docs/acceptance/orbit-heldout-2026-12-25.md"
+    ],
+    "id": "orbit-holdout-review",
+    "priority": 0,
+    "stage": "local_experiment_independent_review_pending",
+    "goal": "Review H1 and H2 separately. Preserve PR29 and Harness blocks. Do not enable live dispatch.",
+    "next_action": "When the independent review route and budget permit, review the pinned candidate in isolation. No self-approval or unmetered model calls.",
+    "acceptance": [
+      "Challenge one-sided void, mixed metrics, revisions and event drift. Replay all pinned lower and upper lines.",
+      "Check genuine two-leg asks against public receipts and earlier constraints. Recompute both gains and losses and identify changed economic states.",
+      "Reject retrospective selection, contamination by controls and any claim that additional samples are independent opportunities."
+    ]
+  },
+  {
+    "branch": "codex/orbit-heldout",
+    "baseline": "6450e630b44086fd8ed6e5dea902d4ed9cbe32f2",
+    "candidate": "d153e6c28911f5be1a793c9da829a5cb1486d9cf",
+    "evidence": [
+      "docs/acceptance/orbit-heldout-2026-12-25.md"
+    ],
+    "id": "orbit-holdout-refresh-frontier",
+    "priority": 1,
+    "stage": "archived_replay_completed_review_pending",
+    "goal": "Identify which stale or asynchronous markets could benefit from scheduling rather than remaining unobservable.",
+    "next_action": "Report the one-check policy, missing overlap and economic repeats as measured. A prospective policy must be evaluated separately.",
+    "acceptance": [
+      "Use only received evidence at each instant. Keep missing inputs unknown. No crossing reconnects or refreshes. Preserve original denominators and policy.",
+      "Compare first-trigger, periodic and an explicitly retrospective opportunity bound. Do not present an oracle bound as an implementable strategy.",
+      "Preserve STOP, existing budgets and the independent review gate. No changes to the original store, dispatcher, model calls, production or release."
+    ]
+  },
+  {
+    "id": "orbit-live-single-check-shadow",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "stage": "interrupted_prefix_recomputed_review_pending",
+    "baseline": "d153e6c28911f5be1a793c9da829a5cb1486d9cf",
+    "goal": "Compare a warm public stream and one-check scheduling prospectively in an isolated research process.",
+    "acceptance": [
+      "Freeze economic anchors and require currently checked rules before the prospective comparison.",
+      "Each case and fixed window can consume only one check per arm. A rejected event check spends the slot. Endpoint fallback exists only when unused.",
+      "Keep unavailable confirmation, missed periods, no overlap, repeated economics, subscription overhead and time cutoffs separate.",
+      "Keep the collector and account read-only. Make no production, release or independent approval claim."
+    ],
+    "next_action": "Preserve S1 as interrupted. Isolate and preregister a new comparison of never-quoted economic anchors after read-only host preflight and any applicable budget checks. Do not extend S1. Freeze quote inputs with unchanged gates and independently review the candidate SHA.",
+    "evidence": [
+      "docs/acceptance/orbit-heldout-2026-12-25.md",
+      "docs/acceptance/orbit-v1-shadow-S1.md",
+      "docs/acceptance/orbit-v1-shadow-S1-plan.json",
+      "docs/acceptance/orbit-v1-shadow-S1-result.json"
+    ]
+  },
+  {
+    "id": "orbit-unquoted-deadline-proof-screen",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "stage": "official_attachment_browser_verified_independent_review_pending",
+    "goal": "Separate distinct contractual events from duplicated market IDs and obtain defensible new rule proofs across sectors before asking for real quotes.",
+    "next_action": "Budget permitting, independently check the two Anduril market pins and attached rule evidence on the latest candidate SHA. Reproduce both browser directions and zero book requests. For the other sectors, retain the unresolved announcement-window coverage and freeze only reviewed rules for a new intact pricing comparison.",
+    "acceptance": [
+      "Read current full rules and clarifications, and check original source facts where needed. Keep the reverse counterexamples and any missing facts.",
+      "Do not credit unquoted event IDs as proven economic independence. Carry prior shared companies and underlying event overlaps forward.",
+      "Keep unproved rules out of pricing. Preserve reason, rule digest, time bounds and historical evidence when changing a disposition."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-v1-unquoted-deadline-screen.json",
+      "docs/acceptance/orbit-workbench-rule-document-2026-12-25.md"
+    ]
+  },
+  {
+    "id": "orbit-retained-deadline-discovery",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "stage": "manual_proof_screen_and_holdout_gate_verified_independent_review_pending",
+    "goal": "Increase genuinely new event coverage and expose rule-research leads using the same metadata budget.",
+    "next_action": "Independently review the Senate bounds and Stripe attachment handling with separate candidate SHA binding. Keep the unresolved UK and Bloomberg starts out of pricing. After a genuinely new event passes review, freeze an intact forward comparison under the unchanged quote gates.",
+    "acceptance": [
+      "Use real point-in-time catalog retention and the same nomination cap. Record displaced results and keep unverified leads out of pricing.",
+      "Show the complete two rules, real source scope and pending status in the Orbit archive.",
+      "Verify actual new economic drivers and proven rule direction in future windows before counting pricing experiments."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-deadline-frontier-2026-12-25.md",
+      "docs/acceptance/orbit-deadline-frontier-result-2026-12-25.json",
+      "docs/acceptance/orbit-deadline-frontier-plan-2026-12-25.json",
+      "docs/acceptance/orbit-deadline-frontier-followup-2026-12-25.json",
+      "docs/acceptance/orbit-pending-deadlines-2026-12-25.md",
+      "docs/acceptance/orbit-pending-rules-holdout-2026-12-25.json"
+    ]
+  },
+  {
+    "id": "orbit-push-rest-W2",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "stage": "local_replay_and_technical_control_passed_independent_review_pending",
+    "goal": "Test whether the same verified synchronization cue can provide a research price before a normal REST confirmation.",
+    "next_action": "Independently challenge numbered sequence provenance, bounded recording and proof freshness. Continue with previously unobserved reviewed economic families when an intact matched window is available. Treat the six W2 visits as missing paired observations and the separately priced control as same-condition only.",
+    "acceptance": [
+      "Keep the original freshness, skew, market constraints, costs, STOP and role limits.",
+      "One bounded cue per attempt. Record both source clocks, preserve unavailable evidence and reconstruct a saved study from its original frames.",
+      "Report rule changes, source rejections, regular quote results and separate study outcomes. Do not substitute a same-condition control for new cross-contract evidence."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-push-workbench-W2-2026-12-25.md",
+      "docs/acceptance/orbit-push-workbench-W2-plan.json",
+      "docs/acceptance/orbit-push-workbench-W2-result.json"
+    ]
+  },
+  {
+    "id": "orbit-gamma-rule-read-recovery",
+    "branch": "codex/orbit-heldout",
+    "baseline": "6c69ee304c521941d84ec4be9b71fafdec5868a3",
+    "priority": 1,
+    "stage": "frozen_public_control_and_browser_passed_independent_review_pending",
+    "goal": "Reduce redundant rule reads and preserve visible evidence when the public rule service is temporarily unavailable.",
+    "acceptance": [
+      "Both explicit IDs and both clarification reads must complete under current rule versions. Keep incomplete, contradictory or denied evidence out of pricing.",
+      "At most one recovery attempt per study under STOP and unchanged market gates. Verify transient, quota, partial response and parallel-read cases.",
+      "Reproduce the frozen real control and saved browser record. Distinguish deliberately injected local failure from natural failure recovery and priceability."
+    ],
+    "next_action": "Independently review the published candidate, batch identity checks, shared retry budget, and per-leg evidence. In a subsequent eligible observation window test admitted new economic families with unchanged book gates. Keep independent review, priceability and profitability separate.",
+    "evidence": [
+      "docs/acceptance/orbit-gamma-recovery-2026-12-25.md",
+      "docs/acceptance/orbit-gamma-recovery-plan-2026-12-25.json",
+      "docs/acceptance/orbit-gamma-recovery-result-2026-12-25.json"
+    ]
+  },
+  {
+    "id": "orbit-price-tape-depth-attribution",
+    "branch": "codex/orbit-heldout",
+    "baseline": "e31dfb87394324a648dcd2e9083a2e808c9c9a1b",
+    "priority": 1,
+    "stage": "interrupted_tape_and_real_workbench_controls_reproduced_independent_review_pending",
+    "goal": "Distinguish a stale source message, a quiet leg, and a missed joint timing state using observed frames and unchanged rules.",
+    "next_action": "Independently review the frozen candidate and S1 receipt-level result. Do not treat a tape without a detectable local gap as proof of complete exchange delivery. Freeze a separate intact comparison with previously unquoted rule-reviewed families and the same per-window request budgets.",
+    "acceptance": [
+      "Reject local archive discontinuity and never credit a missed or incomplete interval.",
+      "Count only received depth for that leg and keep silent legs, stale receipts, skew, and recorded cues distinct.",
+      "Verify real browser evidence survives reload. Keep unchanged definitions of priceability, realized results, and independent review."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-depth-attribution-2026-12-25.md",
+      "docs/acceptance/orbit-depth-attribution-result-2026-12-25.json"
+    ]
+  },
+  {
+    "id": "orbit-expanded-frontier-holdout-admission",
+    "branch": "codex/orbit-heldout",
+    "baseline": "844e0a6448913fc543b7259071c3214982daf1c8",
+    "priority": 1,
+    "stage": "frozen_metadata_comparison_and_browser_review_paths_verified_independent_review_pending",
+    "goal": "Widen research leads from retained metadata while preserving event identity and current rule gates.",
+    "acceptance": [
+      "Repeat both retrieval arms with the same frozen catalog, exclusions and placement cap.",
+      "Keep cross-market source/fallback or starting-window ambiguity outside pricing. Verify both public directions and matching saved records.",
+      "Separate novelty of public IDs, economic-family review and eligible pricing. Retain new candidates without changing the original collector settings."
+    ],
+    "next_action": "Review the Fed observation and normal binary assumption for the pinned current rule versions. Preserve the unmatched Anthropic creation interval unless independently documented. Select genuinely new economic drivers before the next separate, uninterrupted pricing comparison.",
+    "evidence": [
+      "docs/acceptance/orbit-expanded-frontier-2026-12-25.md",
+      "docs/acceptance/orbit-expanded-frontier-plan-2026-12-25.json",
+      "docs/acceptance/orbit-expanded-frontier-result-2026-12-25.json"
+    ]
+  },
+  {
+    "id": "orbit-benchmark-selection-and-prior-observation-inventory",
+    "branch": "codex/orbit-heldout",
+    "baseline": "cefa0dd0881928d25462cb96d46c117ee2d41072",
+    "priority": 1,
+    "stage": "real_browser_and_strict_historical_admission_reproduced_independent_review_pending",
+    "goal": "Make rule quantifiers and previously observed economic events explicit before a prospective pricing comparison.",
+    "acceptance": [
+      "Keep the next-model selector separate from the existence of any qualifying result. Current clarifications, rule changes and unresolved selection block order-book admission.",
+      "Map prior observed strata to both current and archived event metadata. A report without linkable history cannot supply strict holdout admission.",
+      "Browser verifies stored actual outcomes and the holdout audit excludes previously priced H3 NVIDIA on the same fixed catalog."
+    ],
+    "next_action": "Independently challenge the pinned Fed and HLE forward claims and the distinction between selected and existential outcomes. Select previously unquoted, source-backed economic families and re-run strict historical coverage before the uninterrupted prospective comparison.",
+    "evidence": [
+      "docs/acceptance/orbit-selection-admission-2026-12-25.md",
+      "docs/acceptance/orbit-selection-admission-2026-12-25.json"
+    ]
+  },
+  {
+    "id": "orbit-latest-tagged-listing-and-nomination",
+    "branch": "codex/orbit-heldout",
+    "baseline": "fbfa4e29458f49617a94c75169a5202b3d71e80a",
+    "priority": 1,
+    "stage": "fixed_budget_public_metadata_and_browser_paths_verified_independent_review_pending",
+    "goal": "Acquire new public listing cohorts across official topics and retain auditable rule-review leads.",
+    "acceptance": [
+      "Compare the same number of market-page calls from the same starting index. Count tag lookups and duplicate rows separately.",
+      "Reproduce tagged discovery on the same frozen rules and prove it cannot authorize pricing of unclassified candidates.",
+      "Browse the real sampled markets and verify current rule failures and provenance in the Workbench."
+    ],
+    "next_action": "Independently check source and staleness assumptions for the freshest disjoint economic-family leads. Review the Treasury first-published observations and correction cutoff alongside the Artemis launch deadline rules. Apply strict previous study coverage before freezing a new prospective pricing window.",
+    "evidence": [
+      "docs/acceptance/orbit-latest-tagged-listings-2026-12-25.md",
+      "docs/acceptance/orbit-latest-tagged-listings-2026-12-25.json"
+    ]
+  },
+  {
+    "id": "orbit-rule-only-and-S2-control",
+    "branch": "codex/orbit-heldout",
+    "baseline": "0dba5d0ca795068c11939251c72a7ea8d353f3c4",
+    "priority": 1,
+    "stage": "live_browser_verified_independent_review_pending_transport_control_interrupted",
+    "goal": "Let researchers check current rule evidence without taking books. Validate fixed-duration pricing separately.",
+    "acceptance": [
+      "Real Chrome selects both markets from the retained index, saves full rules and reopens each conclusion after refresh without a book request.",
+      "Bind the Treasury result to exact daily observation clauses and preserve the creation-time ambiguity in Artemis. Reject both directions with valid zero-payment witnesses where warranted.",
+      "Count all preregistered transport slots and identify cold-start and interruption without interpreting absent data as no opportunity."
+    ],
+    "next_action": "Independently review the candidate SHA and both rule families. Keep Artemis blocked unless the relevant observation interval can be verified. For a new transport run register an independent stable window and retain connection-phase data; admit new cross-market families only with verified history and valid proofs.",
+    "evidence": [
+      "docs/acceptance/orbit-treasury-artemis-S2-2026-12-25.md",
+      "docs/acceptance/orbit-treasury-artemis-S2-2026-12-25.json",
+      "docs/acceptance/orbit-s2-transport-control-plan.json"
+    ]
+  },
+  {
+    "id": "orbit-warm-transport-control-and-creation-window",
+    "branch": "codex/orbit-heldout",
+    "baseline": "d8c03bd8fdfbe8ad5339671c461a6a1aca4b1c48",
+    "priority": 1,
+    "stage": "browser_and_full_technical_control_verified_cross_market_independent_review_pending",
+    "goal": "Measure transport behavior after a fixed connection allowance and document a legally distinct political deadline family.",
+    "acceptance": [
+      "Retain all thirty planned minute slots per same-condition control. An interrupted or missing slot earns no coverage.",
+      "Report paired REST and WebSocket gains and losses, timestamp agreement, and outcome of the separate frame timing replay without bridging missing slots.",
+      "Verify current rules, exact creation basis and reverse witness in Chrome and keep the new political pair outside pricing pending independent review."
+    ],
+    "next_action": "Reproduce the completed S3 ledger and frame replay. Review the frozen creation-window, Treasury and Artemis claims independently. Select previously unpriced economic families that pass rule and history gates; preregister a prospective one-check trigger comparison with identical thresholds and budget.",
+    "evidence": [
+      "docs/acceptance/orbit-s3-warm-control-plan.json",
+      "docs/acceptance/orbit-s3-warm-control-2026-12-25.md",
+      "docs/acceptance/orbit-s3-warm-control-result-2026-12-25.json",
+      "docs/acceptance/orbit-creation-window-2026-12-25.md",
+      "docs/acceptance/orbit-creation-window-2026-12-25.json"
+    ]
+  },
+  {
+    "id": "orbit-cross-market-fresh-family-admission",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "6fd01416b1fa4986d5728cac46c0f1051223017a",
+    "stage": "six_candidates_prepared_four_current_rule_rechecks_independent_review_pending",
+    "goal": "Produce a new-family cohort ready for independent review without reusing observed economic facts or authorizing pending claims.",
+    "acceptance": [
+      "Bind each lead to saved live rule receipts and current rule versions. Record prior attempts separately from rules-only studies.",
+      "Use supplied collector, Workbench, prior trials and same-market controls. Preserve unresolved mappings and declared family overlap.",
+      "Require an independent rule decision and a new time-of-admission check before a prospective cross-market trial."
+    ],
+    "next_action": "Review the six named rule versions independently in the existing authorized window. Start with the four fresh checks across business, economy, politics and technology. On approval recertify current rules and preregister a matched one-check-per-slot prospective test.",
+    "evidence": [
+      "docs/acceptance/orbit-cross-market-review-cohort-2026-12-25.md",
+      "docs/acceptance/orbit-cross-market-review-cohort-2026-12-25.json"
+    ]
+  },
+  {
+    "id": "orbit-cross-market-long-window-renewal",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "b5470b7363b7d1e2025c3ca28909243930712798",
+    "stage": "renewal_fault_injection_passed_live_cross_market_cohort_pending",
+    "goal": "Keep a 30-minute paired pricing observation within existing market evidence and quote-quality gates.",
+    "acceptance": [
+      "Pin runner and configuration; bind both arms to the same on-time rule and constraint generation.",
+      "Retain renewal, late-input and interrupted slots in the preregistered denominator.",
+      "Reproduce the synthetic renewal failure and historical S1 tape; require independent review before live use."
+    ],
+    "next_action": "Complete independent rule review of the six fresh candidate leads. Register the matched long window and ensure uninterrupted availability. Audit actual decisions and evidence, with scheduled and event-triggered checks compared under the unchanged gates.",
+    "evidence": [
+      "docs/acceptance/orbit-cross-market-renewal-2026-12-26.md"
+    ]
+  },
+  {
+    "id": "orbit-independent-rule-admission",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "edbd3d825dda2dfe6bbc16cf2279b398218dece6",
+    "stage": "live_admission_guard_and_browser_recheck_verified_independent_verdicts_pending",
+    "goal": "Bind independent review and fresh rule evidence to the exact direction admitted for a new cross-market experiment.",
+    "acceptance": [
+      "Produce reproducible proposal fingerprints from captured current rules and referenced documents.",
+      "Reject an unapproved live plan before requests and stop promotion when the current proposal changes.",
+      "Recompute admitted proofs on renewal and during archived evidence verification with the trusted review registry."
+    ],
+    "next_action": "Obtain genuinely independent decisions for the six fingerprinted subjects through the authorized reviewer workflow. Record verified approval evidence before registering a new prospective matched trial. Keep the existing 09:00 Harness and 10:15 Orbit schedules within their separate scopes.",
+    "evidence": [
+      "docs/acceptance/orbit-independent-admission-2026-12-26.md",
+      "docs/acceptance/orbit-independent-admission-2026-12-26.json"
+    ]
+  },
+  {
+    "id": "orbit-domain-frontier-portfolio",
+    "branch": "codex/orbit-heldout",
+    "priority": 2,
+    "baseline": "7e988f4cac708d1a4d5a9dc0e1aa26f5a3cf6c5c",
+    "stage": "real_catalog_replay_and_browser_exercised_independent_review_pending",
+    "goal": "Spend the same review budget on a more diverse queue of previously unquoted research subjects.",
+    "acceptance": [
+      "Replay both policies on one sealed catalog with identical slots and history exclusions.",
+      "State topic provenance and archive the rules and blocked quote status in Chrome.",
+      "Validate yield on a separate frozen catalog before enabling recurring allocation. Keep unreviewed candidates outside the pricing trial."
+    ],
+    "next_action": "Finish independent decisions on the already fingerprinted rule proposals first. On a separately frozen sample, reproduce the portfolio comparison and measure proof yield under the same review budget.",
+    "evidence": [
+      "docs/acceptance/orbit-domain-frontier-2026-12-26.md",
+      "docs/acceptance/orbit-domain-frontier-2026-12-26.json"
+    ]
+  },
+  {
+    "id": "orbit-workbench-clarification-batch",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "b621f86e7d65884256d09285a7651f6a2b640d6b",
+    "stage": "real_gamma_comparison_and_browser_verified_independent_review_pending",
+    "goal": "Recover both legs under the same public rule evidence and retry budget.",
+    "acceptance": [
+      "Compare per-leg and shared requests on sealed market/rule pins and identical retry budgets.",
+      "Reject other-market results and require complete pagination before submitting books.",
+      "Reopen actual separately partitioned clarifications in Chrome without a book request."
+    ],
+    "next_action": "Use the new Workbench receipt format to preserve exact rule input. Obtain legitimate independent approval for a cross-market proposal before the next paired price trial.",
+    "evidence": [
+      "docs/acceptance/orbit-batch-clarifications-2026-12-26.md",
+      "docs/acceptance/orbit-batch-clarifications-2026-12-26.json"
+    ]
+  },
+  {
+    "id": "orbit-decision-delay-replay",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "841a95db2834cdad1c8de8c1be21491134f85ec8",
+    "stage": "sealed_real_archives_replayed_prospective_and_independent_review_pending",
+    "goal": "Separate a priceable trigger snapshot from a priceable state after processing delay.",
+    "acceptance": [
+      "Retest unchanged real archives under explicit delays and a fixed matched policy budget.",
+      "Keep unknown or invalid outcomes when evidence is late, replaced or interrupted.",
+      "Expose both study scopes and distinct economic observations in Orbit.",
+      "Require independently approved rules and measured delay in a new prospective test."
+    ],
+    "next_action": "Review the frozen replay and independent rule proposals. After formal rule admission, preregister decision-time repricing and actual timing measurements in the already planned matched prospective window.",
+    "evidence": [
+      "docs/acceptance/orbit-decision-delay-2026-12-26.md",
+      "docs/acceptance/orbit-decision-delay-2026-12-26.json"
+    ]
+  },
+  {
+    "id": "orbit-prospective-latest-depth",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "60836425d0247b74a61f6a40fd1c89ea9bbf89ae",
+    "stage": "virtual_and_retained_real_evidence_verified_independent_admission_pending",
+    "goal": "Measure real decision-time priceability under the same one-check budget and quote limits.",
+    "acceptance": [
+      "Bind the current runner and pricing code, registered settings and independent rule approval.",
+      "Preserve both original cue and price book references, actual timing and interrupted intervals.",
+      "Recompute all price checks and distinguish virtual test evidence from prospective public observations."
+    ],
+    "next_action": "Obtain independent decisions for the pinned business rule proposals. Register the admitted cases and run a new 30-minute paired observation with trigger_capture=latest_after_gate. Keep the current catalog and data source read-only.",
+    "evidence": [
+      "docs/acceptance/orbit-prospective-recapture-2026-12-26.md",
+      "docs/acceptance/orbit-prospective-recapture-2026-12-26.json"
+    ]
+  },
+  {
+    "id": "orbit-cross-event-rule-clauses",
+    "branch": "codex/orbit-heldout",
+    "priority": 2,
+    "baseline": "6981c21da4564d98331f5520a7d4235139108bae",
+    "stage": "real_snapshot_replayed_current_rules_browser_verified_independent_review_pending",
+    "goal": "Test rule-based discovery on separate public event IDs with no substantive shared title terms.",
+    "acceptance": [
+      "Use one sealed catalog, identical eligibility and matched placement budgets.",
+      "Bind exact original rules and hypothetical zero-payout cases, and keep each direction unproved until review.",
+      "Verify archived navigation and current official rules with no book or model requests."
+    ],
+    "next_action": "Measure whether a common operative actor, object and action improve review yield under the same budget. Preserve the separate pending independent pricing approval.",
+    "evidence": [
+      "docs/acceptance/orbit-rule-clause-bridges-2026-12-26.md",
+      "docs/acceptance/orbit-rule-clause-bridges-2026-12-26.json"
+    ]
+  },
+  {
+    "id": "orbit-unified-local-workspace",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "68756079f2e7e1d6f0c0a965efeae7608ab0d57b",
+    "stage": "unified_workspace_and_live_same_market_chrome_verified_cross_market_pending",
+    "goal": "Use one Orbit entry point to discover markets, audit archive evidence and run a current quote check.",
+    "acceptance": [
+      "Preserve named upstream sources, original evidence and candidate variants.",
+      "Reopen historical records and complete a bounded real control quote in Chrome.",
+      "Keep independent approval and cross-market qualification separate from the same-market control."
+    ],
+    "next_action": "Independently verify the product candidate and rule proposal. After admission, use the unified observer and the measured re-capture plan for a fresh realistic paired window.",
+    "evidence": [
+      "docs/acceptance/orbit-unified-workspace-2026-12-26.md",
+      "docs/acceptance/orbit-unified-workspace-2026-12-26.json"
+    ]
+  },
+  {
+    "id": "orbit-request-quality-revisits",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "85b718d9b4fee9be2966ee92cbfcf32028a40b0b",
+    "implementation": "d1ef4094bcdd6429ac4bf7a1bc627e616552566b",
+    "stage": "local_browser_and_replay_verified_independent_review_pending",
+    "goal": "Attribute failed book timing and compare priceability without conflating discovery and later revisits.",
+    "acceptance": [
+      "Verify both clock sources and the unknown-evidence path. Recompute initial and recovered counts in a consistent snapshot.",
+      "Reproduce anonymous selections on all three days, including reduced pair breadth, gained/lost priced sets after union with first requests and priceable requests by domain. Verify Chrome historical navigation.",
+      "Require independent review of the frozen candidate. Keep production ranking separate."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-request-quality-2026-12-26.md",
+      "docs/acceptance/orbit-request-quality-2026-12-26.json",
+      "docs/acceptance/orbit-clock-attribution-2026-12-26.json"
+    ],
+    "next_action": "Verify independent rule decisions and exact candidate review status. If still pending, continue the disjoint closed-day replay only once sufficient observations are available."
+  },
+  {
+    "id": "orbit-revisit-later-day",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "stage": "waiting_for_closed_post_freeze_dates",
+    "goal": "Determine whether the observed selection gain persists without sacrificing distinct pairs on previously unseen dates.",
+    "acceptance": [
+      "Use the first three fully elapsed Taipei dates starting 2026-12-27. Retain empty and interrupted days, published order and the same six-slot policy with no tuning.",
+      "Compare all recorded first requests unchanged. Report equal revisit counts, distinct pairs and groups, gains and losses in day-level priced pairs including first requests, priceable requests, classified non-sports non-crypto outcomes, missing intervals and positives by day.",
+      "Preserve current collector policy pending independent review and evidence on coverage and real-world cost."
+    ],
+    "next_action": "Read completed daily ledgers after midnight Taipei, pin the cohort digest before scoring, and record each elapsed day once. No new sampling or model calls."
+  },
+  {
+    "id": "orbit-archived-size-replay",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "638f5483f08a495368420f77cb0ecf7e092a08c2",
+    "implementation": "bf2e12871eae0ead90f14d97209d62ade525b8ff",
+    "stage": "real_archive_browser_and_grid_checked_independent_review_pending",
+    "goal": "Regenerate historical prices and compare sizes against the original asks without re-sampling.",
+    "acceptance": [
+      "Reproduce the original failure and reject edits to decision, rules, clocks, quantities and fills. Keep both valid priced and blocked cases.",
+      "Validate prices against separate quantity enumeration, history filtering, invalid sizes, exposure label and two browser reloads. Preserve original history.",
+      "Independent reviewer checks the exact candidate and reproduces tests, disclosing any unavailable private input."
+    ],
+    "evidence": [
+      "docs/acceptance/orbit-archived-sizing-2026-12-26.md",
+      "tests/test_workbench_reprice.py",
+      "scripts/check_workbench_grid.py"
+    ],
+    "next_action": "Review the frozen draft head. Preserve the six independent rule gates and the untouched future revisit cohort. Skip this implementation on resume."
+  },
+  {
+    "id": "orbit-unquoted-coverage",
+    "branch": "codex/orbit-heldout",
+    "baseline": "e39d404bc8348766887738d85ff27d0ec7b1077c",
+    "implementation": "1678334bdb659145a307a7dc191bdb3c777eb938",
+    "priority": 1,
+    "stage": "real_queue_browser_and_frozen_allocations_verified_independent_review_pending",
+    "goal": "Separate repeated or expired directions from the reviewable supply. Test whether unseen event selection improves deterministic proof yield.",
+    "evidence": [
+      "docs/acceptance/orbit-queue-coverage-2026-12-26.md",
+      "docs/acceptance/orbit-queue-coverage-2026-12-26.json",
+      "data/orbit-queue-projection-2026-12-26.json"
+    ],
+    "acceptance": [
+      "Recompute the frozen anonymous allocation and inspect unchanged proof, timing and budget gates.",
+      "Validate the queue controls, uncertain evidence, time boundaries, group history, pagination and return from rules. Independent review required."
+    ],
+    "next_action": "See orbit-queue-challenges for the 35 developer checks. Await independent verification. Keep production unchanged."
+  },
+  {
+    "id": "orbit-queue-challenges",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "c4e53cf6ba61f4e0cb6ecacc394599638615bb36",
+    "stage": "frozen_cases_reproduced_independent_review_pending",
+    "goal": "Find false implications caused by shared rule text and compare underlying subjects before spending live research budget.",
+    "evidence": [
+      "docs/acceptance/orbit-queue-coverage-2026-12-26.md",
+      "data/orbit-queue-challenges-2026-12-26.json",
+      "scripts/review_queue_cases.py",
+      "tests/test_queue_challenges.py"
+    ],
+    "acceptance": [
+      "Bind directional decisions to exact frozen rules and ordered pairs. Check 30 hypothetical challenges and 5 unresolved cases, including exceptional payments. Preserve all old nominations and studies.",
+      "Open the sealed selection through Orbit, verify rules, hypothetical payouts, fallback mismatch, handoff and no live price request. Require independent judgement before approving any result."
+    ],
+    "next_action": "See orbit-nomination-recheck for the five new metadata reads and equal-budget comparison. Retain independent review and economic-family checks."
+  },
+  {
+    "id": "orbit-nomination-recheck",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "55b6dbe6897bb6c68901cbbaa57f8261c646efbd",
+    "implementation": "4970f006bb5e15778e64703c5a848810cbae9e38",
+    "stage": "developer_browser_and_replay_verified_independent_pending",
+    "goal": "Explain current rule checks against archived nominations and avoid credit for prior directions or families.",
+    "evidence": [
+      "docs/acceptance/orbit-nomination-check-2026-12-26.md",
+      "docs/acceptance/orbit-nomination-check-2026-12-26.json",
+      "docs/acceptance/orbit-subject-priority-2026-12-26.json",
+      "tests/test_rule_comparison.py",
+      "tests/test_workbench.py",
+      "scripts/check_subject_priority.py",
+      "tests/test_subject_priority.py"
+    ],
+    "acceptance": [
+      "Independently reproduce the old failures and corrected rule-only histories, preserving unavailable, rejected and positive cases. Reopen the five comparisons with no network re-pricing. Check clarification gaps against the archived read times.",
+      "Recompute both 48-slot allocations and the separate 984 reverse checks. Test ordered rule identity against S1. Keep unsupported outcomes unknown and approvals separate."
+    ],
+    "next_action": "Independent review when authorized. Keep existing ranking. Evaluate fresh-pair timing on subsequent completed dates under the frozen policy. Require separate rule admission before prospective trial."
+  },
+  {
+    "id": "orbit-follow-windows",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "bf68e828e8421f9ed343f121fa71ac46a843731b",
+    "implementation": "be16d87e6660f42175e378eebdb731b388e89d10",
+    "stage": "browser_and_two_windows_replayed_independent_pending",
+    "goal": "Separate early snapshots and archived follow-up. Check pricing evidence at the original time, on the shown version and quantity. Quantify coverage under equal check counts.",
+    "evidence": [
+      "docs/acceptance/orbit-follow-windows-2026-12-26.md",
+      "docs/acceptance/orbit-follow-windows-2026-12-26.json",
+      "scripts/replay_follow_windows.py",
+      "tests/test_observation_window.py",
+      "tests/test_follow.py",
+      "scripts/check_orbit_observer.py",
+      "scripts/smoke_web.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Independently verify old HTTP and edited quantity failures, stale response suppression, both clock reconstruction and rejection, missing receipts and interrupted windows.",
+      "Reconcile the preselected summaries and review slots without replacement. Confirm the user can inspect the 30 statuses, check costs separately from rule evidence and transfer to the Workbench without network pricing."
+    ],
+    "next_action": "Independent review of the current draft. Do not change production timing. Keep the six forward cases gated. Review exposure time and gaps before any independent current-rule timing validation. Continue the separately frozen later-day replay on completed dates only."
+  },
+  {
+    "id": "orbit-prior-coverage",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "49b8c159ab80e4f421dfe0d17fd76e661701b94a",
+    "implementation": "25392a2a57d3de1756c72654084985a9e76f0497",
+    "stage": "historical_join_and_browser_verified_independent_pending",
+    "goal": "Determine whether extra historical price observations extend event coverage.",
+    "evidence": [
+      "docs/acceptance/orbit-follow-windows-2026-12-26.md",
+      "docs/acceptance/orbit-prior-prices-2026-12-26.json",
+      "scripts/replay_prior_prices.py",
+      "tests/test_prior_coverage.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Verify all earlier summaries precede scan start. Preserve failures and unknown histories. Distinguish previously priced groups, unordered market pairs and additional observations.",
+      "Independently replay the matched sets and browser flow. Do not infer a new event or valid rule from an additional price."
+    ],
+    "next_action": "Retain existing ranking and monitoring. Review current draft and six admissions in their authorized windows. Compare the already frozen six-visit policy on fully closed subsequent dates. Assess marginal coverage before adoption."
+  },
+  {
+    "id": "orbit-review-allocation",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "e0e9e7cd93440635154ee252170f34117083bd5d",
+    "implementation": "fd93d8d2f96e0f66695e6ebf6b3719a37e8615fe",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Detect repeated temporary reviews and measure marginal coverage from the same number of reviews.",
+    "evidence": [
+      "docs/acceptance/orbit-review-allocation-2026-12-26.md",
+      "docs/acceptance/orbit-review-allocation-2026-12-26.json",
+      "tests/test_temporary_reviews.py",
+      "tests/test_review_window.py",
+      "scripts/replay_review_allocation.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Independently reproduce four old failures and compare with fixed counts. Preserve reverse direction, changes to rules, rechecks and the unknown branch.",
+      "Reconcile both cohorts and proof group differences without future information. Trace a missing-slot group, an unrequested review, rules and ordered transfer in Chrome."
+    ],
+    "next_action": "Inspect versions for groups where every visit lacked a model slot. Test whether deadlines align and which versions require missing historical evidence. No new model allowance, activation or live repricing. Keep forward cases gated."
+  },
+  {
+    "id": "orbit-review-deadlines",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "8934f5c3bf1d76b324dc7706ceb94bc87d975ebf",
+    "implementation": "7b65d1a6b95c6c6b3ce6819a043ef1b4dd7cecb7",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Help users check explicit time windows in groups not reviewed by a model. No new proof authority.",
+    "evidence": [
+      "docs/acceptance/orbit-review-allocation-2026-12-26.md",
+      "scripts/audit_deadline_scope.py",
+      "tests/test_deadline_inspection.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Reconcile the 387 and 664 scoped versions with both frozen samples. Confirm reverse direction, earlier-start gaps, missing fields, changed rules and separate confirmation deadlines remain distinct.",
+      "Verify real browser flow and no effect on audit, pricing, budget, existing six forward approvals or collector."
+    ],
+    "next_action": "Review the two evidence cutoffs for 7398143 and 7398142 independently, including source changes and ambiguous evidence. Require explicit historical support for earlier starts. In parallel retain the frozen subsequent full-day comparisons and all existing review gates."
+  },
+  {
+    "id": "orbit-original-depth",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "ced6f7102a8aa59b06a45061710342b94dee1c15",
+    "implementation": "a7e160f432bf3109f47f6ad5c698f974281df006",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Trace share-size blockers behind stale and unsynchronized snapshots. No change to pricing.",
+    "evidence": [
+      "docs/acceptance/orbit-review-allocation-2026-12-26.md",
+      "tests/test_timing.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Check both rule hashes, receipt identity, per-level rounding, both share floors and the configured limit. Preserve missing receipts and older error labels.",
+      "Verify matching visits in the real browser. Reconcile initial and final status separately, 95 linked requests and 15 unavailable. Never upgrade a stale quote."
+    ],
+    "next_action": "Obtain candidate review under existing gates. Wait for the frozen visit dates and evaluate first priced groups at unchanged quality and request budget. Retain six-case admission gate."
+  },
+  {
+    "id": "orbit-price-paths",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "70e90f2286de1f8821611a279710aafaed4c4af1",
+    "implementation": "ff0c7a24ba8ec44c8f897d1e896d5960cbee14d6",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Separate earlier prices from added event reach and attribute the first-request blind spot by topic.",
+    "evidence": [
+      "docs/acceptance/orbit-price-paths-2026-12-26.md",
+      "tests/test_price_paths.py",
+      "scripts/replay_price_paths.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Compare the same requests and group markers in release order. Reproduce cumulative and daily counts including ties, no-price records, gaps and multi-event labels.",
+      "Check the topic breakdown against observer data and transfer both original legs in order. No new pricing authority, reclassification of missing data or collector changes."
+    ],
+    "next_action": "Independent review of the frozen version in an eligible window. Locate unpriced new non-sports and non-crypto labels in retained review evidence, distinguishing unavailable evidence from an excluded market. Keep the six rule reviews and subsequent held-out dates separate."
+  },
+  {
+    "id": "orbit-event-reach",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "cf0fde80010cab542b68732cfb84926c9379c062",
+    "implementation": "12e1448036b36da00a46598e5e3a4e95c9169676",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Identify where candidate event IDs without prior price requests stop progressing. Preserve the difference between an in-scan limit and an unknown daily allowance.",
+    "evidence": [
+      "docs/acceptance/orbit-event-reach-2026-12-26.md",
+      "tests/test_event_reach.py",
+      "scripts/replay_event_reach.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Bind both historical windows to prior publications only. Verify event membership under multiple directions, composite groups, unknowns and absent history. Reproduce the event reach matrix from both sources.",
+      "Compare real API and Chrome results. Drill into directions lacking a slot. Do not infer the background quota, reason for advisor inactivity or success of an unattempted review."
+    ],
+    "next_action": "In the next eligible review, independently verify the join, missing-slot gate and daily-limit distinction. Keep opposite directions separate. Determine whether unpriced event IDs are eligible for the existing advisor selector without running a model or altering the live collector. Preserve prospective dates and the six separate decisions."
+  },
+  {
+    "id": "orbit-advisor-supply",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "ce65035664761d54a77da4c3c8d69bc7977f6093",
+    "implementation": "3806acb899539da7d75f08bb237fae0d63a37eb3",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Distinguish actual cross-domain supply shortfall from a disabled or depleted model budget. Compare archive expansion and order sensitivity before any live refresh.",
+    "evidence": [
+      "docs/acceptance/orbit-advisor-supply-2026-12-26.md",
+      "scripts/replay_advisor_supply.py",
+      "tests/test_discovery_supply.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Require a paired probe start and result. Preserve missing, unmatched and invalid cases. Never infer model usage from count sufficiency.",
+      "Reconcile the anonymous eligibility projection to the locally frozen rows. Verify actual retained probe in Chrome. No new rules, lower threshold, model calls or collector changes."
+    ],
+    "next_action": "Check independently. Reassess only on newly published supply, when a matched probe changes or additional approved metadata exists. Preserve the 50 representative minimum and six independent rule gates. Do not sum repeated samples."
+  },
+  {
+    "id": "orbit-pool-boundaries",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "889d884ea738b78734dea6b542924bec4ed30c3a",
+    "implementation": "2a19eddf7d29aac6a0dc664de5351b44eff37ece",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "goal": "Make retained rules outside the index searchable and expose zero-payout counterexamples before spending review or quote capacity.",
+    "evidence": [
+      "docs/acceptance/orbit-boundaries-2026-12-26.md",
+      "scripts/replay_rule_boundaries.py",
+      "tests/test_pool_view.py",
+      "tests/test_rule_boundaries.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Reconcile the two ID sets, version joins, 8-round sample and fixed nine-market comparison. Preserve absent records and unknowns. No automatic proof or quote.",
+      "Verify Chrome can retrieve both sources, block a stale peer, inspect both rules and hand off in the right order. Test changed wording, early resolution and fallback conflicts."
+    ],
+    "next_action": "Independently review the candidate and the six pending trial rules. Only trace queue losses in rounds with actual pre-admission records. Treat absent history as unknown. No live policy changes."
+  },
+  {
+    "id": "orbit-latency-overlap",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "a526aa7a5dda25a7b74a63a9e30bbfede9559ff7",
+    "goal": "Separate slow requests from concurrent stale or asynchronous snapshots. Require consistent archived rule identifiers.",
+    "evidence": [
+      "docs/acceptance/orbit-latency-2026-12-26.md",
+      "tests/test_timing.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Verify clock boundaries, omitted latency markers, exact versions and changed-rule counterexamples. Preserve unmeasured status and existing pricing thresholds.",
+      "Independently reconstruct 10 retained attempts with simultaneous latency, age and skew checks. Check both the review filter and raw snapshot link. Keep this incident out of forward estimates."
+    ],
+    "next_action": "Recheck independently. Confirm whether the same pattern recurs across future distinct batches before considering a transport change. Keep the first-attempt denominator, quality gates and equal-budget control.",
+    "implementation": "561d56aa387780d7ac6e03f51f80e369fb9e255b",
+    "stage": "handler_and_render_verified_browser_and_independent_pending"
+  },
+  {
+    "id": "orbit-prerequisites",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "48105c0e5a578d9a6ebdbfd2a3240994784bd3ab",
+    "implementation": "66945d51c2637265a23412a9545170927abad791",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Check cross-event prerequisites against the same deterministic review budget. Keep leads separate from pricing.",
+    "evidence": [
+      "docs/acceptance/orbit-prerequisites-2026-12-26.md",
+      "docs/acceptance/orbit-prerequisites-2026-12-26.json",
+      "tests/test_prerequisites.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Recount both arms across two reads and distinguish event labels from unseen pairs. Check subject deduplication, prior exclusions and pending-only writes.",
+      "Independently test role order, changed windows and exception scenarios. Check the three-case browser path against the frozen archive."
+    ],
+    "next_action": "Hold ranking unchanged. Review the two token directions against exact rule versions. Prioritize P0 evidence across distinct request batches."
+  },
+  {
+    "id": "orbit-follow-selection",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "aaab2e1c1d8e286d3eaa004bf94f7eef82fcc221",
+    "implementation": "72e9f6660df6345bbab51c45b461e62e681b0b2b",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Separate clock overlap and cost evidence from historical quote counts under equal follow-up budgets.",
+    "evidence": [
+      "docs/acceptance/orbit-follow-selection-2026-12-26.md",
+      "docs/acceptance/orbit-follow-selection-2026-12-26.json",
+      "tests/test_follow_selection.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Recount the two arms without observing outcomes, verify missing evidence and exact interval grouping.",
+      "Test the drill-down to tick, recovered cost and rule evidence. Keep zero certifiable recoveries distinct from unknown future value."
+    ],
+    "next_action": "Trace preservation of both legs’ certificates and contemporaneous clarification receipts in isolated replay before further ranking work. No backfill or production changes."
+  },
+  {
+    "id": "orbit-observer-capabilities",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "4bd14777e246f73c12fd04d87f46fbf91d936e4b",
+    "implementation": "25e19d4e659f685da6becbb74d7ecf4009a2a578",
+    "stage": "two_observers_verified_independent_pending",
+    "goal": "Expose unavailable observer features and distinguish asynchronous daily reads from completed snapshot reads.",
+    "evidence": [
+      "STATUS.md",
+      "scripts/check_dashboard.py",
+      "scripts/check_orbit_observer.py",
+      "scripts/check_orbit_refresh.cjs"
+    ],
+    "acceptance": [
+      "Use --observer-features limited on a running older observer with current JS and current on a matching one. Check GET-only refresh, available candidate filters and dashboard labels.",
+      "Check unchanged data after a build or workbench change, suspended daily body, recovery and mode isolation."
+    ],
+    "next_action": "Independent review at the authorized window. Do not replace running services. Continue the original rule-evidence and quote-quality priorities."
+  },
+  {
+    "id": "orbit-pair-evidence",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "3c259e34a9d46a8e690d009d097013358adbb8b3",
+    "implementation": "a9280749aeac96f3a5752f63aed2bd37f136cf67",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Reproduce a Workbench time rejection from the two original REST books and show which clocks blocked the request.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_archived_gates.py",
+      "tests/test_workbench_push_study.py",
+      "tests/test_workbench_metadata_recovery.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Open both old pricing decisions and the stale example on copies. Recompute the first failure and overlapping clocks. Confirm mismatched pair, age, reason or initial books are refused and a blocked sample cannot be repriced.",
+      "Check per-market and batch retry positives, missing receipt scopes, older observer and read-only browser behavior."
+    ],
+    "next_action": "Independent confirmation when authorized. Separately verify the discovery collector's per-decision evidence across publication and reload."
+  },
+  {
+    "id": "orbit-tick-metadata",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "ab33e4c08de58db00ee12c85aaa9c31aaec884b9",
+    "implementation": "26813b2d783e32b7317fb5d77a60cfc8082a889d",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Bind recovered costs to their saved tick, frozen configuration, rule decision and original book and market references. Preserve reduced claims for pre-ledger data.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_published_clock.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Replicate scan, 30 follow ticks, publication and reopen in isolation. Reject mixed references, later or modified proofs and missing decision data. Preserve legacy spend only under explicit limitations.",
+      "Compare old and new cost on a common archived read. Show metadata provenance on inspection, without promoting any legacy review."
+    ],
+    "next_action": "Independent validation of the pinned decisions and browser. Real post-upgrade confirmation awaits suitable authorized source records. Keep existing collector unchanged."
+  },
+  {
+    "id": "orbit-retained-witness",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "4a2b94eac2cb485d4de90069e33bdd4b01c9b6c1",
+    "implementation": "2b2fc7a42aa79fab63bb8aa6800d2cd8c968e452",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Show how much of first event-group pricing still has basic source indices. Open an exact retained follow-up observation without overwriting the first recorded direction.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_retained_examples.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Read index presence in the same snapshot. Do not infer raw evidence quality from an index or retention flag. Verify exact round, event label, time, legs and initial failure before opening evidence.",
+      "Check late eviction, earlier missing witness, reversed direction, different markets and mobile. Keep the source's coverage unchanged."
+    ],
+    "next_action": "Review at the authorized window. Measure the space needed for first-event evidence in an offline copy before considering any change to retention policy. No changes to live retention."
+  },
+  {
+    "id": "orbit-portable-price",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "2fa4f54d02df455054bee7f438e490f983fbf93d",
+    "implementation": "fef5465e945d4a66fc470d46fcfe833fb0587c04",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Keep one historical price reproducible after eviction. Explain the feasible size interval using the same asks and original constraints.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_portable_quote.py",
+      "tests/test_archived_size.py",
+      "tests/test_published_clock.py",
+      "scripts/check_dashboard.py --portable-cost",
+      "scripts/replay_saved_quote.py"
+    ],
+    "acceptance": [
+      "Download from a local observer. Match both size boundaries and the failed steps immediately outside. Refuse a changed or evicted source before download.",
+      "Check costs after source eviction without network or account data. Separate legacy rule gaps, approvals, other quantities and execution."
+    ],
+    "next_action": "Review frozen source and reproduce in isolation at the next authorized window. Keep live retention policy unchanged."
+  },
+  {
+    "id": "orbit-subject-reach",
+    "implementation": "cbb50ae659eb43117b704553274bd87d334cc4b1",
+    "goal": "Check whether new first-request group labels add new subjects within the same archived window.",
+    "evidence": [
+      "STATUS.md",
+      "scripts/replay_price_paths.py",
+      "tests/test_subject_reach.py",
+      "scripts/check_dashboard.py --price-paths"
+    ],
+    "acceptance": [
+      "Check all original memberships, day boundaries, misses, unknown titles, repeated dates and matchups.",
+      "Verify the projection under multiple hash seeds and ordered browser drill-down. Keep certified reach separate."
+    ],
+    "next_action": "Independently review the frozen memberships. Trace unquoted non-sports, non-crypto subjects into rule-level checks without opening a live trial.",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "1d7709ec311657c36c8eb4ae80120e5f41b22663",
+    "revision": "305d91b1b34623f6b85b05e75cf9e023d27bd11d",
+    "stage": "browser_verified_independent_pending"
+  },
+  {
+    "id": "orbit-rest-money",
+    "implementation": "1466d17869ed61bb67575102c2a0ab136dc5d43f",
+    "goal": "Measure overlapping share and cash failures on both original REST asks even if timing failed first.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_rest_minimum.py",
+      "scripts/check_dashboard.py --review-window"
+    ],
+    "acceptance": [
+      "Check per-level grid rounding, cash minima before fees, both market hashes, original policy, missing fields and first feasible quantity. Preserve the original timing decision."
+    ],
+    "next_action": "Recount the archived 95 in isolation, keeping the other 15 unknown. Review at the next authorized window.",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "1d7709ec311657c36c8eb4ae80120e5f41b22663",
+    "revision": "305d91b1b34623f6b85b05e75cf9e023d27bd11d",
+    "stage": "browser_verified_independent_pending"
+  },
+  {
+    "id": "orbit-component-review",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "950b2095ff5c62f943aa520903ea0163a27ac185",
+    "implementation": "653961da246a3d013c60d42c962f1fd6c234b806",
+    "revision": "1664d3fe8ec1c69b93c5998f718a7ab2a21b3307",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Find cross-event clauses and test their settlement implications without quote admission.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-components-2026-12-26.json",
+      "tests/test_components.py",
+      "scripts/check_dashboard.py --components",
+      "scripts/replay_components.py"
+    ],
+    "acceptance": [
+      "Recompute both orientations, veto polarity, zero worlds, repeated deadlines and the document digests. Reject rule substitution or future inputs and verify no admission. Confirm the missing second browser result stays unknown."
+    ],
+    "next_action": "Challenge the pledge under revocation and unilateral commitment rules and verify both cutoffs independently at the next authorized review."
+  },
+  {
+    "id": "orbit-repeat-books",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "b709d09ce4a4d9ffa745f9a48d9d974f91a9829b",
+    "implementation": "5ae68d89e29e83b70e51f5ba8b596aa969edf3ea",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Tell whether a repeated REST observation changes admissibility at the original size and how each exchange clock and ask ladder moved.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-repeat-books-2026-12-26.json",
+      "scripts/replay_repeat_books.py",
+      "tests/test_repeat_books.py",
+      "scripts/check_dashboard.py --repeat-books"
+    ],
+    "acceptance": [
+      "Replay W1 and W2 separately and inspect original clocks and size gates. Reject altered receipts and changed rules, fees, versions, chronology and incomplete evidence. No expiry extension or fresh requests."
+    ],
+    "next_action": "Independently recompute the qualifying transitions from both source batches and challenge bid omission, lag reversal and a changed decision at the same ID."
+  },
+  {
+    "id": "orbit-deadline-windows",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "10c93eea844d394882187f4d532e7fbeeb9b7d20",
+    "implementation": "e072fe602c34d28dbb0c87ddec79a53828b0c481",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Surface missing historical intervals and exception policies in otherwise identical deadline rules. Compare review slots by event without changing admission.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-deadline-windows-2026-12-26.json",
+      "scripts/replay_deadline_windows.py",
+      "tests/test_deadline_windows.py",
+      "scripts/check_dashboard.py --deadline-windows"
+    ],
+    "acceptance": [
+      "Challenge the direction, New York DST, differing fallbacks, subsecond gaps, missing dates and unknown clauses. Reproduce matched review slots and the exact archived rule overlap. No admission from title or event alone."
+    ],
+    "next_action": "Independently check the two frozen review orders and measure shared underlying drivers and secondary-history burdens before proposing any production change."
+  },
+  {
+    "id": "orbit-deadline-handoff",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "0dfeadd6b25eadbf0d1766653c010743ff378529",
+    "implementation": "284a06d6d7c64122094fc22f9659eaac3294ee30",
+    "revision": "b2e81a516968ce4e5150eba0a71213a1e5828e99",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Carry the selected pair and both dated rule snapshots into a rules-only Workbench study without requiring a stored nomination.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-deadline-handoff-2026-12-26.json",
+      "tests/test_deadline_handoff.py",
+      "scripts/check_dashboard.py --reopen-deadline"
+    ],
+    "acceptance": [
+      "Independently check current and archived provenance, mismatched keys, a changed market, missing or nonempty notices, reversed legs and recovery without the catalog. No inference of historical notice status, approval or price from a match."
+    ],
+    "next_action": "Review the original rule texts for the office departure cases separately from these product checks. Keep all unapproved directions out of forward pricing."
+  },
+  {
+    "id": "orbit-follow-diagnosis",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "65ff424b12e3d7f83d74b6eebb3bd77bffbf9753",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Distinguish never synchronized from synchronized but still blocked and reconcile observed clocks on demand without repricing. Compare two prefix-only allocations of equal check slots.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-follow-diagnosis-2026-12-26.json",
+      "scripts/replay_follow_diagnosis.py",
+      "scripts/replay_follow_clocks.py",
+      "tests/test_follow_diagnosis.py",
+      "tests/test_follow_clocks.py",
+      "scripts/check_dashboard.py --follow-replay"
+    ],
+    "acceptance": [
+      "Verify counts against the retained checks and archived depth separately. Verify uncertainty on gaps, mismatched pins, invalid references and missing receipts. Preserve the original age and skew gates. Validate selection without using the future or counting a tick as an independent request."
+    ],
+    "next_action": "Independently replay admission, clock binding and prefix-only selection. Do not adopt the activity ranking. Check the same 48 repeat requests against the retained new-direction queue, distinguishing eligibility, prior reviews, active rules and scheduling capacity before proposing changes.",
+    "implementation": "db69be8d3dc053679a9ed29226f89ca66469d37d"
+  },
+  {
+    "id": "orbit-prior-supply",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "2f189e09eb3b1b61ebcf09387b03774d9936f2e6",
+    "implementation": "57b7e659fb6d25d45370cad690fd95812a73d219",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Show whether previously unrequested pairs had a proof in each round and let users inspect the matching decision.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-prior-supply-2026-12-26.json",
+      "tests/test_prior_supply.py",
+      "scripts/check_dashboard.py --review-window"
+    ],
+    "acceptance": [
+      "Check the pre-scan publication cutoffs, mixed directions, missing groups, first request vs first group, missing histories and per-visit filter. Reproduce the underlying pair counts separately from event counts. Never infer daily budget remaining or market absence from a zero scan limit."
+    ],
+    "next_action": "Inspect the not-admitted population using same-version retrieval inputs, if preserved. Isolate any unreviewed non-template families outside the selected candidates before considering an allocation change."
+  },
+  {
+    "id": "orbit-admission-audit",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "d79f42cd5eb5a0fd0c8836d431d6c7baaf4fc37b",
+    "implementation": "4096785ca0b5e55521c6abface6d9c269b871bb9",
+    "stage": "browser_verified_independent_pending",
+    "goal": "复算两个饱和采集池的全部常规检索方向和同源跨事件线索，区分首次组合与此前实验",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-admission-audit-2026-12-26.json",
+      "scripts/replay_admission.py",
+      "tests/test_admission_audit.py"
+    ],
+    "acceptance": [
+      "对照生产选择器的准入集合，区分未选中与未准入，不复造历史审核或价格",
+      "明确先前实验、审核假设与反例，实测手机、筛选、规则及研究台顺序",
+      "独立复核相同时间、版本方向、分母及事件复用限制"
+    ],
+    "next_action": "待批准的独立审查先核对两个样本，平行检查推送在时钟间隔内是否存在有证据支持的同步时点。"
+  },
+  {
+    "id": "orbit-between-ticks",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "0ce5537993d8c6d66a8825476a9cbe25cdc3d214",
+    "implementation": "8049ba7d8019d14cffb0e114d0f2aad49a5a62a6",
+    "stage": "browser_verified_independent_pending",
+    "goal": "以同一批原始推送和相同的最终判断次数，核查时效增益能否增加通过时效的不同请求",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-between-ticks-2026-12-26.json",
+      "scripts/replay_between_ticks.py",
+      "tests/test_between_ticks.py"
+    ],
+    "acceptance": [
+      "每一可比区间两端都吻合且同一健康连接，推送延迟 100 毫秒后按届时状态判断",
+      "保留不可比记录和漏失，分开按区间和请求统计，禁止转化为定价或收益",
+      "独立复核截止、参考顺序、重连与同时更新。Chrome 能从差异回看原右端点"
+    ],
+    "next_action": "待独立复验。补齐按请求首次有效时点的定价证据前，不替换轮询。"
+  },
+  {
+    "id": "orbit-size-barriers",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "fa0588df2147e808103843fe76017564fba0eec7",
+    "implementation": "31f9820425761162e503881fd78ffdb4118fe1fa",
+    "stage": "browser_verified_independent_pending",
+    "goal": "逐腿量化首次同步但整轮未定价的订单约束和经济性，保留缺证",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-size-barriers-2026-12-26.json",
+      "polyarb/size_barriers.py",
+      "tests/test_size_barriers.py"
+    ],
+    "acceptance": [
+      "约束与首次同步原始帧和版本一致，原拦截原因复现才给出数字",
+      "独立穷举验证最小份额、每腿现金与含费用预留的预算，不把敏感性当成可执行报价",
+      "仅在观察端展示，浏览器可查原时点，证据不全标为未知"
+    ],
+    "next_action": "待独立复核。下一项优先对照留存样本中缺同步的请求有多少收到两腿更新，再决定数据源或选样阶段是否值得改动。"
   }
 ]

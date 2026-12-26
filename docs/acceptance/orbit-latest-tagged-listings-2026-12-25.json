@@ -1,0 +1,831 @@
+{
+  "sort_comparison": {
+    "plan": {
+      "registered_at": "2026-12-25T14:30:09.749600+00:00",
+      "base_index_records": 21333,
+      "base_index_id_set": "e10e91fa8e47644a4ef9bddb9334b4f2b2675fc36f5c0e28e808e205584a63e6",
+      "initial_events": 4714,
+      "previous_quote_or_experiment_event_ids": 304,
+      "source_run": "live-3c54b083306d",
+      "same_budget": {
+        "pages_per_arm": 3,
+        "page_limit": 100,
+        "retries": 0
+      },
+      "arms": [
+        "ordinary ID-ascending feed from current catalog checkpoint",
+        "ID-descending feed from head"
+      ],
+      "criteria": "Compare locally new market IDs, creation ages, candidate event IDs by sector, eligibility and history exclusions. Unknown ages remain unknown. No order books or models. A separate one-page head overlap probe is not included in the matched arms."
+    },
+    "attempts": [
+      {
+        "feed": "catalog",
+        "slot": 1,
+        "started_at": "2026-12-25T14:30:09.754239+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:30:12.350230+00:00",
+          "generation": 1,
+          "cycle_pages": 1,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 100,
+          "evicted_this_cycle": 0
+        }
+      },
+      {
+        "feed": "latest",
+        "slot": 1,
+        "started_at": "2026-12-25T14:30:13.023012+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:30:15.846524+00:00",
+          "generation": 1,
+          "cycle_pages": 1,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 100,
+          "evicted_this_cycle": 0,
+          "order": "id_descending",
+          "first_id": "8036301",
+          "last_id": "8036202",
+          "rows_this_cycle": 100,
+          "new_to_index_this_cycle": 100
+        }
+      },
+      {
+        "feed": "latest",
+        "slot": 2,
+        "started_at": "2026-12-25T14:30:16.516388+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:30:19.098687+00:00",
+          "generation": 1,
+          "cycle_pages": 2,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 200,
+          "evicted_this_cycle": 0,
+          "order": "id_descending",
+          "first_id": "8036301",
+          "last_id": "8036102",
+          "rows_this_cycle": 200,
+          "new_to_index_this_cycle": 200
+        }
+      },
+      {
+        "feed": "catalog",
+        "slot": 2,
+        "started_at": "2026-12-25T14:30:19.677687+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:30:22.201004+00:00",
+          "generation": 1,
+          "cycle_pages": 2,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 200,
+          "evicted_this_cycle": 0
+        }
+      },
+      {
+        "feed": "catalog",
+        "slot": 3,
+        "started_at": "2026-12-25T14:30:22.881776+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:30:25.520262+00:00",
+          "generation": 1,
+          "cycle_pages": 3,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 300,
+          "evicted_this_cycle": 0
+        }
+      },
+      {
+        "feed": "latest",
+        "slot": 3,
+        "started_at": "2026-12-25T14:30:26.097649+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:30:28.925133+00:00",
+          "generation": 1,
+          "cycle_pages": 3,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 300,
+          "evicted_this_cycle": 0,
+          "order": "id_descending",
+          "first_id": "8036301",
+          "last_id": "8036002",
+          "rows_this_cycle": 300,
+          "new_to_index_this_cycle": 300
+        }
+      }
+    ],
+    "metrics": {
+      "catalog": {
+        "markets": 300,
+        "new_market_ids": 0,
+        "market_categories": {
+          "unknown": 109,
+          "politics": 173,
+          "crypto": 4,
+          "technology": 12,
+          "rates": 1,
+          "business": 1
+        },
+        "eligible_market_categories": {
+          "unknown": 88,
+          "crypto": 4,
+          "politics": 5,
+          "technology": 5,
+          "business": 1
+        },
+        "declared_event_ids": 74,
+        "new_event_ids": 0,
+        "new_eligible_event_ids_by_sector": {
+          "business": 0,
+          "crypto": 0,
+          "politics": 0,
+          "rates": 0,
+          "technology": 0,
+          "unknown": 0
+        },
+        "created_within_last_day": 0,
+        "unknown_creation_time": 0,
+        "earliest_creation_age_hours": 12954.07,
+        "newest_creation_age_hours": 9975.721,
+        "blocked_reasons": {
+          "negative_risk_or_unknown_unsupported": 196,
+          "below_liquidity_filter": 1
+        }
+      },
+      "latest": {
+        "markets": 300,
+        "new_market_ids": 300,
+        "market_categories": {
+          "crypto": 66,
+          "unknown": 18,
+          "sports": 216
+        },
+        "eligible_market_categories": {
+          "crypto": 20
+        },
+        "declared_event_ids": 63,
+        "new_event_ids": 60,
+        "new_eligible_event_ids_by_sector": {
+          "crypto": 2,
+          "sports": 0,
+          "unknown": 0
+        },
+        "created_within_last_day": 300,
+        "unknown_creation_time": 0,
+        "earliest_creation_age_hours": 0.435,
+        "newest_creation_age_hours": 0.084,
+        "blocked_reasons": {
+          "not_yes_no_market": 62,
+          "below_liquidity_filter": 18,
+          "negative_risk_or_unknown_unsupported": 200
+        }
+      }
+    },
+    "book_requests": 0,
+    "model_calls": 0
+  },
+  "tag_comparison": {
+    "plan": {
+      "registered_at": "2026-12-25T14:31:17.511217+00:00",
+      "domain_slugs": [
+        "politics",
+        "economy",
+        "tech"
+      ],
+      "arms": [
+        "unfiltered latest IDs",
+        "latest IDs with one public tag per page"
+      ],
+      "page_budget_per_arm": 3,
+      "page_limit": 100,
+      "retries": 0,
+      "additional_tag_lookups": 3,
+      "acceptance": "Fixed same local starting catalog and alternating pages. Count duplicate raw IDs and distinct new public event IDs, eligibility and freshness. Tag requests and overlap are explicit. No book or model requests.",
+      "trial_started_at": "2026-12-25T14:33:05.080516+00:00",
+      "verified_tags": [
+        {
+          "id": 2,
+          "slug": "politics",
+          "label": "Politics"
+        },
+        {
+          "id": 100328,
+          "slug": "economy",
+          "label": "Economy"
+        },
+        {
+          "id": 1401,
+          "slug": "tech",
+          "label": "Tech"
+        }
+      ],
+      "base_index_records": 21333,
+      "base_index_id_set": "e10e91fa8e47644a4ef9bddb9334b4f2b2675fc36f5c0e28e808e205584a63e6",
+      "initial_events": 4714,
+      "previous_quote_or_experiment_event_ids": 304,
+      "source_run": "live-0453a1d7e400"
+    },
+    "attempts": [
+      {
+        "feed": "unfiltered",
+        "slot": 1,
+        "started_at": "2026-12-25T14:33:05.084566+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:33:07.793789+00:00",
+          "generation": 1,
+          "cycle_pages": 1,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 100,
+          "evicted_this_cycle": 0,
+          "order": "id_descending",
+          "first_id": "8036318",
+          "last_id": "8036219",
+          "rows_this_cycle": 100,
+          "new_to_index_this_cycle": 100
+        }
+      },
+      {
+        "feed": "tagged",
+        "slot": 1,
+        "started_at": "2026-12-25T14:33:08.457050+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:33:11.419759+00:00",
+          "generation": 1,
+          "cycle_pages": 1,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 100,
+          "evicted_this_cycle": 0,
+          "order": "id_descending",
+          "first_id": "8024494",
+          "last_id": "7978164",
+          "rows_this_cycle": 100,
+          "new_to_index_this_cycle": 87,
+          "tag_id": 2,
+          "tag_matches_this_cycle": 100,
+          "tag_relation_rows_this_cycle": 100
+        }
+      },
+      {
+        "feed": "tagged",
+        "slot": 2,
+        "started_at": "2026-12-25T14:33:12.122904+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:33:15.242600+00:00",
+          "generation": 1,
+          "cycle_pages": 1,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 100,
+          "evicted_this_cycle": 0,
+          "order": "id_descending",
+          "first_id": "8030094",
+          "last_id": "8028085",
+          "rows_this_cycle": 100,
+          "new_to_index_this_cycle": 93,
+          "tag_id": 100328,
+          "tag_matches_this_cycle": 100,
+          "tag_relation_rows_this_cycle": 100
+        }
+      },
+      {
+        "feed": "unfiltered",
+        "slot": 2,
+        "started_at": "2026-12-25T14:33:15.817194+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:33:18.524076+00:00",
+          "generation": 1,
+          "cycle_pages": 2,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 200,
+          "evicted_this_cycle": 0,
+          "order": "id_descending",
+          "first_id": "8036318",
+          "last_id": "8036119",
+          "rows_this_cycle": 200,
+          "new_to_index_this_cycle": 200
+        }
+      },
+      {
+        "feed": "unfiltered",
+        "slot": 3,
+        "started_at": "2026-12-25T14:33:19.185072+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:33:22.037409+00:00",
+          "generation": 1,
+          "cycle_pages": 3,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 300,
+          "evicted_this_cycle": 0,
+          "order": "id_descending",
+          "first_id": "8036318",
+          "last_id": "8036019",
+          "rows_this_cycle": 300,
+          "new_to_index_this_cycle": 300
+        }
+      },
+      {
+        "feed": "tagged",
+        "slot": 3,
+        "started_at": "2026-12-25T14:33:22.693656+00:00",
+        "outcome": "ok",
+        "state": {
+          "as_of": "2026-12-25T14:33:25.646625+00:00",
+          "generation": 1,
+          "cycle_pages": 1,
+          "exhausted": false,
+          "rows": 100,
+          "retained_this_cycle": 100,
+          "evicted_this_cycle": 0,
+          "order": "id_descending",
+          "first_id": "8012336",
+          "last_id": "7929932",
+          "rows_this_cycle": 100,
+          "new_to_index_this_cycle": 88,
+          "tag_id": 1401,
+          "tag_matches_this_cycle": 100,
+          "tag_relation_rows_this_cycle": 100
+        }
+      }
+    ],
+    "metrics": {
+      "unfiltered": {
+        "markets": 300,
+        "new_market_ids": 300,
+        "market_categories": {
+          "crypto": 76,
+          "unknown": 24,
+          "sports": 200
+        },
+        "eligible_market_categories": {
+          "sports": 1,
+          "crypto": 21
+        },
+        "declared_event_ids": 80,
+        "new_event_ids": 77,
+        "new_eligible_event_ids_by_sector": {
+          "crypto": 2,
+          "sports": 0,
+          "unknown": 0
+        },
+        "created_within_last_day": 300,
+        "unknown_creation_time": 0,
+        "earliest_creation_age_hours": 0.482,
+        "newest_creation_age_hours": 0.049,
+        "blocked_reasons": {
+          "not_yes_no_market": 79,
+          "below_liquidity_filter": 16,
+          "negative_risk_or_unknown_unsupported": 183
+        }
+      },
+      "tagged": {
+        "markets": 294,
+        "new_market_ids": 268,
+        "market_categories": {
+          "unknown": 215,
+          "rates": 13,
+          "technology": 36,
+          "business": 30
+        },
+        "eligible_market_categories": {
+          "unknown": 97,
+          "technology": 13
+        },
+        "declared_event_ids": 45,
+        "new_event_ids": 28,
+        "new_eligible_event_ids_by_sector": {
+          "business": 0,
+          "rates": 0,
+          "technology": 3,
+          "unknown": 10
+        },
+        "created_within_last_day": 110,
+        "unknown_creation_time": 0,
+        "earliest_creation_age_hours": 138.122,
+        "newest_creation_age_hours": 13.679,
+        "blocked_reasons": {
+          "negative_risk_or_unknown_unsupported": 164,
+          "below_liquidity_filter": 20
+        }
+      }
+    },
+    "candidate_replay": {
+      "unfiltered": {
+        "at": "2026-12-25T14:33:26.315146+00:00",
+        "source_run": "tagged-source-pilot",
+        "searched_markets": 0,
+        "excluded": {},
+        "candidate_families": 0,
+        "already_quoted_family_records": 4892,
+        "proof_checks": {},
+        "available_slots": 12,
+        "review_budget": 48,
+        "persisted_event_families": 0,
+        "retained_event_families": 0,
+        "include_retained": true,
+        "deadline_markets": 0,
+        "deadline_anchors": 0,
+        "by_topic": {},
+        "by_status": {},
+        "placements": {},
+        "model_calls": 0,
+        "book_calls": 0,
+        "expanded_retrieval": true,
+        "cross_event_deadline_anchors": 0
+      },
+      "tagged": {
+        "at": "2026-12-25T14:33:26.315146+00:00",
+        "source_run": "tagged-source-pilot",
+        "searched_markets": 13,
+        "excluded": {
+          "existing_family": 3,
+          "no_matching_reviewed_predicate_or_threshold": 1
+        },
+        "candidate_families": 2,
+        "already_quoted_family_records": 4892,
+        "proof_checks": {},
+        "available_slots": 12,
+        "review_budget": 48,
+        "persisted_event_families": 2,
+        "retained_event_families": 2,
+        "include_retained": true,
+        "deadline_markets": 0,
+        "deadline_anchors": 0,
+        "by_topic": {
+          "technology": 2
+        },
+        "by_status": {
+          "unreviewed": 2
+        },
+        "placements": {
+          "events:1598948": {
+            "a": "7970665",
+            "b": "7970664",
+            "sector": "technology",
+            "status": "unreviewed",
+            "retrieval": "threshold_review_frontier"
+          },
+          "events:1599045": {
+            "a": "7971298",
+            "b": "7971297",
+            "sector": "technology",
+            "status": "unreviewed",
+            "retrieval": "threshold_review_frontier"
+          }
+        },
+        "model_calls": 0,
+        "book_calls": 0,
+        "expanded_retrieval": true,
+        "cross_event_deadline_anchors": 0
+      }
+    },
+    "book_requests": 0,
+    "model_calls": 0
+  },
+  "tag_replay": {
+    "plan": {
+      "registered_at": "2026-12-25T14:36:21.567009+00:00",
+      "observed_through": "2026-12-25T14:33:25.646625+00:00",
+      "catalog_sha256": "da48a44371aedbec6cb865a6c24ed4e9ac5f2896ab58b273a10d1d091c599751",
+      "records": 294,
+      "membership_count": 300,
+      "excluded_event_ids": 4892,
+      "source_capture_registered_at": "2026-12-25T14:31:17.511217+00:00",
+      "cap_per_arm": 12,
+      "arms": [
+        "existing classification",
+        "confirmed-tag nominations including unclassified"
+      ],
+      "comparison": "Same observed rules, time, admission gates and older event identifiers. Broaden retrieval only; no model or book calls."
+    },
+    "arms": {
+      "classification": {
+        "at": "2026-12-25T14:33:25.646625+00:00",
+        "source_run": "live-0453a1d7e400",
+        "searched_markets": 13,
+        "excluded": {
+          "existing_family": 3,
+          "no_matching_reviewed_predicate_or_threshold": 1
+        },
+        "candidate_families": 2,
+        "already_quoted_family_records": 4892,
+        "proof_checks": {},
+        "available_slots": 12,
+        "review_budget": 48,
+        "persisted_event_families": 2,
+        "retained_event_families": 2,
+        "include_retained": true,
+        "deadline_markets": 0,
+        "deadline_anchors": 0,
+        "by_topic": {
+          "technology": 2
+        },
+        "by_status": {
+          "unreviewed": 2
+        },
+        "placements": {
+          "events:1598948": {
+            "a": "7970665",
+            "b": "7970664",
+            "sector": "technology",
+            "status": "unreviewed",
+            "retrieval": "threshold_review_frontier"
+          },
+          "events:1599045": {
+            "a": "7971298",
+            "b": "7971297",
+            "sector": "technology",
+            "status": "unreviewed",
+            "retrieval": "threshold_review_frontier"
+          }
+        },
+        "model_calls": 0,
+        "book_calls": 0,
+        "expanded_retrieval": true,
+        "cross_event_deadline_anchors": 0
+      },
+      "tags": {
+        "at": "2026-12-25T14:33:25.646625+00:00",
+        "source_run": "live-0453a1d7e400",
+        "searched_markets": 110,
+        "excluded": {
+          "existing_family": 52,
+          "no_matching_reviewed_predicate_or_threshold": 16
+        },
+        "candidate_families": 7,
+        "already_quoted_family_records": 4892,
+        "proof_checks": {},
+        "available_slots": 12,
+        "review_budget": 48,
+        "persisted_event_families": 7,
+        "retained_event_families": 7,
+        "include_retained": true,
+        "deadline_markets": 12,
+        "deadline_anchors": 2,
+        "by_topic": {
+          "technology": 2,
+          "unknown": 5
+        },
+        "by_status": {
+          "unreviewed": 7
+        },
+        "placements": {
+          "events:1598948": {
+            "a": "7970665",
+            "b": "7970664",
+            "sector": "technology",
+            "status": "unreviewed",
+            "retrieval": "threshold_review_frontier"
+          },
+          "events:1179423": {
+            "a": "8014134",
+            "b": "8014132",
+            "sector": "unknown",
+            "status": "unreviewed",
+            "retrieval": "deadline_review_frontier"
+          },
+          "events:1599045": {
+            "a": "7971298",
+            "b": "7971297",
+            "sector": "technology",
+            "status": "unreviewed",
+            "retrieval": "threshold_review_frontier"
+          },
+          "events:1602483": {
+            "a": "7984296",
+            "b": "7984297",
+            "sector": "unknown",
+            "status": "unreviewed",
+            "retrieval": "deadline_review_frontier"
+          },
+          "events:1613980": {
+            "a": "8029977",
+            "b": "8029976",
+            "sector": "unknown",
+            "status": "unreviewed",
+            "retrieval": "threshold_review_frontier"
+          },
+          "events:1613981": {
+            "a": "8029991",
+            "b": "8029990",
+            "sector": "unknown",
+            "status": "unreviewed",
+            "retrieval": "threshold_review_frontier"
+          },
+          "events:1613986": {
+            "a": "8030031",
+            "b": "8030030",
+            "sector": "unknown",
+            "status": "unreviewed",
+            "retrieval": "threshold_review_frontier"
+          }
+        },
+        "model_calls": 0,
+        "book_calls": 0,
+        "expanded_retrieval": true,
+        "cross_event_deadline_anchors": 0,
+        "tagged_sample": true
+      }
+    },
+    "book_requests": 0,
+    "model_calls": 0
+  },
+  "frozen_local_replay_plan": {
+    "registered_at": "2026-12-25T14:37:53.106160+00:00",
+    "catalog_digest": "73b232f3c8b60ea4223758def90de86ff3d6fc07d537a9e3e5a98171cf78b599",
+    "catalog_records": 294,
+    "budget": {
+      "placement_slots_per_pass": 12,
+      "passes": 1
+    },
+    "excluded_pilot_events": [],
+    "scope": "Reproduction manifest for the already observed tagged raw corpus. Experimental plans predate the paired replay."
+  },
+  "browser_plan": {
+    "registered_at": "2026-12-25T14:36:48.286004+00:00",
+    "market": "8029977",
+    "pairs": [
+      {
+        "pair": [
+          "8029977",
+          "8029976"
+        ],
+        "topic": "2-year Treasury par yield high"
+      },
+      {
+        "pair": [
+          "7984296",
+          "7984297"
+        ],
+        "topic": "Artemis III launch by two mandatory cutoffs"
+      }
+    ],
+    "scope": "Test latest-tag catalog, exact rule selection and two real Gamma rule checks. Candidate proof pending and no CLOB or model requests."
+  },
+  "browser_records": [
+    {
+      "id": "ce00220c671a468ab0d9fcd1ad267e38",
+      "a": "8029977",
+      "b": "8029976",
+      "quantity": "12",
+      "status": "blocked",
+      "reason": "no_current_independent_proof",
+      "finished_at": "2026-12-25T14:37:21.673455+00:00",
+      "rule_versions": {
+        "8029977": "98e9485d9b79dbbeb21967882171b14e426d56fedd7a8e5b6e8f2493dec306da",
+        "8029976": "9a11ce18d041c314afdd370d24e1278c656a50f53de6e8db81efbea3468d1dd2"
+      },
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "8029977",
+            "8029976"
+          ],
+          "started_at": "2026-12-25T14:37:18.396186+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.723
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "8029976"
+          ],
+          "started_at": "2026-12-25T14:37:20.121816+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.503
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "8029977"
+          ],
+          "started_at": "2026-12-25T14:37:20.121063+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.551
+        }
+      ],
+      "metadata_errors": {},
+      "book_records": 0
+    },
+    {
+      "id": "af5a059cd2b0407aa9ab3e1d4bcaf120",
+      "a": "7984296",
+      "b": "7984297",
+      "quantity": "12",
+      "status": "blocked",
+      "reason": "market_metadata_unavailable",
+      "finished_at": "2026-12-25T14:37:31.670202+00:00",
+      "rule_versions": {
+        "7984296": "10bcfffbcf57ef60e576832c306fa5bccdbd7a29ecb3c56afd8a16a4df75345f"
+      },
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "7984296",
+            "7984297"
+          ],
+          "started_at": "2026-12-25T14:37:28.351963+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.787
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7984297"
+          ],
+          "started_at": "2026-12-25T14:37:30.140698+00:00",
+          "attempt": 1,
+          "state": "transport_error",
+          "elapsed_seconds": 1.019
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7984296"
+          ],
+          "started_at": "2026-12-25T14:37:30.140152+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.53
+        }
+      ],
+      "metadata_errors": {
+        "7984297": "request_failed:https://gamma-api.polymarket.com/market-clarifications:curl_transport_error:35"
+      },
+      "book_records": 0
+    },
+    {
+      "id": "0b10fd7937bb4fa3a7d55eabd329c05d",
+      "a": "7984296",
+      "b": "7984297",
+      "quantity": "12",
+      "status": "blocked",
+      "reason": "no_current_independent_proof",
+      "finished_at": "2026-12-25T14:38:32.670350+00:00",
+      "rule_versions": {
+        "7984296": "10bcfffbcf57ef60e576832c306fa5bccdbd7a29ecb3c56afd8a16a4df75345f",
+        "7984297": "699c95cceb49fbfecddb73801ef78f29f55cd56a98c9d393fa2bede0fae8dfbb"
+      },
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "7984296",
+            "7984297"
+          ],
+          "started_at": "2026-12-25T14:38:29.297733+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.728
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7984297"
+          ],
+          "started_at": "2026-12-25T14:38:31.040075+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.6
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7984296"
+          ],
+          "started_at": "2026-12-25T14:38:31.028456+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.639
+        }
+      ],
+      "metadata_errors": {},
+      "book_records": 0
+    }
+  ]
+}

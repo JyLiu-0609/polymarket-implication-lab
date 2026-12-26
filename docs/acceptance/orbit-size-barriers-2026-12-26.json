@@ -1,0 +1,73 @@
+{
+  "scope": "first_synchronized_block_per_unpriced_request",
+  "sample_sha256": "e8d1a71ec78ff1177d259f918d1498939320d40bc2f02dacbb46663f3105b72b",
+  "budget": "100",
+  "minimum_cash": "5",
+  "step": "0.01",
+  "items": [
+    {
+      "case": 1,
+      "tick": 5,
+      "tested_quantities": 501,
+      "cause": "cash",
+      "quantity_cap": "10.00",
+      "ask_sum": "1.053",
+      "shortfall": [
+        "0",
+        "4.46000"
+      ],
+      "min_order": null,
+      "capital": null
+    },
+    {
+      "case": 2,
+      "tick": 2,
+      "tested_quantities": 0,
+      "cause": "empty",
+      "quantity_cap": "0",
+      "ask_sum": null,
+      "shortfall": null,
+      "min_order": null,
+      "capital": null
+    },
+    {
+      "case": 3,
+      "tick": 14,
+      "tested_quantities": 501,
+      "cause": "cash",
+      "quantity_cap": "10.00",
+      "ask_sum": "1.010",
+      "shortfall": [
+        "0",
+        "4.89000"
+      ],
+      "min_order": null,
+      "capital": null
+    },
+    {
+      "case": 4,
+      "tick": 16,
+      "tested_quantities": 23145,
+      "cause": "budget",
+      "quantity_cap": "236.44",
+      "ask_sum": "1.019",
+      "shortfall": [
+        "0",
+        "0"
+      ],
+      "min_order": "229.10",
+      "capital": "235.08790"
+    },
+    {
+      "case": 5,
+      "tick": 14,
+      "tested_quantities": 0,
+      "cause": "empty",
+      "quantity_cap": "0",
+      "ask_sum": null,
+      "shortfall": null,
+      "min_order": null,
+      "capital": null
+    }
+  ]
+}

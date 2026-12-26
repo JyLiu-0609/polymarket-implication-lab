@@ -1,0 +1,178 @@
+{
+  "baseline": "60836425d0247b74a61f6a40fd1c89ea9bbf89ae",
+  "historical_real": {
+    "outcome": "clock_discontinuity",
+    "planned_pair_intervals": 48,
+    "pair_intervals": 28,
+    "missing_pair_intervals": 20,
+    "decisions_recomputed_from_books": 28,
+    "distinct_book_records_matched_to_tape": 18
+  },
+  "synthetic": {
+    "kind": "synthetic_clock_fault_and_injected_depth_replacement",
+    "audit": {
+      "outcome": "closed",
+      "planned_pair_intervals": 60,
+      "pair_intervals": 60,
+      "missing_pair_intervals": 0,
+      "decisions_recomputed_from_books": 92,
+      "decisions_without_book_evidence": 14,
+      "distinct_book_records_matched_to_tape": 186,
+      "totals": {
+        "periodic_priced": 46,
+        "policy_priced": 46,
+        "gained": 0,
+        "lost": 0,
+        "scheduled_fallbacks": 14,
+        "triggered": 46,
+        "scheduled_attempts": 46,
+        "policy_attempts": 46,
+        "qualified": 46,
+        "intervals": 60,
+        "distinct_triggered_economics": 2
+      },
+      "renewal_gap_slots": 9,
+      "renewal_waves": 9,
+      "timing": {
+        "scheduled": {
+          "measured": 46,
+          "trigger_measured": 0,
+          "replaced_legs": 0,
+          "recaptures_without_two_books": 0,
+          "median_capture_ms": 0.0,
+          "median_pricing_ms": 0.0,
+          "median_signal_to_recapture_ms": null
+        },
+        "policy": {
+          "measured": 46,
+          "trigger_measured": 46,
+          "replaced_legs": 2,
+          "recaptures_without_two_books": 0,
+          "median_capture_ms": 0.0,
+          "median_pricing_ms": 0.0,
+          "median_signal_to_recapture_ms": 0.0
+        }
+      },
+      "depth_attribution": {
+        "100:101": {
+          "legs": [
+            {
+              "updates": 102,
+              "exchange_advances": 100,
+              "stale_on_receipt": 0,
+              "last_exchange_at": "2026-12-05T16:30:00.600000+00:00",
+              "last_received_at": "2026-12-05T16:30:00.600000+00:00"
+            },
+            {
+              "updates": 102,
+              "exchange_advances": 100,
+              "stale_on_receipt": 0,
+              "last_exchange_at": "2026-12-05T16:30:00.600000+00:00",
+              "last_received_at": "2026-12-05T16:30:00.600000+00:00"
+            }
+          ],
+          "states": {
+            "timely_depth": 102
+          },
+          "completed_windows": 60,
+          "windows_with_relevant_updates": 46,
+          "windows_with_sync_cue": 46,
+          "windows_with_recorded_trigger": 46,
+          "windows_with_cue_without_recorded_trigger": 0
+        }
+      }
+    },
+    "first_trigger": {
+      "source": "trigger",
+      "status": "positive_conditional_quote",
+      "checked_at": 1796486408.52,
+      "attempted": true,
+      "book_snapshots": [
+        "6a7c9eb06ca19ab33b9eef89da2412e99d4c9c7c5aaaf436fd075a07bdb73e0c",
+        "eba81762b72426d87895c88f12e9bb5898d8e73638e644492d7cd543a0429296"
+      ],
+      "id": "100:101",
+      "synchronized": true,
+      "refs": [
+        {
+          "file": "20261225T17-1405cfb7db6c4f619a5837e864b3b08a.jsonl.gz",
+          "seq": 3,
+          "tape_session": "1405cfb7db6c4f619a5837e864b3b08a"
+        },
+        {
+          "file": "20261225T17-1405cfb7db6c4f619a5837e864b3b08a.jsonl.gz",
+          "seq": 3,
+          "tape_session": "1405cfb7db6c4f619a5837e864b3b08a"
+        }
+      ],
+      "constraints": [
+        "d12ce692d007b526ea8d39c6c221cedcac877b42b1cab29a0ed085308514a9b8",
+        "ca17b6214a1afcd03a16efc06fe7346568fd9b15755f45eda73863258923f339"
+      ],
+      "age_a": 0.019999980926513672,
+      "age_b": 0.019999980926513672,
+      "skew": 0.0,
+      "priceable_until": 1796486438.5,
+      "receipt_at": 1796486408.5,
+      "latest_exchange_at": 1796486408.5,
+      "economics": {
+        "quantity": "25.00",
+        "gross_floor": "6.0000",
+        "spend": "19.1034",
+        "buffer": "0.14500",
+        "net_floor": "5.75160"
+      },
+      "observation": {
+        "capture_started_at": 1796486408.5,
+        "captured_at": 1796486408.52,
+        "capture_ms": 20.0,
+        "signal": {
+          "captured_at": 1796486408.5,
+          "to_recapture_ms": 20.0,
+          "books": [
+            "f53803bef88a488693bc7faad78b3d0b0e5ee62636e7bda852a77689f631c6b4",
+            "a8bfa27119860a8d59cc58231b11b5914785239b9497c9e464343a93d10a7898"
+          ],
+          "replaced_legs": 2
+        },
+        "pricing_started_at": 1796486408.52,
+        "pricing_finished_at": 1796486408.52,
+        "pricing_ms": 0.0
+      }
+    }
+  },
+  "actual_cli_admission": {
+    "plan": {
+      "study": "Admission guard check, no approval",
+      "registered_at": "2026-12-25T17:25:44.788638+00:00",
+      "seconds": 1800,
+      "interval": 30,
+      "cases": [
+        {
+          "pair": [
+            "6948989",
+            "6948988"
+          ],
+          "anchor": "Google Krypton first Arena appearance",
+          "event": "1360353",
+          "rules": [
+            "5d855b0f9cd18e1ecad1b47106c723b3c055037c5562742b6403f0b70b6c3b19",
+            "79fa29797f81b106d1f43e627c980531eb0fb2e6f04a180c470d8cbde589fc63"
+          ]
+        }
+      ],
+      "selection": "H3 and H4 development anchors for a prospective transport comparison. Different economic anchors within S1; not unseen from H3/H4 research.",
+      "methods": "Common warm public stream; 12 planned matched slots per anchor, one check per arm per slot. Preflight refreshes only pinned rules and one shared batched REST constraint read.",
+      "criteria": "Measure matched priceable gains and losses, observed failures, proof failures and distinct quantity/gross/net states. Keep the full denominator even with no active stream. No changes to quote quality or economics.",
+      "implementation_sha256": "16f640f04433c386f08d56d29b7d2290febceb41de5ccf8a66cb8b1898ee81e8",
+      "renew_every_slots": 6,
+      "trigger_capture": "latest_after_gate",
+      "config_digest": "d8dc58113ffc8dc39b5e6b423f45864cd87c3a3037e7380269b40d5c92764ee3",
+      "pricing_code_id": "493fe75070b8659aa9053cbe967b73ee253cb096ef5a78f36927fa2625afbf35"
+    },
+    "exit_code": 2,
+    "reason": "independent_rule_approval_missing",
+    "output_directory_created": false
+  },
+  "new_prospective_public_window": null
+}

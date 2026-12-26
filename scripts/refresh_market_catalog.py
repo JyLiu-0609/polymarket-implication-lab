@@ -7,7 +7,7 @@ import sys
 import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from polyarb.catalog_study import experiment
+from polyarb.catalog_study import experiment, verified_frontier
 from polyarb.http import Http
 from polyarb.market_catalog import FILE, connection, refresh_page, sync
 from polyarb.store import Store
@@ -20,9 +20,29 @@ def main():
     parser.add_argument('--out',type=Path,required=True,help='Separate Orbit dashboard storage directory')
     parser.add_argument('--sync',action='store_true',help='Import the observed local rolling pool')
     parser.add_argument('--pages',type=int,choices=range(11),default=0)
+    parser.add_argument('--feed',choices=('catalog','latest'),default='catalog',help='select the separate newest-ID metadata sample')
+    parser.add_argument('--tag-id',type=int,help='keep a separate latest-ID sample for this official Polymarket tag')
     parser.add_argument('--restart-cursor',action='store_true',help='Start a new Gamma pass if the saved cursor expired')
     parser.add_argument('--study',action='store_true',help='Run bounded metadata-only nomination comparison')
+    parser.add_argument('--verified-frontier',action='store_true',
+                        help='Archive new unquoted non-sports, non-crypto rule-proved event representatives')
+    parser.add_argument('--include-retained',action='store_true',help='Include retained rules only in the pending-refresh frontier')
+    parser.add_argument('--expand-retrieval',action='store_true',
+                        help='explicitly enable the experimental suffix, ranking and cross-event nominations')
+    parser.add_argument('--tagged-frontier',action='store_true',help='limit nominations to the verified tagged sample')
+    parser.add_argument('--balance-portfolio',action='store_true',
+                        help='use the experimental domain and known-subject allocation')
     args=parser.parse_args()
+    if args.balance_portfolio and not args.tagged_frontier:
+        parser.error('--balance-portfolio requires --tagged-frontier')
+    if args.tagged_frontier and not args.expand_retrieval:
+        parser.error('--tagged-frontier requires --expand-retrieval')
+    if args.tag_id is not None and args.feed!='latest':
+        parser.error('--tag-id requires --feed latest')
+    if args.expand_retrieval and not args.include_retained:
+        parser.error('--expand-retrieval requires --include-retained')
+    if args.include_retained and not args.verified_frontier:
+        parser.error('--include-retained requires --verified-frontier')
     src=args.source.resolve()
     out=args.out.resolve()
     if (not (src/'lab.sqlite3').is_file() or out.is_relative_to(src) or
@@ -46,17 +66,25 @@ def main():
             http=Http(dict(load_config(),retries=1,request_timeout_seconds=10))
             for i in range(args.pages):
                 if i:time.sleep(.5)
+                if ro.get('control','emergency_stop',False):
+                    raise Blocked('emergency_stop')
                 with connection(out/FILE) as db:
-                    page=refresh_page(db,http,cfg,restart=args.restart_cursor and not i)
+                    page=refresh_page(db,http,cfg,restart=args.restart_cursor and not i,feed=args.feed,tag=args.tag_id)
                 print(json.dumps(page),flush=True)
                 if page['exhausted']:break
-        if args.study:
+        if args.study or args.verified_frontier:
             with ro.snapshot() as view,connection(out/FILE) as db:
                 current=view.get('latest','run',{})
                 run=view.get('run',current.get('id',''))
                 if not run or run.get('mode')!='LIVE_PUBLIC_DATA_PAPER_ONLY':
                     raise Blocked('catalog_needs_saved_live_config')
-                print(json.dumps(experiment(db,view,run),ensure_ascii=False),flush=True)
+                if args.verified_frontier:
+                    print(json.dumps(verified_frontier(db,view,run,include_retained=args.include_retained,
+                                                       expand_retrieval=args.expand_retrieval,
+                                                       tagged_sample=args.tagged_frontier,
+                                                       balance_portfolio=args.balance_portfolio),ensure_ascii=False),flush=True)
+                if args.study:
+                    print(json.dumps(experiment(db,view,run),ensure_ascii=False),flush=True)
 
 
 if __name__=='__main__':

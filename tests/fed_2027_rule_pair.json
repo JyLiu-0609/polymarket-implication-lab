@@ -1,0 +1,90 @@
+[
+  {
+    "id": "7773996",
+    "question": "Will the Fed's upper bound reach 3.25% or lower in 2027?",
+    "description": "The Fed rate is defined in this market by the upper bound of the target range for the federal funds rate, as set by the Federal Open Market Committee (FOMC).\n\nThis market will resolve to \"Yes\" if the upper bound of the target range for the federal funds rate is at or below 3.25% at any point between January 1, 2027, 12:00 AM ET and December 31, 2027, 11:59 PM ET. Otherwise, this market will resolve to \"No\". Changes made outside the regularly scheduled FOMC meetings, including emergency changes, will be considered from the time they take effect.\n\nThis market may resolve to \"Yes\" as soon as the Federal Reserve publishes information showing the upper bound is at or below 3.25%.\n\nIf the Federal Reserve replaces or reformulates the target range for the federal funds rate with a new or renamed benchmark rate serving the same monetary policy purpose, this market will resolve by reference to the functionally equivalent successor rate.\n\nIf the Federal Reserve publishes information that is clearly erroneous as the result of a technical or operational error, resolution will be delayed until the earlier of a corrected figure being published or 7 calendar days after the scheduled resolution date. If a corrected figure is published within that period, it will be used for resolution; otherwise, this market will resolve according to the information available at that time.\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+    "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+    "endDate": "2028-01-01T04:59:00Z",
+    "startDate": "2026-12-12T16:24:11Z",
+    "createdAt": "2026-12-12T16:22:43.366003Z",
+    "conditionId": "0x01807cb5c0c0b6632078fe4e01e085a950000000000000000000000000000000",
+    "clobTokenIds": "[\"679329989471485670803182240447316684260768550272291018468253564210438471680\", \"679329989471485670803182240447316684260768550272291018468253564210438471681\"]",
+    "positionIds": [
+      "679329989471485670803182240447316684260768550272291018468253564210438471680",
+      "679329989471485670803182240447316684260768550272291018468253564210438471681"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x01807cb5c0c0b6632078fe4e01e085a950000000000000000000000000000000",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "57032.1488",
+    "liquidityNum": 57032.1488,
+    "orderMinSize": 5,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.25
+    },
+    "events": [
+      {
+        "id": "1550180",
+        "title": "Fed Funds Rate Hit In 2027?"
+      }
+    ],
+    "_source": "https://gamma-api.polymarket.com/markets/keyset",
+    "_fetched_at": "2026-12-25T08:32:53.108795+00:00"
+  },
+  {
+    "id": "7773995",
+    "question": "Will the Fed's upper bound reach 3.5% or lower in 2027?",
+    "description": "The Fed rate is defined in this market by the upper bound of the target range for the federal funds rate, as set by the Federal Open Market Committee (FOMC).\n\nThis market will resolve to \"Yes\" if the upper bound of the target range for the federal funds rate is at or below 3.5% at any point between January 1, 2027, 12:00 AM ET and December 31, 2027, 11:59 PM ET. Otherwise, this market will resolve to \"No\". Changes made outside the regularly scheduled FOMC meetings, including emergency changes, will be considered from the time they take effect.\n\nThis market may resolve to \"Yes\" as soon as the Federal Reserve publishes information showing the upper bound is at or below 3.5%.\n\nIf the Federal Reserve replaces or reformulates the target range for the federal funds rate with a new or renamed benchmark rate serving the same monetary policy purpose, this market will resolve by reference to the functionally equivalent successor rate.\n\nIf the Federal Reserve publishes information that is clearly erroneous as the result of a technical or operational error, resolution will be delayed until the earlier of a corrected figure being published or 7 calendar days after the scheduled resolution date. If a corrected figure is published within that period, it will be used for resolution; otherwise, this market will resolve according to the information available at that time.\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+    "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+    "endDate": "2028-01-01T04:59:00Z",
+    "startDate": "2026-12-12T16:24:11Z",
+    "createdAt": "2026-12-12T16:22:42.682463Z",
+    "conditionId": "0x01c7c1d81f198e37aba06885be3df270db000000000000000000000000000000",
+    "clobTokenIds": "[\"805253278142769533169253328783333151535316009153773864791663840746876698624\", \"805253278142769533169253328783333151535316009153773864791663840746876698625\"]",
+    "positionIds": [
+      "805253278142769533169253328783333151535316009153773864791663840746876698624",
+      "805253278142769533169253328783333151535316009153773864791663840746876698625"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x01c7c1d81f198e37aba06885be3df270db000000000000000000000000000000",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "47333.264",
+    "liquidityNum": 47333.264,
+    "orderMinSize": 5,
+    "feesEnabled": true,
+    "feeSchedule": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.25
+    },
+    "events": [
+      {
+        "id": "1550180",
+        "title": "Fed Funds Rate Hit In 2027?"
+      }
+    ],
+    "_source": "https://gamma-api.polymarket.com/markets/keyset",
+    "_fetched_at": "2026-12-25T08:33:00.748868+00:00"
+  }
+]

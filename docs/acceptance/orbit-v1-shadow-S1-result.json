@@ -1,0 +1,180 @@
+{
+  "planned_pair_intervals": 48,
+  "totals": {
+    "periodic_priced": 0,
+    "policy_priced": 0,
+    "gained": 0,
+    "lost": 0,
+    "scheduled_fallbacks": 28,
+    "triggered": 0,
+    "scheduled_attempts": 28,
+    "policy_attempts": 28,
+    "qualified": 0,
+    "intervals": 28,
+    "distinct_triggered_economics": 0
+  },
+  "pairs": {
+    "6948989:6948988": {
+      "periodic_priced": 0,
+      "policy_priced": 0,
+      "gained": 0,
+      "lost": 0,
+      "scheduled_fallbacks": 7,
+      "triggered": 0,
+      "scheduled_attempts": 7,
+      "policy_attempts": 7,
+      "qualified": 0,
+      "intervals": 7,
+      "both_arms": {
+        "scheduled": {
+          "stale_book": 7
+        },
+        "policy": {
+          "stale_book": 7
+        }
+      },
+      "distinct_triggered_economics": 0
+    },
+    "7715957:7715956": {
+      "periodic_priced": 0,
+      "policy_priced": 0,
+      "gained": 0,
+      "lost": 0,
+      "scheduled_fallbacks": 7,
+      "triggered": 0,
+      "scheduled_attempts": 7,
+      "policy_attempts": 7,
+      "qualified": 0,
+      "intervals": 7,
+      "both_arms": {
+        "scheduled": {
+          "stale_book": 3,
+          "asynchronous_books": 4
+        },
+        "policy": {
+          "stale_book": 3,
+          "asynchronous_books": 4
+        }
+      },
+      "distinct_triggered_economics": 0
+    },
+    "1087310:1087309": {
+      "periodic_priced": 0,
+      "policy_priced": 0,
+      "gained": 0,
+      "lost": 0,
+      "scheduled_fallbacks": 7,
+      "triggered": 0,
+      "scheduled_attempts": 7,
+      "policy_attempts": 7,
+      "qualified": 0,
+      "intervals": 7,
+      "both_arms": {
+        "scheduled": {
+          "stale_book": 7
+        },
+        "policy": {
+          "stale_book": 7
+        }
+      },
+      "distinct_triggered_economics": 0
+    },
+    "8023027:8023028": {
+      "periodic_priced": 0,
+      "policy_priced": 0,
+      "gained": 0,
+      "lost": 0,
+      "scheduled_fallbacks": 7,
+      "triggered": 0,
+      "scheduled_attempts": 7,
+      "policy_attempts": 7,
+      "qualified": 0,
+      "intervals": 7,
+      "both_arms": {
+        "scheduled": {
+          "stale_book": 7
+        },
+        "policy": {
+          "stale_book": 7
+        }
+      },
+      "distinct_triggered_economics": 0
+    }
+  },
+  "outcome": "clock_discontinuity",
+  "analysis": "prospective_live_shadow_no_orders",
+  "elapsed_seconds": 166.636,
+  "observation_elapsed_seconds": 158.19,
+  "warm_seconds": 1.673,
+  "ended_at": "2026-12-25T12:16:27.508153+00:00",
+  "capture_calls": 1455,
+  "stream_status": {
+    "state": "connected",
+    "frames": 44,
+    "connections": 1,
+    "reconnects": 0,
+    "last_error": null
+  },
+  "http_attempts": [
+    {
+      "type": "http",
+      "endpoint": "https://clob.polymarket.com/books",
+      "count": 1
+    },
+    {
+      "type": "http",
+      "endpoint": "https://gamma-api.polymarket.com/market-clarifications",
+      "count": 8
+    },
+    {
+      "type": "http",
+      "endpoint": "https://gamma-api.polymarket.com/markets/keyset",
+      "count": 8
+    }
+  ],
+  "developer_recomputation": {
+    "outcome": "clock_discontinuity",
+    "planned_pair_intervals": 48,
+    "pair_intervals": 28,
+    "missing_pair_intervals": 20,
+    "decisions_recomputed_from_books": 28,
+    "decisions_without_book_evidence": 0,
+    "distinct_book_records_matched_to_tape": 18,
+    "totals": {
+      "periodic_priced": 0,
+      "policy_priced": 0,
+      "gained": 0,
+      "lost": 0,
+      "scheduled_fallbacks": 28,
+      "triggered": 0,
+      "scheduled_attempts": 28,
+      "policy_attempts": 28,
+      "qualified": 0,
+      "intervals": 28,
+      "distinct_triggered_economics": 0
+    }
+  },
+  "power_observation": {
+    "sleep_at": "2026-12-25T20:00:57+08:00",
+    "wake_at": "2026-12-25T20:16:24+08:00",
+    "kind": "local power log Maintenance Sleep and DarkWake"
+  },
+  "scheduled_exchange_timestamps": {
+    "6948989:6948988": {
+      "both_exchange_stamps_old": 5,
+      "one_exchange_stamp_old": 2
+    },
+    "7715957:7715956": {
+      "one_exchange_stamp_old": 2,
+      "both_exchange_stamps_fresh": 4,
+      "fresh_with_exchange_skew_over_limit": 4,
+      "both_exchange_stamps_old": 1
+    },
+    "1087310:1087309": {
+      "both_exchange_stamps_old": 7
+    },
+    "8023027:8023028": {
+      "both_exchange_stamps_old": 7
+    }
+  }
+}

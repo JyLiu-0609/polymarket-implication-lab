@@ -2,6 +2,38 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
+Under **补价回放 → 复算这轮过旧与不同步的原因**, expand **已同步仍未定价** to inspect both legs at the first synchronized rejection. The [five archived results](docs/acceptance/orbit-size-barriers-2026-12-26.json) separate empty asks, insufficient cash at shared depth and capital above the research cap. These figures describe the strict local order policy only.
+
+In **补价回放**, replay the original feed clocks to compare two checks on the same saved intervals. Click a difference to inspect the original endpoint. This tests timing only. Recount the [anonymous records](docs/acceptance/orbit-between-ticks-2026-12-26.json) with `python3 scripts/replay_between_ticks.py --verify docs/acceptance/orbit-between-ticks-2026-12-26.json`. Each character represents one interval. A dash means excluded, a dot means neither passed, `=` means both, `+` means earlier only and `x` means periodic only.
+
+On an observer with a local audit archive, choose **候选档案 → 来源 → 满队回放** to search even the directions left outside a saturated queue. Compare original settlement rules, open four counterexamples and transfer the ordered IDs to the Workbench. The [aggregate replay](docs/acceptance/orbit-admission-audit-2026-12-26.json) separates prior collector requests from earlier study membership. Rebuild locally with `python3 scripts/replay_admission.py --help`. Raw inputs stay private.
+
+In **审核去重**, expand the market-pair breakdown. Filter to directions with no earlier request in the retained lookback and open the matching review. A first pair can belong to an existing event. [Four recorded rounds](docs/acceptance/orbit-prior-supply-2026-12-26.json) illustrate the difference between missing review capacity and missing price evidence.
+
+In **补价回放**, open either group of unpriced pairs and select an individual check. Use **复算这轮过旧与不同步的原因** on a local observer to audit the original exchange and arrival clocks while the tapes are retained. Missing evidence stays unknown. `python3 scripts/replay_follow_diagnosis.py` reproduces the [assignment comparison](docs/acceptance/orbit-follow-diagnosis-2026-12-26.json) from anonymous historical data. Repeated checks can reuse the same depth.
+
+In **候选档案 → 截止日核查**, search for one event or a market ID. Compare both rules, filter out directions with retained nominations and toggle distinct events first. The [equal-slot replay](docs/acceptance/orbit-deadline-windows-2026-12-26.json) measures review coverage only. A shorter historical gap still needs evidence. Open a pair in Workbench and use the rules-only action to keep the selected versions with the result. In [three public readings](docs/acceptance/orbit-deadline-handoff-2026-12-26.json), the compared fields matched but all three implications still required review.
+
+In **双腿研究台 → 比较历次盘口**, compare consecutive saved REST visits to the same ordered pair. Inspect each leg, the requested size and the original decision. The observer reads up to 128 recent entries with a 24 MiB limit. [W1 and W2](docs/acceptance/orbit-repeat-books-2026-12-26.json) are separate historical samples. Matching asks at two instants cannot establish continuous liquidity.
+
+Open **六领域选样对照** on the local observer to see where a [fixed six-tag sample](polyarb/resources/domain_outcomes.json) lost coverage. Filter by the directions each method gained or missed. Both source rules must match the original versions and read times to open a pair in Workbench.
+
+In **市场目录 → 组合条件 · 跨事件核查**, search for an underlying market or clause. Inspect the two settlement rules and the zero-payout case. [Exploratory results](docs/acceptance/orbit-components-2026-12-26.json) distinguish different deadlines from new facts. Version comparison needs an earlier catalog and a saved rules-only study. It cannot certify the implication.
+
+In **事件首次有价**, expand **新组里有哪些重复标的？** to inspect how many archived first requests concern the same assets or matchups. Click an asset to see the actual dates and ordered pairs. `python3 scripts/replay_price_paths.py` recounts the frozen, anonymous memberships. The original titles stay local. **审核去重 → 有取价记录** shows whether the original REST depth could satisfy both minimum cash requirements, even when a timing gate rejected the quote.
+
+In **候选档案**, select **跨事件前置条件** to inspect [cross-event leads](docs/acceptance/orbit-prerequisites-2026-12-26.md), read the settlement caveats and open the ordered pair in the workbench. Preview a rolling collector with `python3 scripts/discover_prerequisites.py --collector "$COLLECTOR"`. This step never requests a quote.
+
+Open **补价回放** on a local observer to [compare two four-check schedules](docs/acceptance/orbit-follow-windows-2026-12-26.md), inspect each recorded tick and check saved cost evidence. Run `python3 scripts/replay_follow_windows.py` for the anonymous comparison. A cost match alone cannot establish a valid implication.
+
+In **补价回放**, open a matched cost and click **复算成本** to inspect both size limits. **保存单笔证据** saves the original decision locally. Run `python3 scripts/replay_saved_quote.py FILE.json --shares 12` from this checkout with the downloaded file. It checks the original cost before repricing the same historical asks. Keep these private files out of Git. Old snapshots can lack rule evidence even when costs match.
+
+Use **目录与覆盖** to [check queue capacity and expired candidates](docs/acceptance/orbit-queue-coverage-2026-12-26.md). Run `python3 scripts/check_queue_capacity.py` for the anonymous coverage comparison.
+
+Open **双腿研究台 → 研究历史 → 只看有报价的记录** to [replay a saved quote](docs/acceptance/orbit-archived-sizing-2026-12-26.md) at another quantity. Orbit recomputes the stored decision before showing the archived price. This action leaves the original history intact and requires no external requests.
+
+Use **每日记录** on the local dashboard to inspect a day by sector, compare initial and recovered quotes, and review the six-slot historical revisit comparison. Open a blocked pair to check its original receipt and exchange clocks. Run `python3 scripts/replay_revisits.py` from this checkout to reproduce the [anonymous historical comparison](docs/acceptance/orbit-request-quality-2026-12-26.md).
+
 **[Latest activity and gaps](docs/ACTIVITY.md)** · The local scanner records new event groups, priceable pairs and simulated fills. Public updates are frozen pending release review. The scheduled check is read-only. GitHub checks test the software. They do not collect live quotes.
 
 [中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md) · [Cloud deployment](docs/CLOUD_DEPLOYMENT.md) · [看板阅读指南](docs/DASHBOARD_zh.md)
@@ -239,6 +271,9 @@ MIT applies to original project code. Third-party rules, prices, documentation a
 
 ### Orbit manual research
 
+Use the [unified local workspace](docs/acceptance/orbit-unified-workspace-2026-12-26.md) to open existing catalog and Workbench history alongside fresh public rule and quote checks.
+
+
 Use an existing public-market collector data directory and a distinct local dashboard directory.
 
 ```sh
@@ -247,3 +282,18 @@ python -m polyarb --data-dir local/orbit-workbench serve \
 ```
 
 Open [Orbit](http://127.0.0.1:8768/?mode=live), choose **双腿研究台**, and enter market IDs A and B and paired shares. The test refreshes the rules, clarifications and both public buy-side books. Enter the same market ID twice for the complementary-outcome control. The market and candidate explorers can populate the workbench when their local catalog index is present. Recent tests and their raw evidence are stored in the dashboard directory and are accessible after a page reload. The dashboard directory must be separate from the collector's data. The observer has no live or paper order submission.
+
+In the workbench, choose each market from the local catalog by title or ID. The first leg and share quantity are preserved when you search for the second. The catalog displays archived rules. The workbench refreshes the rules and quotes before a live study.
+
+Run one incremental verification pass over a separate catalog with no new book requests:
+
+```sh
+python scripts/refresh_market_catalog.py --source runtime/broad-discovery-20261211 \
+  --out local/orbit-workbench --sync --verified-frontier
+```
+
+The frontier uses current catalog entries, a bounded rule-check budget and prior quoted event records. It retains one rule-proved representative per newly archived event family and lists it under the offline nominations. The workbench can then attempt current pricing. The command does not guarantee fresh coverage of the full Polymarket universe.
+
+Add `--include-retained` to search the existing catalog retention window. Previously verified patterns from an old observation need a metadata refresh. Other identical-rule threshold matches are saved as unreviewed nominations. Neither state authorizes a quote until the live workbench checks current rules.
+
+The Workbench's optional synchronized retake waits up to eight seconds for a public depth signal when the first fresh-buy-book check fails on age or skew. On a signal it asks for one new REST batch, validates it using the same criteria and saves both attempts. Enable it only for a deliberate research check. Install `.[stream]` for this optional action.

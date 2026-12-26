@@ -1,0 +1,186 @@
+{
+  "after": "2026-12-26T09:42:18.725642+00:00",
+  "delay_ms": 100,
+  "rounds": [
+    {
+      "advanced": 12,
+      "at": "2026-12-26T09:43:47.839874+00:00",
+      "counts": {
+        "added_requests": 0,
+        "earlier": 72,
+        "earlier_requests": 9,
+        "intervals": 308,
+        "losses": 0,
+        "lost_requests": 0,
+        "matched_requests": 11,
+        "periodic": 72,
+        "periodic_requests": 9,
+        "wins": 0
+      },
+      "excluded": {
+        "stale_stream_heartbeat": 11
+      },
+      "first": 0,
+      "initial_and_recovered_priced": 8,
+      "max_age": 30,
+      "max_skew": 2,
+      "observed_seconds": 56.694,
+      "pair_seconds": 623.633211,
+      "paths": [
+        "-............................",
+        "-....................==.==...",
+        "-..............==============",
+        "-............................",
+        "-..==============.===========",
+        "-....................========",
+        "-....................==......",
+        "-....................====....",
+        "-....................=====...",
+        "-....................========",
+        "-....................==......"
+      ],
+      "positive": 0,
+      "repeat": 12,
+      "requested_seconds": 60,
+      "requests": 12,
+      "state": "matched",
+      "stream": "completed",
+      "triggered": 12
+    },
+    {
+      "advanced": 7,
+      "at": "2026-12-26T09:45:39.942488+00:00",
+      "counts": {
+        "added_requests": 0,
+        "earlier": 13,
+        "earlier_requests": 3,
+        "intervals": 277,
+        "losses": 0,
+        "lost_requests": 0,
+        "matched_requests": 10,
+        "periodic": 13,
+        "periodic_requests": 3,
+        "wins": 0
+      },
+      "excluded": {
+        "missing_or_unmatched_endpoint": 3,
+        "stale_stream_heartbeat": 10
+      },
+      "first": 0,
+      "initial_and_recovered_priced": 4,
+      "max_age": 30,
+      "max_skew": 2,
+      "observed_seconds": 56.525,
+      "pair_seconds": 559.162365,
+      "paths": [
+        "-............................",
+        "-............................",
+        "--==..............--.........",
+        "-............................",
+        "-...........................=",
+        "-............................",
+        "-..................==========",
+        "-............................",
+        "-............................",
+        "-............................"
+      ],
+      "positive": 0,
+      "repeat": 12,
+      "requested_seconds": 60,
+      "requests": 12,
+      "state": "matched",
+      "stream": "completed",
+      "triggered": 7
+    },
+    {
+      "advanced": 4,
+      "at": "2026-12-26T09:47:31.402570+00:00",
+      "counts": {
+        "added_requests": 0,
+        "earlier": 21,
+        "earlier_requests": 3,
+        "intervals": 280,
+        "losses": 0,
+        "lost_requests": 0,
+        "matched_requests": 10,
+        "periodic": 21,
+        "periodic_requests": 3,
+        "wins": 0
+      },
+      "excluded": {
+        "stale_stream_heartbeat": 10
+      },
+      "first": 0,
+      "initial_and_recovered_priced": 3,
+      "max_age": 30,
+      "max_skew": 2,
+      "observed_seconds": 56.435,
+      "pair_seconds": 564.346189,
+      "paths": [
+        "-...........=================",
+        "-...........................=",
+        "-............................",
+        "-............................",
+        "-............................",
+        "-............................",
+        "-.........................===",
+        "-............................",
+        "-............................",
+        "-............................"
+      ],
+      "positive": 0,
+      "repeat": 12,
+      "requested_seconds": 60,
+      "requests": 12,
+      "state": "matched",
+      "stream": "completed",
+      "triggered": 4
+    },
+    {
+      "advanced": 28,
+      "at": "2026-12-26T09:49:11.229162+00:00",
+      "counts": {
+        "added_requests": 0,
+        "earlier": 30,
+        "earlier_requests": 3,
+        "intervals": 307,
+        "losses": 0,
+        "lost_requests": 0,
+        "matched_requests": 11,
+        "periodic": 26,
+        "periodic_requests": 3,
+        "wins": 4
+      },
+      "excluded": {
+        "missing_or_unmatched_endpoint": 1,
+        "stale_stream_heartbeat": 11
+      },
+      "first": 0,
+      "initial_and_recovered_priced": 2,
+      "max_age": 30,
+      "max_skew": 2,
+      "observed_seconds": 56.553,
+      "pair_seconds": 620.072589,
+      "paths": [
+        "--===+.=+=+.=================",
+        "-.............=..............",
+        "-...........===+.............",
+        "-............................",
+        "-............................",
+        "-............................",
+        "-............................",
+        "-............................",
+        "-............................",
+        "-............................",
+        "-............................"
+      ],
+      "positive": 0,
+      "repeat": 12,
+      "requested_seconds": 60,
+      "requests": 12,
+      "state": "matched",
+      "stream": "completed",
+      "triggered": 30
+    }
+  ]
+}
