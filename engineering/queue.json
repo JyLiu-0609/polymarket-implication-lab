@@ -1238,5 +1238,24 @@
       "Compare old and new cost on a common archived read. Show metadata provenance on inspection, without promoting any legacy review."
     ],
     "next_action": "Independent validation of the pinned decisions and browser. Real post-upgrade confirmation awaits suitable authorized source records. Keep existing collector unchanged."
+  },
+  {
+    "id": "orbit-retained-witness",
+    "branch": "codex/orbit-heldout",
+    "priority": 1,
+    "baseline": "4a2b94eac2cb485d4de90069e33bdd4b01c9b6c1",
+    "implementation": "2b2fc7a42aa79fab63bb8aa6800d2cd8c968e452",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Show how much of first event-group pricing still has basic source indices. Open an exact retained follow-up observation without overwriting the first recorded direction.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_retained_examples.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Read index presence in the same snapshot. Do not infer raw evidence quality from an index or retention flag. Verify exact round, event label, time, legs and initial failure before opening evidence.",
+      "Check late eviction, earlier missing witness, reversed direction, different markets and mobile. Keep the source's coverage unchanged."
+    ],
+    "next_action": "Review at the authorized window. Measure the space needed for first-event evidence in an offline copy before considering any change to retention policy. No changes to live retention."
   }
 ]
