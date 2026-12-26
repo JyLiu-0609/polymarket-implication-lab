@@ -212,14 +212,17 @@
     "baseline": "424a9d41be82fdf1e04953b0f1c0bb8ccbe86110",
     "branch": "codex/orbit-research-sprint",
     "priority": 1,
-    "stage": "planned",
+    "stage": "local_replay_and_browser_verified_independent_pending",
+    "delivery_branch": "codex/orbit-heldout",
+    "implementation": "9abafecd4d24f9484cfc7ecbef369d4564d44b80",
+    "evidence": ["polyarb/resources/domain_outcomes.json", "scripts/replay_domain_outcomes.py", "scripts/check_dashboard.py --domain-outcomes", "STATUS.md"],
     "goal": "Measure what independent event families and relationships are missed outside the two dominant pricing domains without changing live data collection.",
     "acceptance": [
       "Freeze cutoffs, available catalog, economic event proxies, eligible population and a fixed per-arm budget before selection.",
       "Report outright proof, rejection, unknown, and quotes only when contemporaneous evidence exists; zero is valid.",
       "Separate title domains from logically certified outcomes and quantify missing linked rules. No M5 or model budget increase."
     ],
-    "next_action": "Replay same-budget sector-stratified candidate nomination using only retained, as-of public inputs. Preserve all present controls."
+    "next_action": "Review the retained six-tag placements and exclusions, time-linked legs, unknowns and curve grouping. Keep the portfolio holdout gate and unchanged quote policy."
   },
   {
     "id": "orbit-product-review",
