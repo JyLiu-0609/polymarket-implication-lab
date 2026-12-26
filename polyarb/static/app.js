@@ -716,7 +716,9 @@ async function openCase(c){
   try{
     const evidence=await api('/api/detail?mode='+context+'&run='+encodeURIComponent(frozen.id)+'&id='+encodeURIComponent(c.id));
     if(sequence!==caseRequest||section!==tab||context!==mode)return;
+    if(evidence.run_id!==frozen.id||evidence.candidate.id!==c.id)throw Error('snapshot_no_longer_retained');
     detail=evidence;
+    c=evidence.candidate;
     const q=c.curve?.best, why=reasonText(c.quote_error);
     const cfg=frozen.config,t=evidence.timing;
     const help=q?`<details id="costHelp"><summary>怎么算才达标</summary>
@@ -1693,7 +1695,7 @@ async function choose(id) {
   if(!run)return;
   try {
     const data = await api(`/api/detail?mode=${context}&run=${encodeURIComponent(run)}&id=${encodeURIComponent(id)}`);
-    if(tab!=='research'||archive!==archiveTab||context!==mode)return;
+    if(tab!=='research'||archive!==archiveTab||context!==mode||state?.run?.id!==run)return;
     detail=data;
     selected = id;
     render();
@@ -1730,18 +1732,36 @@ function renderDetail() {
     .join(
       "",
     )}</div><div class="detailcell"><h4>规模、成本与支付</h4>${q ? `<p><strong class="${c.status==="positive_conditional_quote" ? "positive" : "negative"}">${money(q.net_floor)}</strong> 条件净收益 · 每腿 ${esc(q.quantity)} 份<br>实际买入与费用 ${money(q.spend)} + 缓冲 ${money(q.buffer)}<br>两腿费率 ${esc(q.fee_a.rate)} / ${esc(q.fee_b.rate)} · 共同卖盘 ${esc(q.common_depth)} 份</p><div class="label">DEPTH CURVE / 横轴份数 · 纵轴净收益美元</div>${chart(c.curve.rows)}<div class="calculator"><input id="quantity" type="number" min="0.01" step="0.01" value="20" aria-label="计算份数"><button id="calculate">计算此仓位</button></div><div class="calcresult" id="calcresult">固定采样时点重算；不代表当前可成交。</div><details><summary>逐档买入、费用、时间与支付矩阵</summary><pre class="rule">${esc(JSON.stringify(q, null, 2))}</pre></details><details><summary>原始订单簿与来源</summary><pre class="rule">${esc(JSON.stringify(detail.books, null, 2))}</pre></details>` : `<div class="empty">报价未通过<br><span class="mono">${esc(c.quote_error || r.reason)}</span><br>数据不可用不能解释为没有机会。</div>`}</div></div></div>`;
-  if (q)
-    $("#calculate").onclick = async () => {
+  if (q){
+    const input=$('#quantity'),result=$('#calcresult'),button=$('#calculate'),record=detail;
+    let generation=0;
+    input.oninput=()=>{
+      generation++;
+      button.disabled=false;
+      result.textContent='份额已更改，请重新计算。';
+    };
+    button.onclick=async()=>{
+      const revision=++generation, quantity=input.value, context=mode;
+      const current=()=>revision===generation&&result.isConnected&&mode===context&&detail===record&&input.value===quantity;
+      button.disabled=true;
+      result.textContent='正在按已保存的盘口复算…';
       try {
-        const x = await api(
-          `/api/quote?mode=${mode}&run=${encodeURIComponent(detail.run_id)}&id=${encodeURIComponent(c.id)}&quantity=${encodeURIComponent($("#quantity").value)}`,
-        );
-        $("#calcresult").textContent =
-          `${$("#quantity").value}份 / 资金 ${money(x.quote.capital)} / 条件净收益 ${money(x.quote.net_floor)} · ${fmt(x.sampled_at)} 固定快照`;
+        const params=new URLSearchParams({mode:context,run:record.run_id,id:c.id,version:record.version,quantity});
+        const x=await api('/api/quote?'+params.toString());
+        if(!current())return;
+        if(x.version!==record.version||Number(x.quote.quantity)!==Number(quantity))throw Error('saved_quote_changed');
+        const clock=x.time_source==='two_recorded_ages'?'按双腿记录还原决策时点':'历史决策时点';
+        result.textContent=`${x.quote.quantity}份 / 资金 ${money(x.quote.capital)} / 条件净收益 ${money(x.quote.net_floor)} · ${fmt(x.sampled_at)} ${clock}`;
       } catch (e) {
-        $("#calcresult").textContent = "未通过「" + reasonText(e.message)[0] + "」 · " + e.message;
+        if(!current())return;
+        result.textContent=({saved_quote_changed:'本轮已更新，请重新打开组合再计算。',
+          saved_quote_time_unknown:'未留存完整决策时间，无法复算。',saved_quote_time_mismatch:'两腿时间证据不一致，无法复算。',
+          saved_book_changed:'历史盘口与原记录不一致，无法复算。'})[e.message]||'未通过「'+reasonText(e.message)[0]+'」 · '+e.message;
+      } finally {
+        if(revision===generation)button.disabled=false;
       }
     };
+  }
 }
 function renderTimeline() {
   const r = state.run;

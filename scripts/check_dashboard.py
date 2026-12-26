@@ -891,13 +891,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             new Promise(resolve=>{window.releaseQuote=()=>resolve(window.originalCalcFetch(url,...opts))}):
             window.originalCalcFetch(url,...opts);
             document.querySelector('#quantity').value='20';
-            document.querySelector('#calculate').click();
+            window.pendingCalc=document.querySelector('#calculate').onclick();
             document.querySelector('#quantity').value='37';
             document.querySelector('#quantity').dispatchEvent(new Event('input'));
             window.fetch=window.originalCalcFetch;
-            window.releaseQuote();""")
-        until("!document.querySelector('#calculate').disabled && !activeRead")
-        time.sleep(.35)
+            window.releaseQuote();window.pendingCalc;""")
+        until("!document.querySelector('#calculate').disabled")
         assert '37份' not in evaluate("document.querySelector('#calcresult').textContent"),'old quote labelled as the edited quantity'
         evaluate("document.querySelector('#calculate').click()")
         until("document.querySelector('#calcresult').textContent.includes('37份')")

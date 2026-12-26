@@ -89,3 +89,41 @@ class FollowWindowTests(unittest.TestCase):
                 compare_windows(x)
         with self.assertRaises(Blocked):
             compare_windows([dict(state='unknown',requests=None)])
+
+
+class DecisionClockTests(unittest.TestCase):
+    def setUp(self):
+        from types import SimpleNamespace
+        self.books=[SimpleNamespace(exchange=100.),SimpleNamespace(exchange=101.)]
+        self.c=dict(curve=dict(best=dict(age_a=3.,age_b=2.)))
+
+    def test_legacy_check_takes_both_ages_and_binds_tick(self):
+        from polyarb.web import decision_time
+        self.assertEqual(decision_time(self.c,self.books),(103.,'two_recorded_ages'))
+        self.c.update(stream_tick=2,stream_checked_at=utc(103))
+        self.assertEqual(decision_time(self.c,self.books),(103.,'stream_tick_and_ages'))
+        self.c.update(decision_at=103)
+        self.assertEqual(decision_time(self.c,self.books),(103.,'decision_at'))
+        self.c.update(stream_checked_at=utc(102))
+        with self.assertRaisesRegex(Blocked,'saved_quote_time_mismatch'):
+            decision_time(self.c,self.books)
+
+    def test_unknown_and_inconsistent_times_stay_unavailable(self):
+        from polyarb.web import decision_time
+        for value in (None,'nan',3,True):
+            self.c['curve']['best']['age_b']=value
+            with self.assertRaises(Blocked):
+                decision_time(self.c,self.books)
+        with self.assertRaises(Blocked):
+            decision_time(dict(stream_tick=2,curve=dict(best=dict(age_a=3,age_b=2))),self.books)
+
+    def test_unchanged_ids_do_not_substitute_config_or_books(self):
+        from polyarb.web import snapshot_version
+        run=dict(id='r',config=dict(quantity_step='.01'))
+        markets={'1':dict(id='1'),'2':dict(id='2')}
+        c=dict(id='i',a='1',b='2',book_ids=['a','b'])
+        old=snapshot_version(run,c,markets)
+        self.assertEqual(old,snapshot_version(run,deepcopy(c),markets))
+        self.assertNotEqual(old,snapshot_version(run,dict(c,book_ids=['a','c']),markets))
+        self.assertNotEqual(old,snapshot_version(dict(run,config={}),c,markets))
+        self.assertNotEqual(old,snapshot_version(run,c,dict(markets,**{'2':dict(id='2',version='changed')})))

@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+import math
 import base64
 import hmac
 import os
@@ -9,10 +10,43 @@ import time
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse,parse_qs
-from .util import Blocked,dumps,dec,epoch,utc
+from .util import Blocked,dumps,dec,epoch,utc,digest
 from .store import Store
 from .pipeline import latest
 from .pricing import Book,quote
+
+
+def snapshot_version(run,candidate,markets):
+    """A legacy observer may replace a candidate without changing its run ID."""
+    return digest([run['id'],candidate,run.get('config'),markets[candidate['a']],markets[candidate['b']]])
+
+
+def decision_time(candidate,books):
+    """Check the captured decision, including both legs of pre-ledger curves."""
+    try:
+        best = candidate['curve']['best']
+        if len(books)!=2 or any(isinstance(best['age_'+k],bool) for k in 'ab'):
+            raise Blocked('saved_quote_time_unknown')
+        times = [book.exchange + float(best['age_'+side]) for side,book in zip('ab',books)]
+        if not all(math.isfinite(t) for t in times) or abs(times[1]-times[0])>1e-6:
+            raise Blocked('saved_quote_time_mismatch')
+        at = times[0]
+        method = 'two_recorded_ages'
+        if candidate.get('decision_at') is not None:
+            at = epoch(candidate['decision_at'])
+            method = 'decision_at'
+        if candidate.get('stream_tick') is not None or 'stream_checked_at' in candidate:
+            if abs(epoch(candidate['stream_checked_at'])-at)>1e-6:
+                raise Blocked('saved_quote_time_mismatch')
+            if method!='decision_at':
+                method='stream_tick_and_ages'
+        if any(abs(at-t)>1e-6 for t in times):
+            raise Blocked('saved_quote_time_mismatch')
+        return at,method
+    except Blocked:
+        raise
+    except (ValueError,AttributeError,TypeError,KeyError,OverflowError):
+        raise Blocked('saved_quote_time_unknown') from None
 
 
 def book_time(value):
@@ -320,7 +354,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         if c['a'] not in markets or c['b'] not in markets:
                             raise Blocked('saved_market_evidence_unavailable')
                         from .timing import gaps
-                        self.send(200,{'run_id':r['id'],'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
+                        self.send(200,{'run_id':r['id'],'version':snapshot_version(r,c,markets),'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
                             'timing':gaps(store,c,markets,r.get('config')) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,
                             'books':[store.get('book',key) for key in c.get('book_ids',[])],
                             'plans':[p for p in store.all('plan') if p['candidate_id']==cid]})
@@ -336,15 +370,22 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         if c['a'] not in markets or c['b'] not in markets:
                             raise Blocked('saved_market_evidence_unavailable')
                         a,b=markets[c['a']],markets[c['b']]
+                        version=snapshot_version(r,c,markets)
+                        if 'version' in q and q['version']!=[version]:
+                            raise Blocked('saved_quote_changed')
                         records=[store.get('book',key) for key in c.get('book_ids',[])]
                         # This is a frozen snapshot calculator, explicitly NOT a
                         # current tradable quote, in both UI modes.
                         if len(records)!=2 or any(record is None for record in records):
                             raise Blocked('saved_book_unavailable')
                         ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
-                        when=c.get('decision_at',max(x['received_at'] for x in records))
+                        if ([digest(x) for x in records]!=c['book_ids']
+                                or [ba.snapshot_id,bb.snapshot_id]!=c['book_ids']
+                                or [c.get('curve',{}).get('best',{}).get('snapshot_'+k) for k in 'ab']!=c['book_ids']):
+                            raise Blocked('saved_book_changed')
+                        when,source=decision_time(c,(ba,bb))
                         result=quote(a,b,ba,bb,dec(q.get('quantity',['10'])[0]),when,r['config'])
-                        self.send(200,{'quote':result,'label':'FROZEN SNAPSHOT CALCULATOR; not a fresh execution quote','sampled_at':utc(when)})
+                        self.send(200,{'quote':result,'version':version,'time_source':source,'label':'FROZEN SNAPSHOT CALCULATOR; not a fresh execution quote','sampled_at':utc(when)})
                     elif parsed.path=='/api/export':
                         if not r:
                             raise Blocked('no_run')
