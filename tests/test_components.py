@@ -150,3 +150,47 @@ class Components(unittest.TestCase):
             self.assertEqual(len(card['links']),1)
         with patch('polyarb.components.MAX_SCAN',2),self.assertRaisesRegex(Blocked,'component_scan_limit'):
             self.get()
+
+    def test_rules_only_comparison_binds_both_legs_without_claiming_nomination(self):
+        from decimal import Decimal
+        from unittest.mock import patch
+        from polyarb import components
+        from polyarb.rule_comparison import compare
+        from polyarb.util import utc
+        from polyarb.workbench import sample
+        from test_workbench import TestClient
+        now=time.time()
+        url='https://polymarket-upload.s3.us-east-2.amazonaws.com/Example+list.pdf'
+        a=dict(self.seed,description=ALL+'\n\n'+url,_fetched_at=utc(now-15))
+        b=dict(self.peer,_fetched_at=utc(now-12))
+        note=dict(index=0,pin=components.stamp(b),state='screened',case='test')
+        doc=dict(url=url,pin=components.stamp(a),sha256='f'*64,notes={'2':note},received_file_mtime=utc(now-10))
+        self.write(a,b)
+        client=TestClient(dict(a,_fetched_at=utc(now)),dict(b,_fetched_at=utc(now)),{})
+        def study(first='1',second='2'):
+            with patch('polyarb.certificates.utc',return_value=utc(now)):
+                return sample(first,second,Decimal(10),load_config(),client,clock=lambda:now,rules_only=True)
+        with connection(self.db,readonly=True) as db,patch.dict(components.DOCUMENTS,{'1':doc}):
+            saved=study()
+            self.assertFalse(saved['metadata_errors'])
+            report=compare(db,saved)
+            self.assertEqual(report['state'],'matched')
+            self.assertEqual(report['component']['sha256'],doc['sha256'])
+            self.assertIsNone(report['nomination'])
+            self.assertNotIn('proof',report)
+            self.assertEqual(compare(db,saved,'f'*64)['state'],'no_match')
+            self.assertEqual(compare(db,study('2','1'))['state'],'no_match')
+            client.markets['2']['description']='New conditions'
+            self.assertEqual(compare(db,study())['state'],'changed')
+            doc['received_file_mtime']=utc(now+1)
+            self.assertEqual(compare(db,saved)['state'],'later_component')
+            doc['received_file_mtime']=utc(now-10)
+            note['pin']='a'*64
+            self.assertEqual(compare(db,saved)['state'],'no_match')
+            self.assertEqual(client.book_requests,0)
+
+    def test_search_by_underlying_market_or_ingredient(self):
+        self.assertEqual(self.get(search='Station opens')['total'],1)
+        self.assertEqual(self.get(search='Mars MISSION')['total'],1)
+        self.assertEqual(self.get(search='2')['rows'][0]['id'],'1')
+        self.assertEqual(self.get(search='Station never opens')['total'],0)

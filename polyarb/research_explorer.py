@@ -17,6 +17,16 @@ def filters(status, category, search, page):
         raise Blocked('invalid_research_filters')
 
 
+def component_peer(card,search):
+    peers=[v['market'] for v in card['links']]
+    if search and search in (m['id'] for m in peers):
+        return search
+    if search:
+        matches=[m['id'] for m in peers if search.casefold() in m['question'].casefold()]
+        if len(matches)==1:
+            return matches[0]
+
+
 def component_list(db,search,category,status,page,market_id,expected):
     from .components import scan
     entries,counts=scan(db)
@@ -25,14 +35,17 @@ def component_list(db,search,category,status,page,market_id,expected):
             if row['id']==market_id:
                 if expected!=pin:
                     raise Blocked('saved_market_changed')
-                return dict(market_row(row),rules=market_body(unpack(row)),compound=card,version=pin)
+                return dict(market_row(row),rules=market_body(unpack(row)),compound=card,version=pin,
+                            selected_peer=component_peer(card,search),search=search)
         raise Blocked('market_not_retained')
     rows=[]
     for row,card,pin in entries:
         if category and category!=row['category'] or status and status!=row['status']:
             continue
+        titles=[row['title'],*card['clauses'],*(v['market']['question'] for v in card['links'])]
         if search and not (search==row['id'] or search in row['ids'].split()
-                           or search.casefold() in row['title'].casefold()):
+                           or any(search==v['market']['id'] for v in card['links'])
+                           or any(search.casefold() in title.casefold() for title in titles)):
             continue
         rows.append(dict(market_row(row),version=pin,clauses=len(card['clauses']),links=card['matched']))
     return dict(total=len(rows),rows=rows[page*20:page*20+20],scope='components',counts=counts,

@@ -1294,6 +1294,7 @@ async function compareStudy(box,row,reference){
     missing_current:'本次读取不完整，无法比较',incomplete_frozen:'提名缺少完整版本或时间',
     no_match:'没有同方向的离线提名',unverified_time:'两次读取的时间顺序无法验证',
     ambiguous:'存在多个提名版本，请从候选详情带入指定版本',
+    later_component:'组合资料晚于此次核查，无法用作当时的依据',
     later_nomination:'提名晚于本次研究，不能用作当时的依据',
     unverified_clarifications:'澄清证据不足，需人工复核'};
   try{
@@ -1303,12 +1304,14 @@ async function compareStudy(box,row,reference){
        !Object.hasOwn(labels,report.state)||(params.has('nomination')&&report.legs&&report.nomination!==reference.id))
       throw Error('comparison_not_bound');
     const legs=report.legs||[];
-    box.innerHTML=`<h4>同方向提名对照 · ${esc(labels[report.state])}</h4>
+    const component=report.component;
+    box.innerHTML=`<h4>${component?'组合条款版本对照':'同方向提名对照'} · ${esc(labels[report.state])}</h4>
+      ${component?`<p>第 ${number(component.index+1)} 条 · 本次只比较目录与核查记录中的市场字段。未重新下载附件，未获独立证明。</p>`:''}
       ${legs.length?`<small>冻结于 ${stamp(report.frozen,{year:true})} · 复核于 ${stamp(report.checked_at,{year:true})}（台北）</small>
       <dl class="fact-list">${legs.map((item,i)=>`<div><dt>${i?'B':'A'} · ${esc(item.market)} · ${esc(item.label||'未列标签')}</dt>
           <dd>${item.changed.length?`差异 ${esc(item.changed.map(k=>k==='clarifications'?'官方澄清':k).join('、'))}`:item.frozen_hash===item.current_hash?'字段一致':'版本不同'}
           · 异常结算 ${esc(item.fallback||'未提供')} · ${item.clarification==='empty_verified_at_read'?'当时无澄清':'澄清需复核'}</dd></div>`).join('')}</dl>
-      ${legs.some(l=>!l.prior_check)?'<p>提名时未留存两腿完整澄清核查。对照仅覆盖已记录字段。</p>':''}
+      ${legs.some(l=>!l.prior_check)?(component?'<p>目录入库时未留存两腿完整澄清核查。</p>':'<p>提名时未留存两腿完整澄清核查。对照仅覆盖已记录字段。</p>'):''}
       ${legs.some(l=>l.earlier_notices>0)?'<p>有官方澄清早于目录采集时间。请对照下方原文复核。</p>':''}
       <p>${report.shared_body?'两份正文相同，仍需核对标题中的主体、日期或数字。':'两份正文不同，请逐项核对。'}
       ${report.fallback_differs?'两腿异常结算字段不同。':''}版本一致也不能证明 A ⇒ B。</p>
@@ -1569,6 +1572,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
     const submitButtons=form.querySelectorAll('button[type=submit]');
     submitButtons.forEach(button=>button.disabled=true);
     searchButtons.forEach(search=>search.disabled=true);
+    delete status.dataset.failure;
     status.textContent=rules_only?'正在核查当前规则与官方澄清…':synchronize?'检查结算规则与卖盘。必要时等待同步更新…':'正在核对当前结算规则与公开卖盘…';
     result.replaceChildren();
     try{
@@ -1576,7 +1580,13 @@ function openWorkbench(a=benchA,b=benchB,nomination=null){
         headers:{'Content-Type':'application/json','X-Lab-Action':'1'},
         body:JSON.stringify({mode:'live',a:benchA,b:benchB,quantity,synchronize,compare_push,rules_only})});
       if(visible()){status.textContent='结果已保存。';show(row,false);await history();}
-    }catch(error){if(visible())status.textContent=workbenchReason(error.message);}
+    }catch(error){
+      if(visible()){
+        status.dataset.failure=String(error.status||'transport');
+        status.textContent=workbenchReason(error.message)+(error.status?' · HTTP '+error.status:'');
+        if(error.message==='read_timeout')status.textContent+=' 请先查看已保存记录，避免重复请求。';
+      }
+    }
     finally{
       pending=false;submitButtons.forEach(button=>button.disabled=false);
       searchButtons.forEach(search=>search.disabled=false);
@@ -1643,7 +1653,13 @@ function showComponents(target,record,canSelect,rules){
     show();
   };
   peer.onchange=show;
+  const exact=c.links.findIndex(hit=>hit.market.id===record.selected_peer);
+  const title=record.search?record.search.toLowerCase():'';
+  const index=exact>=0?exact:c.links.findIndex(hit=>title&&(
+    c.clauses[hit.index].toLowerCase().includes(title)||hit.market.question.toLowerCase().includes(title)));
+  if(index>=0)clause.value=String(c.links[index].index);
   clause.onchange();
+  if(exact>=0){peer.value=String(exact);show();}
 }
 
 function showBoundaries(target,result,canSelect,rules){
@@ -1841,7 +1857,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
         <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):row.kind==='prerequisite'?'前置条件':row.challenge?(ruleChallengeNames[row.challenge]||'待核查'):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
       if(compound&&result.scope!=='components'){body.textContent='当前服务无法核对组合条款，请确认后端版本。';return;}
       const scope=compound?`<p id="componentsScope">截至目录读取 ${stamp(result.counts.read_at)} · 入库时合格 ${number(result.counts.scanned)} 份，资料不足 ${number(result.counts.invalid)} 份。<br>
-        识别 ${number(result.counts.parents)} 份明确列举条件的合约，${number(result.counts.matched)} 个跨事件标题匹配。仅检索全满足或任一否决条款。多期限可重复，未核实独立性。</p>`:rolling?`<p id="poolRead">广域采集池 · ${stamp(result.read_at)} 台北读取<br><small>仅本机滚动留存。翻页期间可能移出或换版，不代表活跃或可定价。此来源仅支持搜索。</small></p>`:
+        识别 ${number(result.counts.parents)} 份明确列举条件的合约，${number(result.counts.matched)} 个跨事件标题匹配。支持搜索组合条件、单项标题或市场编号。仅检索全满足或任一否决条款。多期限可重复，未核实独立性。</p>`:rolling?`<p id="poolRead">广域采集池 · ${stamp(result.read_at)} 台北读取<br><small>仅本机滚动留存。翻页期间可能移出或换版，不代表活跃或可定价。此来源仅支持搜索。</small></p>`:
         isMarket&&state.deployment?.pool_search&&query.get('q')?'<button class="link" id="searchPool">在滚动采集池再查一次</button>':'';
       const pre=result.prerequisites?'<p id="prerequisiteScope">前置条件线索 · 检查 A 发生是否必须先满足 B。只读独立研究档案，未取价。</p>':'';
       body.innerHTML=pre+scope+pendingSummary(result.backlog,pendingState)+`${result.challenges?'<p id="challengeScope">冻结样本 · 两份规则正文相同，标题变量和异常结算条款仍需单独核对。仅供复审，未取价。</p>':''}<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
@@ -1877,6 +1893,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
   }
   form.onsubmit=event=>{event.preventDefault();pendingState='';page=0;load();};
   form.querySelectorAll('select').forEach(select=>select.onchange=()=>{
+    if(select.name==='feed')form.elements.category.value='';
     if(select.name==='source'){
       form.elements.category.value='';form.elements.status.value='';pendingState='';
     }

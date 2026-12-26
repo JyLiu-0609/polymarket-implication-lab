@@ -146,3 +146,27 @@ def scan(db):
         found.append((row,card,digest([card,m.get('_fetched_at'),row['seen']])))
     return found,dict(scanned=count,invalid=invalid,parents=len(groups),
                       matched=sum(card['matched'] for _,card,_ in found),read_at=utc())
+
+
+def archived_pair(db,a,b):
+    """Rebuild a pinned A => B lead for version comparison only."""
+    doc=DOCUMENTS.get(a)
+    if not doc or doc['notes'].get(b,{}).get('state')!='screened':
+        return None
+    rows=db.execute("SELECT id,body FROM markets WHERE id IN (?,?) AND status='eligible'",(a,b))
+    markets={row['id']:unpack(row) for row in rows}
+    if any(markets.get(mid,{}).get('id')!=mid for mid in (a,b)):
+        return None
+    root,peer=markets[a],markets[b]
+    parsed=clauses(root.get('description'))
+    if not parsed or parsed[0]!='all':
+        return None
+    key=_key(peer.get('question'))
+    if not key:
+        return None
+    card=inspect(root,parsed,{key:[peer]})
+    matches=[hit for hit in card['links'] if hit['state']=='screened']
+    if len(matches)!=1:
+        return None
+    return [root,peer],dict(sha256=doc['sha256'],index=matches[0]['index'],
+                           received_file_mtime=doc['received_file_mtime'])

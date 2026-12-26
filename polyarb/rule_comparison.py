@@ -59,7 +59,18 @@ def compare(db, study, nomination=None):
             WHERE json_extract(body,'$.candidate.a')=? AND json_extract(body,'$.candidate.b')=?
             LIMIT 2""",(a,b)).fetchall()
     if not hits:
-        return dict(report,state='no_match')
+        from .components import archived_pair
+        fallback=archived_pair(db,a,b) if nomination is None else None
+        if not fallback:
+            return dict(report,state='no_match')
+        pair,reference=fallback
+        times=[m.get('_fetched_at') for m in pair]+[reference['received_file_mtime']]
+        if not all(times):
+            return dict(report,state='incomplete_frozen')
+        observed=max(times,key=epoch)
+        if epoch(observed)>epoch(study['started_at']):
+            return dict(report,state='later_component')
+        return compare_fields(dict(report,component=reference),study,pair,observed,None,{},None)
     if len(hits)>1:
         return dict(report,state='ambiguous')
     key,body = hits[0]
@@ -79,6 +90,11 @@ def compare(db, study, nomination=None):
         evidence = triage['evidence']
         if len(evidence)!=2 or {e['market_id']:e['rule_hash'] for e in evidence}!={m['id']:rule_hash(m) for m in pair}:
             raise Blocked('nomination_evidence_mismatch')
+    return compare_fields(report,study,pair,observed,key,candidate,triage)
+
+
+def compare_fields(report,study,pair,observed,key,candidate,triage):
+    a,b=report['pair']
     at = study['review']['certificate']['as_of']
     live = [study['markets'][mid] for mid in (a,b)]
     if any(not m.get('_fetched_at') or not m.get('description') for m in live):

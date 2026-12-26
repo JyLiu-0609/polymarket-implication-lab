@@ -64,7 +64,7 @@ saved.add_argument('--workbench-saved-creation',metavar='STUDY',help='verify the
 saved.add_argument('--workbench-saved-rule-outcome',nargs=2,metavar=('STUDY','OUTCOME'),
                    help='check an archived rule-only result, including blocked rule or clarification reads')
 saved.add_argument('--workbench-saved-price',metavar='STUDY',help='verify the saved pricing table without requesting new books')
-p.add_argument('--check-saved-comparison',choices=('matched','clarification_gap'),help='verify the saved five-direction study without a new market request')
+p.add_argument('--check-saved-comparison',choices=('matched','clarification_gap','component'),help='verify the saved rules-only study without a new market request')
 p.add_argument('--check-reprice',nargs=3,metavar=('QUANTITY','SPEND','NET'),help='verify an archived quantity without external reads')
 p.add_argument('--workbench-pair',nargs=2,metavar=('A','B'),help='exercise a live local observer with two public market IDs')
 args=p.parse_args()
@@ -514,6 +514,13 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('#componentCompare summary').click()")
                 assert evaluate("document.querySelectorAll('#componentCompare pre.rule').length")==2
                 evaluate("document.querySelector('#componentCompare summary').click()")
+            evaluate("document.querySelector('#researchBack').click()")
+            until("!!document.querySelector('#componentsScope')",checks=200)
+            evaluate("cf.elements.q.value='665353';cf.requestSubmit()")
+            until("document.querySelectorAll('#researchResults [data-record]').length===1",checks=200)
+            evaluate("document.querySelector('#researchResults [data-record]').click()")
+            until("!!document.querySelector('#componentTransfer')",checks=200)
+            assert evaluate("document.querySelector('#componentClause').value")=='1'
             capture('component-pledge')
             evaluate("document.querySelector('#componentTransfer').click()")
             until("!!document.querySelector('#benchRulesOnly')")
@@ -523,6 +530,23 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert requests and all(r['method']=='GET' for r in requests)
             assert not errors,errors
             print('PASS: archived all/veto, unmatched parent, both zero worlds, document, deadlines, Workbench handoff;',len(requests),'GETs.')
+            # Two synthetic failures in the disposable tab. No live submission.
+            evaluate("""window.originalFetch=window.fetch;window.stubCalls=0;
+              window.fetch=(p,o)=>o?.method==='POST'
+                ? Promise.resolve(new Response(JSON.stringify({error:++window.stubCalls===1
+                    ? 'workbench_request_cooldown':'workbench_request_in_progress'}),
+                    {status:window.stubCalls===1?429:409}))
+                : window.originalFetch(p,o)""")
+            for status,warning in [('429','间隔至少 5 秒'),('409','仍在执行')]:
+                evaluate("document.querySelector('#benchRulesOnly').click()")
+                until(f"document.querySelector('#benchStatus').dataset.failure==='{status}'")
+                msg=evaluate("document.querySelector('#benchStatus').innerText")
+                assert warning in msg and 'HTTP '+status in msg and '已保存' not in msg
+                assert evaluate("!document.querySelector('#benchRulesOnly').disabled && !document.querySelector('#benchOutcome')")
+            evaluate("window.fetch=window.originalFetch;true")
+            assert evaluate('window.stubCalls')==2 and all(r['method']=='GET' for r in requests)
+            assert not errors,errors
+            print('PASS: synthetic 429 and 409 remain distinct, controls recover, no automatic retries.')
             raise SystemExit(0)
         if args.prerequisite_cases:
             command('Network.enable')
@@ -1267,8 +1291,15 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                         expected=args.check_saved_comparison
                         until("!!document.querySelector('#benchComparison')?.dataset.state")
                         box=evaluate("document.querySelector('#benchComparison').textContent")
-                        assert evaluate("document.querySelector('#benchComparison').dataset.state")==expected,box
-                        assert '版本一致也不能证明' in box and '提名时未留存' in box
+                        target='matched' if expected=='component' else expected
+                        assert evaluate("document.querySelector('#benchComparison').dataset.state")==target,box
+                        assert '版本一致也不能证明' in box
+                        if expected=='component':
+                            assert '组合条款版本对照' in box and '未重新下载附件' in box
+                            assert '第 2 条' in box and '665353' in box and '694027' in box
+                            assert '目录入库时未留存' in box and '同方向提名对照' not in box
+                        else:
+                            assert '提名时未留存' in box
                         if expected=='clarification_gap':
                             assert '有官方澄清早于目录采集时间' in box
                             assert '变更' not in box
@@ -1276,6 +1307,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                         screenshot('rule-comparison',False)
                         command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
                         assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+                        evaluate("document.querySelector('#benchComparison').scrollIntoView({block:'center'})")
                         screenshot('rule-comparison-mobile',False)
                         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
                 else:
@@ -1322,7 +1354,10 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("document.querySelector('#benchSynchronize').click()")
             submit_id="#benchRulesOnly" if args.workbench_rules_only else "#benchSubmit"
             evaluate(f"document.querySelector('{submit_id}').click()")
-            until("!!document.querySelector('#benchOutcome')",checks=410 if args.workbench_sync or args.workbench_push_study else 265)
+            until("!!document.querySelector('#benchOutcome') || !!document.querySelector('#benchStatus')?.dataset.failure",
+                  checks=445 if args.workbench_sync or args.workbench_push_study else 290)
+            if evaluate("!!document.querySelector('#benchStatus')?.dataset.failure"):
+                raise AssertionError(evaluate("document.querySelector('#benchStatus').textContent"))
             if args.workbench_sync:
                 assert '同步复取' in evaluate("document.querySelector('#benchResult').textContent")
             assert '结果已保存' in evaluate("document.querySelector('#benchStatus').textContent")
