@@ -908,6 +908,29 @@
       "Bind directional decisions to exact frozen rules and ordered pairs. Check 30 hypothetical challenges and 5 unresolved cases, including exceptional payments. Preserve all old nominations and studies.",
       "Open the sealed selection through Orbit, verify rules, hypothetical payouts, fallback mismatch, handoff and no live price request. Require independent judgement before approving any result."
     ],
-    "next_action": "Independently check the three conditional leads and unresolved exceptions. Compare subject cues on other economic families with a matched budget. Do not suppress flagged pairs or change pricing gates."
+    "next_action": "See orbit-nomination-recheck for the five new metadata reads and equal-budget comparison. Retain independent review and economic-family checks."
+  },
+  {
+    "id": "orbit-nomination-recheck",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "55b6dbe6897bb6c68901cbbaa57f8261c646efbd",
+    "implementation": "4970f006bb5e15778e64703c5a848810cbae9e38",
+    "stage": "developer_browser_and_replay_verified_independent_pending",
+    "goal": "Explain current rule checks against archived nominations and avoid credit for prior directions or families.",
+    "evidence": [
+      "docs/acceptance/orbit-nomination-check-2026-12-26.md",
+      "docs/acceptance/orbit-nomination-check-2026-12-26.json",
+      "docs/acceptance/orbit-subject-priority-2026-12-26.json",
+      "tests/test_rule_comparison.py",
+      "tests/test_workbench.py",
+      "scripts/check_subject_priority.py",
+      "tests/test_subject_priority.py"
+    ],
+    "acceptance": [
+      "Independently reproduce the old failures and corrected rule-only histories, preserving unavailable, rejected and positive cases. Reopen the five comparisons with no network re-pricing. Check clarification gaps against the archived read times.",
+      "Recompute both 48-slot allocations and the separate 984 reverse checks. Test ordered rule identity against S1. Keep unsupported outcomes unknown and approvals separate."
+    ],
+    "next_action": "Independent review when authorized. Keep existing ranking. Evaluate fresh-pair timing on subsequent completed dates under the frozen policy. Require separate rule admission before prospective trial."
   }
 ]
