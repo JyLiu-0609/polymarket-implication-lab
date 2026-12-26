@@ -1403,5 +1403,27 @@
       "Independently check current and archived provenance, mismatched keys, a changed market, missing or nonempty notices, reversed legs and recovery without the catalog. No inference of historical notice status, approval or price from a match."
     ],
     "next_action": "Review the original rule texts for the office departure cases separately from these product checks. Keep all unapproved directions out of forward pricing."
+  },
+  {
+    "id": "orbit-follow-diagnosis",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "65ff424b12e3d7f83d74b6eebb3bd77bffbf9753",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Distinguish never synchronized from synchronized but still blocked and reconcile observed clocks on demand without repricing. Compare two prefix-only allocations of equal check slots.",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-follow-diagnosis-2026-12-26.json",
+      "scripts/replay_follow_diagnosis.py",
+      "scripts/replay_follow_clocks.py",
+      "tests/test_follow_diagnosis.py",
+      "tests/test_follow_clocks.py",
+      "scripts/check_dashboard.py --follow-replay"
+    ],
+    "acceptance": [
+      "Verify counts against the retained checks and archived depth separately. Verify uncertainty on gaps, mismatched pins, invalid references and missing receipts. Preserve the original age and skew gates. Validate selection without using the future or counting a tick as an independent request."
+    ],
+    "next_action": "Independently replay admission, clock binding and prefix-only selection. Do not adopt the activity ranking. Check the same 48 repeat requests against the retained new-direction queue, distinguishing eligibility, prior reviews, active rules and scheduling capacity before proposing changes.",
+    "implementation": "db69be8d3dc053679a9ed29226f89ca66469d37d"
   }
 ]
