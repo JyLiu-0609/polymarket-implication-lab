@@ -1198,5 +1198,26 @@
       "Check unchanged data after a build or workbench change, suspended daily body, recovery and mode isolation."
     ],
     "next_action": "Independent review at the authorized window. Do not replace running services. Continue the original rule-evidence and quote-quality priorities."
+  },
+  {
+    "id": "orbit-pair-evidence",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "3c259e34a9d46a8e690d009d097013358adbb8b3",
+    "implementation": "a9280749aeac96f3a5752f63aed2bd37f136cf67",
+    "stage": "browser_verified_independent_pending",
+    "goal": "Reproduce a Workbench time rejection from the two original REST books and show which clocks blocked the request.",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_archived_gates.py",
+      "tests/test_workbench_push_study.py",
+      "tests/test_workbench_metadata_recovery.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "Open both old pricing decisions and the stale example on copies. Recompute the first failure and overlapping clocks. Confirm mismatched pair, age, reason or initial books are refused and a blocked sample cannot be repriced.",
+      "Check per-market and batch retry positives, missing receipt scopes, older observer and read-only browser behavior."
+    ],
+    "next_action": "Independent confirmation when authorized. Separately verify the discovery collector's per-decision evidence across publication and reload."
   }
 ]
