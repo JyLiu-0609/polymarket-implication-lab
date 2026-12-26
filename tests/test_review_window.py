@@ -80,3 +80,19 @@ class ReviewWindowTests(unittest.TestCase):
         self.assertEqual(trace[(0,48)],'gain')
         self.assertEqual(trace[(0,26)],'lost')
         self.assertNotIn((0,49),trace)
+
+    def test_entire_group_pending_requires_every_visit_lacking_a_slot(self):
+        from polyarb.review_window import pending_groups
+        a=[1,1,10,False,False,'unrequested']
+        b=[2,2,20,False,False,'unrequested']
+        c=[3,3,None,False,False,'unrequested']
+        d=[4,4,20,False,True,'repeat_priced']
+        stats,groups=pending_groups([[a,b],[a,c,d]],[[0,1],[0,1]])
+        self.assertEqual(groups,{10})
+        self.assertEqual(stats,dict(visits=4,versions=3,groups=2,only_groups=1,only_versions=1))
+        self.assertEqual(pending_groups([[a],[a]],[[0],[]])[1],set())
+        for bad in ([], [[-1]], [[0,0]], [[1]], [[False]]):
+            with self.assertRaises(Blocked):
+                pending_groups([[a]],bad)
+        with self.assertRaises(Blocked):
+            pending_groups([[d]],[[0]])

@@ -186,6 +186,22 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('#reviewContrast summary').click()")
             assert evaluate("document.querySelectorAll('#reviewContrast tbody tr').length")==2
             screenshot('review-overview',False)
+            evaluate("document.querySelector('#reviewPending summary').click()")
+            assert '未审不代表不成立' in evaluate("document.querySelector('#reviewPending').innerText")
+            evaluate("document.querySelector('#reviewFilter').value='pending';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
+            if evaluate("!!document.querySelector('.review-row')"):
+                evaluate("document.querySelector('.review-row').click()")
+                until("!!document.querySelector('#transferReview')")
+                assert '本轮无可用模型审核名额' in evaluate("document.querySelector('#reviewProof').textContent")
+                evaluate("document.querySelector('#reviewProof summary').click()")
+                assert 'model_budget_exhausted' in evaluate("document.querySelector('#reviewProof').innerText")
+                evaluate("document.querySelector('#reviewProof').scrollIntoView()")
+                screenshot('review-pending',False)
+                print('Matched pending direction',evaluate("document.querySelector('#reviewTotal').textContent"))
+                evaluate("document.querySelector('#reviewBack').click()")
+            else:
+                assert '0 组' in evaluate("document.querySelector('#reviewPending summary').innerText")
+            evaluate("document.querySelector('#reviewPending summary').click()")
             for scope in ['gain','lost']:
                 evaluate(f"document.querySelector('#reviewFilter').value='{scope}';document.querySelector('#reviewFilter').dispatchEvent(new Event('change'))")
                 if evaluate("!!document.querySelector('.review-row')"):

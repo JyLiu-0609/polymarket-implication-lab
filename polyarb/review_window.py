@@ -17,6 +17,7 @@ def compact(run):
         item={k:c[k] for k in ('a','b','queue_key','family','retrieval','rule_hash_a','rule_hash_b',
                 'transient','first_quote','status','origin','proof_withdrawn') if k in c}
         item['decision']=c['review']['status']
+        item['reason']=c['review']['reason']
         data['candidates'].append(item)
     return data
 
@@ -63,6 +64,32 @@ def checked(record):
             and priced==record['valid']==r['valid_quotes']
             and positive==r['positive_snapshot_quotes'],'inconsistent_quote_population')
     return out
+
+
+def without_slot(run):
+    return [i for i,c in enumerate(run['candidates'])
+            if c['decision']=='needs_review' and c['reason']=='model_budget_exhausted']
+
+
+def pending_groups(rounds, positions):
+    """A group is wholly pending only if all its observed visits lack a slot."""
+    require(len(rounds)==len(positions),'missing_slot_history')
+    other=set()
+    absent=[]
+    for pool,indices in zip(rounds,positions):
+        require(all(type(i) is int and 0<=i<len(pool) for i in indices)
+                and sorted(set(indices))==indices,'bad_slot_index')
+        missing=set(indices)
+        for i,row in enumerate(pool):
+            if i in missing:
+                require(not row[4] and row[5]=='unrequested','contradictory_slot')
+                absent.append(row)
+            else:
+                other.add(row[2])
+    groups={r[2] for r in absent if r[2] is not None}
+    only=groups-other
+    return dict(visits=len(absent),versions=len({r[0] for r in absent}),groups=len(groups),
+                only_groups=len(only),only_versions=len({r[0] for r in absent if r[2] in only})),only
 
 
 def assign(pool, seen_keys, seen_groups, diversify):
@@ -134,6 +161,7 @@ def read_history(store):
         if not summaries:
             return dict(state='empty',rounds=0)
         rounds=[]
+        positions=[]
         details={}
         previous=0
         for rid,published in summaries:
@@ -142,7 +170,9 @@ def read_history(store):
                 r=latest(view,run_id=rid)
                 require(r and rid==s['id'] and previous<epoch(s['survey']['started']),'missing_or_overlapping_round')
                 previous=published
-                pool=checked(dict(s,started=s['survey']['started'],published=published,run=compact(r)))
+                body=compact(r)
+                pool=checked(dict(s,started=s['survey']['started'],published=published,run=body))
+                positions.append(without_slot(body))
                 rounds.append(pool)
                 for item,c in zip(pool,r['candidates']):
                     key=item[0]
@@ -156,8 +186,10 @@ def read_history(store):
                             reason=str(exc) if isinstance(exc,Blocked) else 'missing_review_evidence')
     trace={}
     results=compare(rounds,trace)
+    pending,only=pending_groups(rounds,positions)
     for version in details.values():
         for visit in version['visits']:
+            visit['pending_group']=visit['group'] in only
             visit['contribution']=trace.get((visit.pop('index'),version['key']))
     return dict(state='recorded',rounds=len(rounds),slots=SLOTS,from_at=summaries[0][1],
-                through=summaries[-1][1],results=results,versions=list(details.values()))
+                through=summaries[-1][1],pending=pending,results=results,versions=list(details.values()))

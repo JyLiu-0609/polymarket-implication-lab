@@ -82,3 +82,22 @@ class TemporaryReviewTests(unittest.TestCase):
         for override in (dict(review_history='queue'),dict(rule_hash_a='changed'),dict(queue_key='unknown')):
             with self.assertRaises(Blocked):
                 check_selection([dict(selected[0],**override)],coverage)
+
+    def test_retained_scan_markers_only_before_selection(self):
+        # Relative sequence of the four retained temporary reviews, 26 Dec Taipei.
+        # Anonymous version labels. A later receipt cannot classify an earlier review.
+        from polyarb.discovery import selection_history
+        from polyarb.util import epoch
+        rows=[('12:52:07.620931','V1'),('12:53:52.208087','V2'),
+              ('12:53:52.208087','V1'),('12:55:36.904544','V2')]
+        markers={'V1':'11:24:08.967538','V2':'12:54:26.857243'}
+        stamp=lambda t:epoch('2026-12-26T'+t+'+08:00')
+        result=[]
+        for start,key in rows:
+            if stamp(markers[key])<stamp(start):
+                self.db.put('discovery_quote',key,dict(stage='requested',at=stamp(markers[key])))
+            row=dict(queue_key=key,transient=True)
+            counts=selection_history(self.db,[row],{key:dict(last_review=0)})
+            result.append(counts['new_semantic_pairs_selected'])
+            reviewed(self.db,row,dict(status='needs_review',reason='receipt_fixture'))
+        self.assertEqual(result,[0,1,0,0])

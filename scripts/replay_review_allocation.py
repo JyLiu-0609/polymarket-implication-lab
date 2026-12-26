@@ -6,7 +6,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from polyarb.review_window import STAGES, checked, compare, require, SLOTS
+from polyarb.review_window import STAGES, checked, compare, require, SLOTS, pending_groups, without_slot
 from polyarb.util import digest, epoch
 
 REPORT=ROOT/'docs/acceptance/orbit-review-allocation-2026-12-26.json'
@@ -34,8 +34,10 @@ def project(sample,plan):
             pid=pairs.setdefault(pair,len(pairs)+1)
             gid=groups.setdefault(group,len(groups)+1) if group else None
             entries.append([version,pid,gid,temporary,proved,status])
-        rows.append(dict(start=x['started'],at=x['at'],published=previous,items=entries))
-    return dict(digest=digest(sample),frozen_at=sample['at'],rows=rows,
+        rows.append(dict(start=x['started'],at=x['at'],published=previous,items=entries,
+                         no_slot=without_slot(x['run'])))
+    pending,_=pending_groups([x['items'] for x in rows],[x['no_slot'] for x in rows])
+    return dict(digest=digest(sample),frozen_at=sample['at'],rows=rows,pending=pending,
                 results=compare([x['items'] for x in rows]))
 
 
@@ -61,6 +63,8 @@ def verify(data,source=None):
                         and status in STAGES and (proved or status=='unrequested'),'invalid_projection')
                 seen.add(key)
         require(compare([x['items'] for x in rows])==cohort['results'],'different_result')
+        require(pending_groups([x['items'] for x in rows],[x['no_slot'] for x in rows])[0]
+                ==cohort['pending'],'changed_pending')
         if source:
             local=json.loads((source/(stage+'.local.json')).read_text())
             require(local['stage']==stage and project(local,plan)==cohort,'source_mismatch')
@@ -73,4 +77,4 @@ if __name__=='__main__':
     data=json.loads(REPORT.read_text())
     verify(data,args.source_dir)
     for stage in ('first','later'):
-        print(stage,json.dumps(data[stage]['results'],sort_keys=True))
+        print(stage,json.dumps(data[stage]['results'],sort_keys=True),data[stage]['pending'])
