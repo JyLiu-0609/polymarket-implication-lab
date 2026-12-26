@@ -2,10 +2,11 @@
 from collections import Counter
 from datetime import datetime, timedelta
 import re
+import time
 from zoneinfo import ZoneInfo
 
 from .observation_window import PRICED, require
-from .util import Blocked, digest, epoch
+from .util import Blocked, digest, epoch, utc
 
 SLOTS = 48
 STAGES = ('unrequested','first_priced','first_blocked','repeat_priced','repeat_blocked')
@@ -305,6 +306,33 @@ def scan_calls(run):
     return 'zero' if not cap else 'used' if n==cap else 'remaining'
 
 
+def supply_record(row, probe, now):
+    """Return only the last matching probe. No model or budget decisions here."""
+    if probe is None and row is None:
+        return {'state':'missing'}
+    if type(probe) not in (int,float) or not 0<probe<=now:
+        return {'state':'unknown'}
+    if row is None:
+        return {'state':'unresolved','probe':probe}
+    try:
+        at=epoch(row['at'])
+        available,minimum,selected=(row[k] for k in ('available','minimum','selected'))
+        require(isinstance(row['at'],str) and all(type(k) is int and k>=0
+                for k in (available,minimum,selected)) and minimum>0
+                and selected<=available and (available>=minimum or selected==0),
+                'inconsistent_wide_supply')
+        # last_wide_probe is a float. Its companion timestamp is rounded
+        # to microseconds by utc(). Only match that exact serialization.
+        if row['at']!=utc(probe):
+            return {'state':'unresolved','probe':probe} if at<probe else {'state':'unknown'}
+    except (ValueError,KeyError,TypeError,AttributeError,OverflowError,OSError):
+        return {'state':'unknown'}
+    outcome='short' if available<minimum else 'after_refresh' if selected<minimum else 'sufficient'
+    return dict(state='recorded',at=row['at'],age=int(now-probe),available=available,minimum=minimum,
+                selected=selected,outcome=outcome,
+                shortfall=max(0,minimum-(available if outcome=='short' else selected)))
+
+
 def read_history(store):
     """Join only complete retained summary/run pairs within one read transaction."""
     from .pipeline import latest
@@ -342,6 +370,7 @@ def read_history(store):
                 return dict(state='unknown',rounds=len(summaries),run=rid,
                             reason=str(exc) if isinstance(exc,Blocked) else 'missing_review_evidence')
         reach=earlier_requests(db,cutoff)
+        supply=supply_record(view.get('rotation','wide_supply'),view.get('rotation','last_wide_probe'),time.time())
     if reach['state']=='recorded':
         prior=reach.pop('prior')
         reach['unparsed_prior']=sum(not event_ids(g) for g,_ in prior)
@@ -356,4 +385,4 @@ def read_history(store):
             visit['events']=event_ids(visit['group'])
             visit['contribution']=trace.get((visit.pop('index'),version['key']))
     return dict(state='recorded',rounds=len(rounds),slots=SLOTS,from_at=summaries[0][1],
-                through=summaries[-1][1],scan_calls=dict(scan_counts),reach=reach,pending=pending,results=results,versions=list(details.values()))
+                through=summaries[-1][1],scan_calls=dict(scan_counts),supply=supply,reach=reach,pending=pending,results=results,versions=list(details.values()))

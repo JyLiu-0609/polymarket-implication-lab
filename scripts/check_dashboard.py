@@ -264,6 +264,19 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                           for stage in ('no_slot','other','unquoted','blocked','priced')]
                 assert row==[sum(expected),*expected],(before,row,expected)
             print('Matched event ID outcomes',reach['rounds'],matrix)
+            supply=ledger['supply']
+            assert evaluate("!!document.querySelector('#wideSupply')")
+            if supply['state']=='recorded':
+                evaluate("document.querySelector('#eventReach summary').click();document.querySelector('#wideSupply summary').click()")
+                message=evaluate("document.querySelector('#wideSupply').innerText")
+                assert f"初选 {supply['available']:,} 个代表，最低 {supply['minimum']:,} 个" in message
+                if supply['outcome']=='short':
+                    assert '这次未进入规则刷新' in message and f"还差 {supply['shortfall']:,} 个" in message
+                print('Wide discovery supply',supply)
+                screenshot('discovery-supply',False)
+                evaluate("document.querySelector('#wideSupply summary').click();document.querySelector('#eventReach summary').click()")
+            else:
+                assert '未知' in evaluate("document.querySelector('#wideSupply').innerText")
             screenshot('review-events',False)
             evaluate("document.querySelector('#findAwaiting').click()")
             pending={k for k,v in reach['by_id'].items() if v==['unseen','no_slot']}

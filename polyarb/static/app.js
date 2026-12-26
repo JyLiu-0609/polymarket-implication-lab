@@ -1528,6 +1528,20 @@ function reviewDeadline(d){
     <p>${esc(reason[d.window]||'缺少时间核查依据。')} 此提示不提供定价许可。</p></section>`;
 }
 
+function wideSupply(d){
+  if(!d)return '';
+  if(d.state!=='recorded'){
+    const reason=d.state==='missing'?'缺少留存记录':d.state==='unresolved'?'有更新的检查，尚未见配套结果':'记录不一致';
+    return '<p id="wideSupply">跨领域搜索批次 · '+reason+'，是否达到启动门槛未知。</p>';
+  }
+  const title=d.outcome==='short'?'初选还差 '+number(d.shortfall)+' 个代表':
+    d.outcome==='after_refresh'?'刷新后还差 '+number(d.shortfall)+' 个代表':'数量达到门槛';
+  return `<details id="wideSupply"><summary>最近一次跨领域搜索检查 · ${title}</summary>
+    <p>${stamp(d.at)} · 读取时距检查 ${number(d.age)} 秒。初选 ${number(d.available)} 个代表，最低 ${number(d.minimum)} 个。
+    ${d.outcome==='short'?'初选数量不足，这次未进入规则刷新和新批次提名。':'刷新后选中 '+number(d.selected)+' 个代表。'}</p>
+    <p class="smallcopy">这项后台任务从目录另选代表，同一事件和同一标题模板各取一份，再排除先前展示过的事件及模板。它不逐条消费上面的待审方向。只表示当次供给，不能由此推断今天的审核额度、调用或结果。</p></details>`;
+}
+
 async function openReviewWindow(){
   if(mode!=='live'||!state.deployment?.review_window)return;
   sheet('<small>广域采集器 · 已归档轮次</small><h2>审核去重</h2><div id="reviewWindow" aria-live="polite">正在核对方向、规则版本和取价记录…</div>');
@@ -1581,6 +1595,7 @@ async function openReviewWindow(){
     <div class="follow-stats" id="reviewCounts">${statTiles([['审核次数',number(x.reviews)],['方向和版本去重',number(x.versions)],['重复审核',number(x.reviews-x.versions)]])}</div>
     <p>涉及 ${number(x.pairs)} 个无向市场对，${number(x.groups)} 个已知事件组。临时审核 ${number(x.temporary)} 次，去重后 ${number(x.temporary_versions)} 个方向版本。</p>
     <p class="smallcopy">反向或规则版本不同会分开计数。同一版本也需要复核最新状态。窗口内第一次出现不代表首次发现，事件组按原标签统计。</p>
+    ${wideSupply(data.supply)}
     ${reachView()}
     ${data.scan_calls?`<p class="smallcopy" id="scanCallScope">扫描内审核 · ${number(data.scan_calls.zero||0)} 轮上限为 0，${number(data.scan_calls.used||0)} 轮用完正额度，${number(data.scan_calls.remaining||0)} 轮有余量，${number(data.scan_calls.unconfigured||0)} 轮未配置，${number(data.scan_calls.unknown||0)} 轮记录不足。后台每日审核另行调度，不能从扫描内名额推断每日额度已用完。</p>`:''}
     ${data.pending?`<details id="reviewPending"><summary>整个窗口都缺模型审核名额 · ${number(data.pending.only_groups)} 组</summary>
