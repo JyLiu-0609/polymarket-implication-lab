@@ -195,3 +195,62 @@ class Archive(TestCase):
                 with self.assertRaises(Blocked):
                     reopen(self.path,hashlib.sha256(raw).hexdigest())
 
+
+    def test_offline_reader_has_source_costs_waits_and_escaped_titles(self):
+        from scripts.archive_follow import reopen
+        rid=self.ids[0]
+        markets=self.src.get('run_markets',rid)
+        m=markets['1']
+        m['question']='</summary><script>undesired()</script>'
+        run=self.src.get('run',rid)
+        run['candidates'][0]['review']['rule_hash_a']=rule_hash(m)
+        self.src.put('run',rid,run)
+        self.src.put('run_markets',rid,markets)
+        self.assertEqual(self.freeze()['replayed'],4)
+        result=self.freeze_result()
+        page=self.base/'orbit-follow-report.html'
+        with patch.object(Store,'connect',side_effect=AssertionError('live DB read')):
+            out=reopen(self.path,result,page)
+        html=page.read_text()
+        self.assertEqual(page.stat().st_mode & 0o777,0o600)
+        self.assertNotIn('<script>undesired()',html)
+        self.assertIn('&lt;script&gt;undesired()',html)
+        self.assertNotIn('DO-NOT-COPY',html)
+        self.assertIn('Content-Security-Policy',html)
+        self.assertIn('Rule 1',html)
+        self.assertIn('Rule 2',html)
+        self.assertIn('费用',html)
+        self.assertEqual(html.count('class="case"'),4)
+        self.assertEqual(out['rounds'][0]['rest']['before_request'],1)
+        with self.assertRaises((FileExistsError,Blocked)):
+            reopen(self.path,result,page)
+
+    def freeze_result(self):
+        return hashlib.sha256(self.path.read_bytes()).hexdigest()
+
+    def test_unknown_never_shown_as_no_price(self):
+        from scripts.archive_follow import reopen
+        with self.src.connect() as db:
+            db.execute("DELETE FROM objects WHERE kind='discovery_tick'")
+        res=self.freeze()
+        page=self.base/'orbit-follow-incomplete.html'
+        r=reopen(self.path,res['sha256'],page)
+        self.assertEqual((r['replayed'],r['unknown']),(0,4))
+        self.assertIn('没有可复算的轮次',page.read_text())
+        self.assertNotIn('class="case"',page.read_text())
+        self.assertFalse(r['execution_ready'])
+
+
+    def test_same_frame_size_control_keeps_constraints_and_denominator(self):
+        from scripts.archive_follow import reopen
+        res=self.freeze()
+        page=self.base/'orbit-follow-sizes.html'
+        self.assertEqual(reopen(self.path,res['sha256'],page),res)
+        html=page.read_text()
+        self.assertIn('历史仓位试算',html)
+        self.assertIn('低于最低金额',html)
+        self.assertIn('超出资金上限',html)
+        self.assertIn('10 份',html)
+        self.assertIn('11.00',html)
+        self.assertEqual(html.count('class="sizes"'),32)
+

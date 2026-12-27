@@ -14,7 +14,7 @@ from .markets import rule_hash, tradable
 from .observation_window import PRICED, cost_fields, require
 from .pricing import Book, quote
 from .receipt import POLICY, public_book, subset, terms
-from .util import digest, epoch
+from .util import Blocked, dec, digest, epoch
 
 TAPE = r'[0-9]{8}T[0-9]{2}-[0-9a-f]{32}\.jsonl\.gz'
 MAX_TAPE = 3 * 1024**2
@@ -173,7 +173,20 @@ class _Frozen:
         return self.objects[kind].get(key)
 
 
-def _prices(source, directory, pairs):
+def _scenarios(markets, books, at, cfg):
+    # The historical evidence is fixed. These quantities never count as more observations.
+    for n in (5,10,25,50,100):
+        try:
+            require(n <= dec(cfg['max_shares']), 'above_share_limit')
+            q = quote(*markets,*books,n,at,cfg)
+        except Blocked as exc:
+            yield dict(quantity=n,reason=str(exc))
+        else:
+            yield dict(quantity=n,spend=q['spend'],fees=q['a']['fees']+q['b']['fees'],
+                       capital=q['capital'],reserve=q['buffer'])
+
+
+def _prices(source, directory, pairs, scenarios=None):
     """Recompute each observed timed-pair price at its saved size, including later ticks."""
     candidates = {c['id']:c for c in source['run']['candidates']}
     cfg = source['run']['config']
@@ -226,12 +239,44 @@ def _prices(source, directory, pairs):
                 'wrong_tick_cost')
         if n==c.get('stream_tick'):
             require([b.snapshot_id for b in books]==c['book_ids'],'wrong_upgrade_books')
+        if scenarios is not None:
+            scenarios[c['id'],n] = list(_scenarios(markets,books,at,cfg))
         prices.append(dict(id=c['id'],tick=n,quantity=actual['quantity'],spend=actual['spend'],
                            capital=actual['capital'],fee_a=actual['a']['fees'],fee_b=actual['b']['fees']))
     return prices
 
 
-def reproduce(source):
+def rest_evidence(source):
+    """Relate failed requests to shared REST intervals without counting them as independent outages."""
+    from .timing import gaps
+    view = _Frozen(source)
+    cfg = source['run']['config']
+    rows = {}
+    slow = set()
+    counts = Counter()
+    for c in source['run']['candidates']:
+        info = gaps(view,c,source['markets'],cfg)
+        rows[c['id']] = info
+        if not info:
+            counts['unknown'] += 1
+            continue
+        counts['linked'] += 1
+        old = info['age_stage']=='before_request'
+        counts['before_request'] += int(old)
+        counts['exchange_only'] += int(info['skew_source']=='exchange_only')
+        if info['slow_legs']:
+            counts['over_latency'] += 1
+            counts['slow_and_old'] += int(old)
+            counts['slow_fresh_exchange_skew'] += int(
+                info['age_stage']=='within_at_pair' and info['skew_source']=='exchange_only')
+            if info['same_response']:
+                rec = source['books'][c['constraint_ids'][0]]
+                slow.add((rec['sent_at'],rec['received_at']))
+                counts['slow_shared_pairs'] += 1
+    return dict(counts,slow_shared_windows=len(slow)),rows
+
+
+def reproduce(source, details=None):
     """No network or live-store access. Missing raw evidence is never a negative quote."""
     summary = source['summary']
     rid = summary['id']
@@ -256,8 +301,15 @@ def reproduce(source):
         require(measured['between']['state']=='matched','unverified_intervals')
         require(all(x['state']=='arithmetic_matched' for x in measured['barriers']),
                 'unverified_barriers')
-        prices = _prices(source,directory,pairs)
+        scenarios = {} if details is not None else None
+        prices = _prices(source,directory,pairs,scenarios)
+    rest, clocks = rest_evidence(source)
+    if details is not None:
+        details.append(dict(source=source,entries=report['entries'],clocks=clocks,scenarios=scenarios,
+                            prices=prices,barriers=measured['barriers'],pairs=pairs))
     return dict(at=summary['at'],state='replayed',requests=report['requests'],
+                rest=rest,initial=dict(Counter(e['initial'] for e in report['entries'])),
+                first=summary['first'],repeat=summary['repeat'],recorded_valid=summary['valid'],
                 timed=len(pairs),priced=len({x['id'] for x in prices}),price_points=len(prices),
                 covered=report['covered'],clock=measured['counts'],without_clock=measured['without_clock'],
                 barriers=dict(Counter(x['cause'] for x in measured['barriers'])),

@@ -1,0 +1,169 @@
+"""Render a local, database-free Orbit view. All external text is inert."""
+from base64 import b64encode
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+from html import escape
+from string import Template
+
+from .observation_window import PRICED
+from .util import RESOURCES, epoch
+
+ZONE = timezone(timedelta(hours=8))
+REASONS = {
+    'stale_book':'报价过旧', 'asynchronous_books':'两腿不同步', 'waiting_for_depth':'等待盘口',
+    'stale_metadata':'市场资料过期', 'request_latency_exceeded':'请求超时限',
+    'orderbook_unavailable':'缺少盘口', 'empty_ask_book':'无卖盘',
+    'no_positive_size':'有价，收益未达标', 'positive_conditional_quote':'记录标为条件正价',
+    'no_feasible_size:below_minimum_cash':'低于最低金额',
+    'no_feasible_size:below_minimum_cash,over_budget':'金额与预算冲突',
+    'no_feasible_size:':'没有合规仓位','over_budget':'超出资金上限','below_minimum_cash':'低于最低金额',
+    'insufficient_ask_depth':'卖盘深度不足','below_minimum_shares':'不足最低份额',
+    'above_share_limit':'超出份额上限','invalid_share_precision_or_quantity':'不符合份额步长',
+}
+CAUSES = {'empty':'无卖盘','shares':'最低份额不足','cash':'最低金额不足',
+          'budget':'超过预算','dust':'不足一个份额步长'}
+STAGES = {'priced':'补价成功','barrier':'同步后受阻','no_sync':'未见同步','other':'跟踪范围外'}
+
+
+def esc(value):
+    return escape(str(value), quote=True)
+
+
+def clock(t):
+    return datetime.fromtimestamp(epoch(t),ZONE).strftime('%m-%d %H:%M:%S')
+
+
+def label(status):
+    return REASONS.get(status,status)
+
+
+def rule(m, side):
+    return (f'<details class="rule"><summary>{side} · 市场 {esc(m["id"])} · 查看规则</summary>'
+            f'<p>{esc(m["description"])}</p>来源 · {esc(m.get("resolutionSource") or "未列出")}'
+            f'<br>截止 · {esc(m.get("endDate","未知"))} · {esc(m.get("conditionId",""))}</details>')
+
+
+def sizes(n, values):
+    rows=[]
+    for v in values:
+        if 'reason' in v:
+            cells=f'<td colspan="4">{esc(label(v["reason"]))}</td>'
+        else:
+            cells=''.join(f'<td>{esc(v[k])}</td>' for k in ('spend','fees','reserve','capital'))
+        rows.append(f'<tr><th>{v["quantity"]} 份</th>{cells}</tr>')
+    return (f'<div class="sizes" data-point="{n}" hidden><b>历史仓位试算 · 第 {n} 次</b>'
+            '<small> 同一卖盘，单位为美元。试算不增加有效报价数。</small>'
+            '<div class="scroll"><table><thead><tr><th>配对量</th><th>含费支出</th><th>其中费用</th>'
+            '<th>风险预留</th><th>资金占用</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></div>')
+
+
+def strip(ticks, entry, prices, scenarios):
+    if not entry['observations']:
+        return '<p>本请求没有可核对的跟踪时点。</p>'
+    buttons = []
+    controls = []
+    for n,status in enumerate(entry['observations'],1):
+        parts = [f'第 {n} 次',clock(ticks[n-1]['at']),label(status)]
+        point = prices.get((entry['id'],n))
+        tone = 'muted'
+        if status=='stale_book':
+            tone='old'
+        elif status=='asynchronous_books':
+            tone='skew'
+        elif point:
+            tone='priced'
+            controls.append(sizes(n,scenarios[entry['id'],n]))
+            parts.extend([f'{point["quantity"]} 份',f'含费用支出 ${point["spend"]}',
+                          f'两腿费用 ${point["fee_a"]} / ${point["fee_b"]}',
+                          f'含预留占用 ${point["capital"]}'])
+        elif status in PRICED:
+            parts.append('仅历史记录，未复算金额')
+        elif status=='empty_ask_book' or status.startswith('no_feasible_size:'):
+            tone='limit'
+        title = esc(' · '.join(parts))
+        buttons.append(f'<button class="{tone}" title="{title}" aria-label="{title}">{n}</button>')
+    return ('<div class="points">'+''.join(buttons)+'</div>'
+            '<output aria-live="polite">选择时点查看记录。绿色可查看已复算的支出与费用。</output>'
+            + ''.join(controls))
+
+
+def case(item, entry, prices, blocks):
+    s = item['source']
+    cid = entry['id']
+    a,b = [s['markets'][entry[x]] for x in 'ab']
+    why = label(entry['initial'])
+    result = (entry.get('diagnosis') or {}).get('stage')
+    stage = ('other' if cid not in item['pairs'] else
+             'barrier' if result=='synchronized_unpriced' else result)
+    rest = item['clocks'][cid]
+    line = ['初始记录 · '+why]
+    if rest:
+        if rest['request'] is not None:
+            line.append(f'最长请求 {rest["request"]:.3f} 秒（上限 {rest["latency_limit"]} 秒）')
+        line.append(f'交易所时差 {rest["exchange"]:.3f} 秒')
+        line.append(f'本机接收时差 {rest["arrival"]:.3f} 秒')
+        if rest['age_stage']=='before_request':
+            line.append('发出请求时已经超龄')
+    else:
+        line.append('原始请求时间证据不足')
+    if cid in blocks:
+        x=blocks[cid]
+        line.append(f'第 {x["tick"]} 次首次同步 · {CAUSES[x["cause"]]}')
+        line.append(f'共同份额上限 {x["quantity_cap"]}')
+        if x['capital'] is not None:
+            line.append(f'最小合规仓位占用 ${x["capital"]}（预算 ${x["budget"]}）')
+    if stage=='other':
+        line.append('不属于初始时效拦截后有跟踪的样本，未核算初始定价')
+    slow = 'yes' if rest and rest['slow_legs'] else 'no'
+    return f"""<details class="case" data-stage="{stage}" data-slow="{slow}">
+<summary><time>{clock(s['summary']['at'])}</time>
+<div class="pair"><div><i>A</i>{esc(a['question'])}</div><div><i>B</i>{esc(b['question'])}</div></div>
+<div class="reason">{esc(why)}</div><b class="tag {stage}">{STAGES[stage]}</b><span class="arrow">⌄</span></summary>
+<div class="body"><p>{esc(' · '.join(line))}</p>
+{strip(s['ticks'],entry,prices,item['scenarios'])}
+{rule(a,'NO(A)')}{rule(b,'YES(B)')}
+<small>原始轮次 {esc(s['summary']['id'])} · 请求 {esc(cid)} · {esc(entry['initial'])}</small></div></details>"""
+
+
+def render(report,details):
+    rows = []
+    totals = Counter()
+    for item in details:
+        prices = {(p['id'],p['tick']):p for p in item['prices']}
+        blocks = {x['id']:x for x in item['barriers']}
+        for e in item['entries']:
+            rows.append(case(item,e,prices,blocks))
+        totals.update(requests=len(item['entries']),timed=len(item['pairs']),
+                      priced=len({p[0] for p in prices}),blocked=len(blocks))
+    records = [r for r in report['rounds'] if r['state']=='replayed']
+    missing = [f'{clock(r["at"])} · {esc(r["reason"])}' for r in report['rounds'] if r['state']=='unknown']
+    notice = ('<aside>以下轮次证据不足，所有数字仅统计可复算轮次。'+' / '.join(missing)+'</aside>'
+              if missing else '')
+    if not records:
+        notice += '<aside>没有可复算的轮次。请保留原始缺失记录。</aside>'
+    initial = sum(r['initial'].get(code,0) for r in records for code in PRICED)
+    final = sum(r['recorded_valid'] for r in records)
+    positives = sum(e['final']==PRICED[1] for item in details for e in item['entries'])
+    if records:
+        notice += (f'<p class="note">原记录中，初始有价 <b>{initial}</b> 次，跟踪后合计有价 <b>{final}</b> 次，'
+                   f'达到条件收益门槛 <b>{positives}</b> 次。请求超时限可与其他分类重叠。</p>')
+    n, t, p, b = [totals[key] for key in ('requests','timed','priced','blocked')]
+    counts = dict(all=n,priced=p,barrier=b,no_sync=t-p-b,other=n-t,
+                  slow=sum(r['rest'].get('over_latency',0) for r in records))
+    names = dict(all='全部',**STAGES,slow='请求超时限')
+    filters = ''.join(f'<button data-key="{k}" aria-pressed="{str(k=="all").lower()}">{names[k]} {v}</button>'
+                      for k,v in counts.items()) if records else ''
+    repeat = sum(r['repeat'] for r in records)
+    observed = sum(r['covered'] for r in records)
+    cards = [(n,'请求',f'{repeat} 次回访'),(t,'补价跟踪','初始过旧或不同步'),
+             (p,'补价成功',f'{sum(r["price_points"] for r in records)} 个时点复算成本'),
+             (f'{observed:.1f} s','连接覆盖',f'可核查轮次申请 {60*len(records)} 秒')]
+    stats = ''.join(f'<div>{title}<strong>{value}</strong><small>{caption}</small></div>'
+                    for value,title,caption in cards) if records else ''
+    script = (RESOURCES/'follow_reader.js').read_text(encoding='utf-8')
+    template = Template((RESOURCES/'follow_reader.html').read_text(encoding='utf-8'))
+    return template.substitute(script=script,integrity=b64encode(sha256(script.encode()).digest()).decode(),
+        count=len(records),notice=notice,stats=stats,filters=filters,rows=''.join(rows),
+        start=clock(report['rounds'][0]['at']),end=clock(report['rounds'][-1]['at']),
+        pin=esc(report['sha256']))

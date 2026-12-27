@@ -39,7 +39,7 @@ def _private_write(path, payload):
         os.link(f.name,path)
 
 
-def _replay(body):
+def _replay(body, details=None):
     require(body['schema']==SCHEMA and len(body['rounds'])==4,'invalid_archive')
     selected = [r['slot'] for r in body['rounds']]
     require(cohort([body['prior'],*selected],body['after'])==selected
@@ -54,13 +54,13 @@ def _replay(body):
             continue
         require(slot['state']=='captured' and _id(slot['source']['summary'])==ref
                 and digest(slot['source'])==slot['source_pin'],'wrong_slot_or_source')
-        results.append(reproduce(slot['source']))
+        results.append(reproduce(slot['source'], details))
     n = sum(r['state']=='replayed' for r in results)
     return dict(state='complete' if n==4 else 'partial',replayed=n,unknown=4-n,
                 scope='follow_after_initial_age_or_skew_only',execution_ready=False,rounds=results)
 
 
-def reopen(path, expected):
+def reopen(path, expected, html=None):
     """Pin supplied separately by the operator, never taken from the file being checked."""
     require(path.is_file() and not path.is_symlink(),'missing_archive')
     with path.open('rb') as f:
@@ -70,9 +70,15 @@ def reopen(path, expected):
         with gzip.GzipFile(fileobj=io.BytesIO(raw)) as f:
             data=f.read(MAX_JSON+1)
         require(len(data)<=MAX_JSON,'archive_expansion_limit')
-        return dict(_replay(json.loads(data)),sha256=expected)
+        details = [] if html is not None else None
+        result = dict(_replay(json.loads(data),details),sha256=expected)
     except INVALID as exc:
         raise Blocked('invalid_archive_evidence') from exc
+    if html is not None:
+        from polyarb.follow_reader import render
+        require(re.fullmatch(r'orbit-follow-[a-zA-Z0-9_-]+\.html',html.name),'private_path_required')
+        _private_write(html, render(result,details).encode())
+    return result
 
 
 def freeze(directory, after, path):
@@ -114,10 +120,11 @@ def main():
     read=actions.add_parser('replay')
     read.add_argument('file',type=Path)
     read.add_argument('--sha256',required=True)
+    read.add_argument('--html',type=Path,help='write a new private orbit-follow-NAME.html report')
     args=parser.parse_args()
     try:
         out=(freeze(args.collector,args.after,args.file) if args.action=='freeze'
-             else reopen(args.file,args.sha256))
+             else reopen(args.file,args.sha256,args.html))
     except INVALID as exc:
         print(dumps(dict(state='unverified',reason=str(exc) if isinstance(exc,Blocked)
                          else 'archive_io_or_format_error')),file=sys.stderr)

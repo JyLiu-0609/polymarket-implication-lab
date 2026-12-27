@@ -1,0 +1,125 @@
+"""Exercise the private local reader in a disposable Chromium profile. No collector required."""
+import argparse
+import base64
+from itertools import count
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import time
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts.archive_follow import reopen
+from scripts.chrome_pipe import launch
+
+
+def browser(chrome, path, expected, output):
+    with TemporaryDirectory() as profile:
+        proc, channel = launch(chrome,profile,'about:blank',subprocess.DEVNULL)
+        seq = count(100)
+        def call(method,**params):
+            return channel.request(next(seq),method,params)
+
+        def js(code):
+            result=call('Runtime.evaluate',expression=code,returnByValue=True)
+            if 'exceptionDetails' in result:
+                raise ValueError('browser_script_failed')
+            return result['result'].get('value')
+
+        def screenshot(name):
+            if output:
+                time.sleep(.15)
+                data=call('Page.captureScreenshot',format='png')['data']
+                with (output/(name+'.png')).open('xb') as f:
+                    f.write(base64.b64decode(data))
+
+        def device(width,height):
+            call('Emulation.setDeviceMetricsOverride',width=width,height=height,
+                 deviceScaleFactor=1,mobile=width<600)
+
+        def count_rows():
+            return js("document.querySelectorAll('.case:not([hidden])').length")
+
+        def filters(key):
+            js(f"document.querySelector('[data-key={key}]').click()")
+
+        try:
+            call('Network.enable')
+            call('Network.setBlockedURLs',urls=['http://*','https://*'])
+            device(1310,900)
+            call('Page.navigate',url=path.as_uri())
+            for _ in range(100):
+                if js("document.readyState==='complete' && !!document.querySelector('#visible')"):
+                    break
+                time.sleep(.05)
+            assert js("document.title.includes('Orbit') && !document.querySelector('iframe,form,img')")
+            records=[r for r in expected['rounds'] if r['state']=='replayed']
+            total=sum(r['requests'] for r in records)
+            assert total==count_rows() and expected['sha256'] in js('document.body.textContent')
+            if not records:
+                assert js("document.body.textContent.includes('没有可复算的轮次')")
+                return
+            assert js("document.querySelector('#visible').textContent")==f'{total} 条'
+            screenshot('overview')
+            js("document.querySelector('input').value='orbit-unmatched-test-001';"
+               "document.querySelector('input').dispatchEvent(new Event('input'))")
+            assert count_rows()==0 and js("!document.querySelector('#empty').hidden")
+            js("document.querySelector('input').value=document.querySelector('.pair div').textContent.slice(1);"
+               "document.querySelector('input').dispatchEvent(new Event('input'))")
+            assert count_rows()>=1
+            js("document.querySelector('input').value='';document.querySelector('input').dispatchEvent(new Event('input'))")
+            filters('slow')
+            slow=count_rows()
+            assert slow==sum(r['rest'].get('over_latency',0) for r in records)
+            filters('barrier')
+            limits=count_rows()
+            assert limits==sum(sum(r['barriers'].values()) for r in records)
+            if limits:
+                js("document.querySelector('.case:not([hidden]) > summary').click()")
+                assert js("document.querySelector('.case[open] .body').textContent.includes('共同份额上限')")
+                screenshot('constraints')
+            filters('priced')
+            priced=count_rows()
+            assert priced==sum(r['priced'] for r in records)
+            if priced:
+                js("document.querySelector('.case:not([hidden]) > summary').click()")
+                js("document.querySelector('.case:not([hidden]) button.priced').click()")
+                assert js("document.querySelector('.case:not([hidden]) output').textContent.includes('两腿费用')")
+                assert js("document.querySelectorAll('.case[open]:not([hidden]) .sizes:not([hidden]) tbody tr').length===5")
+                js("document.querySelector('.case:not([hidden]) .points button:not(.priced)')?.click()")
+                assert js("!document.querySelector('.case:not([hidden]) .points button:not(.priced)') || !document.querySelector('.case[open]:not([hidden]) .sizes:not([hidden])')")
+                js("document.querySelector('.case:not([hidden]) button.priced').click()")
+                js("document.querySelector('.case:not([hidden]) .rule summary').click()")
+                assert js("document.querySelector('.case:not([hidden]) .rule[open] p').textContent.length>0")
+                screenshot('cost')
+            device(390,844)
+            assert js("document.documentElement.scrollWidth<=innerWidth")
+            assert js("[...document.querySelectorAll('.scroll')].filter(x=>x.clientWidth).every(x=>x.scrollWidth<=x.clientWidth)")
+            js("document.querySelector('.case:not([hidden])')?.scrollIntoView()")
+            screenshot('mobile')
+            filters('all')
+            assert count_rows()==total
+            assert js("performance.getEntriesByType('resource').length===0")
+            print(json.dumps(dict(rows=total,recovered=priced,barriers=limits,slow=slow,external_assets=0)))
+        finally:
+            channel.close()
+            if proc.poll() is None:
+                proc.terminate()
+            proc.wait(timeout=8)
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('file',type=Path)
+    p.add_argument('--sha256',required=True)
+    p.add_argument('--screenshots',type=Path,help='new private directory')
+    args=p.parse_args()
+    chrome=shutil.which('chromium') or shutil.which('google-chrome') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    if args.screenshots:
+        args.screenshots.mkdir(mode=0o700)
+    with TemporaryDirectory() as tmp:
+        path=Path(tmp)/'orbit-follow-test.html'
+        result=reopen(args.file,args.sha256,path)
+        browser(chrome,path,result,args.screenshots)
