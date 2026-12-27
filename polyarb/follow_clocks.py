@@ -29,7 +29,7 @@ def classify(times,now,age,skew):
     return ('within_limits',*SKEW)[2*exchange+arrival]
 
 
-def receipts(directory, depth=None):
+def receipts(directory, depth=None, *, on_depth=None):
     """Replay only local, completed tapes. No paths are taken from the row references."""
     require(directory.is_dir() and not directory.is_symlink(),'no_saved_tape')
     files=sorted(directory.glob('*.jsonl.gz'))
@@ -66,6 +66,8 @@ def receipts(directory, depth=None):
                         if ref==seq:
                             key=(conn,path.name,session,seq,tid)
                             trace[key]=(state.last_exchange[tid],state.receipts[tid])
+                            if on_depth is not None:
+                                on_depth(key,state.receipts[tid],state.cache[tid])
                             if depth is not None and key in depth:
                                 from copy import deepcopy
                                 depth[key]=deepcopy(state.cache[tid])

@@ -1,6 +1,7 @@
 """Private snapshots of published follow observations. Never load the paper ledger."""
 import base64
-from collections import Counter
+from bisect import bisect_right
+from collections import Counter, defaultdict
 import gzip
 import io
 import json
@@ -186,7 +187,45 @@ def _scenarios(markets, books, at, cfg):
                        capital=q['capital'],reserve=q['buffer'])
 
 
-def _prices(source, directory, pairs, scenarios=None):
+class AskActivity:
+    """Post-frame, same-session changes in intervals with two verified endpoints."""
+    def __init__(self, pairs):
+        self.pairs = pairs
+        self.tracked = {token for tokens in pairs.values() for token in tokens}
+        self.previous = {}
+        self.updates = defaultdict(list)
+        self.changes = defaultdict(list)
+
+    def record(self, key, received, book):
+        connection, token = key[0],key[-1]
+        if token not in self.tracked:
+            return
+        leg = connection,token
+        asks = sorted((dec(row['price']),dec(row['size'])) for row in book['asks'])
+        require(all(0 < p < 1 and size > 0 for p,size in asks)
+                and len({p for p,_ in asks})==len(asks), 'invalid_ask_ladder')
+        if leg in self.previous:
+            self.updates[leg].append(received)
+            if asks != self.previous[leg]:
+                self.changes[leg].append(received)
+        self.previous[leg] = asks
+
+    def summary(self, cid, ticks, checks):
+        if not checks:
+            return None
+        # compare() has verified ordering, both references, clock policy and continuity.
+        counts = dict(intervals=len(checks), updates=[0,0], changes=[0,0])
+        for right,*_ in checks:
+            left,end = ticks[right-2:right]
+            conn = left['stream']['connection_session']
+            for leg,tid in enumerate(self.pairs[cid]):
+                for name,times in (('updates',self.updates),('changes',self.changes)):
+                    points = times[conn,tid]
+                    counts[name][leg] += bisect_right(points,end['at'])-bisect_right(points,left['at'])
+        return counts
+
+
+def _prices(source, directory, pairs, scenarios=None, activity=None):
     """Recompute each observed timed-pair price at its saved size, including later ticks."""
     candidates = {c['id']:c for c in source['run']['candidates']}
     cfg = source['run']['config']
@@ -202,9 +241,9 @@ def _prices(source, directory, pairs, scenarios=None):
                     for r,tid in zip(row['refs'],pairs[cid],strict=True)]
             depths.update(dict.fromkeys(keys))
             targets.append((n,tick['at'],row,keys))
-    if not targets:
+    if not targets and activity is None:
         return []
-    trace = receipts(directory,depths)
+    trace = receipts(directory,depths,on_depth=activity.record if activity else None)
     prices = []
     for n,at,row,keys in targets:
         c = candidates[row['id']]
@@ -302,10 +341,13 @@ def reproduce(source, details=None):
         require(all(x['state']=='arithmetic_matched' for x in measured['barriers']),
                 'unverified_barriers')
         scenarios = {} if details is not None else None
-        prices = _prices(source,directory,pairs,scenarios)
+        activity = AskActivity(pairs) if details is not None else None
+        prices = _prices(source,directory,pairs,scenarios,activity)
     rest, clocks = rest_evidence(source)
     if details is not None:
-        details.append(dict(source=source,entries=report['entries'],clocks=clocks,scenarios=scenarios,
+        moves = {row['id']:activity.summary(row['id'],ticks,row['checks'])
+                 for row in measured['between']['rows']}
+        details.append(dict(source=source,entries=report['entries'],clocks=clocks,scenarios=scenarios,moves=moves,
                             prices=prices,barriers=measured['barriers'],pairs=pairs))
     return dict(at=summary['at'],state='replayed',requests=report['requests'],
                 rest=rest,initial=dict(Counter(e['initial'] for e in report['entries'])),

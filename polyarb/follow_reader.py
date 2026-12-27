@@ -130,6 +130,14 @@ def case(item, entry, prices, blocks, keys):
             line.append('发出请求时已经超龄')
     else:
         line.append('原始请求时间证据不足')
+    move = item['moves'].get(cid)
+    if move:
+        u,v = move['updates']
+        x,y = move['changes']
+        line.append(f"可比区间 {move['intervals']} / 29 · 两腿按 A / B 排列")
+        line.append(f"盘口更新 {u} / {v} 帧 · 其中卖盘变动 {x} / {y} 帧")
+    elif cid in item['pairs']:
+        line.append('无可比区间，卖盘变动未知')
     if cid in blocks:
         x=blocks[cid]
         line.append(f'第 {x["tick"]} 次首次同步 · {CAUSES[x["cause"]]}')
@@ -177,6 +185,18 @@ def render(report,details):
     if records:
         notice += (f'<p class="note">原记录中，初始有价 <b>{initial}</b> 次，跟踪后合计有价 <b>{final}</b> 次，'
                    f'达到条件收益门槛 <b>{positives}</b> 次。请求超时限可与其他分类重叠。</p>')
+    misses = [item['moves'].get(e['id']) for item in details for e in item['entries']
+              if e['id'] in item['pairs'] and (e.get('diagnosis') or {}).get('stage')=='no_sync']
+    if misses:
+        comparable = [m for m in misses if m]
+        both = sum(all(m['changes']) for m in comparable)
+        one = sum(any(m['changes']) and not all(m['changes']) for m in comparable)
+        if comparable:
+            notice += (f'<p class="note">未见同步的 {len(misses)} 次中，按可比区间统计，'
+                       f'双腿卖盘均变动 {both} 次，单腿变动 {one} 次，'
+                       f'均未变动 {len(comparable)-both-one} 次，缺证 {len(misses)-len(comparable)} 次。</p>')
+        else:
+            notice += '<p class="note">未见同步的请求均无可比区间，卖盘变动未知。</p>'
     n, t, p, b = [totals[key] for key in ('requests','timed','priced','blocked')]
     counts = dict(all=n,priced=p,barrier=b,no_sync=t-p-b,other=n-t,
                   slow=sum(r['rest'].get('over_latency',0) for r in records))

@@ -99,6 +99,11 @@ def browser(chrome, path, expected, output):
                "document.querySelector('input').dispatchEvent(new Event('input'))")
             assert count_rows()>=1
             js("document.querySelector('input').value='';document.querySelector('input').dispatchEvent(new Event('input'))")
+            filters('no_sync')
+            if count_rows():
+                js("document.querySelector('.case:not([hidden]) > summary').click()")
+                assert js("document.querySelector('.case:not([hidden]) .body').textContent.includes('卖盘变动')")
+                screenshot('updates')
             filters('slow')
             slow=count_rows()
             assert slow==sum(r['rest'].get('over_latency',0) for r in records)
@@ -107,7 +112,7 @@ def browser(chrome, path, expected, output):
             assert limits==sum(sum(r['barriers'].values()) for r in records)
             if limits:
                 js("document.querySelector('.case:not([hidden]) > summary').click()")
-                assert js("document.querySelector('.case[open] .body').textContent.includes('共同份额上限')")
+                assert js("document.querySelector('.case[open]:not([hidden]) .body').textContent.includes('共同份额上限')")
                 screenshot('constraints')
             filters('priced')
             priced=count_rows()

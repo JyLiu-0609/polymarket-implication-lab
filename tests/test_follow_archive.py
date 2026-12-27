@@ -281,3 +281,33 @@ class Archive(TestCase):
         self.assertEqual(html.count('data-sector="unknown"'),4)
         self.assertEqual(html.count('data-events="null"'),4)
         self.assertIn('经济事件',html)
+
+    def test_depth_activity_separates_bid_only_moves_left_edge_and_reversal(self):
+        from polyarb.follow_archive import AskActivity
+        activity=AskActivity({'r':['n','y']})
+        def push(side,at,value,conn='one'):
+            activity.record((conn,'f','s',1,side), at, dict(asks=[dict(price='0.30',size=value)]))
+        ticks=[dict(at=t,stream=dict(connection_session='one')) for t in (10,12,14,16)]
+        for tid in ('n','y'):
+            push(tid,8,'5')
+        push('n',10,'4')
+        push('n',11,'4.00')
+        push('y',11,'4')
+        push('y',12,'5')
+        push('n',13,'3')
+        push('n',15,'6','other')
+        push('y',15,'2','other')
+        matched=[(2,False,False,False,False),(4,False,False,False,False)]
+        self.assertEqual(activity.summary('r',ticks,matched),
+                         dict(intervals=2,updates=[1,2],changes=[0,2]))
+        self.assertIsNone(activity.summary('r',ticks,[]))
+        with self.assertRaises(Blocked):
+            activity.record(('one','f','s',5,'n'),17,dict(asks=[dict(price='0.2',size='-1')]))
+
+    def test_flat_asks_are_observed_only_with_valid_intervals(self):
+        from scripts.archive_follow import reopen
+        res=self.freeze()
+        page=self.base/'orbit-follow-moves.html'
+        reopen(self.path,res['sha256'],page)
+        self.assertIn('卖盘变动',page.read_text())
+        self.assertIn('0 / 0',page.read_text())
