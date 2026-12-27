@@ -254,3 +254,30 @@ class Archive(TestCase):
         self.assertIn('11.00',html)
         self.assertEqual(html.count('class="sizes"'),32)
 
+
+    def test_event_units_are_independent_of_direction_missing_ids_and_title_hints(self):
+        from polyarb.follow_reader import coverage_keys
+        a = dict(id='2', question='Solana', events=[dict(id='100')])
+        b = dict(id='10', question='XRP', events=[dict(id=100)])
+        self.assertEqual(coverage_keys(a,b),coverage_keys(b,a))
+        self.assertEqual(coverage_keys(a,b),('crypto',['10','2'],['100']))
+        b['events'].append(dict(id='200'))
+        self.assertIsNone(coverage_keys(a,b)[2])
+        b['events'] = [dict(id='200')]
+        b['sportsMarketType'] = 'spread'
+        self.assertEqual(coverage_keys(a,b),('cross_domain',['10','2'],['100','200']))
+        del a['events']
+        a['question'] = 'Unknown'
+        self.assertEqual(coverage_keys(a,b),('unknown',['10','2'],None))
+        a['events'] = [dict(id='')]
+        self.assertIsNone(coverage_keys(a,b)[2])
+
+    def test_reader_filter_keeps_unassigned_events_without_inventing_ids(self):
+        from scripts.archive_follow import reopen
+        res=self.freeze()
+        page=self.base/'orbit-follow-unassigned.html'
+        reopen(self.path,res['sha256'],page)
+        html=page.read_text()
+        self.assertEqual(html.count('data-sector="unknown"'),4)
+        self.assertEqual(html.count('data-events="null"'),4)
+        self.assertIn('经济事件',html)

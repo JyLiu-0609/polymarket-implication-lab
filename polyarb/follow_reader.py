@@ -4,8 +4,10 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from html import escape
+import json
 from string import Template
 
+from .coverage import sector
 from .observation_window import PRICED
 from .util import RESOURCES, epoch
 
@@ -38,10 +40,31 @@ def label(status):
     return REASONS.get(status,status)
 
 
+SECTORS = dict(sports='体育', crypto='加密', rates='宏观', geopolitics='地缘',
+               politics='政治', technology='科技', business='商业', energy='能源',
+               entertainment='娱乐', unknown='领域未知', cross_domain='跨领域')
+
+
+def coverage_keys(a, b):
+    """One request may repeat a market pair. Ambiguous event membership stays unknown."""
+    left, right = sector(a), sector(b)
+    label = left if left == right else ('unknown' if 'unknown' in (left,right) else 'cross_domain')
+    pair = sorted(str(m['id']) for m in (a,b))
+    ids = []
+    for m in (a,b):
+        rows = m.get('events') or []
+        if len(rows)!=1 or not str(rows[0].get('id') or '').strip():
+            return label,pair,None
+        ids.append(str(rows[0]['id']).strip())
+    return label,pair,sorted(set(ids))
+
+
 def rule(m, side):
+    events = '、'.join(f"{esc(e.get('title') or '无标题')} · {esc(e.get('id') or '编号缺失')}"
+                      for e in m.get('events') or []) or '缺失'
     return (f'<details class="rule"><summary>{side} · 市场 {esc(m["id"])} · 查看规则</summary>'
             f'<p>{esc(m["description"])}</p>来源 · {esc(m.get("resolutionSource") or "未列出")}'
-            f'<br>截止 · {esc(m.get("endDate","未知"))} · {esc(m.get("conditionId",""))}</details>')
+            f'<br>事件 · {events}<br>截止 · {esc(m.get("endDate","未知"))} · {esc(m.get("conditionId",""))}</details>')
 
 
 def sizes(n, values):
@@ -88,7 +111,7 @@ def strip(ticks, entry, prices, scenarios):
             + ''.join(controls))
 
 
-def case(item, entry, prices, blocks):
+def case(item, entry, prices, blocks, keys):
     s = item['source']
     cid = entry['id']
     a,b = [s['markets'][entry[x]] for x in 'ab']
@@ -116,7 +139,9 @@ def case(item, entry, prices, blocks):
     if stage=='other':
         line.append('不属于初始时效拦截后有跟踪的样本，未核算初始定价')
     slow = 'yes' if rest and rest['slow_legs'] else 'no'
-    return f"""<details class="case" data-stage="{stage}" data-slow="{slow}">
+    label_key, pair, events = keys
+    return f"""<details class="case" data-stage="{stage}" data-slow="{slow}" data-sector="{esc(label_key)}"
+data-pair="{esc(json.dumps(pair))}" data-events="{esc(json.dumps(events))}">
 <summary><time>{clock(s['summary']['at'])}</time>
 <div class="pair"><div><i>A</i>{esc(a['question'])}</div><div><i>B</i>{esc(b['question'])}</div></div>
 <div class="reason">{esc(why)}</div><b class="tag {stage}">{STAGES[stage]}</b><span class="arrow">⌄</span></summary>
@@ -129,11 +154,15 @@ def case(item, entry, prices, blocks):
 def render(report,details):
     rows = []
     totals = Counter()
+    sectors = Counter()
     for item in details:
         prices = {(p['id'],p['tick']):p for p in item['prices']}
         blocks = {x['id']:x for x in item['barriers']}
         for e in item['entries']:
-            rows.append(case(item,e,prices,blocks))
+            markets = item['source']['markets']
+            keys = coverage_keys(markets[e['a']],markets[e['b']])
+            sectors[keys[0]] += 1
+            rows.append(case(item,e,prices,blocks,keys))
         totals.update(requests=len(item['entries']),timed=len(item['pairs']),
                       priced=len({p[0] for p in prices}),blocked=len(blocks))
     records = [r for r in report['rounds'] if r['state']=='replayed']
@@ -152,8 +181,10 @@ def render(report,details):
     counts = dict(all=n,priced=p,barrier=b,no_sync=t-p-b,other=n-t,
                   slow=sum(r['rest'].get('over_latency',0) for r in records))
     names = dict(all='全部',**STAGES,slow='请求超时限')
-    filters = ''.join(f'<button data-key="{k}" aria-pressed="{str(k=="all").lower()}">{names[k]} {v}</button>'
+    filters = ''.join(f'<button data-key="{k}" aria-pressed="{str(k=="all").lower()}">{names[k]} <span>{v}</span></button>'
                       for k,v in counts.items()) if records else ''
+    options = ''.join(f'<option value="{esc(k)}">{esc(SECTORS.get(k,k))} · {v}</option>'
+                      for k,v in sectors.most_common())
     repeat = sum(r['repeat'] for r in records)
     observed = sum(r['covered'] for r in records)
     cards = [(n,'请求',f'{repeat} 次回访'),(t,'补价跟踪','初始过旧或不同步'),
@@ -164,6 +195,6 @@ def render(report,details):
     script = (RESOURCES/'follow_reader.js').read_text(encoding='utf-8')
     template = Template((RESOURCES/'follow_reader.html').read_text(encoding='utf-8'))
     return template.substitute(script=script,integrity=b64encode(sha256(script.encode()).digest()).decode(),
-        count=len(records),notice=notice,stats=stats,filters=filters,rows=''.join(rows),
+        count=len(records),notice=notice,stats=stats,filters=filters,options=options,rows=''.join(rows),
         start=clock(report['rounds'][0]['at']),end=clock(report['rounds'][-1]['at']),
         pin=esc(report['sha256']))

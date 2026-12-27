@@ -63,9 +63,38 @@ def browser(chrome, path, expected, output):
                 return
             assert js("document.querySelector('#visible').textContent")==f'{total} 条'
             screenshot('overview')
+            overall=js("document.querySelector('#coverage').textContent")
+            assert '个无向对' in overall
+            breakdown={}
+            for option in js("[...document.querySelector('#sector').options].slice(1).map(o=>o.value)"):
+                js("document.querySelector('#sector').value="+json.dumps(option)+";"
+                   "document.querySelector('#sector').dispatchEvent(new Event('change'))")
+                assert count_rows()>0 and js("[...document.querySelectorAll('.case:not([hidden])')].every("
+                                            "r=>r.dataset.sector===document.querySelector('#sector').value)")
+                coverage=js("document.querySelector('#coverage').textContent")
+                n=count_rows()
+                facet=js("Object.fromEntries([...document.querySelectorAll('button[data-key]')].map("
+                         "b=>[b.dataset.key,Number(b.textContent.split(' ').pop())]))")
+                assert facet['all']==n, (option,n,facet)
+                for key,value in facet.items():
+                    filters(key)
+                    assert count_rows()==value
+                assert facet['priced']+facet['barrier']+facet['no_sync']+facet['other']==n
+                filters('priced')
+                breakdown[option]=dict(requests=n,recovered=count_rows(),units=coverage,results=facet,
+                    recovered_units=js("document.querySelector('#coverage').textContent"))
+                if count_rows() and output and not (output/'sector.png').exists():
+                    screenshot('sector')
+                filters('all')
+            assert sum(row['requests'] for row in breakdown.values())==total
+            assert sum(row['recovered'] for row in breakdown.values())==sum(r['priced'] for r in records)
+            js("document.querySelector('#sector').selectedIndex=0;"
+               "document.querySelector('#sector').dispatchEvent(new Event('change'))")
+            assert js("document.querySelector('#coverage').textContent")==overall
             js("document.querySelector('input').value='orbit-unmatched-test-001';"
                "document.querySelector('input').dispatchEvent(new Event('input'))")
             assert count_rows()==0 and js("!document.querySelector('#empty').hidden")
+            assert js("[...document.querySelectorAll('[data-key]')].every(b=>b.textContent.endsWith(' 0'))")
             js("document.querySelector('input').value=document.querySelector('.pair div').textContent.slice(1);"
                "document.querySelector('input').dispatchEvent(new Event('input'))")
             assert count_rows()>=1
@@ -102,7 +131,8 @@ def browser(chrome, path, expected, output):
             filters('all')
             assert count_rows()==total
             assert js("performance.getEntriesByType('resource').length===0")
-            print(json.dumps(dict(rows=total,recovered=priced,barriers=limits,slow=slow,external_assets=0)))
+            print(json.dumps(dict(rows=total,recovered=priced,barriers=limits,slow=slow,external_assets=0,
+                                  units=overall,sectors=breakdown),ensure_ascii=False))
         finally:
             channel.close()
             if proc.poll() is None:
