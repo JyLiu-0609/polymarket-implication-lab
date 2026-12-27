@@ -1507,5 +1507,68 @@
       "仅在观察端展示，浏览器可查原时点，证据不全标为未知"
     ],
     "next_action": "待独立复核。下一项优先对照留存样本中缺同步的请求有多少收到两腿更新，再决定数据源或选样阶段是否值得改动。"
+  },
+  {
+    "id": "orbit-follow-archive",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "a67452a838750beecf6e2e74883649a0853e51b8",
+    "implementation": "202437fed1b38c85ff10636b3c95fe3b4ff1404f",
+    "stage": "offline_verified_independent_pending",
+    "goal": "固定四个连续轮次，原库轮换后离线复算",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-follow-archive-2026-12-27.md",
+      "tests/test_follow_archive.py",
+      "polyarb/follow_archive.py",
+      "scripts/archive_follow.py"
+    ],
+    "acceptance": [
+      "同一原件在轮换前后复算一致，缺失和错误摘要不通过",
+      "拒绝覆盖、私有字段和不完整推送，核对时效与定价证据"
+    ],
+    "next_action": "待独立复查四轮的原始约束与计算。不得补轮。"
+  },
+  {
+    "id": "orbit-follow-reader",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "202437fed1b38c85ff10636b3c95fe3b4ff1404f",
+    "implementation": "4cc1148ac5e4b90e5af61cb3b7882beee598f1fd",
+    "stage": "browser_verified_independent_pending",
+    "goal": "在离线报告筛选领域、识别事件复用和复算仓位",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-follow-archive-2026-12-27.md",
+      "tests/test_follow_archive.py",
+      "polyarb/follow_reader.py",
+      "scripts/check_follow_reader.py"
+    ],
+    "acceptance": [
+      "按双腿时点和卖盘复算各档支出与费用",
+      "Chrome 筛选应与逐请求记录一致，跨事件与缺证单列"
+    ],
+    "next_action": "独立复核 83 个时点和数量变化。"
+  },
+  {
+    "id": "orbit-follow-activity",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "4cc1148ac5e4b90e5af61cb3b7882beee598f1fd",
+    "implementation": "bb0d7df8d1bf8994cbcab85e2f8a97dae72c7660",
+    "stage": "browser_verified_independent_pending",
+    "goal": "核查未同步的双腿更新和卖盘变化",
+    "evidence": [
+      "STATUS.md",
+      "docs/acceptance/orbit-follow-archive-2026-12-27.md",
+      "tests/test_follow_archive.py",
+      "polyarb/follow_clocks.py",
+      "polyarb/follow_archive.py"
+    ],
+    "acceptance": [
+      "可比区间内逐帧重建一致，单纯买盘变动不计卖盘变化",
+      "无可比区间标未知，不据此新增准入门槛"
+    ],
+    "next_action": "下一业务窗口先查首次事件决策前可观察的双腿历史。保留冷启动和完整分母。独立复查另列。"
   }
 ]

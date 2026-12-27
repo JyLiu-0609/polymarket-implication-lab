@@ -1,5 +1,7 @@
 # Orbit · Implication Lab
 
+[Replay four historical rounds offline](#private-replay) to check time alignment, fees and available sizes after rolling data expires. In the [four-round check](docs/acceptance/orbit-follow-archive-2026-12-27.md), all ten recovered prices came from six sports events.
+
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
 Under **补价回放 → 复算这轮过旧与不同步的原因**, expand **已同步仍未定价** to inspect both legs at the first synchronized rejection. The [five archived results](docs/acceptance/orbit-size-barriers-2026-12-26.json) separate empty asks, insufficient cash at shared depth and capital above the research cap. These figures describe the strict local order policy only.
@@ -297,3 +299,17 @@ The frontier uses current catalog entries, a bounded rule-check budget and prior
 Add `--include-retained` to search the existing catalog retention window. Previously verified patterns from an old observation need a metadata refresh. Other identical-rule threshold matches are saved as unreviewed nominations. Neither state authorizes a quote until the live workbench checks current rules.
 
 The Workbench's optional synchronized retake waits up to eight seconds for a public depth signal when the first fresh-buy-book check fails on age or skew. On a signal it asks for one new REST batch, validates it using the same criteria and saves both attempts. Enable it only for a deliberate research check. Install `.[stream]` for this optional action.
+
+## Private replay
+
+Use the source checkout. Set `COLLECTOR` to an existing local discovery directory and `BOUNDARY` to the preceding publication time in ISO UTC. Save the first four completed rounds after it **before** their frames expire. Use a private directory outside the collector. No scan is started.
+
+```sh
+mkdir -p local
+python3 scripts/archive_follow.py freeze --collector "$COLLECTOR" --after "$BOUNDARY" local/orbit-follow-study.json.gz
+# Store the returned sha256 separately as PIN. Replay needs no database.
+python3 scripts/archive_follow.py replay local/orbit-follow-study.json.gz --sha256 "$PIN" --html local/orbit-follow-study.html
+python3 scripts/check_follow_reader.py local/orbit-follow-study.json.gz --sha256 "$PIN"
+```
+
+Open the HTML locally. Search by market or event, filter by topic and follow outcome, then expand a pair. Green ticks show the recomputed cost and five alternative quantities. The last command needs Chrome. Files are private and never overwritten. The capture requires a retained boundary and four distinct slots. Exit 2 preserves missing slots, 1 means the operation failed. A complete replay only covers the tracked age and skew cohort. Initial prices and eligibility for real trading remain unverified.
