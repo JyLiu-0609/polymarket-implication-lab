@@ -61,7 +61,7 @@ def publish(store, i):
         counts[row['status']] += 1
         if k==1 and 'best' in row:
             c.update(stream_tick=k,stream_checked_at=utc(at),status=row['status'],
-                     book_ids=[store.evidence('book',v) for v in records.values()],curve=dict(best=row['best']))
+                     book_ids=[store.evidence('book',records[key]) for key in ('n1','y2')],curve=dict(best=row['best']))
     priced = int('stream_tick' in c)
     stream = summary['stream']
     stream.update(run=rid,started_at=utc(t),finished_at=utc(t+60),valid_pairs=priced,
@@ -155,4 +155,43 @@ class Archive(TestCase):
         result=self.freeze()
         self.assertEqual(result['replayed'],3)
         self.assertEqual(result['rounds'][2]['state'],'unknown')
+
+
+    def test_private_tick_and_gap_are_not_exported(self):
+        tick_id = self.ids[0]+'/2'
+        tick = self.src.get('discovery_tick',tick_id)
+        tick['stream']['internal_note']='DO-NOT-COPY'
+        self.src.put('discovery_tick',tick_id,tick)
+        path = self.src.directory/'discovery_stream'/'rolling'/self.ids[2]/'tape'
+        with gzip.open(next(path.glob('*.gz')),'at') as f:
+            f.write(json.dumps(dict(kind='gap',error='DO-NOT-COPY'))+'\n')
+        result=self.freeze()
+        self.assertEqual(result['replayed'],2)
+        self.assertNotIn(b'DO-NOT-COPY',gzip.decompress(self.path.read_bytes()))
+
+    def test_even_resealed_receipt_requires_leg_and_saved_spend(self):
+        self.freeze()
+        from scripts.archive_follow import reopen
+        from polyarb.follow_archive import _Frozen
+        from polyarb.follow_clocks import inputs
+        data=json.loads(gzip.decompress(self.path.read_bytes()))
+        for missing in ('cost','rules','book','path'):
+            with self.subTest(missing=missing):
+                doc=deepcopy(data)
+                slot=doc['rounds'][0]
+                src=slot['source']
+                if missing=='cost':
+                    src['ticks'][0]['rows'][0]['best']['spend']='0.001'
+                    src['clock_pin']=inputs(_Frozen(src),self.ids[0])[0]['clock_pin']
+                if missing=='rules':
+                    src['markets']['1']['description']='new description'
+                if missing=='book':
+                    list(src['books'].values())[0]['raw']['min_order_size']='0'
+                if missing=='path':
+                    src['files'][0][0]='../outside.jsonl.gz'
+                slot['source_pin']=digest(src)
+                raw=gzip.compress(dumps(doc).encode())
+                self.path.write_bytes(raw)
+                with self.assertRaises(Blocked):
+                    reopen(self.path,hashlib.sha256(raw).hexdigest())
 
