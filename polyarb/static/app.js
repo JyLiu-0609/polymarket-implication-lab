@@ -1663,6 +1663,34 @@ async function compareStudy(box,row,reference){
   }
 }
 
+function waitHistory(box,waits,openRecord){
+  if(!waits?.timing_failures)return;
+  const rows=waits.rows, rest=waits.timing_failures-rows.length;
+  const types={replayed:'可逐帧复算',summary_only:'仅有逐腿汇总',unknown:'逐腿未知'};
+  const choices=Object.entries(types).map(([key,label])=>{
+    const count=rows.filter(r=>r.state===key).length;
+    return '<option value="'+key+'" '+(count?'':'disabled')+'>'+label+' · '+number(count)+'</option>';
+  });
+  box.innerHTML=`<b>时效拒绝 ${number(waits.timing_failures)} 次</b>
+    <p>等待超时 ${number(waits.timeouts)} 次 · 触及帧数上限 ${number(waits.frame_limits)} 次 · 其他或未记录 ${number(rest)} 次</p>
+    ${rows.length?`<label>等待记录 · 按证据筛选
+      <select id="waitFilter"><option value="">全部 · ${number(rows.length)}</option>${choices.join('')}</select></label>
+      <div class="actions"><select id="waitStudy" aria-label="选择等待记录"></select>
+      <button id="openWait" type="button" class="link">查看原记录</button></div>`:''}
+    <small>按已复现的 REST 时效拒绝逐条计数，含只取价一次的组合。推送证据单独核对。</small>`;
+  if(!rows.length)return;
+  const filter=box.querySelector('#waitFilter'), list=box.querySelector('#waitStudy');
+  filter.onchange=()=>{
+    list.innerHTML=rows.map((r,i)=>filter.value&&r.state!==filter.value?'':
+      `<option value="${i}">${esc(r.a)} → ${esc(r.b)} · ${stamp(r.at)} · ${esc(types[r.state])}</option>`).join('');
+  };
+  filter.onchange();
+  box.querySelector('#openWait').onclick=()=>{
+    const row=rows[list.value];
+    if(row)openRecord(row.id,row);
+  };
+}
+
 async function repeatBooks(box,openRecord){
   box.textContent='正在复算历次盘口与原有拦截…';
   const skippedNames={no_verified_book:'缺可复算盘口',not_same_batch:'两腿不在同一批',empty_ask_book:'缺卖盘',
@@ -1682,6 +1710,7 @@ async function repeatBooks(box,openRecord){
     const legs=d.links.flatMap(r=>r.legs),moving=legs.filter(l=>l.advance>0);
     box.innerHTML=`<div class="sectionhead"><h3>两次盘口之间</h3><small>读取于 ${stamp(d.read_at)}</small></div>
       <p>按完成时间取最近 ${number(d.included)} / ${number(d.records)} 条，含 ${number(d.rule_only)} 条只核查规则。共 ${number(d.repeated)} 个方向重复尝试取价，${number(d.comparable)} 组相邻记录可比。</p>
+      <section id="waitHistory"></section>
       ${omitted?`<p id="repeatOmitted">不作比较 · ${omitted}</p>`:''}
       ${d.links.length?`<p id="repeatMovement">逐腿比较 ${number(legs.length)} 次。交易所时间向前的 ${number(moving.length)} 次中，${number(moving.filter(l=>l.same_asks).length)} 次卖盘各档价格和数量均未变。</p>
         <small>仅比较留存的两次 REST 结果。要求方向、规则、份额、代码、费用和限制一致，只比较决策用的两腿批量请求，按方法、发出与收到时间核对。中间可能有变动，不能据此延长报价有效期。</small>
@@ -1689,6 +1718,7 @@ async function repeatBooks(box,openRecord){
           ${Object.entries(transitions).map(([key,title])=>`<option value="${key}">${title} · ${number(d.links.filter(l=>kind(l)===key).length)}</option>`).join('')}</select>
           <select id="repeatPair" aria-label="市场方向"></select></div>
         <div id="repeatDetail"></div>`:'<p>没有两次满足条件的记录。可先查阅下方单笔研究。</p>'}`;
+    waitHistory(box.querySelector('#waitHistory'),d.waits,openRecord);
     if(!d.links.length)return;
     const filter=box.querySelector('#repeatKind'),pair=box.querySelector('#repeatPair'),result=box.querySelector('#repeatDetail');
     function detail(){

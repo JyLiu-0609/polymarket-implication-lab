@@ -575,3 +575,8 @@ main { padding-top:22px; }
 @media(max-width: 660px) {
   #benchWait dl div { display: grid; gap: 3px; }
 }
+
+#waitHistory:not(:empty) { padding: 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; }
+#waitHistory select { max-width: 100%; min-width: 0; font-size: 13px; }
+#waitStudy { flex: 1 1 225px; }
+#waitHistory label { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

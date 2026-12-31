@@ -798,8 +798,22 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             else:
                 until("document.querySelectorAll('[data-study]').length===1")
                 checks=[('replayed',['按留存帧复算','心跳 1 帧','深度更新 2 帧','收到时已过旧 1 次'])]
+            evaluate("document.querySelector('#benchRepeats summary').click()")
+            until("!!document.querySelector('#waitFilter')")
+            expected=(14,13,1,0,1,12) if args.wait_history=='mixed' else (1,1,0,1,0,0)
+            coverage=evaluate("document.querySelector('#waitHistory').textContent")
+            for label,count in zip(['时效拒绝 ','等待超时 ','其他或未记录 ','可逐帧复算 · ','仅有逐腿汇总 · ','逐腿未知 · '],expected,strict=True):
+                assert label+str(count) in coverage,coverage
+            if args.wait_history=='mixed':
+                evaluate("document.querySelector('#waitHistory').scrollIntoView({block:'center'})")
+                screenshot('wait-coverage',False)
             for i,(kind,phrases) in enumerate(checks):
-                evaluate(f"document.querySelectorAll('[data-study]')[{i}].click()")
+                if i==0:
+                    evaluate(f"var sel=document.querySelector('#waitFilter');sel.value='{kind}';sel.onchange()")
+                    assert evaluate("document.querySelectorAll('#waitStudy option').length")==1
+                    evaluate("document.querySelector('#openWait').click()")
+                else:
+                    evaluate(f"document.querySelectorAll('[data-study]')[{i}].click()")
                 until("document.querySelector('#benchReceipt')?.dataset.replay==='timing_failure'")
                 until(f"document.querySelector('#benchWait')?.dataset.state==='{kind}'")
                 panel=evaluate("document.querySelector('#benchWait').innerText")
@@ -823,7 +837,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 screenshot('wait-mobile-'+kind,False)
                 command('Emulation.clearDeviceMetricsOverride')
             assert requests and all(r['method']=='GET' for r in requests) and not errors,errors
-            print('PASS: GET only, mobile, no calculator, verified REST rejection, wait evidence',args.wait_history)
+            assert sum('repeats=1&revision=' in r['url'] for r in requests)==1
+            print('PASS: bound selection, GET only, mobile, no calculator, verified REST rejection, wait evidence',args.wait_history)
             raise SystemExit(0)
         if args.requested_sizes:
             assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan")

@@ -233,3 +233,28 @@ class WaitReceipts(TestCase):
         view = self.reopen(row)
         self.assertEqual(view['legs'][0]['exchange_advances'], 0)
         self.assertEqual(view['last_clocks'][0], {'received_age': 5.0, 'from_first': 26.0})
+
+    def test_singleton_waits_have_a_denominator_and_reopen_by_exact_revision(self):
+        from polyarb.repeat_books import history, original
+        self.assertEqual(history(self.history)['waits']['timing_failures'], 0)
+        row = self.sample([[self.stale, self.b], 'PONG'])
+        self.history.save(row)
+        view = history(self.history)
+        self.assertEqual(view['comparable'], 0)
+        report = view['waits']
+        self.assertEqual(report['timing_failures'], 1)
+        self.assertEqual(report['timeouts'], 1)
+        self.assertEqual(report['frame_limits'], 0)
+        item, = report['rows']
+        self.assertEqual(item['state'], 'replayed')
+        self.assertNotIn('wait_evidence', item)
+        self.assertEqual(original(self.history, item['id'], item['revision'])['a'], row['a'])
+        with self.assertRaisesRegex(Blocked, 'history_identity_mismatch'):
+            original(self.history, item['id'], 'f'*64)
+
+    def test_unobserved_refusal_never_counts_as_a_timeout(self):
+        from polyarb.repeat_books import history
+        row = self.fx.run_sample()
+        self.history.save(row)
+        self.assertEqual(history(self.history)['waits'], {
+            'timing_failures':1, 'timeouts':0, 'frame_limits':0, 'rows':[]})
