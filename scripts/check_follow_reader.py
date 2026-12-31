@@ -110,15 +110,20 @@ def browser(chrome, path, expected, output):
                 n=count_rows()
                 assert n==sum(r[value] for r in records)
                 assert js(f"[...document.querySelectorAll('.case:not([hidden])')].every(r=>r.dataset.visit==='{value}')")
+                initial=js("document.querySelectorAll('.case:not([hidden])[data-initial-priced=yes]').length")
+                final=js("document.querySelectorAll('.case:not([hidden])[data-final-priced=yes]').length")
+                if n:
+                    assert f'初始有价 {initial} 次 · 跟踪后有价 {final} 次' in js("document.querySelector('#coverage').textContent")
                 filters('priced')
                 recovered=count_rows()
                 assert recovered==js("Number(document.querySelector('[data-key=priced] span').textContent)")
-                visits[value]=dict(requests=n,recovered=recovered)
+                visits[value]=dict(requests=n,initial=initial,final=final,recovered=recovered)
                 if recovered and value=='first':
                     js("document.querySelector('.case:not([hidden]) > summary').click()")
                     assert js("document.querySelector('.case:not([hidden]) .body').textContent.includes('首次取价')")
                     screenshot('first')
                     js("document.querySelector('.case:not([hidden]) > summary').click()")
+            assert sum(r['final'] for r in visits.values())==sum(r['recorded_valid'] for r in records)
             assert sum(r['recovered'] for r in visits.values())==sum(r['priced'] for r in records)
             filters('no_sync')
             if count_rows():
@@ -185,10 +190,18 @@ def browser(chrome, path, expected, output):
             print(json.dumps(dict(rows=total,recovered=priced,barriers=limits,slow=slow,external_assets=0,
                                   units=overall,visits=visits,comparisons=comparisons,sectors=breakdown),ensure_ascii=False))
         finally:
-            channel.close()
-            if proc.poll() is None:
-                proc.terminate()
-            proc.wait(timeout=8)
+            # Let Chrome finish writing its isolated profile before removing it.
+            try:
+                if proc.poll() is None:
+                    call('Browser.close')
+                    proc.wait(timeout=5)
+            except (OSError,subprocess.TimeoutExpired):
+                pass
+            finally:
+                channel.close()
+                if proc.poll() is None:
+                    proc.terminate()
+                proc.wait(timeout=8)
 
 
 if __name__=='__main__':

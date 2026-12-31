@@ -183,9 +183,11 @@ def case(item, entry, prices, blocks, keys):
     slow = 'yes' if rest and rest['slow_legs'] else 'no'
     comparison = item['comparisons'].get(cid)
     cost = comparison['state'] if comparison else ''
+    initial = 'yes' if entry['initial'] in PRICED else 'no'
+    final = 'yes' if entry['final'] in PRICED else 'no'
     label_key, pair, events = keys
     return f"""<details class="case" data-stage="{stage}" data-slow="{slow}" data-sector="{esc(label_key)}"
-data-visit="{visit}" data-cost="{cost}" data-pair="{esc(json.dumps(pair))}" data-events="{esc(json.dumps(events))}">
+data-initial-priced="{initial}" data-final-priced="{final}" data-visit="{visit}" data-cost="{cost}" data-pair="{esc(json.dumps(pair))}" data-events="{esc(json.dumps(events))}">
 <summary><time>{clock(s['summary']['at'])}</time>
 <div class="pair"><div><i>A</i>{esc(a['question'])}</div><div><i>B</i>{esc(b['question'])}</div></div>
 <div class="reason">{esc(why)}</div><b class="tag {stage}">{STAGES[stage]}</b><span class="arrow">⌄</span></summary>
