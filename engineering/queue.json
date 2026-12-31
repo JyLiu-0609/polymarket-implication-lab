@@ -1702,5 +1702,27 @@
       "tests/test_history_seed.py"
     ],
     "next_action": "独立复核固定输入、逐笔复算及并发保护。限已有公开记录，区分交易所时间未前进与本地未收到消息。不得据此启动前瞻取价。"
+  },
+  {
+    "id": "orbit-requested-size",
+    "priority": 0,
+    "branch": "codex/orbit-nomination-status-review",
+    "stage": "independent_review_pending",
+    "baseline": "2a954547c9dab4bf4c39664eab81eb7a90c3a1e9",
+    "implementation": "9cd200771cf0ab5a24de92ae5b583e0f2b632b24",
+    "browser": "c1a03301445af636509f99e947e2f42993876d9f",
+    "goal": "把原申请份额能否定价、其他可定价规模与收益门槛分开，支持逐腿核查和原盘口复算。",
+    "acceptance": [
+      "损坏的报价不标为申请成功。规则检查和超时拒绝不产生价格。",
+      "按单腿逐档算缺口，独立复算份额步长、含费支出、预留与下界。原记录不变。",
+      "在宽屏与窄屏重开一对跨市场及一个同市场对照，验证原申请、最低可行点和前一档。只读试算须绑定同一份存档。"
+    ],
+    "evidence": [
+      "STATUS.md",
+      "tests/test_requested_size.py",
+      "scripts/check_dashboard.py",
+      "scripts/check_workbench_grid.py"
+    ],
+    "next_action": "复审原始时点、完整规则、金额口径及证据绑定。不得把其他规模、同市场对照或旧报价计作当前可执行覆盖。"
   }
 ]
