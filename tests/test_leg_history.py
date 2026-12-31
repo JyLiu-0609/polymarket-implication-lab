@@ -227,3 +227,16 @@ class ReviewCases(unittest.TestCase):
                 rows.insert(0,['2026-12-22',[],[request(*pair,old_group,True)]])
                 with self.assertRaisesRegex(Blocked,reason):
                     analyze(rows,'2026-12-26')
+
+    def test_changed_replay_dates_are_rejected_before_source_processing(self):
+        import json
+        from unittest.mock import Mock, patch
+        from scripts import replay_leg_history as run
+        plan=json.loads(run.REPEAT.read_text())
+        dates=plan['dates']
+        for replacement in (dates[:1], dates[:1]*2, dates[::-1], ['2026-12-30','2026-12-31']):
+            bad=Mock()
+            bad.read_text.return_value=json.dumps(dict(plan,dates=replacement))
+            with self.subTest(dates=replacement),patch.object(run,'REPEAT',bad):
+                with self.assertRaisesRegex(Blocked,'changed_plan'):
+                    run.recount([],'repeat')
