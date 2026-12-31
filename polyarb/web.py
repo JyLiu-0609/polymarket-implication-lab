@@ -373,7 +373,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                     raise Blocked('missing_admission_snapshot')
                                 with catalog_connection(storage/audit_file,readonly=True) as archive:
                                     result=search(archive,**query,key=param('id') or None,stage=param('stage'))
-                            elif parsed.path=='/api/research/candidates' and param('source') not in ('offline','challenges','prerequisites'):
+                            elif parsed.path=='/api/research/candidates' and param('source') not in ('offline','challenges','prerequisites','frontier'):
                                 result=candidate_list(db,**query,market_id=param('market') or None,
                                                       key=param('id') or None,pending=param('pending'))
                             else:
@@ -381,7 +381,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                     if parsed.path=='/api/research/candidates':
                                         result=nominations(index,**query,key=param('id') or None,
                                                            challenges=param('source')=='challenges',
-                                                           prerequisites=param('source')=='prerequisites')
+                                                           prerequisites=param('source')=='prerequisites',
+                                                           observer=view,frontier=param('source')=='frontier',
+                                                           expected_batch=param('batch'))
                                     elif parsed.path=='/api/research/markets':
                                         result=market_list(index,**query,market_id=param('id') or None,feed=param('feed','retained'),expected=param('version'))
                                     else:

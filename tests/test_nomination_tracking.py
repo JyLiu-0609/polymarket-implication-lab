@@ -145,3 +145,37 @@ class Tracking(unittest.TestCase):
             self.read(False,frontier=True)
         put(self.index,'verified_frontier',dict(self.place,placements={},persisted_event_families=0))
         self.assertEqual(self.read(False,frontier=True)['total'],0)
+
+    def test_batch_pin_binds_list_to_detail_and_detects_mislabelled_rows(self):
+        pin=self.read(False,frontier=True)['frontier']['version']
+        self.assertEqual(self.read(frontier=True,expected_batch=pin)['id'],self.key)
+        put(self.index,'verified_frontier',dict(self.place,source_run='other'))
+        with self.assertRaisesRegex(Blocked,'nomination_batch_changed'):
+            self.read(frontier=True,expected_batch=pin)
+        self.index.execute("UPDATE nominations SET sector='politics'")
+        with self.assertRaisesRegex(Blocked,'nomination_batch_inconsistent'):
+            self.read(False,frontier=True)
+
+    def test_merged_archive_key_preserves_queue_binding_but_wrong_keys_do_not(self):
+        collision=digest([self.key,self.item])
+        self.insert(collision,self.item)
+        with self.store.connect() as db:
+            db.execute("INSERT INTO discovery_queue(key,a,b,status) VALUES(?,'21','3','rejected')",(self.key,))
+        self.assertEqual(self.read(key=collision)['tracking']['queue'],'rejected')
+        with self.assertRaisesRegex(Blocked,'nomination_batch_inconsistent'):
+            self.read(False,frontier=True)
+        self.item['markets'][0]['description']='not the recorded rule'
+        self.insert(collision,self.item)
+        self.assertEqual(self.read(key=collision)['tracking']['state'],'invalid')
+
+    def test_collector_snapshot_and_unchanged_legacy_call(self):
+        self.pool(self.a)
+        with Store.readonly(self.store.directory).snapshot() as view:
+            result=nominations(self.index,observer=view,now=self.now,frontier=True)
+            self.assertEqual(result['rows'][0]['tracking']['state'],'partial')
+            with view.connect() as db:
+                self.assertEqual(db.execute('PRAGMA query_only').fetchone()[0],1)
+                self.assertEqual(db.total_changes,0)
+        self.assertIsNone(nominations(self.index,key=self.key)['tracking'])
+        self.assertEqual(self.read(False,page=1)['rows'],[])
+        self.assertEqual(self.read(False,frontier=True,category='politics')['total'],0)

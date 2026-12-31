@@ -53,6 +53,7 @@ p.add_argument('--blocked-clock', action='store_true', help='verify a real block
 p.add_argument('--request-day',metavar='YYYY-MM-DD',help='check first/revisit cohorts and offline ordering against the archived receipt')
 p.add_argument('--quote-timestamps',action='store_true',help='verify real observer book receipts and market timestamps')
 p.add_argument('--decision-delay-study',action='store_true',help='compare the historical price timing panel with its JSON receipt')
+p.add_argument('--nomination-pool',nargs=2,metavar=('A','B'),help='inspect two saved legs without submitting a study')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','creation-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
@@ -112,11 +113,13 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
+if args.nomination_pool and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) for mid in args.nomination_pool):
+    p.error('two market IDs required')
 if args.read_deadline_rules and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) for mid in args.read_deadline_rules):
     p.error('two market IDs required')
 if args.reopen_deadline and not re.fullmatch(r'[a-f0-9]{32}',args.reopen_deadline):
     p.error('invalid stored study ID')
-if (args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -175,7 +178,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
+                if (args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -197,12 +200,68 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
-        if args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
+        if args.nomination_pool or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.nomination_pool:
+            assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan && !state.actions.watch")
+            first,second=args.nomination_pool
+            route=args.url.rstrip('/')+'/api/research/candidates?mode=live&source=frontier'
+            with urllib.request.urlopen(route,timeout=15) as response:
+                batch=json.load(response)
+            assert batch['frontier']['size']==batch['total'] and batch['total']>0
+            until("!!document.querySelector('#coverageLedger')",checks=250)
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#frontierPoolView')")
+            evaluate("document.querySelector('#frontierPoolView').click()")
+            until("!!document.querySelector('#nominationSummary [data-count]')")
+            keys=evaluate("Array.from(document.querySelectorAll('#researchResults [data-record]'),b=>b.dataset.record)")
+            assert keys==[r['id'] for r in batch['rows']]
+            assert evaluate("document.querySelectorAll('#researchResults [data-pool-state]').length")==len(keys)
+            summary=evaluate("document.querySelector('#nominationSummary').innerText")
+            screenshot('nomination-list',False)
+            def search(term):
+                evaluate("document.querySelector('#researchFilters input').value="+json.dumps(term)+
+                         ";document.querySelector('#researchFilters').requestSubmit()")
+                until("!!document.querySelector('#researchNext')")
+            search('unlikely-no-match-113905')
+            assert '没有匹配的记录' in evaluate("document.querySelector('#researchResults').innerText")
+            search(first)
+            with urllib.request.urlopen(route+'&q='+first,timeout=15) as response:
+                filtered=json.load(response)
+            match=next(r for r in filtered['rows'] if [l['id'] for l in r['tracking']['legs']]==[first,second])
+            key=match['id']
+            assert re.fullmatch('[a-f0-9]{64}',key)
+            evaluate("document.querySelector('[data-record=\""+key+"\"]').click()")
+            until("!!document.querySelector('#poolReload')")
+            for reload in (False,True):
+                if reload:
+                    evaluate("document.querySelector('#poolReload').click()")
+                    until("!!document.querySelector('#poolReload')")
+                ids=evaluate("Array.from(document.querySelectorAll('#nominationPool [data-leg]'),e=>e.dataset.mid)")
+                assert ids==[first,second]
+                assert evaluate("document.querySelectorAll('#researchResults details[open] summary').length")==2
+                assert '离线探索未请求盘口' in evaluate("document.querySelector('#researchResults').textContent")
+                assert '距提名' in evaluate("document.querySelector('#nominationPool').textContent")
+            evaluate("document.querySelector('#nominationPool').scrollIntoView({block:'center'})")
+            screenshot('nomination-detail',False)
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#nominationPool').scrollIntoView({block:'start'})")
+            assert evaluate("['#sheet','#nominationPool','.pool-grid'].every(sel=>{const n=document.querySelector(sel);return n.scrollWidth<=n.clientWidth+1;})")
+            screenshot('nomination-mobile',False)
+            evaluate("document.querySelector('#benchCandidate').click()")
+            until("!!document.querySelector('#benchRulesOnly')")
+            assert evaluate("['A','B'].map(s=>document.querySelector('#bench'+s).value)")==ids
+            assert '已带入冻结提名' in evaluate("document.querySelector('#benchCompareInfo').textContent")
+            sent=[r for r in requests if '/api/' in r['url']]
+            pinned=[r for r in sent if '&id='+key in r['url'] and '&batch='+batch['frontier']['version'] in r['url']]
+            assert len(pinned)>=2 and all(r['method']=='GET' for r in sent)
+            assert not errors,errors
+            print('PASS: frozen membership, empty result, search, ordered receipts, reload, mobile, Workbench, GET only',ids,len(sent),len(pinned),summary)
+            raise SystemExit(0)
         if args.archive_evidence:
             assert args.url and evaluate("state.deployment?.archive_replay===true && state.deployment?.read_only===true")
             evaluate("document.querySelector('#openWorkbench').click()")
