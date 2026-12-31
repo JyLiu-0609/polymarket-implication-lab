@@ -8,7 +8,7 @@ from polyarb.forward import report
 from polyarb.markets import MarketClient
 from polyarb.pipeline import scan
 from polyarb.store import Store
-from polyarb.util import dec, digest, dumps, load_config, utc
+from polyarb.util import Blocked, dec, digest, dumps, load_config, utc
 
 
 class PaperIsolation(unittest.TestCase):
@@ -140,3 +140,31 @@ class PaperIsolation(unittest.TestCase):
         self.assertTrue(duplicate["duplicate_ignored"])
         self.assertEqual(before, self.s.accounts())
         self.assertEqual(len(self.s.trades()), 2)
+
+    def test_invalid_flag_or_inconsistent_decision_cannot_route_a_plan(self):
+        from polyarb.paper import execute
+        self.run_pair(edge=False, allow=True)
+        t = self.positions(True)[0]
+        a, b = (self.s.get("market", t["plan"]["metadata_snapshot_" + k]) for k in "ab")
+        first, second = (dict(self.s.get("book", t["execution_snapshot_" + k]),
+                              snapshot_id=t["execution_snapshot_" + k]) for k in "ab")
+        for flag in ("false", 0, None, False):
+            with self.subTest(flag=flag), self.assertRaisesRegex(Blocked, "invalid_paper_scope"):
+                execute(self.s, dict(t["plan"], diagnostic=flag), t["scenario"], a, b,
+                        first, second, self.now, self.now, self.cfg)
+
+    def test_diagnostic_records_identifiable_in_cli_and_report(self):
+        from polyarb.__main__ import compact
+        summary = compact(self.run_pair(edge=False, allow=True))
+        self.assertEqual(summary.get("paper_scope"), "diagnostic")
+        self.assertEqual(len(report(self.s)["diagnostic"]["accounts"]), 2)
+        self.assertEqual(compact(self.run_pair(edge=True, allow=True, revision=1)).get("paper_scope"), "primary")
+
+    def test_later_primary_scan_does_not_change_diagnostic_positions(self):
+        self.cfg["paper_capital"] = "1000"
+        self.run_pair(edge=False, allow=True)
+        before = self.positions(True)
+        self.now += 1
+        self.run_pair(edge=True, revision=1)
+        self.assertEqual(self.positions(True), before)
+        self.assertEqual(len(self.positions(False)), 2)
