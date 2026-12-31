@@ -366,7 +366,7 @@ function revisitStudy(study){
       <p>首次请求已定价 ${number(b.first_priced_pairs)} 对。计入回访后，同一市场对当天只算一次。候选排序比原顺序多覆盖 <b>${number(b.gained)}</b> 对，少覆盖 <b>${number(b.lost)}</b> 对。可定价事件组 ${number(b.baseline_groups)} → ${number(b.policy_groups)}，排除未知组。</p></div>`:''}
     <p>其他领域仅计已分类且排除体育与加密的请求。回放限于已记录的组合，实际采集继续使用原排序。</p></details>`;
 }
-const arrivals={debut:'首轮有价',later_pair:'后来新对',revisit:'回访',tied:'同轮两类',never:'尚未有价'};
+const arrivals={debut:'首轮新对',later_pair:'后来新对',revisit:'回访',tied:'同轮两类',never:'尚未有价'};
 function legReview(r){
   if(!r)return '';
   if(r.state!=='recorded')return `<p class="recovery">首次有价路径未知 · 无法核对所选日和前三天的记录（${esc(r.reason)}）。</p>`;
@@ -382,7 +382,7 @@ function legReview(r){
       <p>逐轮回放留存请求，每轮最多 6 次回访。计入全部首次请求后，按当天去重统计有价对及有价组。其他领域只计已分类且排除体育和加密的有价回访。历史回放不能预测实际成交。</p>
       <p>新组首轮有 ${number(first.prior[0])} 对在前三天和当天更早轮次里两条买腿都未见同方向请求。未见记录不能证明市场没有更新，也不能推断规则版本相同。</p>
     </details>
-    <small>“后来新对”指同组后来的首次请求。“同轮两类”指新对和回访在同一轮首次有价。事件组按归档标签划分，可能共享标的。</small>
+    <small>“后来新对”指同组后来的首次请求。“同轮两类”指新对和回访在同一轮首次有价。回访也可能发生在组标签首轮。事件组按归档标签划分，可能共享标的。</small>
   </section>`;
 }
 function openPricePaths(date){

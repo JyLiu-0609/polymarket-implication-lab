@@ -52,7 +52,11 @@ def _window(data, through):
     previous=''
     pairs=set()
     groups=set()
-    for day,new,requests in rows:
+    # Historical firsts must agree across the supplied prefix, even outside
+    # the feature window. Neither choices nor validation use tomorrow's rows.
+    for day,new,requests in data:
+        if day>through:
+            continue
         require(day>=previous and isinstance(new,list) and isinstance(requests,list)
                 and all(type(g) is int and g>0 for g in new)
                 and len(set(new))==len(new) and not groups.intersection(new),'invalid_new_group')
@@ -115,14 +119,15 @@ def analyze(data, through, *, labels=None):
                     later_first+=int(g in new_groups and g not in new)
                     earlier_group_first+=int(g not in new_groups)
                 if g in new_groups and g not in arrival and stage!='miss':
-                    winners.setdefault(g,set()).add('later_pair' if first else 'revisit')
+                    source = ('debut' if g in new else 'later_pair') if first else 'revisit'
+                    winners.setdefault(g,set()).add(source)
                 previous=int((a,'no') in seen)+int((b,'yes') in seen)
                 supported=int((a,'no') in priced)+int((b,'yes') in priced)
                 _add(lanes[lane],previous,supported,stage,positive)
                 by_topic=topics.setdefault(topic,{})
                 _add(by_topic.setdefault(lane,_bucket()),previous,supported,stage,positive)
             for g,origins in winners.items():
-                arrival[g]='debut' if g in new else 'tied' if len(origins)>1 else next(iter(origins))
+                arrival[g]='tied' if len(origins)>1 else next(iter(origins))
         else:
             prior_rounds+=1
         for a,b,_,_,_,stage,_ in requests:
