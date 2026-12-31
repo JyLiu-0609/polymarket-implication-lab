@@ -147,6 +147,7 @@ def attribute(records):
     items={}
     pair_times={}
     group_times={}
+    first_sources={}
     stages=Counter()
     states=Counter()
     counts=Counter()
@@ -194,14 +195,21 @@ def attribute(records):
                     item['title_day']=s['day']
             if stage=='follow' and st['state']=='completed' and st['covered_seconds']>0:
                 item['complete_follow']=True
-            if not item[stage]:
-                item[stage]=dict(receipt,run=r['id'],index=index,at=r['at'],published=utc(written),
-                                 stream_state=st['state'],seconds=st['covered_seconds'])
+            first_round=stage!='miss' and all(i is None or i==index for i in times)
+            if not item[stage] or first_round:
+                sample=dict(receipt,run=r['id'],index=index,at=r['at'],published=utc(written),
+                            stream_state=st['state'],seconds=st['covered_seconds'])
+                if not item[stage]:
+                    item[stage]=sample
+                if first_round:
+                    first_sources.setdefault(group,{}).setdefault(receipt['first_request'],sample)
     for k,x in items.items():
         x['kind']=_kind(*group_times[k])
         x['pairs']=len(x['pairs'])
         x['witness']=x['miss'] if x['kind']=='never' else x['snapshot'] if x['kind']=='snapshot' else x['follow']
         x['first_priced_round']=None if x['kind']=='never' else x['witness']['index']
+        if len(first_sources.get(k,{}))==2:
+            x['other_source']=first_sources[k][not x['witness']['first_request']]
         del x['miss']
     new={g:group_times[g] for g,i in items.items() if i['new_group']}
     composite={g:v for g,v in group_times.items() if g.startswith('events:') and ',' in g}
@@ -240,8 +248,8 @@ def _annotate(report,records,paired,available):
     targets={i['group']:i for i in report['items']}
     for item in report['items']:
         item['inspect']=None
-        for field in ('witness','snapshot','follow'):
-            if item[field]:
+        for field in ('witness','snapshot','follow','other_source'):
+            if item.get(field):
                 item[field]['indexed']=item[field]['run'] in paired
         if item['kind']!='never':
             first_priced+=1
@@ -324,11 +332,11 @@ def history(store,through,days):
         report=attribute(records)
         report['revision_receipts']=sum('revision_id' in r and 'published_at' in r for r,_ in records)
         if days == 4:
-            from .leg_history import day_report
+            from .leg_history import _validated_day
             try:
                 if prefix_error:
                     raise Blocked(prefix_error)
-                report['leg_history'] = day_report(records, through, earlier=earlier)
+                report['leg_history'] = _validated_day(records, through, earlier=earlier)
             except Blocked as exc:
                 report['leg_history'] = dict(state='unknown', reason=str(exc))
         _annotate(report,records,paired,available)

@@ -258,6 +258,11 @@ def compare_day(rounds):
 def day_report(records, through, *, earlier=None):
     """Map only validated debut labels to the date's first pricing paths."""
     attribute(records)
+    return _validated_day(records, through, earlier=earlier)
+
+
+def _validated_day(records, through, *, earlier):
+    # Both entry points already verified these exact records with attribute().
     data, labels, markets = _encode(records)
     prior=None
     if earlier is not None:

@@ -499,6 +499,8 @@ function openPricePaths(date){
           ${x.title?'<p>'+esc(x.group)+' · 组内标题示例取自 '+esc(x.title_day)+'，未必对应下方两腿。</p>':''}
           <small>涉及 ${number(x.pairs)} 对 · ${number(x.attempts)} 次请求</small>
           ${showWitness(x.witness,x.kind==='never'?'首个受阻样本':x.kind==='snapshot'?'首次有价快照':'首次有价补回')}
+          ${x.other_source?showWitness(x.other_source,x.other_source.first_request?'同轮另有新对定价':'同轮另有回访定价')+
+              (state.actions?.workbench?`<button class="link" data-also="${i}">带入同轮另一对核查规则 ${right}</button>`:''):''}
           ${x.kind==='earlier'?showWitness(x.snapshot,'其后首次有价快照')+(x.witness.a===x.snapshot.a&&x.witness.b===x.snapshot.b?'':'<p>这两条样本的市场对或方向不同，只能比较事件组的首次有价轮次。</p>'):''}
           ${x.inspect?`<div class="researchnote">
             <b>${x.inspect.run===x.witness.run?'同轮补价':'后续补价'} · ${x.inspect.same_direction?'相同双腿与方向':'仅同组，市场对或方向不同'}</b>
@@ -512,6 +514,10 @@ function openPricePaths(date){
       list.querySelectorAll('[data-inspect]').forEach(btn=>btn.onclick=()=>{
         const x=shown[Number(btn.dataset.inspect)];
         openFollow({link:x.inspect,date,first:x.witness});
+      });
+      list.querySelectorAll('[data-also]').forEach(btn=>btn.onclick=()=>{
+        const w=shown[Number(btn.dataset.also)].other_source;
+        openWorkbench(w.a,w.b);
       });
       list.querySelectorAll('[data-path]').forEach(btn=>btn.onclick=()=>{
         const w=shown[Number(btn.dataset.path)].witness;
