@@ -15,7 +15,7 @@ from .follow import bind
 from .markets import token
 from .pricing import Book, fresh, quote, size_curve
 from .stream import URL
-from .util import Blocked, dec, digest, dumps, utc
+from .util import Blocked, dec, digest, dumps, epoch, utc
 
 WAIT_SECONDS = 8
 MAX_FRAMES = 512
@@ -62,9 +62,11 @@ def watch_pair(sides, constraints, cfg, *, connect, timeout_error, stopped,
         ws=connect(min(4,WAIT_SECONDS))
         remaining=deadline-monotonic()
         if remaining<=0:
-            return finish('retake_watch_timeout')
+            return finish('retake_watch_timeout', subscription_sent=False)
         ws.settimeout(remaining)
         ws.send(json.dumps({'assets_ids':tokens,'type':'market','initial_dump':True}))
+        if retain_trace:
+            began, start = monotonic(), wall()
         while frames<MAX_FRAMES:
             remaining=deadline-monotonic()
             if remaining<=0:
@@ -79,38 +81,29 @@ def watch_pair(sides, constraints, cfg, *, connect, timeout_error, stopped,
             if not raw:
                 return finish('retake_stream_disconnected')
             frames+=1
-            if raw=='PONG':
+            if raw=='PONG' and trace is None:
                 continue
             if len(raw)>512*1024:
                 raise Blocked('retake_stream_frame_too_large')
-            events=json.loads(raw)
+            events=[] if raw=='PONG' else json.loads(raw)
             if isinstance(events,dict):
                 events=[events]
             receive=wall()
+            entry=dict(frame=frames,received_at=receive,events=events)
             if trace is not None:
-                entry=dict(frame=frames,received_at=receive,events=events)
+                if raw=='PONG':
+                    entry['heartbeat']=True
                 trace_bytes+=len(dumps(entry).encode())+(2 if trace['frames'] else 0)
                 if trace_bytes<=MAX_STUDY_BYTES:
                     trace['frames'].append(entry)
                 else:
                     trace=None
-            ref={'frame':frames}
-            depth.ingest(events,receive,ref)
-            if not observation.observe(depth,ref):
+            if raw=='PONG':
                 continue
-            records=depth.capture(constraints)
-            if not all(t in records for t in tokens):
-                observation.states['waiting_for_depth']+=1
+            error,books=_advance(depth,observation,tokens,sides,constraints,cfg,entry)
+            if books is None:
+                status=error or status
                 continue
-            records=bind(records,constraints)
-            books=[Book.parse(records[t],m,side) for t,(m,side) in zip(tokens,sides)]
-            try:
-                fresh(books,receive,cfg)
-            except Blocked as error:
-                status=str(error)
-                observation.states[status]+=1
-                continue
-            observation.states['synchronized_signal']+=1
             result=finish('synchronized_signal',observed_at=utc(receive),
                           exchange_at=[utc(book.exchange) for book in books],
                           received_at=[utc(book.received) for book in books])
@@ -120,8 +113,15 @@ def watch_pair(sides, constraints, cfg, *, connect, timeout_error, stopped,
                 else:
                     result['push_trace']=trace
             return result
-        return finish('retake_frame_limit' if frames>=MAX_FRAMES else 'retake_watch_timeout',
+        result=finish('retake_frame_limit' if frames>=MAX_FRAMES else 'retake_watch_timeout',
                       last_gate=status)
+        if retain_trace:
+            if trace is None:
+                result['push_study_gate']='push_study_trace_limit'
+            else:
+                result['wait_trace']=dict(trace,start=start,end=wall(),elapsed=monotonic()-began,
+                                          remaining=max(0,deadline-began))
+        return result
     except Blocked as error:
         return finish(str(error))
     except (OSError,ValueError,KeyError,TypeError,AttributeError) as error:
@@ -135,6 +135,160 @@ def watch_pair(sides, constraints, cfg, *, connect, timeout_error, stopped,
     finally:
         if ws is not None:
             ws.close(timeout=.2)
+
+
+WAIT_ENDS = ('retake_watch_timeout', 'retake_frame_limit')
+
+
+def _advance(depth, observation, tokens, sides, constraints, cfg, frame):
+    """Process a complete message, as the watcher does. No price on a single leg."""
+    ref = {'frame': frame['frame']}
+    receive = frame['received_at']
+    depth.ingest(frame['events'], receive, ref)
+    if not observation.observe(depth, ref):
+        return None, None
+    records = depth.capture(constraints)
+    if not all(t in records for t in tokens):
+        observation.states['waiting_for_depth'] += 1
+        return None, None
+    records = bind(records, constraints)
+    books = [Book.parse(records[t], m, side) for t, (m, side) in zip(tokens, sides)]
+    try:
+        fresh(books, receive, cfg)
+    except Blocked as error:
+        observation.states[str(error)] += 1
+        return str(error), None
+    observation.states['synchronized_signal'] += 1
+    return None, books
+
+
+def _context(row):
+    return digest([row['id'], row['a'], row['b'], row['quantity'], row['config'],
+                   row['initial_quote'], row['code_id']])
+
+
+def _valid_clock(x):
+    return type(x) in (int, float) and math.isfinite(x)
+
+
+def _replay_wait(row):
+    """Reproduce received depth, not transport completeness or venue inactivity."""
+    data = row['wait_evidence']
+    retake = row['retake']
+    frames = data['frames']
+    start, end, elapsed = data['start'], data['end'], data['elapsed']
+    connection = data['connection']
+    if (data['version'] != 'wait-v1' or data['context'] != _context(row)
+            or row.get('push_comparison_requested') is not True
+            or row['status'] != 'blocked' or row.get('reason') not in ('stale_book','asynchronous_books')
+            or 'push_study' in row or 'push_study_gate' in retake
+            or not isinstance(connection, str) or uuid.UUID(hex=connection).hex != connection
+            or not isinstance(frames, list) or len(frames) > MAX_FRAMES
+            or type(retake['frames']) is not int or retake['frames'] != len(frames)
+            or retake['status'] != ('retake_frame_limit' if len(frames) == MAX_FRAMES else 'retake_watch_timeout')
+            or retake.get('subscription_sent', True) is not True
+            or len(dumps(data).encode()) > MAX_STUDY_BYTES
+            or not all(_valid_clock(t) for t in (start, end, elapsed, data['remaining']))
+            or not 0 <= data['remaining'] <= WAIT_SECONDS
+            or not row['initial_quote']['decision_epoch'] <= start <= end
+            or epoch(utc(end)) > epoch(row['finished_at']) or not 0 <= elapsed <= WAIT_SECONDS + 1
+            or abs(end - start - elapsed) > 0.05):
+        raise ValueError('invalid wait interval or origin')
+    sides = ((row['markets'][row['a']], 'no'), (row['markets'][row['b']], 'yes'))
+    tokens = [token(m, side) for m, side in sides]
+    constraints = dict(zip(tokens, row['initial_quote']['records'], strict=True))
+    cfg = row['config']
+    depth = DepthState(tokens, check_sequences=True)
+    depth.reset(connection)
+    observation = DepthObservation(tokens, cfg['max_book_age_seconds'])
+    previous, heartbeats = start, 0
+    gate = 'waiting_for_synchronized_depth'
+    for i, frame in enumerate(frames, 1):
+        when = frame['received_at']
+        if (type(frame['frame']) is not int or frame['frame'] != i or not _valid_clock(when)
+                or not previous <= when <= end or when - start > data['remaining']
+                or not isinstance(frame['events'], list)):
+            raise ValueError('missing or reordered frame')
+        previous = when
+        if 'heartbeat' in frame:
+            if frame['heartbeat'] is not True or frame['events']:
+                raise ValueError('invalid heartbeat')
+            heartbeats += 1
+            continue
+        for event in frame['events']:
+            kind = event.get('event_type')
+            if kind not in ('book', 'price_change'):
+                continue
+            for entry in ([event] if kind == 'book' else event['price_changes']):
+                raw = constraints[str(entry['asset_id'])]['raw']
+                if (event.get('market', raw['market']) != raw['market']
+                        or (kind == 'book' and 'market' not in event)):
+                    raise ValueError('wrong instrument')
+        error, books = _advance(depth, observation, tokens, sides, constraints, cfg, frame)
+        if books is not None:
+            raise ValueError('wait already saw a synchronized pair')
+        gate = error or gate
+    report = observation.report()
+    if digest(report) != digest(retake['depth_observation']) or retake['last_gate'] != gate:
+        raise ValueError('observation does not reproduce')
+    return dict(state='replayed', frames=len(frames), heartbeats=heartbeats, elapsed=elapsed,
+                depth_frames=sum(report['states'].values()), **report)
+
+
+def verify_wait(row):
+    try:
+        return _replay_wait(row)
+    except (KeyError, ValueError, TypeError, ArithmeticError, IndexError, AttributeError, OSError) as exc:
+        raise Blocked('workbench_wait_history_mismatch') from exc
+
+
+def retain_wait(row, trace):
+    # A failed diagnostic must never erase the original REST rejection.
+    data = dict(trace, version='wait-v1', context=_context(row))
+    if len(dumps(data).encode()) > MAX_STUDY_BYTES:
+        row['retake']['push_study_gate'] = 'push_study_trace_limit'
+        return
+    try:
+        verify_wait(dict(row, wait_evidence=data))
+    except Blocked:
+        row['retake']['push_study_gate'] = 'push_study_evidence_invalid'
+    else:
+        row['wait_evidence'] = data
+
+
+def _plausible_summary(legs, states, frames):
+    if (not isinstance(legs, list) or len(legs) != 2 or not isinstance(states, dict)
+            or frames is None or not all(type(n) is int and 0 <= n <= frames for n in states.values())):
+        return False
+    count = sum(states.values())
+    if count > frames or states.get('synchronized_signal'):
+        return False
+    for leg in legs:
+        if not isinstance(leg, dict):
+            return False
+        updates, old, advances = (leg.get(k) for k in ('updates','stale_on_receipt','exchange_advances'))
+        if not all(type(n) is int and 0 <= n <= count for n in (updates, old, advances)):
+            return False
+        if old > updates or advances > max(0, updates - 1):
+            return False
+    return sum(leg['updates'] for leg in legs) >= count
+
+
+def wait_detail(row):
+    if 'wait_evidence' in row:
+        return verify_wait(row)
+    retake = row['retake']
+    report = retake.get('depth_observation')
+    legs = report.get('legs') if isinstance(report, dict) else None
+    states = report.get('states') if isinstance(report, dict) else None
+    frames = retake.get('frames')
+    if type(frames) is not int or not 0 <= frames <= MAX_FRAMES:
+        frames = None
+    if retake.get('subscription_sent') is False or not _plausible_summary(legs, states, frames):
+        legs = None
+    return dict(state='summary_only' if legs else 'unknown', frames=frames,
+                heartbeats=None, elapsed=None, depth_frames=None, legs=legs,
+                states=report.get('states', {}) if legs else {})
 
 
 def replay_push(sides, constraints, signal, trace, cfg, quantity):

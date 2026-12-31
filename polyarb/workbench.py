@@ -15,7 +15,7 @@ from .logic import deterministic_review
 from .markets import CLOB, MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
 from .workbench_metadata import WorkbenchMetadataHttp
-from .workbench_watch import replay_push, verify_saved_push
+from .workbench_watch import WAIT_ENDS, replay_push, retain_wait, verify_saved_push, verify_wait, wait_detail
 from .rule_documents import DOCUMENT_REVIEWERS, fetch_document, verify_saved_document
 from .trial_rule_approval import assess
 from .util import Blocked, dec, digest, dumps, epoch, utc
@@ -181,6 +181,9 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
     except Blocked as e:
         row['reason'] = str(e)
     row['finished_at'] = utc(clock())
+    trace = row.get('retake', {}).pop('wait_trace', None)
+    if compare_push and trace is not None:
+        retain_wait(row, trace)
     return row
 
 
@@ -194,6 +197,8 @@ def history_summary(row):
     values={key: row.get(key) for key in ('id', 'a', 'b', 'quantity', 'status', 'reason', 'finished_at')}
     if 'deadline_context' in row:
         values['deadline_pin']=row['deadline_context']['pin']
+    if 'wait_evidence' in row:
+        values['wait_pin'] = digest(row['wait_evidence'])
     return values
 
 
@@ -352,6 +357,10 @@ def verify_saved_price(row, *, timing_failure=False):
 
 def verify_history_row(result, *, include_replay=False):
     replay=None
+    if 'wait_detail' in result:
+        raise Blocked('workbench_wait_history_mismatch')
+    if 'wait_evidence' in result:
+        verify_wait(result)
     if 'deadline_context' in result:
         from .deadline_windows import saved_reference
         saved_reference(result)
@@ -418,6 +427,9 @@ def _barriers(books,quantity,step,gate):
 
 def study_view(row):
     """Only for a new result or a verified read. Derived fields never enter the archive."""
+    if isinstance(row,dict) and row.get('retake',{}).get('status') in WAIT_ENDS:
+        detail = wait_detail(row)
+        return dict({k:v for k,v in row.items() if k!='wait_evidence'}, wait_detail=detail)
     if not isinstance(row,dict) or not row.get('result'):
         return row
     raw={k:v for k,v in row.items() if k!='archive_replay'}
@@ -452,6 +464,10 @@ class History:
 
     def save(self, row):
         raw = dumps(row)
+        if len(raw.encode())>512*1024 and 'wait_evidence' in row:
+            row.pop('wait_evidence')
+            row['retake']['push_study_gate']='push_study_trace_limit'
+            raw=dumps(row)
         if len(raw.encode())>512*1024 and 'push_study' in row:
             row.pop('push_study')
             row['retake']['push_study_gate']='push_study_trace_limit'
