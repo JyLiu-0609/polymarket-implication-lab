@@ -151,3 +151,49 @@ class PromotionSafety(unittest.TestCase):
         self.assertEqual(errors['batch'], 'invalid_book_record')
         self.assertEqual(errors['demo-100-yes'], 'invalid_book_record')
         self.assertFalse(self.s.get('connection', 'last_book_success'))
+
+    def test_truncated_native_http_response_keeps_first(self):
+        from http.client import HTTPResponse
+        from io import BytesIO
+        from polyarb.markets import MarketClient
+
+        def change(m, n):
+            if n == 3 and m['id'] == self.b['id']:
+                sock = Mock()
+                sock.makefile.return_value = BytesIO(
+                    b'HTTP/1.1 200 OK\r\nContent-Length: 42\r\n\r\n{"markets":[')
+                response = HTTPResponse(sock)
+                response.begin()
+                with patch.dict(os.environ, POLYARB_HTTP_TRANSPORT='native'), \
+                     patch('urllib.request.urlopen', return_value=response):
+                    MarketClient(Http(self.cfg), self.s, self.cfg).refresh(m['id'])
+        self.run_pair(change)
+        self.assert_exposed('incomplete_http_response')
+
+    def test_extreme_timestamp_keeps_first(self):
+        def change(m, n):
+            if n == 3 and m['id'] == self.b['id']:
+                m['endDate'] = 10**400
+        self.run_pair(change)
+        self.assert_exposed('invalid_timestamp')
+
+    def test_unsupported_tick_precision_keeps_first(self):
+        books = self.client.books
+
+        def malformed(tokens):
+            records, errors = books(tokens)
+            if self.client.calls == 3:
+                records['demo-100-yes']['raw']['tick_size'] = '1e-40'
+            return records, errors
+
+        with patch.object(self.client, 'books', side_effect=malformed):
+            self.run_pair(lambda *_: None)
+        self.assert_exposed('invalid_book_precision')
+
+    def test_unknown_resolution_enums_are_not_proof(self):
+        for key in ('fallbackResolutionType', 'resolutionMechanism'):
+            with self.subTest(key=key):
+                clause = {key: 'After one missing minute only the $100,000 contract resolves No.'}
+                a, b = dict(self.a, **clause), dict(self.b, **clause)
+                self.assertEqual(deterministic_review(a, b, DEMO_NOW)['status'], 'needs_review')
+        self.assertEqual(deterministic_review(self.a, self.b, DEMO_NOW)['status'], 'proven')
