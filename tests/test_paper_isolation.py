@@ -218,7 +218,7 @@ class PaperIsolation(unittest.TestCase):
 
     def test_demo_payout_cannot_be_redirected_to_a_different_paper_account(self):
         from polyarb.paper import settle_demo
-        scan(self.s, None, self.cfg, demo=True, paper=True)
+        scan(self.s, None, load_config(), demo=True, paper=True)
         trade = self.s.trades("synthetic:conservative")[0]
         other = "synthetic:diagnostic:conservative"
         with self.s.connect() as db:
