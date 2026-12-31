@@ -56,6 +56,7 @@ p.add_argument('--blocked-clock', action='store_true', help='verify a real block
 p.add_argument('--request-day',metavar='YYYY-MM-DD',help='check first/revisit cohorts and offline ordering against the archived receipt')
 p.add_argument('--quote-timestamps',action='store_true',help='verify real observer book receipts and market timestamps')
 p.add_argument('--decision-delay-study',action='store_true',help='compare the historical price timing panel with its JSON receipt')
+p.add_argument('--periods',action='store_true',help='verify the fixed daily and weekly equity comparisons')
 p.add_argument('--equity',action='store_true',help='inspect retained US equity leads without submitting a study')
 p.add_argument('--nomination-pool',nargs=2,metavar=('A','B'),help='inspect two saved legs without submitting a study')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
@@ -123,7 +124,7 @@ if args.read_deadline_rules and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) fo
     p.error('two market IDs required')
 if args.reopen_deadline and not re.fullmatch(r'[a-f0-9]{32}',args.reopen_deadline):
     p.error('invalid stored study ID')
-if (args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.periods or args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -182,7 +183,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
+                if (args.periods or args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -204,12 +205,63 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
-        if args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
+        if args.periods or args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.periods:
+            assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan")
+            route=args.url.rstrip('/')+'/api/research/candidates?mode=live&source=equity_periods'
+            def get_period(suffix=''):
+                with urllib.request.urlopen(route+suffix,timeout=15) as response:
+                    return json.load(response)
+            sample=get_period()
+            assert sample['study']['view']=='periods' and sample['total']==len(sample['rows'])==3
+            assert sample['study']['periods']['equal']==1 and sample['study']['periods']['overlap']==3
+            until("!!document.querySelector('#coverageLedger')",checks=250)
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#equityView')")
+            evaluate("document.querySelector('#equityView').click()")
+            until("!!document.querySelector('#switchPeriods')")
+            evaluate("document.querySelector('#switchPeriods').click()")
+            until("document.querySelector('#researchResults [data-kind=day_week]')!==null")
+            assert evaluate("Array.from(document.querySelectorAll('#researchResults [data-record]'),el=>el.dataset.record)")==[r['id'] for r in sample['rows']]
+            screenshot('periods',False)
+            for ticker in ('META','NVDA','MSFT'):
+                key=next(r['id'] for r in sample['rows'] if r['ticker']==ticker)
+                detail=get_period('&id='+key)
+                ids=[detail[k]['id'] for k in 'ab']
+                assert detail['analysis']['trading_day_verified'] is None and not detail['analysis']['admission']
+                evaluate(f"""document.querySelector('#researchFilters input').value='{ticker}';
+                             document.querySelector('#researchFilters').requestSubmit()""")
+                until(f"document.querySelector('#researchResults [data-record]')?.dataset.record==='{key}'")
+                assert evaluate("document.querySelectorAll('#researchResults [data-record]').length")==1
+                evaluate("document.querySelector('#researchResults [data-record]').click()")
+                until("!!document.querySelector('#periodEvidence')")
+                assert evaluate("Array.from(document.querySelectorAll('#researchResults pre.rule'),e=>e.textContent)")==[detail[k]['description'] for k in 'ab']
+                content=evaluate("document.querySelector('#closePair').innerText")
+                assert '正向支付 $0' in content and '定价未知' in content and '最后交易日' in content
+                assert '非交易日平分' in content and '提前收市' in content
+                assert ('反向组合支付 $0' in content)==(ticker!='MSFT'),content
+                assert ('两个方向均支付 $1' in content)==(ticker=='MSFT')
+                assert all(event in content for event in detail['analysis']['events'])
+                evaluate("document.querySelector('#periodEvidence').scrollIntoView({block:'center'})")
+                screenshot('period-'+ticker,False)
+                if ticker!='MSFT':
+                    evaluate("document.querySelector('#researchBack').click()")
+                    until("!!document.querySelector('#switchPeriods')")
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#periodEvidence').scrollIntoView({block:'center'})")
+            assert evaluate("['#sheet','#periodEvidence','#closePair'].every(s=>{const e=document.querySelector(s);return e.scrollWidth<=e.clientWidth+1})")
+            screenshot('period-mobile',False)
+            evaluate("document.querySelector('#benchCandidate').click()")
+            until("!!document.querySelector('#equityOrigin')")
+            assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==ids
+            assert requests and not errors and all(r['method']=='GET' for r in requests),errors
+            print('PASS three saved cross-event leads, six full rules, equal threshold, counterfactual, mobile, GET-only handoff',ids)
+            raise SystemExit(0)
         if args.equity:
             assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan && !state.actions.watch")
             route=args.url.rstrip('/')+'/api/research/candidates?mode=live&source=equity'
