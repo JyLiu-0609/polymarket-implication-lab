@@ -195,6 +195,25 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('relation-evidence')
         evaluate("document.querySelector('[data-tab=portfolio]').click()")
         assert evaluate("document.querySelectorAll('.account').length")==2
+        if evaluate("!!portfolioSource().diagnostic?.trades?.length"):
+            evaluate("document.querySelector('#paperDiagnostic summary').click()")
+            until("document.querySelector('#paperDiagnostic').open")
+            assert '不计入普通模拟' in evaluate("document.querySelector('#paperDiagnostic').textContent")
+            screenshot('separate-paper',False)
+        # Off-screen fixture data must not leak into ordinary balances or totals.
+        evaluate("""window._paperState=state; refreshing=true;
+          const extra={accounts:[{id:'live:diagnostic:lenient',available_cash:'9.91'}],
+            trades:[{id:'isolated',scenario:'lenient',cash_spent:'1.23',unhedged_shares:'9',
+                     plan:{diagnostic:true},status:'unhedged_partial'}]};
+          state={...state,forward:null,accounts:[],trades:[],diagnostic:extra,held:extra};
+          renderPortfolio();""")
+        assert evaluate("document.querySelectorAll('.account').length===2")
+        assert evaluate("Array.from(document.querySelectorAll('.account')).every(a=>a.textContent.includes('0 笔模拟记录'))")
+        assert evaluate("!!document.querySelector('#paperDiagnostic') && !!document.querySelector('#paperHeld')")
+        evaluate("document.querySelector('#paperDiagnostic summary').click()")
+        assert '9.91' in evaluate("document.querySelector('#paperDiagnostic').innerText")
+        assert '暂停' in evaluate("document.querySelector('#paperHeld summary').textContent")
+        evaluate("state=window._paperState;delete window._paperState;refreshing=false;render()")
         evaluate("document.querySelector('#demoMode').click()")
         until("mode === 'demo' && state?.mode === 'demo'")
         assert '合成' in evaluate("document.querySelector('#notice').textContent")
