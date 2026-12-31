@@ -38,4 +38,4 @@ python scripts/check_release.py
 
 网页改动另跑 `node --check polyarb/static/app.js` 和 `python scripts/check_dashboard.py`，后者需要 Chrome 或 Chromium 与 websocket-client。演示和回放使用独立临时目录，命令见 [审查报告](docs/ENGINEERING_REVIEW_2026-12-23.md)。发布检查只扫描 Git 索引，不代替人工审查。CI 不验证在线行情、商业收益或云端常驻。
 
-本轮用户的新指令优先于旧小修复和自动发布授权。仅在 codex/ 开发分支保留本地提交。定时任务也不得自动推送、合并或部署。全部验收通过后提交发布评审，当前不发布。独立审查要与实现验证分开，注明审查方法与局限。受阻时保留具体复验命令和恢复点。
+按 2026-12-31 项目负责人指令，Orbit 保留 main 为默认分支。使用 codex/ 分支隔离开发。仅把通过独立复审、公开边界检查及全部 CI 的明确批次经 PR 纳入 main，核对候选与合入内容。此指令不授权定时任务自动合并、发布或部署。独立审查要与实现验证分开，注明审查方法与局限。受阻时保留具体复验命令和恢复点。

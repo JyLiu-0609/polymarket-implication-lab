@@ -2,7 +2,7 @@
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
 
-**[Latest activity and gaps](docs/ACTIVITY.md)** · The local scanner records new event groups, priceable pairs and simulated fills. The daily maintenance job publishes reviewed totals when evidence changes. GitHub checks test the software. They do not collect live quotes.
+**Branch guide** · `main` receives independently reviewed batches. [Review scope and remaining work](STATUS.md) · [Research branch](https://github.com/JyLiu-0609/polymarket-implication-lab/tree/codex/orbit-heldout) (experimental, pending review) · [Historical activity and gaps](docs/ACTIVITY.md). GitHub checks run offline tests. Live sampling requires a separate local collector.
 
 [中文快速启动](docs/QUICKSTART_zh.md) · [Measured results](docs/RESULTS_zh.md) · [Acceptance record](docs/ACCEPTANCE.md) · [Five-minute demo](docs/DEMO.md) · [Research method](docs/METHOD.md) · [Forward study](docs/FORWARD_STUDY.md) · [Cloud deployment](docs/CLOUD_DEPLOYMENT.md) · [看板阅读指南](docs/DASHBOARD_zh.md)
 
