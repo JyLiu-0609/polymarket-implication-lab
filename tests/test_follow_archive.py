@@ -311,3 +311,82 @@ class Archive(TestCase):
         reopen(self.path,res['sha256'],page)
         self.assertIn('卖盘变动',page.read_text())
         self.assertIn('0 / 0',page.read_text())
+
+    def test_transaction_reference_omitted_only_before_freeze(self):
+        from scripts.archive_follow import reopen
+        import base64
+        path=self.src.directory/'discovery_stream'/'rolling'/self.ids[0]/'tape'
+        file=next(path.glob('*.gz'))
+        records=[json.loads(line) for line in gzip.decompress(file.read_bytes()).splitlines()]
+        trade=dict(event_type='last_trade_price',asset_id='n1',market='m1',price='.54',
+                   size='10',side='BUY',timestamp='1100',transaction_hash='')
+        records[1]['events'].insert(0,trade)
+        def encode():
+            return gzip.compress(b''.join(json.dumps(r).encode()+b'\n' for r in records))
+        raw=encode()
+        file.write_bytes(raw)
+        result=self.freeze()
+        self.assertEqual(result['replayed'],4)
+        self.assertEqual(file.read_bytes(),raw)
+        self.assertEqual(reopen(self.path,result['sha256']),result)
+        doc=json.loads(gzip.decompress(self.path.read_bytes()))
+        slot=doc['rounds'][0]
+        stored=slot['source']['files'][0]
+        encoded=gzip.decompress(base64.b64decode(stored[1]))
+        self.assertNotIn(b'transaction_hash',encoded)
+        clean=deepcopy(records)
+        del clean[1]['events'][0]['transaction_hash']
+        self.assertEqual([json.loads(x) for x in encoded.splitlines()],clean)
+        # Replay is strict even if an archive is resealed with the unprojected payload.
+        stored[1]=base64.b64encode(raw).decode()
+        slot['source_pin']=digest(slot['source'])
+        payload=gzip.compress(dumps(doc).encode())
+        self.path.write_bytes(payload)
+        with self.assertRaises(Blocked):
+            reopen(self.path,hashlib.sha256(payload).hexdigest())
+
+    def test_projection_cannot_hide_unknown_fields_or_change_depth(self):
+        for i,extra in enumerate([
+            dict(event_type='last_trade_price',transaction_hash='',private_note='no'),
+            dict(event_type='last_trade_price',transaction_hash={'private':'no'}),
+            dict(event_type='book',transaction_hash=''),
+            dict(event_type='last_trade_price',transaction_hash='0x'+'ab'*32),
+        ]):
+            path=self.src.directory/'discovery_stream'/'rolling'/self.ids[i]/'tape'
+            file=next(path.glob('*.gz'))
+            records=[json.loads(line) for line in gzip.decompress(file.read_bytes()).splitlines()]
+            if i==2:
+                records[1]['events'][0].update(extra)
+            else:
+                records[1]['events'].append(extra)
+            file.write_bytes(gzip.compress(b''.join(json.dumps(r).encode()+b'\n' for r in records)))
+        result=self.freeze()
+        self.assertEqual([r['state'] for r in result['rounds']],['unknown']*4)
+
+    def test_visit_filter_preserves_original_requests_and_unknown(self):
+        from scripts.archive_follow import reopen
+        run=self.src.get('run',self.ids[0])
+        summary=self.src.get('scout_round',self.ids[0])
+        run['candidates'][0]['first_quote']=True
+        summary['checks'][0][3]=True
+        summary.update(first=1,repeat=0)
+        self.src.put('run',self.ids[0],run)
+        self.src.put('scout_round',self.ids[0],summary)
+        res=self.freeze()
+        page=self.base/'orbit-follow-visits.html'
+        reopen(self.path,res['sha256'],page)
+        html=page.read_text()
+        self.assertEqual(html.count('data-visit="first"'),1)
+        self.assertEqual(html.count('data-visit="repeat"'),3)
+        self.assertIn('首次取价不代表首次事件',html)
+        self.assertIn('id="visit"',html)
+
+    def test_no_coercion_of_missing_or_numeric_first_quote_flag(self):
+        from polyarb.follow_archive import reproduce
+        self.freeze()
+        slot=json.loads(gzip.decompress(self.path.read_bytes()))['rounds'][0]
+        for flag in (0,None,''):
+            s=deepcopy(slot['source'])
+            s['run']['candidates'][0]['first_quote']=flag
+            with self.assertRaises(Blocked):
+                reproduce(s)

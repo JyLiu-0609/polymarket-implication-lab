@@ -1594,5 +1594,179 @@
       "新候选须重新独立复核。两项替代排序均未达标，保持线上原序。"
     ],
     "next_action": "先复审 81ca765。再对 12 个超出模板的离线提名做标的去重和规则差异核查。无前瞻准入前不请求这些组合的盘口。"
+  },
+  {
+    "id": "orbit-nomination-status-review",
+    "branch": "codex/orbit-nomination-status-review",
+    "priority": 0,
+    "baseline": "1d0038c4db3fe7295bab083f46a58e1761d636d1",
+    "implementation": "f57ef7874579e78707e2d0dec5bbfb3638dc8cbe",
+    "stage": "independent_review_pending",
+    "goal": "准确定位离线批次，逐腿核查元数据和日期冲突，区分采集器与其他实验。",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_nomination_tracking.py",
+      "tests/test_nomination_dates.py",
+      "scripts/check_dashboard.py",
+      "docs/acceptance/orbit-v1-shadow-S1-plan.json",
+      "docs/acceptance/orbit-v1-shadow-S1-result.json"
+    ],
+    "acceptance": [
+      "排除其他同刻记录。原件、时间或分组发生变化时拒绝旧批次引用。",
+      "日期相反、未知和起点空档各有可复算反例。不得凭目录顺序颠倒原件或授予交易资格。",
+      "Chrome 验证近期批次、页内筛选、空查询、详情重读、移动宽度和同序带入。核对只读请求。"
+    ],
+    "next_action": "独立复核指定 SHA。对 8 条历史空档先查可用来源，未知保留。按双方版本核对历史研究，排除重计。"
+  },
+  {
+    "id": "orbit-follow-first-cost",
+    "branch": "codex/orbit-nomination-status-review",
+    "priority": 0,
+    "baseline": "d0fa0eada29250089386f106242ee0c6441d5a98",
+    "implementation": "fa4c46e1407d152faa9d9d6dfca6f7b7b62ca06b",
+    "stage": "independent_review_pending",
+    "goal": "核查初始卖盘与首次严格补价间的同量成本变化，保留原失败及未同步记录。",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_follow_cost.py",
+      "scripts/check_follow_reader.py",
+      "docs/acceptance/orbit-follow-archive-2026-12-27.md"
+    ],
+    "acceptance": [
+      "绑定原请求、卖盘顺序、时钟、方向和首次通过数量。复算费用和预留，不改旧摘要。",
+      "支持旧卖盘不足、成本抵消、深度改变但最优价相同的对照。筛选数量必须与可展开明细一致。",
+      "独立核查冻结代码与可用原件。无原件时区分合成回归与历史复算。"
+    ],
+    "next_action": "复审 fa4c46e。清点已留存首次请求的同口径证据。仅有回访记录时保留外推限制，禁止在线回填。"
+  },
+  {
+    "id": "orbit-follow-visit-evidence",
+    "branch": "codex/orbit-nomination-status-review",
+    "priority": 0,
+    "baseline": "e7f2d375ba4bf9bc55369c167f6e44ad2db855b7",
+    "implementation": "493a641d9fe97dc42fbb0473d47cacadaecfe32a",
+    "stage": "independent_review_pending",
+    "goal": "保留首次取价与回访的可回放证据，阻止附带非空交易引用或未知字段的归档。",
+    "evidence": [
+      "STATUS.md",
+      "polyarb/follow_archive.py",
+      "tests/test_follow_archive.py",
+      "scripts/check_follow_reader.py"
+    ],
+    "acceptance": [
+      "核对四轮原顺序和每条流记录。空引用以外的字段与端点证据不得变更。",
+      "拒绝非空引用、混入私有字段、篡改副本和无效取价标记。",
+      "Chrome 在两份样本按取价类型、领域和补价结果交叉核对。复验关闭状态和原有规则查看。"
+    ],
+    "next_action": "独立核对 493a641 和两份存档的可用范围。按已发布历史确认七个首次请求与旧事件、共享腿的关系，不对缺失记录作肯定推断。"
+  },
+  {
+    "id": "orbit-equity-close-leads",
+    "branch": "codex/orbit-nomination-status-review",
+    "priority": 1,
+    "baseline": "1a7b027f63c77af652b6687945b0137f642704a9",
+    "implementation": "56d9df161b4a5585cb53a16a4335e1378826d026",
+    "stage": "independent_review_pending",
+    "goal": "按源与完整规则找到目录中的股票及 ETF 代表对，核查提名重叠及方向反例。",
+    "evidence": [
+      "STATUS.md",
+      "polyarb/equity_research.py",
+      "tests/test_equity_research.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "在同一目录核对 194 份、141 份入库合格、19 个代表对及 13 个标的。核查事件与无向对交集。",
+      "拒绝不同条款、时点、身份冲突和变更后的历史行。未知或损坏不能默认为零。",
+      "桌面和手机核对反向零支付，检查只传编号、无自动请求、无证明升级。"
+    ],
+    "next_action": "独立复核 56d9df1 及原目录完整条款，优先验证真实交易日、拆股、缺失回退与单腿平分风险。"
+  },
+  {
+    "id": "orbit-heldout-history",
+    "priority": 0,
+    "branch": "codex/orbit-nomination-status-review",
+    "stage": "independent_review_pending",
+    "baseline": "3a3cd4ef0fa825861cdda18eccd72fcd53102eca",
+    "implementation": "d8e2c11760f70a4c46206422dc635aab99bf16fe",
+    "browser": "f0aedba407b13c6d7b52f63ffa639597c929d859",
+    "goal": "让空白本机研究台重开原两批报价及拒绝，拆分发出前过旧、传输、处理与交易所时差。",
+    "acceptance": [
+      "固定两批摘要、标签、原时序和明细。拒绝缺批、篡改、已有目标或竞争创建，不导入其他历史。",
+      "浏览器重开三份原件，核对 W1 申请规模、最小金额边界与 W2 时效拒绝。复验旧版混合工作区。",
+      "逐条对照原始时间和第一道拦截。时钟因素有交集，不能重复计数或更改原时效门槛。"
+    ],
+    "evidence": [
+      "STATUS.md",
+      "scripts/check_dashboard.py",
+      "scripts/replay_repeat_books.py",
+      "tests/test_history_seed.py"
+    ],
+    "next_action": "独立复核固定输入、逐笔复算及并发保护。限已有公开记录，区分交易所时间未前进与本地未收到消息。不得据此启动前瞻取价。"
+  },
+  {
+    "id": "orbit-requested-size",
+    "priority": 0,
+    "branch": "codex/orbit-nomination-status-review",
+    "stage": "independent_review_pending",
+    "baseline": "2a954547c9dab4bf4c39664eab81eb7a90c3a1e9",
+    "implementation": "9cd200771cf0ab5a24de92ae5b583e0f2b632b24",
+    "browser": "c1a03301445af636509f99e947e2f42993876d9f",
+    "goal": "把原申请份额能否定价、其他可定价规模与收益门槛分开，支持逐腿核查和原盘口复算。",
+    "acceptance": [
+      "损坏的报价不标为申请成功。规则检查和超时拒绝不产生价格。",
+      "按单腿逐档算缺口，独立复算份额步长、含费支出、预留与下界。原记录不变。",
+      "在宽屏与窄屏重开一对跨市场及一个同市场对照，验证原申请、最低可行点和前一档。只读试算须绑定同一份存档。"
+    ],
+    "evidence": [
+      "STATUS.md",
+      "tests/test_requested_size.py",
+      "scripts/check_dashboard.py",
+      "scripts/check_workbench_grid.py"
+    ],
+    "next_action": "复审原始时点、完整规则、金额口径及证据绑定。不得把其他规模、同市场对照或旧报价计作当前可执行覆盖。"
+  },
+  {
+    "id": "orbit-wait-receipts",
+    "priority": 0,
+    "branch": "codex/orbit-nomination-status-review",
+    "stage": "independent_review_pending",
+    "baseline": "8d1e4fab47018a7b6871cc5fbbc9ea712ac92fdd",
+    "implementation": "6ac362badb33e68780218d895bd046de80bc557a",
+    "browser": "18f32c5e71239263ff36d54c99396cb76147a1bc",
+    "goal": "区分 REST 拒绝和推送等待，定位到原始记录及最后一次逐腿接收。",
+    "acceptance": [
+      "按保留的真实样本核对 14 条时效拒绝，13 条记为超时，逐帧原件缺失，不外推行情。",
+      "独立检查零帧、心跳、时间乱序、订阅前超时、错市场、摘要篡改、保留上限及原同步成功路径。",
+      "验证手机与桌面筛选、按版本重开、真实汇总与未知状态及分离的合成测试。不得借推送覆盖原 REST 决策。"
+    ],
+    "evidence": [
+      "STATUS.md",
+      "polyarb/workbench_watch.py",
+      "tests/test_wait_receipts.py",
+      "scripts/check_dashboard.py"
+    ],
+    "next_action": "独立复审原始市场、时钟与消息身份绑定及重开失败分支。不得据此自动启动前瞻实验。"
+  },
+  {
+    "id": "orbit-closing-periods",
+    "priority": 1,
+    "branch": "codex/orbit-nomination-status-review",
+    "stage": "independent_review_pending",
+    "baseline": "c04194a0900fe3471d273976db7ce3a966011681",
+    "implementation": "e811f5eb115a128b81f3972377b43a85b199f6c0",
+    "browser": "92809a499a3ae593dbd7d413157cc5dadd371546",
+    "goal": "识别同事件模板遗漏的指定日与周线条款，检验两腿能否取同一收盘价。",
+    "acceptance": [
+      "同一目录原 19 对标识不变，穷举 20 种跨事件门槛配法，筛成 3 对待核，新增标的日期 0。",
+      "核对非交易日、提前收市、门槛相同、公司行动、两腿不同价下支付为零的反例及缺证状态。",
+      "浏览器逐对检索并比对原规则，转入研究台不自动请求行情。"
+    ],
+    "evidence": [
+      "STATUS.md",
+      "polyarb/equity_research.py",
+      "tests/test_closing_periods.py",
+      "scripts/check_dashboard.py"
+    ],
+    "next_action": "独立复审筛选及证据边界，缺少相应日历、调整或澄清时不得提升为证明。"
   }
 ]

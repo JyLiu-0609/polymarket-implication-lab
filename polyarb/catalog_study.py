@@ -483,6 +483,10 @@ def verified_frontier(db, view, run, *, limit=12, now=None, include_retained=Fal
         if subject:
             c['portfolio_subject']=subject
         review=dict(status='unreviewed',reason='shared_rule_'+kind+'_candidate')
+        if is_deadline:
+            from .deadline_windows import nomination_dates
+            if nomination_dates(a,b)['state']=='order_conflict':
+                review['reason']='deadline_order_conflict'
         item=dict(candidate=c,markets=[a,b],review=review,as_of=utc(now),
                   catalog_observed_at=[utc(first[2]),utc(second[2])])
         version=digest([left,right,rule_hash(a),rule_hash(b)])

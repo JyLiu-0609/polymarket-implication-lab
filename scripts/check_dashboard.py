@@ -37,6 +37,9 @@ deadline=p.add_mutually_exclusive_group()
 deadline.add_argument('--read-deadline-rules',nargs=2,metavar=('A','B'),help='explicit live public rule read, no pricing')
 deadline.add_argument('--reopen-deadline',help='read an existing deadline comparison without contacting Gamma')
 p.add_argument('--deadline-windows',action='store_true',help='inspect the retained deadline pairs on the fixed observer')
+p.add_argument('--wait-history',choices=['mixed','fixture'],help='inspect saved public timeout cases or the separate offline socket fixture')
+p.add_argument('--requested-sizes',action='store_true',help='check requested vs feasible size on saved public Workbench studies')
+p.add_argument('--heldout-history',action='store_true',help='verify the fixed W1/W2-only Workbench including blocked sizes')
 p.add_argument('--repeat-books',action='store_true',help='inspect archived W1 and W2 on combined observer')
 p.add_argument('--domain-outcomes',action='store_true',help='inspect fixed domain outcomes with the corresponding catalog')
 p.add_argument('--components',action='store_true',help='inspect archived compound conditions on the frozen observer')
@@ -53,6 +56,9 @@ p.add_argument('--blocked-clock', action='store_true', help='verify a real block
 p.add_argument('--request-day',metavar='YYYY-MM-DD',help='check first/revisit cohorts and offline ordering against the archived receipt')
 p.add_argument('--quote-timestamps',action='store_true',help='verify real observer book receipts and market timestamps')
 p.add_argument('--decision-delay-study',action='store_true',help='compare the historical price timing panel with its JSON receipt')
+p.add_argument('--periods',action='store_true',help='verify the fixed daily and weekly equity comparisons')
+p.add_argument('--equity',action='store_true',help='inspect retained US equity leads without submitting a study')
+p.add_argument('--nomination-pool',nargs=2,metavar=('A','B'),help='inspect two saved legs without submitting a study')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','creation-start','reverse'),
                help='verify a saved Workbench temporal-rule decision')
@@ -112,11 +118,13 @@ if args.workbench_sync and not args.workbench_pair:
     p.error('--workbench-sync requires --workbench-pair')
 if args.workbench_catalog and not args.workbench_pair:
     p.error('--workbench-catalog requires --workbench-pair')
+if args.nomination_pool and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) for mid in args.nomination_pool):
+    p.error('two market IDs required')
 if args.read_deadline_rules and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) for mid in args.read_deadline_rules):
     p.error('two market IDs required')
 if args.reopen_deadline and not re.fullmatch(r'[a-f0-9]{32}',args.reopen_deadline):
     p.error('invalid stored study ID')
-if (args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.periods or args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -175,7 +183,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
+                if (args.periods or args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -197,12 +205,216 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
-        if args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
+        if args.periods or args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.periods:
+            assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan")
+            route=args.url.rstrip('/')+'/api/research/candidates?mode=live&source=equity_periods'
+            def get_period(suffix=''):
+                with urllib.request.urlopen(route+suffix,timeout=15) as response:
+                    return json.load(response)
+            sample=get_period()
+            assert sample['study']['view']=='periods' and sample['total']==len(sample['rows'])==3
+            assert sample['study']['periods']['equal']==1 and sample['study']['periods']['overlap']==3
+            until("!!document.querySelector('#coverageLedger')",checks=250)
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#equityView')")
+            evaluate("document.querySelector('#equityView').click()")
+            until("!!document.querySelector('#switchPeriods')")
+            evaluate("document.querySelector('#switchPeriods').click()")
+            until("document.querySelector('#researchResults [data-kind=day_week]')!==null")
+            assert evaluate("Array.from(document.querySelectorAll('#researchResults [data-record]'),el=>el.dataset.record)")==[r['id'] for r in sample['rows']]
+            screenshot('periods',False)
+            for ticker in ('META','NVDA','MSFT'):
+                key=next(r['id'] for r in sample['rows'] if r['ticker']==ticker)
+                detail=get_period('&id='+key)
+                ids=[detail[k]['id'] for k in 'ab']
+                assert detail['analysis']['trading_day_verified'] is None and not detail['analysis']['admission']
+                evaluate(f"""document.querySelector('#researchFilters input').value='{ticker}';
+                             document.querySelector('#researchFilters').requestSubmit()""")
+                until(f"document.querySelector('#researchResults [data-record]')?.dataset.record==='{key}'")
+                assert evaluate("document.querySelectorAll('#researchResults [data-record]').length")==1
+                evaluate("document.querySelector('#researchResults [data-record]').click()")
+                until("!!document.querySelector('#periodEvidence')")
+                assert evaluate("Array.from(document.querySelectorAll('#researchResults pre.rule'),e=>e.textContent)")==[detail[k]['description'] for k in 'ab']
+                content=evaluate("document.querySelector('#closePair').innerText")
+                assert '正向支付 $0' in content and '定价未知' in content and '最后交易日' in content
+                assert '非交易日平分' in content and '提前收市' in content
+                assert '约 4 天' in content and '仅影响一边的公司行动' in content
+                assert ('反向组合支付 $0' in content)==(ticker!='MSFT'),content
+                assert ('两个方向均支付 $1' in content)==(ticker=='MSFT')
+                assert all(event in content for event in detail['analysis']['events'])
+                evaluate("document.querySelector('#periodEvidence').scrollIntoView({block:'center'})")
+                screenshot('period-'+ticker,False)
+                if ticker!='MSFT':
+                    evaluate("document.querySelector('#researchBack').click()")
+                    until("!!document.querySelector('#switchPeriods')")
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#periodEvidence').scrollIntoView({block:'center'})")
+            assert evaluate("['#sheet','#periodEvidence','#closePair'].every(s=>{const e=document.querySelector(s);return e.scrollWidth<=e.clientWidth+1})")
+            screenshot('period-mobile',False)
+            evaluate("document.querySelector('#benchCandidate').click()")
+            until("!!document.querySelector('#equityOrigin')")
+            assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==ids
+            assert requests and not errors and all(r['method']=='GET' for r in requests),errors
+            print('PASS three saved cross-event leads, six full rules, equal threshold, counterfactual, mobile, GET-only handoff',ids)
+            raise SystemExit(0)
+        if args.equity:
+            assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan && !state.actions.watch")
+            route=args.url.rstrip('/')+'/api/research/candidates?mode=live&source=equity'
+            with urllib.request.urlopen(route,timeout=15) as resp:
+                sample=json.load(resp)
+            study=sample['study']
+            assert sample['scope']=='equity' and study['representatives']==sample['total']>0
+            until("!!document.querySelector('#coverageLedger')",checks=250)
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#equityView')")
+            evaluate("document.querySelector('#equityView').click()")
+            until("!!document.querySelector('#equitySummary')")
+            assert evaluate("Array.from(document.querySelectorAll('#researchResults [data-record]'),el=>el.dataset.record)")==[r['id'] for r in sample['rows']]
+            assert evaluate("Array.from(document.querySelectorAll('.close-counts b'),b=>Number(b.textContent.replaceAll(',','')))")==[study[x] for x in ['markets','eligible','representatives','symbols']]
+            evaluate("document.querySelector('#equitySummary summary').click()")
+            screenshot('equity-list',False)
+            def search(term):
+                evaluate("document.querySelector('#researchFilters input').value="+json.dumps(term)+
+                         "; document.querySelector('#researchFilters').requestSubmit()")
+                until("!!document.querySelector('#equitySummary')")
+            search('no-symbol-113905')
+            assert evaluate("!document.querySelector('#researchResults [data-record]') && document.querySelector('#researchResults').innerText.includes('没有匹配')")
+            row=next((r for r in sample['rows'] if not r['event_seen'] and not r['past']),sample['rows'][0])
+            key=row['id']
+            with urllib.request.urlopen(route+'&id='+key,timeout=15) as resp:
+                item=json.load(resp)
+            ids=[item[k]['id'] for k in 'ab']
+            assert item['id']==key and item['analysis']['admission'] is False and item['analysis']['priceable'] is None
+            search(ids[0])
+            assert evaluate("document.querySelector('#researchResults [data-record]').dataset.record")==key
+            evaluate("document.querySelector('#researchResults [data-record]').click()")
+            until("!!document.querySelector('#closePair')")
+            assert evaluate("Array.from(document.querySelectorAll('#researchResults pre.rule'),v=>v.textContent)")==[item[k]['description'] for k in 'ab']
+            assert evaluate("Array.from(document.querySelectorAll('#closePair tbody tr'),tr=>Array.from(tr.cells,c=>c.innerText).slice(1))")==[['$1','$1'],['$2','$0']]
+            assert evaluate("document.querySelector('#closePair').textContent.includes('定价未知')")
+            evaluate("document.querySelector('#closePair summary').click()")
+            screenshot('equity-detail',False)
+            evaluate("document.querySelector('#researchBack').click()")
+            until("!!document.querySelector('#equitySummary')")
+            assert evaluate("document.querySelector('#researchFilters input').value")==ids[0]
+            evaluate("document.querySelector('#researchResults [data-record]').click()")
+            until("!!document.querySelector('#closePair')")
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#closePair').scrollIntoView({block:'start'})")
+            assert evaluate("['#sheet','#closePair','#closePair .pool-grid'].every(sel=>{const el=document.querySelector(sel);return el.scrollWidth<=el.clientWidth+1})")
+            screenshot('equity-mobile',False)
+            assert evaluate("[...document.querySelectorAll('#closePair .tablewrap,#closePair th,#closePair td')].every(e=>e.scrollWidth<=e.clientWidth+1)"), 'Payment columns require horizontal scrolling'
+            assert evaluate("document.querySelector('#closePair tr th:last-child').getBoundingClientRect().right<=document.documentElement.clientWidth")
+            evaluate("document.querySelector('#benchCandidate').click()")
+            until("!!document.querySelector('#equityOrigin')")
+            assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==ids
+            assert evaluate("!!document.querySelector('#benchRulesOnly') && !document.querySelector('#benchCompareInfo')?.textContent.includes('已带入冻结提名')")
+            screenshot('equity-workbench',False)
+            sent=[r for r in requests if '/api/' in r['url']]
+            assert len([r for r in sent if '&id='+key in r['url']])==2
+            assert all(r['method']=='GET' for r in sent) and not errors,errors
+            print('PASS: equity coverage, drilldown, reverse zero, both rules, mobile width, workbench IDs, no writes',
+                  study['representatives'],row['ticker'],ids,len(sent))
+            raise SystemExit(0)
+        if args.nomination_pool:
+            assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan && !state.actions.watch")
+            first,second=args.nomination_pool
+            route=args.url.rstrip('/')+'/api/research/candidates?mode=live&source=frontier'
+            with urllib.request.urlopen(route,timeout=15) as response:
+                batch=json.load(response)
+            assert batch['frontier']['size']==batch['total'] and batch['total']>0
+            until("!!document.querySelector('#coverageLedger')",checks=250)
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#frontierPoolView')")
+            evaluate("document.querySelector('#frontierPoolView').click()")
+            until("!!document.querySelector('#nominationSummary [data-count]')")
+            keys=evaluate("Array.from(document.querySelectorAll('#researchResults [data-record]'),b=>b.dataset.record)")
+            assert keys==[r['id'] for r in batch['rows']]
+            assert evaluate("document.querySelectorAll('#researchResults [data-pool-state]').length")==len(keys)
+            summary=evaluate("document.querySelector('#nominationSummary').innerText")
+            screenshot('nomination-list',False)
+            chips=evaluate("Array.from(document.querySelectorAll('#nominationSummary button[data-count]'),b=>b.dataset.count)")
+            assert chips
+            for state_code in chips:
+                assert re.fullmatch('[a-z]+',state_code)
+                button="document.querySelector('#nominationSummary button[data-count="+state_code+"]')"
+                evaluate(button+'.click()')
+                visible=evaluate("Array.from(document.querySelectorAll('#researchResults tr:not([hidden]) [data-pool-state]'),x=>x.dataset.poolState)")
+                assert visible and set(visible)=={state_code}
+                assert evaluate(button+".getAttribute('aria-pressed')")=='true'
+                assert len(visible)==int(evaluate(button+".querySelector('b').textContent"))
+                evaluate(button+'.click()')
+                assert evaluate("document.querySelectorAll('#researchResults tr:not([hidden]) [data-pool-state]').length")==len(keys)
+            def search(term):
+                evaluate("document.querySelector('#researchFilters input').value="+json.dumps(term)+
+                         ";document.querySelector('#researchFilters').requestSubmit()")
+                until("!!document.querySelector('#researchNext')")
+            search('unlikely-no-match-113905')
+            assert '没有匹配的记录' in evaluate("document.querySelector('#researchResults').innerText")
+            search(first)
+            with urllib.request.urlopen(route+'&q='+first,timeout=15) as response:
+                filtered=json.load(response)
+            match=next(r for r in filtered['rows'] if [l['id'] for l in r['tracking']['legs']]==[first,second])
+            key=match['id']
+            note=match.get('deadline')
+            assert re.fullmatch('[a-f0-9]{64}',key)
+            selector=json.dumps(f'[data-record="{key}"]')
+            if note:
+                assert evaluate(f"document.querySelector({selector}).closest('tr').querySelector('[data-date-note]').dataset.dateNote")==note['state']
+            evaluate(f"document.querySelector({selector}).click()")
+            until("!!document.querySelector('#poolReload')")
+            for reload in (False,True):
+                if reload:
+                    evaluate("document.querySelector('#poolReload').click()")
+                    until("!!document.querySelector('#poolReload')")
+                ids=evaluate("Array.from(document.querySelectorAll('#nominationPool [data-leg]'),e=>e.dataset.mid)")
+                assert ids==[first,second]
+                assert evaluate("document.querySelectorAll('#researchResults details[open] summary').length")==2
+                assert '离线探索未请求盘口' in evaluate("document.querySelector('#researchResults').textContent")
+                assert '距提名' in evaluate("document.querySelector('#nominationPool').textContent")
+                assert '不含研究台和其他实验' in evaluate("document.querySelector('#nominationPool').textContent")
+            if note:
+                assert evaluate("document.querySelector('#archivedClock').dataset.clockState")==note['state']
+                content=evaluate("document.querySelector('#archivedClock').innerText")
+                for leg in note['legs']:
+                    assert leg['id'] in content
+                    for field in ('title_date','catalog_et','group'):
+                        if leg[field]:
+                            assert leg[field] in content
+                if note['state']=='order_conflict':
+                    assert '标题与目录的截止顺序相反' in content
+                    assert '不得按目录顺序推断蕴含方向' in content
+                evaluate("document.querySelector('#archivedClock').scrollIntoView({block:'center'})")
+                screenshot('archived-clock',False)
+            else:
+                assert evaluate("!document.querySelector('#archivedClock')")
+            evaluate("document.querySelector('#nominationPool').scrollIntoView({block:'center'})")
+            screenshot('nomination-detail',False)
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#nominationPool').scrollIntoView({block:'start'})")
+            assert evaluate("['#sheet','#nominationPool','.pool-grid'].every(sel=>{const n=document.querySelector(sel);return n.scrollWidth<=n.clientWidth+1;})")
+            screenshot('nomination-mobile',False)
+            if note:
+                assert evaluate("document.querySelector('#archivedClock').scrollWidth<=document.querySelector('#archivedClock').clientWidth+1")
+                evaluate("document.querySelector('#archivedClock').scrollIntoView({block:'start'})")
+                screenshot('archived-clock-mobile',False)
+            evaluate("document.querySelector('#benchCandidate').click()")
+            until("!!document.querySelector('#benchRulesOnly')")
+            assert evaluate("['A','B'].map(s=>document.querySelector('#bench'+s).value)")==ids
+            assert '已带入冻结提名' in evaluate("document.querySelector('#benchCompareInfo').textContent")
+            assert evaluate("!!document.querySelector('#benchOrderWarning')")==bool(note and note['state']=='order_conflict')
+            sent=[r for r in requests if '/api/' in r['url']]
+            pinned=[r for r in sent if '&id='+key in r['url'] and '&batch='+batch['frontier']['version'] in r['url']]
+            assert len(pinned)>=2 and all(r['method']=='GET' for r in sent)
+            assert not errors,errors
+            print('PASS: frozen membership, empty result, search, ordered receipts, reload, mobile, Workbench, GET only',ids,len(sent),len(pinned),summary)
+            raise SystemExit(0)
         if args.archive_evidence:
             assert args.url and evaluate("state.deployment?.archive_replay===true && state.deployment?.read_only===true")
             evaluate("document.querySelector('#openWorkbench').click()")
@@ -626,16 +838,138 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert '已变更' in evaluate("document.querySelector('#deadlineBinding').textContent")
             print('PASS: 7 vs 12 IDs, paging, archived-ID filter, gap, differing fallback, mobile, NDAA review handoff. GET only.')
             raise SystemExit(0)
-        if args.repeat_books:
+        if args.wait_history:
+            assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan")
+            evaluate("document.querySelector('#openWorkbench').click()")
+            until("!!document.querySelector('#benchHistoryQuery')")
+            if args.wait_history=='mixed':
+                evaluate("""window.oldSearch=document.querySelector('#benchHistoryQuery');
+                         oldSearch.value='7298990';document.querySelector('#benchHistorySearch').requestSubmit()""")
+                until("document.querySelector('#benchHistoryQuery')!==oldSearch && document.querySelectorAll('[data-study]').length===3")
+                checks=[('summary_only',['仅有逐腿汇总','3 帧','收到时已过旧 1 次','与首取时间戳相同','收到时年龄 49.215 秒','比首取晚 9.597 秒','收到时年龄 0.352 秒']),
+                        ('unknown',['逐腿情况未知','1 帧','未保留逐帧证据'])]
+            else:
+                until("document.querySelectorAll('[data-study]').length===1")
+                checks=[('replayed',['按留存帧复算','心跳 1 帧','深度更新 2 帧','收到时已过旧 1 次'])]
+            evaluate("document.querySelector('#benchRepeats summary').click()")
+            until("!!document.querySelector('#waitFilter')")
+            expected=(14,13,1,0,1,12) if args.wait_history=='mixed' else (1,1,0,1,0,0)
+            coverage=evaluate("document.querySelector('#waitHistory').textContent")
+            breakdown=evaluate("document.querySelector('#waitBreakdown').innerText")
+            assert breakdown==f'可逐帧复算 {expected[3]} 次 · 仅有逐腿汇总 {expected[4]} 次 · 逐腿未知 {expected[5]} 次'
+            for label,count in zip(['时效拒绝 ','等待超时 ','其他或未记录 ','可逐帧复算 · ','仅有逐腿汇总 · ','逐腿未知 · '],expected,strict=True):
+                assert label+str(count) in coverage,coverage
+            if args.wait_history=='mixed':
+                evaluate("document.querySelector('#waitHistory').scrollIntoView({block:'center'})")
+                screenshot('wait-coverage',False)
+            for i,(kind,phrases) in enumerate(checks):
+                if i==0:
+                    evaluate(f"var sel=document.querySelector('#waitFilter');sel.value='{kind}';sel.onchange()")
+                    assert evaluate("document.querySelectorAll('#waitStudy option').length")==1
+                    evaluate("document.querySelector('#openWait').click()")
+                else:
+                    evaluate(f"document.querySelectorAll('[data-study]')[{i}].click()")
+                until("document.querySelector('#benchReceipt')?.dataset.replay==='timing_failure'")
+                until(f"document.querySelector('#benchWait')?.dataset.state==='{kind}'")
+                panel=evaluate("document.querySelector('#benchWait').innerText")
+                assert all(s in panel for s in phrases),panel
+                assert '无法判断交易所是否有更新' in panel and '8 秒内' not in panel
+                assert not evaluate("!!document.querySelector('#savedCalculator')")
+                assert evaluate("document.querySelectorAll('#benchWait dt').length")== (0 if kind=='unknown' else 2)
+                if kind!='replayed':
+                    assert '订阅后时长未知' in panel and '深度更新 0 帧' not in panel
+                if kind=='summary_only':
+                    evaluate("document.querySelectorAll('#benchWait details')[1].open=true")
+                    assert '时间前进 2 次' in evaluate("document.querySelector('#benchWait').innerText")
+                    evaluate("document.querySelectorAll('#benchWait details')[1].open=false")
+                if kind=='replayed':
+                    assert '合成测试' in panel
+                evaluate("document.querySelector('#benchWait').scrollIntoView({block:'center'})")
+                screenshot('wait-'+kind,False)
+                command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+                evaluate("document.querySelector('#benchWait').scrollIntoView({block:'center'})")
+                assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+                screenshot('wait-mobile-'+kind,False)
+                command('Emulation.clearDeviceMetricsOverride')
+            assert requests and all(r['method']=='GET' for r in requests) and not errors,errors
+            assert sum('repeats=1&revision=' in r['url'] for r in requests)==1
+            print('PASS: bound selection, GET only, mobile, no calculator, verified REST rejection, wait evidence',args.wait_history)
+            raise SystemExit(0)
+        if args.requested_sizes:
+            assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan")
+            evaluate("document.querySelector('#openWorkbench').click()")
+            until("!!document.querySelector('#benchHistoryQuery')")
+            evaluate("document.querySelector('#pricedOnly').click()")
+            until("document.querySelector('#pricedOnly')?.getAttribute('aria-pressed')==='true'")
+            for mid,leg,missing,amount,below,spend,net in [
+                    ('7715957','B','2.36','22.73','22.72','24.3211','-1.72475'),
+                    ('8029977','A','1.44','15.64','15.63','18.1425','-2.60070')]:
+                evaluate(f"""window.previousQuery=document.querySelector('#benchHistoryQuery');
+                         previousQuery.value='{mid}';document.querySelector('#benchHistorySearch').requestSubmit()""")
+                until("document.querySelector('#benchHistoryQuery')!==window.previousQuery && document.querySelectorAll('[data-study]').length===1")
+                listed=evaluate("document.querySelector('#benchHistory').innerText")
+                assert '12 份未通过' in listed and '仅其他规模' in listed,listed
+                evaluate("document.querySelector('[data-study]').click()")
+                until("!!document.querySelector('#savedCalculator')")
+                assert evaluate("document.querySelector('#benchA').value")==mid
+                assert evaluate("document.querySelector('#savedQuantity').value")=='12'
+                summary=evaluate("document.querySelector('#requestSummary').innerText")
+                assert '12 份未通过' in summary and leg in summary and missing in summary and amount in summary,summary
+                assert evaluate("document.querySelector('#requestSummary').dataset.size")=='other_only'
+                evaluate("document.querySelector('#requestSummary').scrollIntoView({block:'center'})")
+                screenshot('requested-'+mid,False)
+                evaluate(f"document.querySelector('#savedQuantity').value='{below}';document.querySelector('#savedCalculator form').requestSubmit()")
+                until("!document.querySelector('#savedQuantity').disabled")
+                low=evaluate("document.querySelector('#savedCalculator output').innerText")
+                assert '未满足最低订单金额' in low and '还差' in low and '净下界' not in low,low
+                evaluate("document.querySelector('#minimumTrial').click()")
+                until("!document.querySelector('#savedQuantity').disabled")
+                result=evaluate("document.querySelector('#savedCalculator output').innerText")
+                assert '条件净下界 '+net in result and '含费成本 '+spend in result,result
+                assert evaluate("document.querySelector('#benchQuantity').value")=='12'
+                evaluate("document.querySelector('#savedCalculator details summary').click()")
+                evaluate("document.querySelector('#savedCalculator').scrollIntoView({block:'center'})")
+                screenshot('boundary-'+mid,False)
+                command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+                evaluate("document.querySelector('#requestSummary').scrollIntoView({block:'start'})")
+                screenshot('request-mobile-'+mid,False)
+                assert evaluate("""(()=>{const date=document.querySelector('#benchResult .sectionhead small').getBoundingClientRect();
+                    const close=document.querySelector('#closeSheet').getBoundingClientRect();
+                    return date.right<=close.left-3 || date.bottom<=close.top || date.top>=close.bottom})()"""),'timestamp behind close button'
+                assert evaluate(f"document.querySelector('#requestSummary').innerText.includes('{mid}')")
+                assert evaluate("document.querySelector('#requestSummary').innerText.includes('同合约基准')")==(mid=='8029977')
+                assert evaluate("['#sheet','#requestSummary','#savedCalculator'].every(s=>{let el=document.querySelector(s);return el.scrollWidth<=el.clientWidth+1})")
+                command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
+                evaluate("document.querySelector('#originalTrial').click()")
+                until("!document.querySelector('#savedQuantity').disabled")
+                reset=evaluate("document.querySelector('#savedCalculator output').innerText")
+                assert missing in reset and '净下界' not in reset,reset
+            assert not errors and requests and all(r['method']=='GET' for r in requests)
+            assert sum('reprice=' in r['url'] for r in requests)==6
+            print('PASS: two original 12-share failures, both legs, minimum on each side, exact fees, return to original, mobile, GET only')
+            raise SystemExit(0)
+        if args.repeat_books or args.heldout_history:
             command('Network.enable')
             evaluate("document.querySelector('#openWorkbench').click()")
             until("!!document.querySelector('#benchHistoryQuery')")
+            if args.heldout_history:
+                assert evaluate("document.querySelector('#benchHistoryCount').textContent")=='15 条记录', 'Expected 15 archived records'
+                for src,count in [('w1',9),('w2',6)]:
+                    assert evaluate(f"[...document.querySelectorAll('#benchHistory p')].filter(e=>e.innerText.includes('归档 {src}')).length")==count
+                evaluate("document.querySelector('#benchHistoryCount').scrollIntoView({block:'start'})")
+                screenshot('heldout-list',False)
+                evaluate("document.querySelector('#pricedOnly').click()")
+                until("document.querySelector('#benchHistoryCount').textContent==='3 条记录'")
+                assert evaluate("document.querySelectorAll('[data-study]').length")==3
             evaluate("document.querySelector('#benchRepeats summary').click()")
             until("!!document.querySelector('#repeatKind')")
             assert evaluate("document.querySelectorAll('#repeatPair option').length")==9
             summary=evaluate("document.querySelector('#repeatMovement').innerText")
             assert '18 次' in summary and '13 次' in summary and '5 次' in summary,summary
-            assert '缺可复算盘口 1' in evaluate("document.querySelector('#repeatOmitted').innerText")
+            if args.heldout_history:
+                assert evaluate("!document.querySelector('#repeatOmitted')")
+            else:
+                assert '缺可复算盘口 1' in evaluate("document.querySelector('#repeatOmitted').innerText")
             def select_repeat(kind,count,pair):
                 evaluate(f"var k=document.querySelector('#repeatKind');k.value='{kind}';k.onchange()")
                 assert evaluate("document.querySelectorAll('#repeatPair option').length")==count
@@ -652,11 +986,31 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate(f"""document.querySelector('[data-visit="{which}"]').click()""")
                 until(f"document.querySelector('#benchReceipt')?.dataset.replay==='{state}'")
                 assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==[a,b]
+            def trial(q,expected):
+                evaluate(f"document.querySelector('#savedQuantity').value='{q}';document.querySelector('#savedCalculator form').requestSubmit()")
+                until("!document.querySelector('#savedQuantity').disabled")
+                actual=evaluate("document.querySelector('#savedCalculator output').innerText")
+                assert expected in actual,(q,actual)
+                return actual
+            if args.heldout_history:
+                select_repeat('gain',2,'7590471-7590470')
+                original('after','price','7590471','7590470')
+                for size in ('12','15.62'):
+                    trial(size,'未满足最低订单金额')
+                assert '条件净下界 -2.91155' in trial('15.63','含费成本 18.4434')
+                evaluate("document.querySelector('#savedCalculator details summary').click()")
+                evaluate("document.querySelector('#savedCalculator').scrollIntoView({block:'center'})")
+                screenshot('heldout-minimum',False)
+                select_repeat('neither',5,'7298990-7298986')
             original('before','timing_failure','7298990','7298986')
             gain=select_repeat('gain',2,'7401646-7401645')
             assert '指定份额可定价' in gain and '净下界' in gain and '6.20' in gain,gain
             original('after','price','7401646','7401645')
             assert evaluate("!!document.querySelector('#savedCalculator')")
+            if args.heldout_history:
+                assert '条件净下界 -6.2000' in trial('12','含费成本 18.1200')
+                evaluate("document.querySelector('#savedCalculator').scrollIntoView({block:'center'})")
+                screenshot('heldout-original',False)
             screenshot('repeat-priced',False)
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             evaluate("document.querySelector('#repeatDetail').scrollIntoView({block:'start'})")
@@ -665,8 +1019,11 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                             "document.querySelector('#closeSheet').getBoundingClientRect().bottom")
             screenshot('repeat-mobile',False)
             assert requests and all(r['method']=='GET' for r in requests) and not errors,errors
-            assert len([r for r in requests if 'repeats=1&revision=' in r['url']])==2
-            print('PASS: adjacent comparisons, size constraints, lag switch, two original receipts, mobile, GET only',summary)
+            assert len([r for r in requests if 'repeats=1&revision=' in r['url']])==(3 if args.heldout_history else 2)
+            if args.heldout_history:
+                assert len([r for r in requests if 'reprice=' in r['url']])==4
+            print('PASS: adjacent comparisons, size constraints, lag switch, mobile, GET only',
+                  'original receipts',3 if args.heldout_history else 2,summary)
             raise SystemExit(0)
         if args.domain_outcomes:
             command('Network.enable')

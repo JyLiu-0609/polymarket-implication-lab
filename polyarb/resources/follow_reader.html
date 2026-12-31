@@ -19,8 +19,8 @@ small,header span,time,.reason,footer,.legend,#visible{font-size:13px;color:var(
 .card strong{display:block;font-size:28px;letter-spacing:-.9px;color:#161c26}.card>div:nth-child(3) strong{color:#087556}
 aside{padding:12px 16px;background:#fff2df;color:#844710;border-radius:12px;margin:12px 0}
 .actions{justify-content:space-between;margin:0 0 15px}button,input,select{font:inherit;color:inherit}
-.query{display:flex;gap:8px;max-width:100%;flex:1;min-width:min(360px,100%)}
-.query input{min-width:0;flex:1}.query select{font-size:14px;padding:8px;max-width:44%}
+.query{display:flex;flex-wrap:wrap;gap:8px;max-width:100%;flex:1;min-width:min(360px,100%)}
+.query input{min-width:min(205px,100%);flex:1}.query select{font-size:14px;padding:8px;max-width:44%}
 #coverage{font-size:13px;margin:-4px 0 12px;overflow-wrap:anywhere}
 select,input{border:1px solid #d7dde6;border-radius:10px;padding:10px 14px;background:#fff}
 button{cursor:pointer;border:none;background:transparent}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #619cf7;outline-offset:-2px}
@@ -45,6 +45,9 @@ output{display:block;font-size:14px;font-weight:500;padding:11px 0 16px}
 .sizes{background:#f6f8fb;border-radius:10px;padding:12px 15px;margin-bottom:15px}.scroll{overflow:auto}
 table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}th{font-weight:500;color:var(--dim)}
+.comparison{background:#f3f6fb;border-radius:10px;padding:12px 15px;margin-bottom:16px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.comparison p{margin:4px 0;color:#313d51}
+.levels{margin-top:6px;font-size:14px}.levels summary{color:var(--blue)}.levels div{margin-top:9px}
 .note{margin:-8px 0 14px;font-size:14px}.note b{color:#191c21}
 @media(max-width:970px){.points{grid-template-columns:repeat(15,1fr)}.case>summary,.columns{grid-template-columns:100px 1fr 130px 95px 12px;gap:8px}.actions{gap:8px}nav button{padding:7px}}
 @media(max-width:750px){main{padding-top:20px}h1{font-size:23px}header>div{gap:6px}header span{font-size:12px}
@@ -61,11 +64,11 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--line)}th:first-child{text-al
 <p>台北时间 $start 至 $end 发布 · 已复算 $count / 4 轮 · 展开组合核查规则与逐次报价</p>
 <section class="card">$stats</section>
 $notice
-<div class="actions"><div class="query"><select id="sector" aria-label="按领域筛选，数字为全部请求数"><option value="all">全部领域</option>$options</select><input id="search" type="search" placeholder="搜索市场、规则或编号" aria-label="搜索市场、规则或编号"></div><nav aria-label="跟踪结果">$filters</nav></div>
+<div class="actions"><div class="query"><select id="sector" aria-label="按领域筛选，数字为全部请求数"><option value="all">全部领域</option>$options</select><select id="visit" aria-label="按采集器取价记录筛选"><option value="all">全部请求</option><option value="first">首次取价</option><option value="repeat">回访</option></select><input id="search" type="search" placeholder="搜索市场、规则或编号" aria-label="搜索市场、规则或编号"></div><nav aria-label="跟踪结果">$filters</nav></div>
 <p id="coverage" aria-live="polite"></p>
 <div class="legend">跟踪时点 <span class="priced">有价已复算</span><span class="limit">订单限制</span><span class="old">过旧</span><span class="skew">不同步</span><span class="muted">其他或未复算</span><strong id="visible"></strong></div>
 <section class="list"><div class="columns"><span>发布时间</span><span>组合 · NO(A) + YES(B)</span><span>初始结果</span><span>补价结果</span></div>
 $rows
 <div id="empty" hidden>没有匹配的记录，请调整筛选条件。</div></section>
-<footer>卖盘变动按相邻合格时点之间收到的完整帧，比较所有卖价档与数量。排除缺口，不推断未记录的成交。两腿分别变动不保证同时有效。领域按体育字段与标题归类，选项为筛选前请求数。事件 ID 只统计两腿各有唯一归属的请求，不能视为经济事件相互独立。按请求计数。同一组合可重复出现。只核算初始因过旧或不同步被拦截并实际跟踪的请求。费用按历史规则和记录数量复算。没有验证逻辑蕴含、澄清完整性、交易所准入或真实成交。<code>SHA-256 · $pin</code></footer>
+<footer>卖盘变动按相邻合格时点之间收到的完整帧，比较所有卖价档与数量。排除缺口，不推断未记录的成交。两腿分别变动不保证同时有效。领域按体育字段与标题归类，选项为筛选前请求数。事件 ID 只统计两腿各有唯一归属的请求，不能视为经济事件相互独立。按请求计数。同一组合可重复出现。沿用采集器保存的组合标记。首次取价不代表首次事件。只核算初始因过旧或不同步被拦截并实际跟踪的请求。费用按历史规则和记录数量复算。没有验证逻辑蕴含、澄清完整性、交易所准入或真实成交。<code>SHA-256 · $pin</code></footer>
 </main><script>$script</script></body></html>

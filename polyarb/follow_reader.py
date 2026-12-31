@@ -21,6 +21,9 @@ REASONS = {
     'no_feasible_size:below_minimum_cash,over_budget':'金额与预算冲突',
     'no_feasible_size:':'没有合规仓位','over_budget':'超出资金上限','below_minimum_cash':'低于最低金额',
     'insufficient_ask_depth':'卖盘深度不足','below_minimum_shares':'不足最低份额',
+    'invalid_rest_source':'原始卖盘来源或字段不完整','invalid_book_timestamps':'原始时间无效',
+    'exchange_regressed':'交易所时间倒退','ambiguous_exchange_time':'时间未变但卖盘不同',
+    'overlapping_receipts':'两次收数重叠','different_published_tick':'记录的采用时点与首次有价时点不同',
     'above_share_limit':'超出份额上限','invalid_share_precision_or_quantity':'不符合份额步长',
 }
 CAUSES = {'empty':'无卖盘','shares':'最低份额不足','cash':'最低金额不足',
@@ -111,6 +114,36 @@ def strip(ticks, entry, prices, scenarios):
             + ''.join(controls))
 
 
+COST_LABELS = dict(changed='总成本变化',same='两腿成本均未变',offset='两腿变化抵消',unknown='不可比较')
+
+
+def cost_panel(c):
+    if c is None:
+        return ''
+    heading = f'首次补价 · 第 {c["tick"]} 次 · {esc(c["quantity"])} 份'
+    if c['state']=='unknown':
+        leg = {'a':'NO(A) · ','b':'YES(B) · '}.get(c.get('leg'),'')
+        return (f'<section class="comparison"><b>{heading}</b><p>旧卖盘不可用于定价。'
+                f'无法比较同量成本 · {leg}{esc(label(c["reason"]))}</p></section>')
+
+    def legs(flags):
+        return ', '.join([s for s,x in zip(('A','B'),flags) if x]) or '无'
+
+    delta = c['delta']
+    direction = ('增加' if delta>0 else '减少')+f' ${abs(delta)}' if delta else COST_LABELS[c['state']]
+    rows = []
+    for side,before,after,change in zip(('NO(A)','YES(B)'),c['old_levels'],c['new_levels'],c['legs'],strict=True):
+        def path(levels):
+            return ' + '.join(f'{esc(v["shares"])} × ${esc(v["price"])}' for v in levels)
+        rows.append(f'<div><b>{side} · 含费变化 {change:+f} 美元</b><br>初始 {path(before)}'
+                    f'<br>补价 {path(after)}</div>')
+    return f"""<section class="comparison"><b>{heading} · {direction}</b>
+<p>初始卖盘 ${c['before']}（含费 ${c['before_fees']}） → 补价 ${c['after']}（含费 ${c['after_fees']}）</p>
+<small>旧卖盘不可用于定价。初始两腿收齐后 {c['elapsed']:.3f} 秒首次补价。
+交易所时间推进 {legs(c['advanced'])} · 最优卖价变化 {legs(c['top_changed'])} · 卖盘变化 {legs(c['depth_changed'])}</small>
+<details class="levels"><summary>逐腿核查 · 份额 × 卖价</summary>{''.join(rows)}</details></section>"""
+
+
 def case(item, entry, prices, blocks, keys):
     s = item['source']
     cid = entry['id']
@@ -120,7 +153,8 @@ def case(item, entry, prices, blocks, keys):
     stage = ('other' if cid not in item['pairs'] else
              'barrier' if result=='synchronized_unpriced' else result)
     rest = item['clocks'][cid]
-    line = ['初始记录 · '+why]
+    visit = 'first' if item['visits'][cid] else 'repeat'
+    line = ['首次取价' if visit=='first' else '回访','初始记录 · '+why]
     if rest:
         if rest['request'] is not None:
             line.append(f'最长请求 {rest["request"]:.3f} 秒（上限 {rest["latency_limit"]} 秒）')
@@ -147,13 +181,18 @@ def case(item, entry, prices, blocks, keys):
     if stage=='other':
         line.append('不属于初始时效拦截后有跟踪的样本，未核算初始定价')
     slow = 'yes' if rest and rest['slow_legs'] else 'no'
+    comparison = item['comparisons'].get(cid)
+    cost = comparison['state'] if comparison else ''
+    initial = 'yes' if entry['initial'] in PRICED else 'no'
+    final = 'yes' if entry['final'] in PRICED else 'no'
     label_key, pair, events = keys
     return f"""<details class="case" data-stage="{stage}" data-slow="{slow}" data-sector="{esc(label_key)}"
-data-pair="{esc(json.dumps(pair))}" data-events="{esc(json.dumps(events))}">
+data-initial-priced="{initial}" data-final-priced="{final}" data-visit="{visit}" data-cost="{cost}" data-pair="{esc(json.dumps(pair))}" data-events="{esc(json.dumps(events))}">
 <summary><time>{clock(s['summary']['at'])}</time>
 <div class="pair"><div><i>A</i>{esc(a['question'])}</div><div><i>B</i>{esc(b['question'])}</div></div>
 <div class="reason">{esc(why)}</div><b class="tag {stage}">{STAGES[stage]}</b><span class="arrow">⌄</span></summary>
 <div class="body"><p>{esc(' · '.join(line))}</p>
+{cost_panel(comparison)}
 {strip(s['ticks'],entry,prices,item['scenarios'])}
 {rule(a,'NO(A)')}{rule(b,'YES(B)')}
 <small>原始轮次 {esc(s['summary']['id'])} · 请求 {esc(cid)} · {esc(entry['initial'])}</small></div></details>"""
@@ -164,6 +203,7 @@ def render(report,details):
     totals = Counter()
     sectors = Counter()
     for item in details:
+        item = dict(item,visits={c['id']:c['first_quote'] for c in item['source']['run']['candidates']})
         prices = {(p['id'],p['tick']):p for p in item['prices']}
         blocks = {x['id']:x for x in item['barriers']}
         for e in item['entries']:
@@ -201,13 +241,20 @@ def render(report,details):
     counts = dict(all=n,priced=p,barrier=b,no_sync=t-p-b,other=n-t,
                   slow=sum(r['rest'].get('over_latency',0) for r in records))
     names = dict(all='全部',**STAGES,slow='请求超时限')
+    if p:
+        costs = sum((Counter(r['recovery_cost']) for r in records),Counter())
+        counts.update({k:costs[k] for k in COST_LABELS if costs[k] or k!='offset'})
+        names.update(COST_LABELS)
+        notice += (f'<p class="note">同量比较仅限首次补价的 {p} 次请求，其中 {p-costs["unknown"]} 次可比。'
+                   '按补价数量回看初始卖盘，含费支出不含预留。旧卖盘不可用于定价，成本差不代表收益。</p>')
     filters = ''.join(f'<button data-key="{k}" aria-pressed="{str(k=="all").lower()}">{names[k]} <span>{v}</span></button>'
                       for k,v in counts.items()) if records else ''
     options = ''.join(f'<option value="{esc(k)}">{esc(SECTORS.get(k,k))} · {v}</option>'
                       for k,v in sectors.most_common())
     repeat = sum(r['repeat'] for r in records)
+    first = sum(r['first'] for r in records)
     observed = sum(r['covered'] for r in records)
-    cards = [(n,'请求',f'{repeat} 次回访'),(t,'补价跟踪','初始过旧或不同步'),
+    cards = [(n,'请求',f'{first} 次首次取价 · {repeat} 次回访'),(t,'补价跟踪','初始过旧或不同步'),
              (p,'补价成功',f'{sum(r["price_points"] for r in records)} 个时点复算成本'),
              (f'{observed:.1f} s','连接覆盖',f'可核查轮次申请 {60*len(records)} 秒')]
     stats = ''.join(f'<div>{title}<strong>{value}</strong><small>{caption}</small></div>'

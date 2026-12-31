@@ -85,6 +85,52 @@ def screen(a,b):
     return result('nested_time_only')
 
 
+def nomination_dates(a, b):
+    """Keep frozen A/B order. Catalog timestamps alone never identify the logical premise."""
+    from .review_window import deadline_detail
+
+    detail = deadline_detail(a, b)
+    dates = detail['dates'] if detail else [None, None]
+    title_order = ('earlier' if dates[0] < dates[1] else 'later') if detail else None
+    instants, legs = [], []
+    for market, date in zip((a, b), dates):
+        try:
+            raw = market.get('endDate')
+            if not isinstance(raw, str) or 'T' not in raw:
+                raise ValueError('missing clock')
+            instant = datetime.fromisoformat(raw)
+            if instant.tzinfo is None:
+                raise ValueError('missing timezone')
+            local = instant.astimezone(EASTERN).isoformat()
+            instant = instant.timestamp()
+        except (TypeError, ValueError, OverflowError, OSError):
+            instant = local = None
+        instants.append(instant)
+        legs.append(dict(id=market['id'], title_date=date, group=market.get('groupItemTitle'),
+                         catalog_et=local))
+    order = None
+    if None not in instants:
+        order = ('equal' if instants[0] == instants[1] else
+                 'earlier' if instants[0] < instants[1] else 'later')
+    check = screen(a,b)
+    state = check['state']
+    if title_order and order in ('earlier','later') and title_order != order:
+        state = 'order_conflict'
+    elif order is None or order == 'equal' or title_order is None:
+        state = 'insufficient_dates'
+    elif title_order == 'later':
+        state = 'reverse_order'
+    # screen() sorts the operands internally. Never attribute the opposite gap to A.
+    gap = check['gap'] if state=='history_needed' and check['a']==a['id'] else None
+    return dict(state=state, title_order=title_order, catalog_order=order, legs=legs,
+                gap=gap, admission=False, rule_screen=check['state'])
+
+
+def archived_dates(item):
+    if item['candidate'].get('retrieval') in ('deadline_review_frontier','cross_event_deadline_review_frontier'):
+        return nomination_dates(*item['markets'])
+
+
 # Developer questions apply only to the selected versions, never to future
 # rules on the same IDs. A scenario is not a statement about actual events.
 OFFICE=json.loads((RESOURCES/'office_reviews.json').read_text())

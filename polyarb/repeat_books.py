@@ -9,18 +9,34 @@ from .pricing import Book, Fee
 from .rule_comparison import fields
 from .util import Blocked, dec, digest, epoch, utc
 from .workbench import history_summary, verify_history_row
+from .workbench_watch import WAIT_ENDS, wait_detail
 
 LIMIT = 128
 READ_LIMIT = 24 * 1024 * 1024
 
 
-def _visit(row, labels):
+def _record_wait(waits, row):
+    """Each verified timing refusal counts once, including a singleton or a non-comparable pair."""
+    waits['timing_failures'] += 1
+    status = row.get('retake', {}).get('status')
+    if status not in WAIT_ENDS:
+        return
+    waits['timeouts' if status == 'retake_watch_timeout' else 'frame_limits'] += 1
+    waits['rows'].append(dict(id=row['id'], a=row['a'], b=row['b'], at=row['decided_at'],
+                              state=wait_detail(row)['state'], status=status, revision=digest(row),
+                              snapshots=[r['snapshot_id'] for r in row['records']],
+                              certificate=row['review']['certificate_id']))
+
+
+def _visit(row, labels, waits):
     verified = verify_history_row(row, include_replay=True)
     replay = verified.get('archive_replay')
     result = dict(id=row['id'], a=row['a'], b=row['b'], labels=labels,
                   start=epoch(row['started_at']), end=epoch(row['finished_at']))
     if not replay or replay['state'] not in ('timing_failure','price'):
         return dict(result, unavailable='no_verified_book')
+    if replay['state']=='timing_failure':
+        _record_wait(waits, row)
     records = row['records']
     if (any(r['method']!='POST /books' for r in records) or
             any(records[0][k]!=records[1][k] for k in ('sent_at','received_at'))):
@@ -87,6 +103,7 @@ def original(archive,ident,revision):
 def history(archive):
     """Bound total work. Omitted or damaged evidence cannot authorize a comparison."""
     groups=defaultdict(list)
+    waits=dict(timing_failures=0, timeouts=0, frame_limits=0, rows=[])
     total=rule_only=used=0
     if archive.path.is_file():
         uri=archive.path.as_uri()+'?mode=ro'
@@ -112,7 +129,7 @@ def history(archive):
                         continue
                     labels=[r[0] for r in db.execute(
                         'SELECT label FROM workspace_history_sources WHERE id=? ORDER BY label',(ident,))] if sources else []
-                    visit=_visit(row,labels)
+                    visit=_visit(row,labels,waits)
                     groups[visit['a'],visit['b']].append(visit)
                 except Blocked:
                     raise
@@ -131,4 +148,4 @@ def history(archive):
     links.sort(key=lambda r:epoch(r['after']['at']),reverse=True)
     return dict(records=total, included=min(total,LIMIT), rule_only=rule_only, groups=len(groups),
                 repeated=sum(len(v)>1 for v in groups.values()),comparable=len(links),links=links,
-                skipped=dict(skipped),read_at=utc())
+                skipped=dict(skipped),waits=waits,read_at=utc())

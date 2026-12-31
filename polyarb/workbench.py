@@ -15,7 +15,7 @@ from .logic import deterministic_review
 from .markets import CLOB, MarketClient, token, tradable
 from .pricing import Book, fresh, quote, size_curve
 from .workbench_metadata import WorkbenchMetadataHttp
-from .workbench_watch import replay_push, verify_saved_push
+from .workbench_watch import WAIT_ENDS, replay_push, retain_wait, verify_saved_push, verify_wait, wait_detail
 from .rule_documents import DOCUMENT_REVIEWERS, fetch_document, verify_saved_document
 from .trial_rule_approval import assess
 from .util import Blocked, dec, digest, dumps, epoch, utc
@@ -181,6 +181,9 @@ def sample(a_id, b_id, quantity, cfg, client, clock=time.time, *, watch=None, st
     except Blocked as e:
         row['reason'] = str(e)
     row['finished_at'] = utc(clock())
+    trace = row.get('retake', {}).pop('wait_trace', None)
+    if compare_push and trace is not None:
+        retain_wait(row, trace)
     return row
 
 
@@ -194,6 +197,8 @@ def history_summary(row):
     values={key: row.get(key) for key in ('id', 'a', 'b', 'quantity', 'status', 'reason', 'finished_at')}
     if 'deadline_context' in row:
         values['deadline_pin']=row['deadline_context']['pin']
+    if 'wait_evidence' in row:
+        values['wait_pin'] = digest(row['wait_evidence'])
     return values
 
 
@@ -352,6 +357,10 @@ def verify_saved_price(row, *, timing_failure=False):
 
 def verify_history_row(result, *, include_replay=False):
     replay=None
+    if 'wait_detail' in result:
+        raise Blocked('workbench_wait_history_mismatch')
+    if 'wait_evidence' in result:
+        verify_wait(result)
     if 'deadline_context' in result:
         from .deadline_windows import saved_reference
         saved_reference(result)
@@ -386,6 +395,67 @@ def verify_history_row(result, *, include_replay=False):
     return dict(result,archive_replay=replay) if include_replay else result
 
 
+def _barriers(books,quantity,step,gate):
+    """Explain both legs on an already-checked grid. Partial depth never yields a price."""
+    if gate not in ('below_minimum_cash','below_minimum_shares','insufficient_ask_depth'):
+        return []
+    failures=[]
+    for leg,book in zip(('A','B'),books,strict=True):
+        if quantity<book.minimum_shares:
+            reason,value,minimum='below_minimum_shares',quantity,book.minimum_shares
+        else:
+            remaining,cost=quantity,dec(0)
+            for price,available in book.asks:
+                take=min(remaining,(available//step)*step)
+                cost+=take*price
+                remaining-=take
+                if not remaining:
+                    break
+            if remaining:
+                reason,value,minimum='insufficient_ask_depth',quantity-remaining,quantity
+            elif cost<book.minimum_cash:
+                # The minimum uses notional alone. Fees and reserves do not satisfy it.
+                reason,value,minimum='below_minimum_cash',cost,book.minimum_cash
+            else:
+                continue
+        failures.append(dict(leg=leg,reason=reason,measured=str(value),
+                             minimum=str(minimum),gap=str(minimum-value)))
+    if not failures or failures[0]['reason']!=gate:
+        raise Blocked('workbench_price_history_mismatch')
+    return failures
+
+
+def study_view(row):
+    """Only for a new result or a verified read. Derived fields never enter the archive."""
+    if isinstance(row,dict) and row.get('retake',{}).get('status') in WAIT_ENDS:
+        detail = wait_detail(row)
+        return dict({k:v for k,v in row.items() if k!='wait_evidence'}, wait_detail=detail)
+    if not isinstance(row,dict) or not row.get('result'):
+        return row
+    raw={k:v for k,v in row.items() if k!='archive_replay'}
+    gate=row.get('quantity_error')
+    books=[Book.parse(record,row['markets'][row[key]],side)
+           for record,key,side in zip(row['records'],('a','b'),('no','yes'),strict=True)]
+    detail=dict(quantity=str(row['quantity']),revision=digest(raw),
+                barriers=_barriers(books,dec(row['quantity']),dec(row['config']['quantity_step']),gate))
+    return dict(row,size_detail=detail)
+
+
+def _listed_size(item,ident,row):
+    # Recheck only price claims on this page. A damaged receipt stays visible but unverified.
+    if item.get('status') not in ('positive_conditional_quote','no_positive_size'):
+        return None,None
+    try:
+        if row['id']!=ident or history_summary(row)!=item:
+            return 'unverified',None
+        verify_history_row(row)
+    except (KeyError,TypeError,AttributeError,ValueError,ArithmeticError,IndexError,OSError):
+        return 'unverified',None
+    if row['requested'] is not None:
+        return 'requested',None
+    return 'other_only',row['quantity_error']
+
+
 class History:
     def __init__(self, path):
         if path.is_symlink():
@@ -394,6 +464,10 @@ class History:
 
     def save(self, row):
         raw = dumps(row)
+        if len(raw.encode())>512*1024 and 'wait_evidence' in row:
+            row.pop('wait_evidence')
+            row['retake']['push_study_gate']='push_study_trace_limit'
+            raw=dumps(row)
         if len(raw.encode())>512*1024 and 'push_study' in row:
             row.pop('push_study')
             row['retake']['push_study_gate']='push_study_trace_limit'
@@ -428,13 +502,15 @@ class History:
             where = ' WHERE ' + ' AND '.join(clauses) if clauses else ''
             params=(search,search,search) if search else ()
             total=db.execute('SELECT count(*) FROM samples'+where,params).fetchone()[0]
-            rows=db.execute(f"SELECT summary,{labels},body FROM samples"+where+
+            rows=db.execute(f"SELECT summary,{labels},body,id FROM samples"+where+
                             " ORDER BY json_extract(summary,'$.finished_at') DESC,seq DESC LIMIT 20 OFFSET ?",
                             (*params,page*20))
             listed = []
-            for summary,sources,body in rows:
+            for summary,sources,body,ident in rows:
                 item = json.loads(summary)
-                markets = json.loads(body).get('markets',{})
+                raw=json.loads(body)
+                item['size_state'],item['size_gate']=_listed_size(item,ident,raw)
+                markets=raw.get('markets',{})
                 for side in ('a','b'):
                     item['title_'+side] = markets.get(item.get(side),{}).get('question')
                 listed.append(dict(item,archive_sources=sorted(sources.split(',')) if sources else []))
@@ -471,11 +547,12 @@ class History:
         ba,bb = (Book.parse(record,market,side) for record,market,side in
                  zip(row['records'],(a,b),('no','yes')))
         response = dict(id=ident,basis='archived_sell_books',decided_at=row['decided_at'],
-                        quantity=quantity,quote=None,reason=None)
+                        quantity=quantity,quote=None,reason=None,revision=digest(row),barriers=[])
         try:
             response['quote'] = json.loads(dumps(quote(a,b,ba,bb,q,row['decision_epoch'],cfg)))
         except Blocked as exc:
             response['reason'] = str(exc)
+            response['barriers']=_barriers((ba,bb),q,dec(cfg['quantity_step']),str(exc))
         return response
 
 

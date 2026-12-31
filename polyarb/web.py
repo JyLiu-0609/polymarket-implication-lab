@@ -59,7 +59,23 @@ def book_time(value):
         return None
 
 
-def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,observe_dir=None,workbench=False):
+def catalog_path(storage,observe_dir,catalog_dir):
+    from .market_catalog import FILE
+    if catalog_dir is None:
+        return storage/FILE
+    if observe_dir is None or Path(catalog_dir).is_symlink():
+        raise Blocked('external_catalog_requires_observer')
+    base=Path(catalog_dir).resolve()
+    source=Path(observe_dir).resolve()
+    if base.is_relative_to(source) or source.is_relative_to(base):
+        raise Blocked('observer_requires_separate_catalog')
+    index=base/FILE
+    if index.is_symlink() or not index.is_file():
+        raise Blocked('market_index_not_ready')
+    return index
+
+
+def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,observe_dir=None,workbench=False,catalog_dir=None):
     from .__main__ import run_scan
     from .ledger import code_version
     observer = observe_dir is not None
@@ -76,6 +92,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         if not (directory_root/'lab.sqlite3').is_file():
             raise Blocked('collector_database_not_found')
         read_only = True
+    if catalog_dir is not None:
+        catalog_path(storage,observe_dir,catalog_dir)
     if workbench and (not observer or os.environ.get('POLYARB_DEPLOYMENT','local')!='local'):
         raise Blocked('workbench_requires_local_observer')
     if watch and read_only:
@@ -99,7 +117,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
     clock_lock=threading.Lock()
     workbench_last=float('-inf')
     if workbench:
-        from .workbench import History, inputs, public_client, sample
+        from .workbench import History, inputs, public_client, sample, study_view
         workbench_history=History(storage/'workbench.sqlite3')
 
     def dashboard_run(store, mode, run_id=None):
@@ -254,7 +272,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             if q==base:
                                 self.send(200,history(workbench_history))
                             elif ident and rev and q==dict(base,id=[ident],revision=[rev]):
-                                self.send(200,original(workbench_history,ident,rev))
+                                self.send(200,study_view(original(workbench_history,ident,rev)))
                             else:
                                 raise Blocked('invalid_workbench_history_query')
                         elif 'compare' in q:
@@ -268,7 +286,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             if 'deadline_context' in saved:
                                 result=compare(None,saved,nomination)
                             else:
-                                with connection(storage/FILE,readonly=True) as index:
+                                with connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
                                     result=compare(index,saved,nomination)
                             self.send(200,result)
                         elif 'reprice' in q:
@@ -282,7 +300,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             self.send(200,workbench_history.browse(q.get('q',[''])[0].strip(),
                                       int(q.get('page',['0'])[0]),priced_only=priced==['1']))
                         else:
-                            self.send(200,workbench_history.read(ident,include_replay=True))
+                            self.send(200,study_view(workbench_history.read(ident,include_replay=True)))
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
                     elif parsed.path=='/api/research/price-paths':
@@ -321,7 +339,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             raise Blocked('research_explorer_requires_live_observer')
                         from .market_catalog import FILE, connection as catalog_connection
                         from .deadline_windows import scan as scan_deadlines
-                        with catalog_connection(storage/FILE,readonly=True) as index:
+                        with catalog_connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
                             result=scan_deadlines(index)
                         self.send(200,result)
                     elif parsed.path=='/api/research/domain-outcomes':
@@ -329,7 +347,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             raise Blocked('research_explorer_requires_live_observer')
                         from .market_catalog import FILE, connection as catalog_connection
                         from .domain_outcomes import study
-                        with catalog_connection(storage/FILE,readonly=True) as index:
+                        with catalog_connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
                             result=study(index)
                         self.send(200,result)
                     elif parsed.path=='/api/research/follow':
@@ -367,21 +385,28 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             if parsed.path=='/api/research/markets' and param('feed')=='pool':
                                 from .research_explorer import pool_list
                                 result=pool_list(db,**query,market_id=param('id') or None,expected=param('version'))
+                            elif parsed.path=='/api/research/candidates' and param('source') in ('equity','equity_periods'):
+                                from .equity_research import explore
+                                with catalog_connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
+                                    result=explore(index,**query,key=param('id') or None,observer=db,
+                                                   periods=param('source')=='equity_periods')
                             elif parsed.path=='/api/research/candidates' and param('source')=='admission':
                                 from .admission import FILE as audit_file, search
                                 if not (storage/audit_file).is_file() or (storage/audit_file).is_symlink():
                                     raise Blocked('missing_admission_snapshot')
                                 with catalog_connection(storage/audit_file,readonly=True) as archive:
                                     result=search(archive,**query,key=param('id') or None,stage=param('stage'))
-                            elif parsed.path=='/api/research/candidates' and param('source') not in ('offline','challenges','prerequisites'):
+                            elif parsed.path=='/api/research/candidates' and param('source') not in ('offline','challenges','prerequisites','frontier'):
                                 result=candidate_list(db,**query,market_id=param('market') or None,
                                                       key=param('id') or None,pending=param('pending'))
                             else:
-                                with catalog_connection(storage/FILE,readonly=True) as index:
+                                with catalog_connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
                                     if parsed.path=='/api/research/candidates':
                                         result=nominations(index,**query,key=param('id') or None,
                                                            challenges=param('source')=='challenges',
-                                                           prerequisites=param('source')=='prerequisites')
+                                                           prerequisites=param('source')=='prerequisites',
+                                                           observer=view,frontier=param('source')=='frontier',
+                                                           expected_batch=param('batch'))
                                     elif parsed.path=='/api/research/markets':
                                         result=market_list(index,**query,market_id=param('id') or None,feed=param('feed','retained'),expected=param('version'))
                                     else:
@@ -579,7 +604,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         if 'deadline_pin' in body:
                             from .market_catalog import FILE, connection
                             from .deadline_windows import freeze
-                            with connection(storage/FILE,readonly=True) as db:
+                            with connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as db:
                                 ref=freeze(db,a,b,body['deadline_pin'],time.time())
                         workbench_last=now
                         def stopped():
@@ -591,7 +616,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         workbench_history.save(result)
                     finally:
                         workbench_lock.release()
-                    self.send(200,result)
+                    self.send(200,study_view(result))
                 elif self.path=='/api/watch':
                     origin='dashboard' if body.get('source')=='dashboard' else 'local_api'
                     with control_lock:

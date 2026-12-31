@@ -99,6 +99,32 @@ def browser(chrome, path, expected, output):
                "document.querySelector('input').dispatchEvent(new Event('input'))")
             assert count_rows()>=1
             js("document.querySelector('input').value='';document.querySelector('input').dispatchEvent(new Event('input'))")
+            visits={}
+            for value in ('first','repeat','all'):
+                js("document.querySelector('#visit').value="+json.dumps(value)+";"
+                   "document.querySelector('#visit').dispatchEvent(new Event('change'))")
+                filters('all')
+                if value=='all':
+                    assert count_rows()==total
+                    continue
+                n=count_rows()
+                assert n==sum(r[value] for r in records)
+                assert js(f"[...document.querySelectorAll('.case:not([hidden])')].every(r=>r.dataset.visit==='{value}')")
+                initial=js("document.querySelectorAll('.case:not([hidden])[data-initial-priced=yes]').length")
+                final=js("document.querySelectorAll('.case:not([hidden])[data-final-priced=yes]').length")
+                if n:
+                    assert f'初始有价 {initial} 次 · 跟踪后有价 {final} 次' in js("document.querySelector('#coverage').textContent")
+                filters('priced')
+                recovered=count_rows()
+                assert recovered==js("Number(document.querySelector('[data-key=priced] span').textContent)")
+                visits[value]=dict(requests=n,initial=initial,final=final,recovered=recovered)
+                if recovered and value=='first':
+                    js("document.querySelector('.case:not([hidden]) > summary').click()")
+                    assert js("document.querySelector('.case:not([hidden]) .body').textContent.includes('首次取价')")
+                    screenshot('first')
+                    js("document.querySelector('.case:not([hidden]) > summary').click()")
+            assert sum(r['final'] for r in visits.values())==sum(r['recorded_valid'] for r in records)
+            assert sum(r['recovered'] for r in visits.values())==sum(r['priced'] for r in records)
             filters('no_sync')
             if count_rows():
                 js("document.querySelector('.case:not([hidden]) > summary').click()")
@@ -114,8 +140,33 @@ def browser(chrome, path, expected, output):
                 js("document.querySelector('.case:not([hidden]) > summary').click()")
                 assert js("document.querySelector('.case[open]:not([hidden]) .body').textContent.includes('共同份额上限')")
                 screenshot('constraints')
+            comparisons={}
+            for key in ('same','changed','offset','unknown'):
+                wanted=sum(r['recovery_cost'].get(key,0) for r in records)
+                if not js(f"!!document.querySelector('[data-key={key}]')"):
+                    assert not wanted
+                    continue
+                filters(key)
+                assert count_rows()==wanted
+                comparisons[key]=wanted
+                if not wanted:
+                    continue
+                assert js(f"[...document.querySelectorAll('.case:not([hidden])')].every(row=>"
+                          f"row.dataset.cost==='{key}' && row.querySelector('.comparison')"
+                          ".textContent.includes('旧卖盘不可用于定价'))")
+                js("document.querySelector('.case:not([hidden]) > summary').click()")
+                if key=='unknown':
+                    assert js("!document.querySelector('.case:not([hidden]) .levels')")
+                else:
+                    js("document.querySelector('.case:not([hidden]) .levels summary').click()")
+                    assert js("document.querySelectorAll('.case[open]:not([hidden]) .levels[open] div').length===2")
+                    assert js("document.querySelector('.case[open]:not([hidden]) .levels').textContent.includes('× $')")
+                js("document.querySelector('.case:not([hidden])').scrollIntoView({block:'start'})")
+                screenshot('compare-'+key)
+                js("document.querySelector('.case:not([hidden]) > summary').click()")
             filters('priced')
             priced=count_rows()
+            assert sum(comparisons.values())==priced
             assert priced==sum(r['priced'] for r in records)
             if priced:
                 js("document.querySelector('.case:not([hidden]) > summary').click()")
@@ -137,12 +188,20 @@ def browser(chrome, path, expected, output):
             assert count_rows()==total
             assert js("performance.getEntriesByType('resource').length===0")
             print(json.dumps(dict(rows=total,recovered=priced,barriers=limits,slow=slow,external_assets=0,
-                                  units=overall,sectors=breakdown),ensure_ascii=False))
+                                  units=overall,visits=visits,comparisons=comparisons,sectors=breakdown),ensure_ascii=False))
         finally:
-            channel.close()
-            if proc.poll() is None:
-                proc.terminate()
-            proc.wait(timeout=8)
+            # Let Chrome finish writing its isolated profile before removing it.
+            try:
+                if proc.poll() is None:
+                    call('Browser.close')
+                    proc.wait(timeout=5)
+            except (OSError,subprocess.TimeoutExpired):
+                pass
+            finally:
+                channel.close()
+                if proc.poll() is None:
+                    proc.terminate()
+                proc.wait(timeout=8)
 
 
 if __name__=='__main__':

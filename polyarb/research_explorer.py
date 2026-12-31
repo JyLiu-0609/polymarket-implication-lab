@@ -302,14 +302,26 @@ def candidate_list(db, *, search='', category='', status='', page=0, market_id=N
     return dict(total=total,rows=rows,page=page,size=20,categories=categories,scope='collector_queue')
 
 
-def nominations(db, *, search='', category='', status='', page=0, key=None, challenges=False, prerequisites=False):
+def nominations(db, *, search='', category='', status='', page=0, key=None, challenges=False, prerequisites=False,
+                observer=None, now=None, frontier=False, expected_batch=None):
+    from .nomination_tracking import batch, compare
+    from .deadline_windows import archived_dates
+    track=compare(observer,now)
     filters(status,category,search,page)
     scope=(" AND json_extract(body,'$.candidate.topic_source')='developer_frozen_rule_triage'"
            if challenges else "")
     if prerequisites:
         scope+=" AND json_extract(body,'$.candidate.retrieval')='prerequisite'"
+    report=None
+    bindings=[]
+    if frontier:
+        report,keys=batch(db)
+        if expected_batch and expected_batch!=report['version']:
+            raise Blocked('nomination_batch_changed')
+        scope+=" AND key IN (SELECT value FROM json_each(?))"
+        bindings.append(json.dumps(keys))
     if key is not None:
-        row=db.execute('SELECT * FROM nominations WHERE key=?'+scope,(key,)).fetchone()
+        row=db.execute('SELECT * FROM nominations WHERE key=?'+scope,(key,*bindings)).fetchone()
         if not row:raise Blocked('discovery_candidate_not_found')
         item=json.loads(row['body'])
         c=item['candidate']
@@ -324,9 +336,9 @@ def nominations(db, *, search='', category='', status='', page=0, key=None, chal
                     category=row['sector'],topic_source=c.get('topic_source'),challenge=c.get('challenge'),
                     portfolio_subject=c.get('portfolio_subject'),shared_phrases=c.get('shared_phrases',[]),
                     condition=c.get('condition'),comparison_arm=c.get('comparison_arm'),developer_triage=item['review'].get('developer_triage'),
-                    archive_sources=archive_sources)
+                    deadline=archived_dates(item),archive_sources=archive_sources,frontier=report,tracking=track(key,item))
     where=' WHERE 1=1'+scope
-    args=[]
+    args=bindings.copy()
     if category:
         where+=' AND sector=?';args.append(category)
     if status:
@@ -341,12 +353,13 @@ def nominations(db, *, search='', category='', status='', page=0, key=None, chal
     rows=[]
     for row in db.execute('SELECT * FROM nominations'+where+' ORDER BY at DESC,key LIMIT 20 OFFSET ?',(*args,page*20)):
         item=json.loads(row['body'])
-        rows.append(dict(id=row['key'],question_a=item['markets'][0]['question'],question_b=item['markets'][1]['question'],
+        rows.append(dict(id=row['key'],tracking=track(row['key'],item),deadline=archived_dates(item),
+                         question_a=item['markets'][0]['question'],question_b=item['markets'][1]['question'],
                          category=row['sector'],status=row['status'],kind=item['candidate']['retrieval'],
                          challenge=item['candidate'].get('challenge')))
     return dict(total=total,rows=rows,page=page,size=20,scope='offline_nominations',
-                challenges=challenges,prerequisites=prerequisites,
-                categories=[r[0] for r in db.execute('SELECT DISTINCT sector FROM nominations WHERE 1=1'+scope+' ORDER BY sector')])
+                challenges=challenges,prerequisites=prerequisites,frontier=report,
+                categories=[r[0] for r in db.execute('SELECT DISTINCT sector FROM nominations WHERE 1=1'+scope+' ORDER BY sector',bindings)])
 
 
 def overview(index, db, run, daily):
