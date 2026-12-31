@@ -41,7 +41,11 @@ python3 -m polyarb discovery status
 python3 -m polyarb scan --paper --diagnostic
 ```
 
-这会允许一次负收益诊断模拟，订单记录明确标识 diagnostic；不能把这笔成交解释为套利机会。保守和宽松假设分别记账，不共享资金或收益。
+有合格报价时仍使用普通模拟。没有合格报价时，这个开关允许一次诊断模拟。诊断与普通模拟分别计算可用资金、预留、单腿敞口和已用深度，保守与宽松情景也彼此独立。诊断成交不能作为盈利证据。
+
+在「持仓」里可展开诊断记录。旧账户如果含有诊断成交，会暂停该账户，保留原账面余额，可用资金与预留额标为未知。保留原目录，后续测试请使用单独的新目录。不要把不同账户的资金或收益相加。
+
+`python3 -m polyarb status` 的 `accounts` 和 `paper_trades` 只统计普通账户。另查 `separate_paper` 下的 `diagnostic` 和 `held`。扫描输出的 `trades_this_run` 仍列出本轮所有成交记录 ID，请结合 `paper_scope` 判断用途。原始导出保留所有账户。
 
 建议安装可选 WebSocket 支持。它可以缩短采样间隔，但不会覆盖原始时间戳或放松校验：
 
