@@ -1617,5 +1617,26 @@
       "Chrome 验证近期批次、页内筛选、空查询、详情重读、移动宽度和同序带入。核对只读请求。"
     ],
     "next_action": "独立复核指定 SHA。对 8 条历史空档先查可用来源，未知保留。按双方版本核对历史研究，排除重计。"
+  },
+  {
+    "id": "orbit-follow-first-cost",
+    "branch": "codex/orbit-nomination-status-review",
+    "priority": 0,
+    "baseline": "d0fa0eada29250089386f106242ee0c6441d5a98",
+    "implementation": "fa4c46e1407d152faa9d9d6dfca6f7b7b62ca06b",
+    "stage": "independent_review_pending",
+    "goal": "核查初始卖盘与首次严格补价间的同量成本变化，保留原失败及未同步记录。",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_follow_cost.py",
+      "scripts/check_follow_reader.py",
+      "docs/acceptance/orbit-follow-archive-2026-12-27.md"
+    ],
+    "acceptance": [
+      "绑定原请求、卖盘顺序、时钟、方向和首次通过数量。复算费用和预留，不改旧摘要。",
+      "支持旧卖盘不足、成本抵消、深度改变但最优价相同的对照。筛选数量必须与可展开明细一致。",
+      "独立核查冻结代码与可用原件。无原件时区分合成回归与历史复算。"
+    ],
+    "next_action": "复审 fa4c46e。清点已留存首次请求的同口径证据。仅有回访记录时保留外推限制，禁止在线回填。"
   }
 ]
