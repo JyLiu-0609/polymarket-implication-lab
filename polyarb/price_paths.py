@@ -7,7 +7,22 @@ import re
 
 from .observation_window import PRICED, require
 from .survey import day
-from .util import Blocked, epoch, utc
+from .util import Blocked, digest, epoch, utc
+
+
+def verify_publication(r, written):
+    """Legacy summaries can lack both fields. An explicit claim must agree."""
+    at = epoch(r['at'])
+    stream = r.get('stream') or {}
+    end = epoch(stream.get('finished_at', at))
+    require(at <= end <= written and math.isfinite(written), 'inconsistent_round_order')
+    if 'started_at' in stream:
+        require(at <= epoch(stream['started_at']) <= end, 'inconsistent_follow_clock')
+    if 'published_at' in r:
+        require(end <= epoch(r['published_at']) <= written, 'inconsistent_publication')
+    if 'revision_id' in r:
+        require(r['revision_id'] == digest({k:v for k,v in r.items() if k!='revision_id'}),
+                'inconsistent_revision')
 
 
 def _verified(r):
@@ -22,6 +37,12 @@ def _verified(r):
     require(st['run']==r['id'] and all(type(st[k]) in (int,float) and math.isfinite(st[k])
             for k in ('requested_seconds','covered_seconds'))
             and 0<=st['covered_seconds']<=st['requested_seconds'],'bad_observation')
+    if claims:
+        require(st.get('observation_only',False) is False, 'observation_only_recovery')
+        for field in ('ticks','admitted','synchronized_pairs','valid_pairs'):
+            if field in st:
+                minimum=1 if field=='ticks' else len(claims)
+                require(type(st[field]) is int and st[field]>=minimum, 'impossible_recovery')
     if st['state']=='no_eligible_pairs':
         require(not claims and st['covered_seconds']==0 and not st.get('recovered_pairs')
                 and not st.get('recovered_by_reason'),'bad_empty_follow')
@@ -133,10 +154,10 @@ def attribute(records):
     unknown=0
     for index,(r,written) in enumerate(records,1):
         s,st=r['survey'],r['stream']
+        verify_publication(r,written)
         issued,at=epoch(s['started']),epoch(r['at'])
         require(isinstance(r['id'],str) and r['id'] and r['id'] not in seen and day(at)==s['day']
-                and previous<issued<=at<=epoch(st.get('finished_at',at))<=written
-                and math.isfinite(written),'inconsistent_round_order')
+                and previous<issued<=at,'inconsistent_round_order')
         seen.add(r['id'])
         previous=written
         counts[s['day']]+=1
@@ -282,7 +303,7 @@ def history(store,through,days):
                 try:
                     issued=epoch(records[0][0]['survey']['started'])
                     earlier=retained_identities(db,dates[0],issued)
-                except (KeyError,IndexError,ValueError,TypeError,AttributeError,OverflowError,OSError,Blocked):
+                except (KeyError,IndexError,ValueError,TypeError,AttributeError,OverflowError,OSError):
                     prefix_error='invalid_retained_identity'
             # Earlier examples are display metadata only. Never join a later
             # market description into an earlier sample or change a group flag.
@@ -301,6 +322,7 @@ def history(store,through,days):
         if not records:
             return dict(meta,state='empty')
         report=attribute(records)
+        report['revision_receipts']=sum('revision_id' in r and 'published_at' in r for r,_ in records)
         if days == 4:
             from .leg_history import day_report
             try:

@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import date, timedelta
 
 from .observation_window import require
-from .price_paths import _verified, attribute
+from .price_paths import _verified, attribute, verify_publication
 from .survey import TYPES, day as taipei_day
 from .util import epoch
 from .revisit_replay import LIMIT, choose, metrics
@@ -54,6 +54,7 @@ def retained_identities(db, before, issued):
     for key,body,published in rows:
         r=json.loads(body)
         survey=r['survey']
+        verify_publication(r,published)
         require(r['id']==key and taipei_day(r['at'])==survey['day']
                 and epoch(r['at'])<=published<issued, 'invalid_identity_publication')
         for mark, check in zip(survey['rows'], r['checks'], strict=True):

@@ -466,6 +466,7 @@ function openPricePaths(date){
         ${coverageTable(summary,cols,'统计单位')}
         <p>同一批 ${number(d.requests)} 次请求，初始有价 ${number(d.initial)} 次，同轮补回 ${number(d.recovered)} 次。窗口按初始快照日期划分，包含尚未结束的日期时结果会变。按轮次比较，同轮先计初始快照。未定价保留未知收益。</p>
         <p>从 ${stamp(d.first_start)} 开始的 ${number(d.rounds)} 轮 · 有效观察 ${number(d.observed_seconds)} / 请求 ${number(d.requested_seconds)} 秒。未完整结束 ${number(d.rounds-(d.states.completed||0))} 轮，只有非完整补价记录支持的组 ${number(d.incomplete_only)} 个。</p>
+        <p>具备可核对的版本摘要与发布时间的轮次 · ${number(d.revision_receipts)} / ${number(d.rounds)}。早期记录仅按入库时间和留存字段核查，不能还原未保存的规则版本。</p>
         <p>事件组来自归档标签，不能保证经济独立。未分类请求 ${number(d.unclassified)} 次，不计入组。首次标记来自采集库。原调度与后续请求保持不变，补价使用额外时间。历史有价不等于盈利或现在可交易。</p>
       </details>
       <div class="review-tools">
