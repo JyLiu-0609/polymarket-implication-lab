@@ -63,6 +63,32 @@ def _check_frame(record):
             require(set(change)<=allowed-{'price_changes','bids','asks'},'unsupported_change')
 
 
+def _checked_tape(raw, remaining, *, capture=False):
+    """Keep the replay format strict. Only capture may omit an empty trade reference."""
+    projected = bytearray()
+    changed = False
+    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+        while line := stream.readline(2**20+1):
+            remaining -= len(line)
+            require(len(line) <= 2**20 and remaining >= 0, 'tape_read_limit')
+            record = json.loads(line)
+            edit = False
+            if capture and record['kind']=='events':
+                for event in record['events']:
+                    if event.get('event_type')=='last_trade_price' and event.get('transaction_hash')=='':
+                        del event['transaction_hash']
+                        edit = True
+            _check_frame(record)
+            if edit:
+                line = json.dumps(record,separators=(',',':'),allow_nan=False).encode()+b'\n'
+                changed = True
+            if capture:
+                require(len(line)<=2**20 and len(projected)+len(line)<=MAX_EXPANDED, 'tape_read_limit')
+                projected.extend(line)
+        require(stream.tell()>0, 'empty_tape')
+    return (gzip.compress(projected,mtime=0) if changed else raw), remaining
+
+
 def _files(root, rid):
     require(re.fullmatch(RUN, rid), 'bad_round')
     directory = root / 'discovery_stream' / 'rolling' / rid / 'tape'
@@ -72,12 +98,14 @@ def _files(root, rid):
     require(1 <= len(files) <= 2, 'missing_tape')
     parts = []
     budget = MAX_TAPE
+    expanded = MAX_EXPANDED
     for path in files:
         require(re.fullmatch(TAPE, path.name) and path.is_file() and not path.is_symlink(), 'invalid_tape')
         with path.open('rb') as f:
             data = f.read(budget+1)
         budget -= len(data)
         require(data and budget >= 0, 'compressed_tape_limit')
+        data, expanded = _checked_tape(data,expanded,capture=True)
         parts.append([path.name, base64.b64encode(data).decode('ascii')])
     return parts
 
@@ -92,14 +120,7 @@ def _restore(directory, files):
         raw = base64.b64decode(content, validate=True)
         compressed -= len(raw)
         require(raw and compressed >= 0, 'compressed_tape_limit')
-        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
-            count = 0
-            while line := stream.readline(2**20+1):
-                expanded -= len(line)
-                require(len(line) <= 2**20 and expanded >= 0, 'tape_read_limit')
-                _check_frame(json.loads(line))
-                count += 1
-            require(count, 'empty_tape')
+        raw, expanded = _checked_tape(raw,expanded)
         with (directory/name).open('xb') as f:
             f.write(raw)
 
@@ -379,6 +400,9 @@ def reproduce(source, details=None):
     rid = summary['id']
     require(re.fullmatch(RUN,rid) and len(source['ticks'])==30, 'incomplete_round')
     _check_ticks(source['ticks'])
+    require(all(type(summary[k]) is int and summary[k]>=0 for k in ('first','repeat'))
+            and all(type(c.get('first_quote')) is bool for c in source['run']['candidates'])
+            and all(type(row[3]) is bool for row in summary['checks']), 'unknown_visit_type')
     saved = {}
     report,cfg,ticks,pairs = inputs(_Frozen(source),rid,saved=saved)
     require(pairs and report['clock_pin']==source['clock_pin'], 'wrong_clock_pin')

@@ -1,6 +1,7 @@
 const cases = [...document.querySelectorAll('details.case')];
 const filters = [...document.querySelectorAll('button[data-key]')];
 const search = document.getElementById('search');
+const visit = document.getElementById('visit');
 const sector = document.getElementById('sector');
 const labels = cases.map(row => row.textContent.toLowerCase());
 let stage = 'all';
@@ -13,7 +14,8 @@ function filter() {
     const match = stage === 'all' || row.dataset.stage === stage || row.dataset.cost === stage ||
       (stage === 'slow' && row.dataset.slow === 'yes');
     const inSector = sector.value === 'all' || row.dataset.sector === sector.value;
-    const eligible = inSector && labels[i].includes(q);
+    const inVisit = visit.value === 'all' || row.dataset.visit === visit.value;
+    const eligible = inSector && inVisit && labels[i].includes(q);
     if (eligible) {
       counts.all++;
       counts[row.dataset.stage]++;
@@ -45,6 +47,7 @@ function filter() {
 filters.forEach(b => b.addEventListener('click', () => {stage = b.dataset.key; filter();}));
 search.addEventListener('input', filter);
 sector.addEventListener('change', filter);
+visit.addEventListener('change', filter);
 document.querySelectorAll('.points').forEach(points => {
   function show(button) {
     points.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(button === b)));

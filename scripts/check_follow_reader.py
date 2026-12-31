@@ -99,6 +99,27 @@ def browser(chrome, path, expected, output):
                "document.querySelector('input').dispatchEvent(new Event('input'))")
             assert count_rows()>=1
             js("document.querySelector('input').value='';document.querySelector('input').dispatchEvent(new Event('input'))")
+            visits={}
+            for value in ('first','repeat','all'):
+                js("document.querySelector('#visit').value="+json.dumps(value)+";"
+                   "document.querySelector('#visit').dispatchEvent(new Event('change'))")
+                filters('all')
+                if value=='all':
+                    assert count_rows()==total
+                    continue
+                n=count_rows()
+                assert n==sum(r[value] for r in records)
+                assert js(f"[...document.querySelectorAll('.case:not([hidden])')].every(r=>r.dataset.visit==='{value}')")
+                filters('priced')
+                recovered=count_rows()
+                assert recovered==js("Number(document.querySelector('[data-key=priced] span').textContent)")
+                visits[value]=dict(requests=n,recovered=recovered)
+                if recovered and value=='first':
+                    js("document.querySelector('.case:not([hidden]) > summary').click()")
+                    assert js("document.querySelector('.case:not([hidden]) .body').textContent.includes('首次取价')")
+                    screenshot('first')
+                    js("document.querySelector('.case:not([hidden]) > summary').click()")
+            assert sum(r['recovered'] for r in visits.values())==sum(r['priced'] for r in records)
             filters('no_sync')
             if count_rows():
                 js("document.querySelector('.case:not([hidden]) > summary').click()")
@@ -162,7 +183,7 @@ def browser(chrome, path, expected, output):
             assert count_rows()==total
             assert js("performance.getEntriesByType('resource').length===0")
             print(json.dumps(dict(rows=total,recovered=priced,barriers=limits,slow=slow,external_assets=0,
-                                  units=overall,comparisons=comparisons,sectors=breakdown),ensure_ascii=False))
+                                  units=overall,visits=visits,comparisons=comparisons,sectors=breakdown),ensure_ascii=False))
         finally:
             channel.close()
             if proc.poll() is None:

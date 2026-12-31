@@ -153,7 +153,8 @@ def case(item, entry, prices, blocks, keys):
     stage = ('other' if cid not in item['pairs'] else
              'barrier' if result=='synchronized_unpriced' else result)
     rest = item['clocks'][cid]
-    line = ['初始记录 · '+why]
+    visit = 'first' if item['visits'][cid] else 'repeat'
+    line = ['首次取价' if visit=='first' else '回访','初始记录 · '+why]
     if rest:
         if rest['request'] is not None:
             line.append(f'最长请求 {rest["request"]:.3f} 秒（上限 {rest["latency_limit"]} 秒）')
@@ -184,7 +185,7 @@ def case(item, entry, prices, blocks, keys):
     cost = comparison['state'] if comparison else ''
     label_key, pair, events = keys
     return f"""<details class="case" data-stage="{stage}" data-slow="{slow}" data-sector="{esc(label_key)}"
-data-cost="{cost}" data-pair="{esc(json.dumps(pair))}" data-events="{esc(json.dumps(events))}">
+data-visit="{visit}" data-cost="{cost}" data-pair="{esc(json.dumps(pair))}" data-events="{esc(json.dumps(events))}">
 <summary><time>{clock(s['summary']['at'])}</time>
 <div class="pair"><div><i>A</i>{esc(a['question'])}</div><div><i>B</i>{esc(b['question'])}</div></div>
 <div class="reason">{esc(why)}</div><b class="tag {stage}">{STAGES[stage]}</b><span class="arrow">⌄</span></summary>
@@ -200,6 +201,7 @@ def render(report,details):
     totals = Counter()
     sectors = Counter()
     for item in details:
+        item = dict(item,visits={c['id']:c['first_quote'] for c in item['source']['run']['candidates']})
         prices = {(p['id'],p['tick']):p for p in item['prices']}
         blocks = {x['id']:x for x in item['barriers']}
         for e in item['entries']:
@@ -248,8 +250,9 @@ def render(report,details):
     options = ''.join(f'<option value="{esc(k)}">{esc(SECTORS.get(k,k))} · {v}</option>'
                       for k,v in sectors.most_common())
     repeat = sum(r['repeat'] for r in records)
+    first = sum(r['first'] for r in records)
     observed = sum(r['covered'] for r in records)
-    cards = [(n,'请求',f'{repeat} 次回访'),(t,'补价跟踪','初始过旧或不同步'),
+    cards = [(n,'请求',f'{first} 次首次取价 · {repeat} 次回访'),(t,'补价跟踪','初始过旧或不同步'),
              (p,'补价成功',f'{sum(r["price_points"] for r in records)} 个时点复算成本'),
              (f'{observed:.1f} s','连接覆盖',f'可核查轮次申请 {60*len(records)} 秒')]
     stats = ''.join(f'<div>{title}<strong>{value}</strong><small>{caption}</small></div>'
