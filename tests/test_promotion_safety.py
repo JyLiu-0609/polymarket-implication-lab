@@ -220,3 +220,73 @@ class PromotionSafety(unittest.TestCase):
         self.assertEqual(result['eligible_count'], 2)
         self.assertEqual(result['excluded']['invalid_market_events'], 2)
         self.assertTrue(any(c['a'] != c['b'] for c in result['candidates']))
+
+    def test_extreme_depth_does_not_abort_or_raise_capacity(self):
+        original = DemoClient.books
+
+        def deep(client, tokens):
+            records, errors = original(client, tokens)
+            if 'demo-150-no' in records:
+                records['demo-150-no']['raw']['asks'][0]['size'] = '1e30'
+            return records, errors
+
+        with patch.object(DemoClient, 'books', deep):
+            result = scan(self.s, None, self.cfg, demo=True)
+        self.assertEqual(result['valid_quotes'], 1)
+        curve = next(c['curve'] for c in result['candidates'] if c.get('curve'))
+        self.assertEqual(dec(curve['best']['common_depth']), 180)
+        self.assertLessEqual(dec(curve['best']['quantity']), dec(self.cfg['max_shares']))
+
+    def test_background_rejects_broken_sports_row_without_stopping(self):
+        bad = dict(self.a, id='bad', version='v2', sportsMarketType='totals',
+                   fallbackResolutionType='equal_split', resolutionMechanism='oracle',
+                   question='A vs. B: O/U 2.5', events=[None],
+                   description='In the upcoming NHL game between A and B.')
+        http = Mock()
+        http.get.return_value = {'markets': [self.a, self.b, bad]}
+        with patch('time.time', return_value=DEMO_NOW + 2):
+            result = scan(self.s, http, dict(self.cfg, background=True, max_book_pairs=0,
+                          seed_market_ids=[], event_search=False, catalog_mode='sweep'))
+        self.assertEqual(result['eligible_count'], 2)
+        self.assertEqual(result['excluded']['invalid_market_events'], 1)
+
+    def test_bad_catalog_ids_never_mark_full_coverage(self):
+        from polyarb.markets import MarketClient
+        for mode in ('ranked', 'sweep'):
+            with self.subTest(mode=mode):
+                http = Mock()
+                http.get.return_value = {'markets': [None, {}, self.a, self.b]}
+                client = MarketClient(http, self.s, dict(self.cfg, catalog_mode=mode,
+                                      seed_market_ids=[], event_search=False))
+                catalog = client.catalog('trial')
+                self.assertEqual({m['id'] for m in catalog['markets']}, {self.a['id'], self.b['id']})
+                self.assertIn('invalid_market_id:2', catalog['errors'])
+                self.assertFalse(catalog['whole_market_coverage'])
+
+    def test_reused_hedge_keeps_fresh_first_leg_once(self):
+        from polyarb.paper import execute
+        result = scan(self.s, None, self.cfg, demo=True, paper=True)
+        previous = next(t for t in self.s.trades() if t['scenario'] == 'lenient')
+        plan = dict(previous['plan'], id='next-independent-paper-plan')
+        markets = self.s.get('run_markets', result['id'])
+        a, b = markets[plan['a']], markets[plan['b']]
+        first = self.s.get('book', previous['execution_snapshot_a'])
+        first['raw']['hash'] = 'independent-first'
+        first['snapshot_id'] = self.s.evidence('book', first)
+        second = self.s.get('book', previous['execution_snapshot_b'])
+        second['snapshot_id'] = previous['execution_snapshot_b']
+        args = (self.s, plan, 'lenient', a, b, first, second,
+                first['received_at'], second['received_at'], self.cfg)
+        def cash():
+            return dec(next(r['cash'] for r in self.s.accounts() if r['id'] == previous['account']))
+        before = cash()
+        trade = execute(*args)
+        self.assertEqual(trade['unhedged_shares'], 20)
+        self.assertEqual(trade['canceled_remainders']['b'], 20)
+        self.assertEqual(trade['paired_shares'], 0)
+        self.assertIn('already_consumed', trade['second_leg_error'])
+        self.assertEqual(trade['cash_spent'], trade['fills_a']['notional'] + trade['fills_a']['fees'])
+        self.assertTrue(execute(*args)['duplicate_ignored'])
+        self.assertEqual(before - cash(), trade['cash_spent'])
+        with self.assertRaisesRegex(Blocked, 'already_consumed'):
+            execute(self.s, dict(plan, id='cannot-reuse-first'), *args[2:])
