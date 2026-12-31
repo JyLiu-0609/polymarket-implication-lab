@@ -244,6 +244,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 content=evaluate("document.querySelector('#closePair').innerText")
                 assert '正向支付 $0' in content and '定价未知' in content and '最后交易日' in content
                 assert '非交易日平分' in content and '提前收市' in content
+                assert '约 4 天' in content and '仅影响一边的公司行动' in content
                 assert ('反向组合支付 $0' in content)==(ticker!='MSFT'),content
                 assert ('两个方向均支付 $1' in content)==(ticker=='MSFT')
                 assert all(event in content for event in detail['analysis']['events'])

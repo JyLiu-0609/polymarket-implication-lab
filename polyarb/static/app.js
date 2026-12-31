@@ -2463,7 +2463,7 @@ function equitySummary(r){
       <p>同一报价源、相同目录截止时刻。能否使用同一收盘价仍待查证。未计作独立事件，未取新行情。</p>
       <button type="button" id="switchPeriods" class="link">返回同事件候选</button>
       <details><summary>范围与筛选</summary>
-        <p>同一留存样本 ${number(t.markets)} 份，入库时合格 ${number(t.eligible)} 份。沿用完整规则核查，只在指定日和周末交易日两类事件间比较。每个标的和美东截止日只留门槛最接近的一对，允许单一合格合约参与。</p>
+        <p>同一留存样本 ${number(t.markets)} 份，入库时合格 ${number(t.eligible)} 份。沿用完整规则核查，只比较指定日与当周最后交易日。每个标的和美东截止日只留门槛最接近的一对，允许单一合格合约参与。</p>
         <p>仅比较两边均已开始后的快照。合约开始时间不同 ${number(p.start_mismatch)} 对 · 已过目录截止 ${number(t.past)} 对。${excluded?'另排除 '+excluded+'。':''}</p>
         <small>采集 ${stamp(t.first_seen,{year:true})} 至 ${stamp(t.last_seen,{year:true})} · 台北</small></details>
     </section>`;
@@ -2485,6 +2485,10 @@ function equitySummary(r){
     <small>原记录采集 ${t.first_seen?stamp(t.first_seen,{year:true})+' 至 '+stamp(t.last_seen,{year:true}):'未知'} · 读取 ${stamp(t.checked_at)}（台北）</small></details>
     </section>`;
 }
+function periodGap(seconds){
+  if(!Number.isFinite(seconds)||seconds<0)return '未知';
+  return seconds>=3600?'约 '+duration(seconds):number(seconds)+' 秒';
+}
 function equityDetail(r){
   const a=r.analysis;
   const old=a.collector_pair==null?'未知':a.collector_pair?'本地采集器有请求记录':'本地采集器索引未见';
@@ -2495,12 +2499,12 @@ function equityDetail(r){
       ${a.periods?`<p>${esc(closePeriods[a.periods[i]])} · 事件 ${esc(a.events[i])}</p>`:''}
       <small>市场 ${esc(m.id)} · 原分类 ${esc(labelTopic(a.categories[i]))} · ${esc(a.sources[i]==='collector_pool'?'滚动目录':a.sources[i])}</small></div>`).join('')}</div>
     ${a.periods?`<div id="periodEvidence">
-      <p>两腿开始时间相差 ${number(a.start_gap_seconds)} 秒，目录取样相差 ${number(a.observation_gap_seconds)} 秒。均未核实实际交易日。</p>
+      <p>两腿开始时间相差 ${periodGap(a.start_gap_seconds)}，目录取样相差 ${periodGap(a.observation_gap_seconds)}。实际交易日待核。</p>
       <details ${a.different_periods?'open':''}><summary>两份规则如何选日、回退与调整</summary>
         ${a.periods.map((kind,i)=>`<p><b>${i?'B':'A'} · ${esc(closePeriods[kind])}</b> · ${a.shortened_explicit[i]?'提前收市取该交易时段最后一分钟。':'按指定日期，非交易日平分。未明列提前收市处理。'}<br>
           <small>开始 ${stamp(a.starts[i],{year:true})} · 留存 ${stamp(a.observed[i],{year:true})}（台北）</small></p>`).join('')}
         <p>常规收盘看 Pyth 最后一根一分钟 K 线的收盘价。该值缺失时先取时段内最后有效价。若全天因技术故障无有效价，再取主交易所官方收盘价。整段未交易则平分。</p>
-        <p>两腿都要求按拆股调整目标价。尚缺适用交易日历、公司行动和最新澄清。起点不同本身不足以否定包含关系。</p>
+        <p>两腿都要求按拆股调整目标价。${a.start_gap_seconds>0?'需核查较早合约开始后、另一份开始前，是否有仅影响一边的公司行动。':'需核查公司行动及调整比例。'}还需核对交易日历和最新澄清。</p>
       </details></div>`:''}
     <p>假设两份规则取同一个未舍入的收盘价，且拆股调整一致。${a.equal_targets?'门槛相同，两腿比较结果一致。':'超过高门槛就一定超过低门槛。'}等于门槛时该腿判否。</p>
     <div class="tablewrap"><table aria-label="假设场景下每组结算额"><thead><tr><th>假设收盘价</th><th>NO(A) + YES(B)</th><th>NO(B) + YES(A)</th></tr></thead>
