@@ -1659,5 +1659,26 @@
       "Chrome 在两份样本按取价类型、领域和补价结果交叉核对。复验关闭状态和原有规则查看。"
     ],
     "next_action": "独立核对 493a641 和两份存档的可用范围。按已发布历史确认七个首次请求与旧事件、共享腿的关系，不对缺失记录作肯定推断。"
+  },
+  {
+    "id": "orbit-equity-close-leads",
+    "branch": "codex/orbit-nomination-status-review",
+    "priority": 1,
+    "baseline": "1a7b027f63c77af652b6687945b0137f642704a9",
+    "implementation": "56d9df161b4a5585cb53a16a4335e1378826d026",
+    "stage": "independent_review_pending",
+    "goal": "按源与完整规则找到目录中的股票及 ETF 代表对，核查提名重叠及方向反例。",
+    "evidence": [
+      "STATUS.md",
+      "polyarb/equity_research.py",
+      "tests/test_equity_research.py",
+      "scripts/check_dashboard.py"
+    ],
+    "acceptance": [
+      "在同一目录核对 194 份、141 份入库合格、19 个代表对及 13 个标的。核查事件与无向对交集。",
+      "拒绝不同条款、时点、身份冲突和变更后的历史行。未知或损坏不能默认为零。",
+      "桌面和手机核对反向零支付，检查只传编号、无自动请求、无证明升级。"
+    ],
+    "next_action": "独立复核 56d9df1 及原目录完整条款，优先验证真实交易日、拆股、缺失回退与单腿平分风险。"
   }
 ]
