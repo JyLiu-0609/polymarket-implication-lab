@@ -1102,7 +1102,7 @@ function renderPairDetail() {
 }
 function separatePaperPanels(source) {
   const summaries = [
-    ["held", "paperHeld", "历史账本待核对 · 涉及的账户暂停模拟",
+    ["held", "paperHeld", "历史账本待核对 · 暂停模拟",
       "旧账户含诊断成交，或记录与账户不一致。可用资金和预留额未知。原始记录已保留，继续测试请使用新的独立数据目录。"],
     ["diagnostic", "paperDiagnostic", "诊断模拟 · 不计入普通模拟",
       "无合格正收益时，用独立余额检验成交过程。资金、盘口占用与两腿敞口分别记账。"],
@@ -1155,7 +1155,7 @@ function renderPortfolio() {
       })
       .join(
         "",
-      )}</div><div class="callout">普通模拟只接受达到收益门槛的报价。部分成交后，两腿未配对的份额仍承担价格风险；两个情景的收益不能相加当成一个组合。</div>${trades.length ? `<div class="panel tablewrap"><table><thead><tr><th>成交情景</th><th>A / B 成交份额</th><th>买入成本</th><th>待结算最低支付</th><th>已实现</th><th>状态与证据</th></tr></thead><tbody>${trades.map((t) => `<tr><td>${t.scenario === "conservative" ? "保守" : "宽松"}</td><td>${esc(t.fills_a.filled)} / ${esc(t.fills_b.filled)}</td><td>${money(t.cash_spent)}</td><td>${money(t.conditional_pending_payout_floor)}</td><td>${money(t.realized_pnl)}</td><td><details><summary>${esc({ pending_resolution: "等待结算", unhedged_partial: "部分成交，存在敞口", canceled_unfilled: "未成交，已取消", settled_demo: "演示已结算" }[t.status] || t.status)}</summary><p>最近估值 ${money(t.mark_pnl)} · ${esc(fmt(t.mark_at))}</p><pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details></td></tr>`).join("")}</tbody></table></div>` : emptyPanel("还没有生成模拟成交", "这是正常的研究结果：先通过规则和可成交报价检查，才会尝试模拟交易。")}`;
+      )}</div><div class="callout">普通模拟只接受达到收益门槛的报价。部分成交后，两腿未配对的份额仍承担价格风险；两个情景的收益不能相加当成一个组合。</div>${trades.length ? `<div class="panel tablewrap"><table><thead><tr><th>成交情景</th><th>A / B 成交份额</th><th>买入成本</th><th>待结算最低支付</th><th>已实现</th><th>状态与证据</th></tr></thead><tbody>${trades.map((t) => `<tr><td>${t.scenario === "conservative" ? "保守" : "宽松"}</td><td>${esc(t.fills_a.filled)} / ${esc(t.fills_b.filled)}</td><td>${money(t.cash_spent)}</td><td>${money(t.conditional_pending_payout_floor)}</td><td>${money(t.realized_pnl)}</td><td><details><summary>${esc({ pending_resolution: "等待结算", unhedged_partial: "部分成交，存在敞口", canceled_unfilled: "未成交，已取消", settled_demo: "演示已结算" }[t.status] || t.status)}</summary><p>最近估值 ${money(t.mark_pnl)} · ${esc(fmt(t.mark_at))}</p><pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details></td></tr>`).join("")}</tbody></table></div>` : (source.held?.trades?.length || source.diagnostic?.trades?.length ? "" : emptyPanel("暂无普通模拟成交", "达到规则和报价要求后才会尝试模拟。"))}`;
 }
 function showExplanation() {
   const explanation =

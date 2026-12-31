@@ -209,6 +209,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate("state.held.trades.length===4 && state.held.accounts.length===2")
             assert evaluate("state.held.accounts.every(a=>a.available_cash===null && a.reserved_buffer===null)")
             evaluate("document.querySelector('#paperHeld summary').click()")
+            assert '还没有生成模拟成交' not in evaluate("document.querySelector('#workspace').innerText")
             assert '954.8615' in evaluate("document.querySelector('#paperHeld').innerText")
             assert evaluate("document.querySelectorAll('#paperHeld > details').length===4")
             assert evaluate("Array.from(document.querySelectorAll('.account')).every(a=>a.textContent.includes('暂停使用'))")
