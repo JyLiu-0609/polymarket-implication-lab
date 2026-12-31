@@ -547,3 +547,18 @@ main { padding-top:22px; }
 #requestSummary .link{padding:3px 0}
 .size-presets{margin-top:10px}
 .size-presets button{border:1px solid #dbe2eb;border-radius:8px;padding:6px 10px;font-size:13px;color:#0557ad}
+
+#benchResult>.sectionhead{padding-right:46px;flex-wrap:wrap;gap:4px}
+#benchResult>.sectionhead small{white-space:normal}
+#requestSummary .size-subject{display:block;white-space:pre-line;overflow-wrap:anywhere;margin-bottom:12px;line-height:1.6}
+#benchForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(7rem,.6fr);align-items:start}
+#benchForm>div{min-width:0}
+#benchForm input{width:100%}
+#benchForm small{overflow-wrap:anywhere}
+#benchForm #benchSubmit{background:var(--blue);color:white}
+#benchForm .link{justify-self:start;padding-left:0}
+@media(max-width:650px){
+  #benchForm{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #benchForm>label{grid-column:1/-1}
+  #benchForm button{white-space:normal;padding-inline:6px}
+}

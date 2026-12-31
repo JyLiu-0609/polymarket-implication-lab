@@ -822,6 +822,11 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
                 evaluate("document.querySelector('#requestSummary').scrollIntoView({block:'start'})")
                 screenshot('request-mobile-'+mid,False)
+                assert evaluate("""(()=>{const date=document.querySelector('#benchResult .sectionhead small').getBoundingClientRect();
+                    const close=document.querySelector('#closeSheet').getBoundingClientRect();
+                    return date.right<=close.left-3 || date.bottom<=close.top || date.top>=close.bottom})()"""),'timestamp behind close button'
+                assert evaluate(f"document.querySelector('#requestSummary').innerText.includes('{mid}')")
+                assert evaluate("document.querySelector('#requestSummary').innerText.includes('同合约基准')")==(mid=='8029977')
                 assert evaluate("['#sheet','#requestSummary','#savedCalculator'].every(s=>{let el=document.querySelector(s);return el.scrollWidth<=el.clientWidth+1})")
                 command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
                 evaluate("document.querySelector('#originalTrial').click()")

@@ -1488,9 +1488,12 @@ function requestSummary(row){
   const scope=q?'requested':'other_only';
   const over=q&&n(q.quantity)>n(row.config.max_unhedged_shares);
   const headline='原申请 '+row.quantity+' 份'+outcome;
+  const subjects=row.a===row.b ? '同合约基准 · '+row.a+' · '+row.markets[row.a].question :
+    'A 否 · '+row.a+' · '+row.markets[row.a].question+'\nB 是 · '+row.b+' · '+row.markets[row.b].question;
   const detail=q?'含费成本 '+q.spend+' 美元，风险预留 '+q.buffer+' 美元，条件净下界 '+q.net_floor+' 美元。':
     sizeNote(row.size_detail?.barriers)||workbenchReason(row.quantity_error);
   return '<section id="requestSummary" data-size="'+scope+'">'+
+    '<small class="size-subject">'+esc(subjects)+'</small>'+
     '<strong>'+esc(headline)+'</strong><p>'+esc(detail)+'</p>'+
     (over?'<p>该规模超过单腿敞口上限，仅供研究。</p>':'')+
     '<div><span>按当时卖盘和预算，可定价 '+esc(grid.feasible_min)+' 至 '+esc(grid.feasible_max)+' 份</span>'+
@@ -1783,9 +1786,11 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
         .map(x=>`${esc(x.price)} × ${esc(x.size)}`).join(' · ');
     };
     result.innerHTML=`
-      <div class="sectionhead"><h3>${historical?'历史研究记录':'本次已保存的研究'}</h3><small>${stamp(row.finished_at)}</small></div>
+      <div class="sectionhead"><h3>${historical?'历史研究记录':'本次已保存的研究'}</h3><small>${stamp(row.finished_at,{year:true})} 台北</small></div>
       ${requestSummary(row)}
-      <p id="benchOutcome">${best?'全部合规规模 · ':''}${esc(workbenchReason(row.reason||row.status))}</p>
+      <p id="benchOutcome">${best?('预留后净下界最高 '+esc(best.net_floor)+' 美元 · '+esc(best.quantity)+' 份 · '+
+        (row.status==='positive_conditional_quote'?'达到':'未达到')+'收益门槛 '+esc(row.config.min_net_profit)+' 美元'+
+        (n(best.quantity)>n(row.config.max_unhedged_shares)?' · 超出单腿敞口上限':'')):esc(workbenchReason(row.reason||row.status))}</p>
       ${historical?benchReceipt(row):''}
       ${row.rules_only?'<p id="benchRuleOnlyScope">只核查规则 · 本次未请求盘口</p>':''}
       ${row.rules_only&&state.deployment?.rule_comparison?'<section id="benchComparison" aria-live="polite">正在比对已保存的规则…</section>':''}
