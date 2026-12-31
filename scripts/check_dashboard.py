@@ -45,6 +45,7 @@ p.add_argument('--admission-cases',action='store_true',help='verify both pinned 
 p.add_argument('--prerequisite-cases',action='store_true',help='inspect archived prerequisite families on a populated observer')
 p.add_argument('--pool-thresholds',action='store_true',help='read retained meteor and Fed rules in both catalogs without requesting new quotes')
 p.add_argument('--event-reach',action='store_true',help='verify event-ID coverage and missing model slots on a populated local observer')
+p.add_argument('--leg-date',help='trace a retained Taipei date with later first-pair prices into the read-only Workbench')
 p.add_argument('--price-paths',action='store_true',help='cross-check populated one-day and four-day event histories on a local observer')
 p.add_argument('--review-window',action='store_true',help='check version history on the rolling read-only observer')
 p.add_argument('--follow-replay',action='store_true',help='verify archived tick outcomes with the running observer')
@@ -174,7 +175,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence) and r.get('method')=='Network.requestWillBeSent':
+                if (args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -196,7 +197,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
-        if args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence:command('Network.enable')
+        if args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
@@ -364,6 +365,51 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert not errors and requests and all(req['method']=='GET' for req in requests)
             print('PASS: group → ordered archived pair → matched observation and spend',pin,
                   'absent reference refused, GET only',flush=True)
+            raise SystemExit(0)
+        if args.leg_date:
+            assert args.url and evaluate("state.actions.workbench && !state.actions.scan && !state.actions.watch")
+            until("!!document.querySelector('#priceAttribution')")
+            evaluate("document.querySelector('#priceAttribution').click()")
+            def choose_date(text):
+                evaluate(f"document.querySelector('#pathDate').value={json.dumps(text)};"
+                         "document.querySelector('#pathDate').dispatchEvent(new Event('change'))")
+            choose_date('')
+            assert evaluate("document.querySelector('#pathReport').textContent.includes('请选择日期')")
+            choose_date(args.leg_date)
+            until("!!document.querySelector('#legReview')",checks=180)
+            url_path=evaluate("performance.getEntriesByType('resource').filter(x=>x.name.includes('/api/research/price-paths?')).at(-1).name")
+            assert url_path.startswith(args.url.rstrip('/')+'/api/research/price-paths?')
+            with urllib.request.urlopen(url_path,timeout=18) as response:
+                raw=json.load(response)
+            leg=raw['leg_history']
+            assert leg['state']=='recorded' and leg['through']==args.leg_date
+            counts=evaluate("Object.fromEntries(Array.from(document.querySelectorAll('[data-arrival]'),x=>[x.dataset.arrival,Number(x.querySelector('strong').textContent.replaceAll(',',''))]))")
+            assert counts==leg['arrival'] and sum(counts.values())==leg['new_groups']
+            evaluate("document.querySelector('#legComparison summary').click()")
+            table=evaluate("Array.from(document.querySelectorAll('#legComparison tbody tr'),r=>Array.from(r.cells).slice(1).map(x=>Number(x.innerText.replaceAll(',',''))))")
+            fields=('requests','priced','day_priced_pairs','day_priced_groups','other_classified_priced')
+            assert table==[[leg['comparison'][a][k] for k in fields] for a in ('recorded','recent','explore')],table
+            screenshot('leg-replay',False)
+            assert counts['later_pair']>0, 'choose a date with later-pair evidence'
+            for kind,n in sorted(counts.items(),key=lambda kv:kv[0]=='later_pair'):
+                select=json.dumps('[data-arrival="'+kind+'"]')
+                if not n:
+                    assert evaluate(f"document.querySelector({select}).disabled")
+                    continue
+                evaluate(f"document.querySelector({select}).click()")
+                assert evaluate("document.querySelector('#pathCount').textContent").startswith(f'{n:,} ')
+                evaluate("document.querySelector('.pathRow summary').click()")
+                first=next(x for x in raw['items'] if leg['arrival_groups'].get(x['group'])==kind)
+                w=first['witness']
+                visible=evaluate("document.querySelector('.pathRow').innerText")
+                assert w['run'] in visible and f"NO({w['a']}) + YES({w['b']})" in visible
+            screenshot('leg-example',False)
+            evaluate("document.querySelector('[data-path]').click()")
+            until("!!document.querySelector('#benchA')")
+            assert evaluate("[document.querySelector('#benchA').value,document.querySelector('#benchB').value]")==[w['a'],w['b']]
+            assert requests and all(x['method']=='GET' for x in requests)
+            assert not errors,errors
+            print('PASS: date, all arrival counts, three policies, samples and ordered Workbench handoff, GET only',args.leg_date,counts,table)
             raise SystemExit(0)
         if args.price_paths:
             until("!!document.querySelector('#priceAttribution')")

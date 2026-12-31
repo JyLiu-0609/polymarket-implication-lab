@@ -17,6 +17,7 @@ from polyarb.util import digest, epoch, utc
 DOCS = ROOT / 'docs/acceptance'
 ORIGINAL = DOCS / 'orbit-leg-plan-2026-12-28.json'
 REPEAT = DOCS / 'orbit-leg-repeat-plan-2026-12-31.json'
+REPEAT_PIN = 'c932f10bdf85b4cfad5bfe5d54093bb9d1a6c9392ae74068f566a0035ca0fae1'
 PINS = {
     'original': ('74440c41fbf43e8a5e40b22412fafde31560d5d20c2551950dbbfe347b15c057',
                  'b8c6e2c778bf5dffe769053112d503aa7dc88b04072d94a48276365c5d80e852'),
@@ -27,7 +28,8 @@ PINS = {
 
 def recount(records, cohort):
     plan, repeat = (json.loads(p.read_text()) for p in (ORIGINAL, REPEAT))
-    require(digest(plan) == repeat['method'] and LIMIT == repeat['limit'] == 6, 'changed_plan')
+    require(digest(repeat) == REPEAT_PIN and digest(plan) == repeat['method']
+            and LIMIT == repeat['limit'] == 6, 'changed_plan')
     source, projection = PINS[cohort]
     require(digest(records)==source, 'wrong_source')
     data = project(records)
