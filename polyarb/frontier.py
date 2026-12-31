@@ -26,10 +26,10 @@ def enroll(store, rows, cfg, now=None):
         mid = str(m['id'])
         remove.append((mid,))
         try:
+            tradable(m, now)
             p = predicate(m)
             if not p:
                 continue
-            tradable(m, now)
             if (dec(m.get('liquidityNum',m.get('liquidity',0))) < dec(cfg['min_liquidity'])
                     or dec(m.get('volume24hr',0)) < dec(cfg['min_volume_24h'])):
                 continue

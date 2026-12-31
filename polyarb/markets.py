@@ -13,6 +13,17 @@ RULE_FIELDS = ('id','question','description','resolutionSource','endDate','start
                'version','additionalContext','clarifications','umaResolutionStatuses','questionID','requestId') + EXCEPTION_FIELDS
 
 
+def catalog_rows(rows, errors):
+    # Rows without an identity cannot be deduplicated or stored as markets.
+    if not isinstance(rows, list):
+        raise Blocked('invalid_catalog_envelope')
+    valid = [m for m in rows if isinstance(m, dict) and type(m.get('id')) in (int, str)
+             and str(m['id']).strip()]
+    if len(valid) != len(rows):
+        errors.append('invalid_market_id:' + str(len(rows) - len(valid)))
+    return valid
+
+
 def event_identity(m):
     events = m.get('events', [])
     if not isinstance(events, list) or any(
@@ -26,6 +37,8 @@ def event_identity(m):
 def rule_hash(m):
     # Preserve existing pins when there is no additional exception policy.
     fields={k:m.get(k) for k in RULE_FIELDS if k not in EXCEPTION_FIELDS or m.get(k) is not None}
+    if str(m.get('question', '')).endswith(' NBA Playoffs?'):
+        fields.update({k:m[k] for k in ('teamName','teamId','slug') if k in m})
     if m.get('sportsMarketType')=='totals':
         fields.update({k:m.get(k) for k in ('sportsMarketType','gameStartTime','line','groupItemTitle')})
         try:
@@ -119,8 +132,11 @@ class MarketClient:
             except Blocked as e:
                 errors.append(str(e)); break
             fetched = time.time()
-            rows = response.get('markets',[])
-            for m in rows:
+            if not isinstance(response, dict) or not isinstance(response.get('markets'), list):
+                errors.append('invalid_catalog_envelope')
+                break
+            rows = response['markets']
+            for m in catalog_rows(rows, errors):
                 markets[str(m['id'])] = {**m, '_fetched_at':utc(fetched), '_source':GAMMA+'/markets/keyset'}
             next_cursor = response.get('next_cursor')
             pages.append({'count':len(rows),'at':utc(fetched),'cursor':cursor,'next_cursor':next_cursor})
@@ -138,12 +154,12 @@ class MarketClient:
         if seeds:
             try:
                 response = self.http.get(GAMMA + '/markets/keyset', {'id':seeds,'closed':'any','limit':100,'version':cfg['versions']})
-                for m in response.get('markets',[]):
+                for m in catalog_rows(response.get('markets') if isinstance(response,dict) else None, errors):
                     markets[str(m['id'])] = {**m,'_fetched_at':utc(),'_source':GAMMA+'/markets/keyset?id='+str(m['id'])}
             except Blocked as e:
                 errors.append('seed_refresh:'+str(e))
         result = {'markets':list(markets.values()),'pages':pages,'filter_key':key,'started_at':utc(started),
-                  'finished_at':utc(),'finished_at_epoch':time.time(),'errors':errors,'whole_market_coverage':complete,
+                  'finished_at':utc(),'finished_at_epoch':time.time(),'errors':errors,'whole_market_coverage':complete and not errors,
                   'scope':'bounded liquidity-ranked public catalog plus explicit seed IDs', 'requested_max':cfg['max_markets']}
         if not markets:
             raise Blocked('catalog_unavailable:'+str(errors))

@@ -59,7 +59,8 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
     ba=Book.parse(first_record,a,'no')
     fresh([ba],now_first,cfg)
     x=sweep(ba,q,fa,fraction=fraction,limit=dec(plan['limit_a']),partial=True,step=dec(cfg['quantity_step']))
-    y={'filled':dec(0),'unfilled':q,'notional':dec(0),'fees':dec(0),'fills':[],'vwap':None}
+    empty_hedge={'filled':dec(0),'unfilled':q,'notional':dec(0),'fees':dec(0),'fills':[],'vwap':None}
+    y=empty_hedge
     second_error=None
     if x['filled']:
         try:
@@ -77,25 +78,40 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
             second_error='invalid_hedge_book:' + type(exc).__name__
         except Blocked as e:
             second_error='market_expired' if str(e)=='market_expired_or_unknown_end' and b.get('endDate') else str(e)
-    cash_cost=x['notional']+y['notional']+x['fees']+y['fees']
-    table=payoff(x['filled'],y['filled'])
-    floor=min(r['payout'] for r in table if r['admissible'])
-    exposure=abs(x['filled']-y['filled'])
-    trade={'id':trade_id,'account':account,'plan':plan,'scenario':scenario,'paper_only':True,'origin':first_record['origin'],
-           'at':utc(),'fills_a':x,'fills_b':y,'cash_spent':cash_cost,'paired_shares':min(x['filled'],y['filled']),
-           'unhedged_shares':exposure,'conditional_pending_payout_floor':floor,'realized_pnl':dec(0),
-           'status':'canceled_unfilled' if not x['filled'] and not y['filled'] else 'pending_resolution' if not exposure else 'unhedged_partial',
-           'payoff_table':table,'second_leg_error':second_error,'canceled_remainders':{'a':q-x['filled'],'b':q-y['filled']},
-           'execution_snapshot_a':first_record['snapshot_id'],'execution_snapshot_b':second_record.get('snapshot_id'),
-           'execution_at_a':utc(now_first),'execution_at_b':utc(now_second),'latency_between_legs_seconds':now_second-now_first,
-           'assumptions':{'depth_fraction':fraction,'limit_price_enforced':True,'execution':'sequential IOC; cancel remainder; no invented hedge',
-                          'fee_rounding':'ceil per price level to 0.0001','buffer_is_reserve_not_realized_expense':True},
-           'mark_value':None,'mark_pnl':None,'mark_at':None}
     with store.connect() as db:
         db.execute('BEGIN IMMEDIATE')
         existing=db.execute('SELECT body FROM trades WHERE id=?',(trade_id,)).fetchone()
         if existing:
             return {**json.loads(existing[0]),'duplicate_ignored':True}
+        # The first fill consumes fresh depth independently of hedge availability.
+        # Check both keys under the same write lock as the cash and trade entries.
+        consumed=[]
+        for leg,record,fill in (('a',first_record,x),('b',second_record,y)):
+            if not fill['filled']:
+                continue
+            raw=record['raw']
+            key=digest([account,raw['asset_id'],raw.get('hash') or digest(raw)])
+            if key in consumed or db.execute("SELECT 1 FROM objects WHERE kind='paper_used_depth' AND key=?",(key,)).fetchone():
+                if leg=='a':
+                    raise Blocked('same_book_state_already_consumed_in_this_paper_account')
+                second_error='same_book_state_already_consumed_in_this_paper_account'
+                y=empty_hedge
+            else:
+                consumed.append(key)
+        cash_cost=x['notional']+y['notional']+x['fees']+y['fees']
+        table=payoff(x['filled'],y['filled'])
+        floor=min(r['payout'] for r in table if r['admissible'])
+        exposure=abs(x['filled']-y['filled'])
+        trade={'id':trade_id,'account':account,'plan':plan,'scenario':scenario,'paper_only':True,'origin':first_record['origin'],
+               'at':utc(),'fills_a':x,'fills_b':y,'cash_spent':cash_cost,'paired_shares':min(x['filled'],y['filled']),
+               'unhedged_shares':exposure,'conditional_pending_payout_floor':floor,'realized_pnl':dec(0),
+               'status':'canceled_unfilled' if not x['filled'] and not y['filled'] else 'pending_resolution' if not exposure else 'unhedged_partial',
+               'payoff_table':table,'second_leg_error':second_error,'canceled_remainders':{'a':q-x['filled'],'b':q-y['filled']},
+               'execution_snapshot_a':first_record['snapshot_id'],'execution_snapshot_b':second_record.get('snapshot_id'),
+               'execution_at_a':utc(now_first),'execution_at_b':utc(now_second),'latency_between_legs_seconds':now_second-now_first,
+               'assumptions':{'depth_fraction':fraction,'limit_price_enforced':True,'execution':'sequential IOC; cancel remainder; no invented hedge',
+                              'fee_rounding':'ceil per price level to 0.0001','buffer_is_reserve_not_realized_expense':True},
+               'mark_value':None,'mark_pnl':None,'mark_at':None}
         row=db.execute('SELECT * FROM accounts WHERE id=?',(account,)).fetchone()
         cash=dec(row['cash']) if row else dec(cfg['paper_capital'])
         prior=[json.loads(r[0]) for r in db.execute('SELECT body FROM trades WHERE account=?',(account,))]
@@ -107,14 +123,6 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
             raise Blocked('portfolio_peak_sequential_exposure_limit')
         if cash_cost+dec(plan['quote']['buffer'])+reserved>cash or cash_cost>dec(cfg['budget_per_trade']):
             raise Blocked('paper_cash_or_trade_limit')
-        consumed=[]
-        for record,fill in [(first_record,x),(second_record,y)]:
-            if fill['filled']:
-                raw=record['raw']
-                key=digest([account,raw['asset_id'],raw.get('hash') or digest(raw)])
-                if db.execute("SELECT key FROM objects WHERE kind='paper_used_depth' AND key=?",(key,)).fetchone():
-                    raise Blocked('same_book_state_already_consumed_in_this_paper_account')
-                consumed.append(key)
         if not row:
             db.execute('INSERT INTO accounts VALUES(?,?,?)',(account,str(cash),str(cash)))
         db.execute('UPDATE accounts SET cash=? WHERE id=?',(str(cash-cash_cost),account))

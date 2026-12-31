@@ -211,10 +211,16 @@ def _review(a,b,known_at,history=None):
     # prove absence of implicit references in unrestricted prose.
     text = a.get('description') or ''
     question = a.get('question') or ''
-    season = re.fullmatch(r'Will the [A-Za-z .-]+ make the ([0-9]{4}) NBA Playoffs\?', question)
+    # Only names grounded by the reviewed team cases. A role or city can
+    # name different subjects even when the title and body match verbatim.
+    season = re.fullmatch(r'Will the (Boston Celtics|Cleveland Cavaliers) make the ([0-9]{4}) NBA Playoffs\?', question)
     if (season and a.get('resolutionSource')=='NBA' and a.get('endDate')
+        and all(m.get('teamName') in (None, season[1]) and m.get('groupItemTitle') in (None, '', season[1])
+                for m in (a,b))
+        and a.get('teamId') == b.get('teamId')
+        and a.get('slug') == b.get('slug')
         and text == ('This market will resolve to "Yes" if the listed team clinches a spot in the '
-                     f'{season[1]} NBA Playoffs per the rules of the NBA. Otherwise, the associated market will resolve to "No".')
+                     f'{season[2]} NBA Playoffs per the rules of the NBA. Otherwise, the associated market will resolve to "No".')
         and all(a.get(k)==b.get(k) for k in ('question','description','resolutionSource','endDate',
             'startDate','createdAt','events','groupItemTitle','gameStartTime','version','negRisk'))):
         return {**base,'status':'proven','reason':'identical_explicit_full_rules_and_resolution_parameters',
