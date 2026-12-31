@@ -567,7 +567,9 @@ main { padding-top:22px; }
 #benchWait b { color: #173459; }
 #benchWait dl { margin: 0; }
 #benchWait dt { flex: none; font-weight: 600; }
-#benchWait dd { margin: 0; }
+#benchWait dd { margin: 0; font-weight: 400; text-align: left; font-variant-numeric: tabular-nums; }
+#benchWait details { margin: 3px 0; font-size: 12px; }
+#benchWait details summary { color: #075cbb; }
 #benchWait dl div { border-top: 1px solid var(--line); border-bottom: 0; padding: 10px 0; }
 #benchWait small { color: #516480; }
 @media(max-width: 660px) {

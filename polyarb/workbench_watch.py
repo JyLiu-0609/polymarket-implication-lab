@@ -274,7 +274,35 @@ def _plausible_summary(legs, states, frames):
     return sum(leg['updates'] for leg in legs) >= count
 
 
+def _last_clocks(row, leg, index):
+    """Signed differences at stored UTC precision. An equal stamp does not prove equal depth."""
+    if not leg['updates']:
+        return None
+    try:
+        from datetime import datetime
+        def instant(t):
+            parsed = datetime.fromisoformat(t)
+            if parsed.tzinfo is None:
+                raise ValueError('missing timezone')
+            return parsed
+        initial = row['initial_quote']
+        received = instant(leg['last_received_at'])
+        exchange = instant(leg['last_exchange_at'])
+        first = instant(initial['timing'][index]['exchange'])
+        if not instant(initial['decided_at']) <= received <= instant(row['finished_at']):
+            return None
+        return dict(received_age=(received-exchange).total_seconds(), from_first=(exchange-first).total_seconds())
+    except (KeyError, TypeError, ValueError, ArithmeticError, IndexError):
+        return None
+
+
 def wait_detail(row):
+    view = _wait_summary(row)
+    view['last_clocks'] = [_last_clocks(row, leg, i) for i, leg in enumerate(view['legs'] or [])]
+    return view
+
+
+def _wait_summary(row):
     if 'wait_evidence' in row:
         return verify_wait(row)
     retake = row['retake']

@@ -212,3 +212,24 @@ class WaitReceipts(TestCase):
             db.execute('UPDATE samples SET body=? WHERE id=?', (dumps(row), row['id']))
         with self.assertRaisesRegex(Blocked, 'workbench_history_identity_mismatch'):
             self.history.read(row['id'])
+
+    def test_final_received_clocks_are_compared_to_rest_not_to_each_other(self):
+        row = self.sample([[self.stale, self.b], [dict(self.b, seq=2)]])
+        clocks = self.reopen(row)['last_clocks']
+        self.assertEqual(clocks[0], {'received_age': 31.0, 'from_first': 0.0})
+        self.assertAlmostEqual(clocks[1]['from_first'], 0)
+        row = self.sample([[self.stale]], opt_in=False)
+        self.assertIsNone(self.reopen(row)['last_clocks'][1])
+
+    def test_summary_does_not_invent_a_timestamp_or_accept_a_post_window_receipt(self):
+        row = self.sample([[self.stale, self.b]], opt_in=False)
+        first, second = row['retake']['depth_observation']['legs']
+        first['last_received_at'] = stream.utc(self.now+60)
+        second['last_exchange_at'] = None
+        self.assertEqual(self.reopen(row)['last_clocks'], [None, None])
+
+    def test_initial_and_last_exchange_can_differ_despite_just_one_message(self):
+        row = self.sample([[dict(self.a, timestamp=int((self.now-5)*1000))]])
+        view = self.reopen(row)
+        self.assertEqual(view['legs'][0]['exchange_advances'], 0)
+        self.assertEqual(view['last_clocks'][0], {'received_age': 5.0, 'from_first': 26.0})

@@ -793,7 +793,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate("""window.oldSearch=document.querySelector('#benchHistoryQuery');
                          oldSearch.value='7298990';document.querySelector('#benchHistorySearch').requestSubmit()""")
                 until("document.querySelector('#benchHistoryQuery')!==oldSearch && document.querySelectorAll('[data-study]').length===3")
-                checks=[('summary_only',['仅有逐腿汇总','3 帧','收到时已过旧 1 次','时间前进 2 次']),
+                checks=[('summary_only',['仅有逐腿汇总','3 帧','收到时已过旧 1 次','与首取时间戳相同','收到时年龄 49.215 秒','比首取晚 9.597 秒','收到时年龄 0.352 秒']),
                         ('unknown',['逐腿情况未知','1 帧','未保留逐帧证据'])]
             else:
                 until("document.querySelectorAll('[data-study]').length===1")
@@ -809,6 +809,10 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelectorAll('#benchWait dt').length")== (0 if kind=='unknown' else 2)
                 if kind!='replayed':
                     assert '订阅后时长未知' in panel and '深度更新 0 帧' not in panel
+                if kind=='summary_only':
+                    evaluate("document.querySelectorAll('#benchWait details')[1].open=true")
+                    assert '时间前进 2 次' in evaluate("document.querySelector('#benchWait').innerText")
+                    evaluate("document.querySelectorAll('#benchWait details')[1].open=false")
                 if kind=='replayed':
                     assert '合成测试' in panel
                 evaluate("document.querySelector('#benchWait').scrollIntoView({block:'center'})")

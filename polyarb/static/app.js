@@ -1480,13 +1480,18 @@ function benchWait(row){
   const realFrames=d.state==='replayed';
   const synthetic=row.records?.some(r=>String(r?.raw?.asset_id).startsWith('demo-'));
   const counts=realFrames?' · 深度更新 '+number(d.depth_frames)+' 帧 · 心跳 '+number(d.heartbeats)+' 帧':'';
+  const seconds=x=>Math.abs(x)<0.001&&x!==0?'不足 0.001 秒':Math.abs(x).toFixed(3)+' 秒';
   const legs=d.legs?.map((leg,i)=>{
+    const clock=d.last_clocks[i], delta=clock?.from_first;
+    const change=!clock?'末次时钟未知':delta===0?'与首取时间戳相同':
+      '比首取'+(delta>0?'晚 ':'早 ')+seconds(delta);
+    const age=!clock?'':(clock.received_age>=0?'收到时年龄 ':'交易所时间超前 ')+seconds(clock.received_age);
     const summary=leg.updates===0?'未记录深度更新':
-      number(leg.updates)+' 次更新 · 收到时已过旧 '+number(leg.stale_on_receipt)+' 次 · 交易所时间前进 '+number(leg.exchange_advances)+' 次';
-    const last=leg.last_received_at?'最后盘口 '+(leg.last_exchange_at?stamp(leg.last_exchange_at):'时间未知')+
-      ' · 收到 '+stamp(leg.last_received_at):'';
-    return '<div><dt>'+(i?'B 是':'A 否')+' · '+esc(i?row.b:row.a)+'</dt><dd>'+summary+
-      (last?'<br><small>'+esc(last)+'</small>':'')+'</dd></div>';
+      number(leg.updates)+' 次更新 · 收到时已过旧 '+number(leg.stale_on_receipt)+' 次';
+    const last=!leg.updates?'':'<br>'+change+(age?'<br>'+age:'')+
+      '<details><summary>查看末次时间</summary>推送间时间前进 '+number(leg.exchange_advances)+' 次'+
+      (clock?'<br>交易所 '+esc(stamp(leg.last_exchange_at))+'<br>本机 '+esc(stamp(leg.last_received_at)):'')+'</details>';
+    return '<div><dt>'+(i?'B 是':'A 否')+' · '+esc(i?row.b:row.a)+'</dt><dd>'+summary+last+'</dd></div>';
   }).join('');
   const gates=Object.entries(d.states).map(([key,n])=>esc(workbenchReason(key))+' '+number(n)+' 帧').join(' · ');
   const limit=row.retake.push_study_gate;
@@ -1497,7 +1502,7 @@ function benchWait(row){
     '<p>'+esc(elapsed)+' · '+frames+counts+'</p>'+
     (legs?'<dl id="benchDepthObservation" class="fact-list">'+legs+'</dl>':'')+
     (gates?'<p>'+gates+'</p>':'')+
-    '<small>'+scope+'仅凭未收到消息，无法判断交易所是否有更新。</small></section>';
+    '<small>'+scope+'仅凭接收情况无法判断交易所是否有更新。时间戳相同也不能证明深度相同。</small></section>';
 }
 
 function sizeNote(issues){
