@@ -1746,5 +1746,27 @@
       "scripts/check_dashboard.py"
     ],
     "next_action": "独立复审原始市场、时钟与消息身份绑定及重开失败分支。不得据此自动启动前瞻实验。"
+  },
+  {
+    "id": "orbit-closing-periods",
+    "priority": 1,
+    "branch": "codex/orbit-nomination-status-review",
+    "stage": "independent_review_pending",
+    "baseline": "c04194a0900fe3471d273976db7ce3a966011681",
+    "implementation": "e811f5eb115a128b81f3972377b43a85b199f6c0",
+    "browser": "92809a499a3ae593dbd7d413157cc5dadd371546",
+    "goal": "识别同事件模板遗漏的指定日与周线条款，检验两腿能否取同一收盘价。",
+    "acceptance": [
+      "同一目录原 19 对标识不变，穷举 20 种跨事件门槛配法，筛成 3 对待核，新增标的日期 0。",
+      "核对非交易日、提前收市、门槛相同、公司行动、两腿不同价下支付为零的反例及缺证状态。",
+      "浏览器逐对检索并比对原规则，转入研究台不自动请求行情。"
+    ],
+    "evidence": [
+      "STATUS.md",
+      "polyarb/equity_research.py",
+      "tests/test_closing_periods.py",
+      "scripts/check_dashboard.py"
+    ],
+    "next_action": "独立复审筛选及证据边界，缺少相应日历、调整或澄清时不得提升为证明。"
   }
 ]

@@ -275,6 +275,8 @@ MIT applies to original project code. Third-party rules, prices, documentation a
 
 ### Orbit manual research
 
+Choose **美股 · 指定日与周线** in the candidate source menu. Compare the two original rules, the start-time difference, and the payout if the two closing prices diverge. The retained sample added three leads and zero new ticker/date groups. Calendar, corporate actions and clarifications remain open. Transferring the IDs to the workbench makes no automatic quote request.
+
 In **双腿研究台 → 比较历次盘口**, inspect timing refusals by wait evidence and open a specific record. The frame comparison is opt-in. For timeouts, Orbit can replay locally received updates and separate heartbeats from changes in depth. Older records can have leg summaries or no leg details. Missing messages cannot establish exchange inactivity. Timing failures remain unpriced.
 
 Use the [unified local workspace](docs/acceptance/orbit-unified-workspace-2026-12-26.md) to open existing catalog and Workbench history alongside fresh public rule and quote checks.
