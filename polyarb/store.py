@@ -13,6 +13,8 @@ def account_scope(account, trades):
     for trade in trades:
         plan = trade["plan"]
         if (trade.get("account", account) != account or
+                ("account" in trade and (not account.startswith(str(trade.get("origin")) + ":")
+                                         or not account.endswith(":" + str(trade.get("scenario"))))) or
                 plan.get("diagnostic", False) is not diagnostic or
                 ("decision" in plan and plan["decision"] != paper_decision(diagnostic))):
             return "held"

@@ -147,20 +147,36 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
     return trade
 
 
+def _owned_trade(db, trade):
+    row = db.execute("SELECT account, body FROM trades WHERE id=?", (trade["id"],)).fetchone()
+    if row is None or row["account"] != trade.get("account"):
+        raise Blocked("paper_account_scope_conflict")
+    current = json.loads(row["body"])
+    if (current.get("id") != trade["id"] or current.get("account") != row["account"]
+            or account_scope(row["account"], [current, trade]) == "held"):
+        raise Blocked("paper_account_scope_conflict")
+    return current
+
+
 def mark(store,trade,a,b,records,now,cfg):
     if trade['status']=='settled_demo':
         return trade
     ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
     fresh([ba,bb],now,cfg)
-    value=dec(0)
-    for book,key,m in [(ba,'fills_a',a),(bb,'fills_b',b)]:
-        q=dec(trade[key]['filled'])
-        if q:
-            r=sweep(book,q,Fee.market(m),side='sell',partial=True,step=dec(cfg['quantity_step']))
-            value+=r['notional']-r['fees']
-    updated={**trade,'mark_value':value,'mark_pnl':value-dec(trade['cash_spent']),'mark_at':utc(now),
-             'mark_method':'bid-depth liquidation net estimated fees; uncovered depth valued at zero'}
     with store.connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        current = _owned_trade(db, trade)
+        if current['status'] == 'settled_demo':
+            return current
+        value = dec(0)
+        for book, key, market in ((ba, 'fills_a', a), (bb, 'fills_b', b)):
+            q = dec(current[key]['filled'])
+            if q:
+                r = sweep(book, q, Fee.market(market), side='sell', partial=True, step=dec(cfg['quantity_step']))
+                value += r['notional'] - r['fees']
+        updated = dict(current, mark_value=value, mark_pnl=value-dec(current['cash_spent']), mark_at=utc(now),
+                       mark_method='bid-depth liquidation net estimated fees; uncovered depth valued at zero')
+        updated.pop('mark_error', None)
         db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(updated),trade['id']))
     return updated
 
@@ -168,11 +184,13 @@ def mark(store,trade,a,b,records,now,cfg):
 def settle_demo(store,trade,a_yes,b_yes):
     if trade['origin']!='synthetic' or a_yes not in (0,1) or b_yes not in (0,1) or (a_yes==1 and b_yes==0):
         raise Blocked('only_admissible_synthetic_settlement_allowed')
-    payout=dec(trade['fills_a']['filled'])*(1-a_yes)+dec(trade['fills_b']['filled'])*b_yes
     with store.connect() as db:
         db.execute('BEGIN IMMEDIATE')
-        row=db.execute('SELECT body FROM trades WHERE id=?',(trade['id'],)).fetchone()
-        current=json.loads(row[0])
+        current = _owned_trade(db, trade)
+        if current['origin'] != 'synthetic' or account_scope(current['account'],store.trades(current['account'],db=db)) == 'held':
+            raise Blocked('paper_account_scope_conflict')
+        trade = current
+        payout=dec(trade['fills_a']['filled'])*(1-a_yes)+dec(trade['fills_b']['filled'])*b_yes
         if current['status']=='settled_demo':
             return current
         updated={**current,'status':'settled_demo','settlement':{'A':a_yes,'B':b_yes,'payout':payout,'source':'SYNTHETIC SCENARIO ONLY'},

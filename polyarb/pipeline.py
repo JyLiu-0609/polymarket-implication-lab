@@ -178,6 +178,8 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                     mark(store,t,a,b,pair,time.time(),cfg)
                 except (KeyError,Blocked) as e:
                     execution_errors.append('holding_mark_unavailable:'+str(e))
+                    if str(e) == 'paper_account_scope_conflict':
+                        continue
                     with store.connect() as db:
                         from .util import dumps
                         unknown={**t,'mark_value':None,'mark_pnl':None,'mark_at':None,'mark_error':str(e)}
