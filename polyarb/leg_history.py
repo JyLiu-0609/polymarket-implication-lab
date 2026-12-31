@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from .observation_window import require
 from .price_paths import _verified, attribute
 from .survey import TYPES
+from .revisit_replay import LIMIT, choose, metrics
 
 TOPICS = TYPES | {'crypto','entertainment','unknown','other'}
 STAGES = {'snapshot','follow','miss'}
@@ -131,4 +132,80 @@ def analyze(data, through):
                 later_first=later_first,earlier_group_first=earlier_group_first,
                 first_groups_touched=len(per_group),maximum_first_in_group=max(per_group.values(),default=0),
                 arrival={k:outcomes[k] for k in ('debut','later_pair','revisit','tied','never')},
-                lanes=lanes,topics=topics,version_matched_updates=None)
+                lanes=lanes,topics=topics,version_matched_updates=None,
+                comparison=compare_day(rounds))
+
+
+def _explore(rows, groups, pairs, sides):
+    """Use only proposal identities and prices from earlier selected requests."""
+    picked = rows[:2]
+    remaining = rows[2:]
+    represented = {r['group'] for r in picked}
+
+    def rank(row):
+        group = row['group']
+        return (bool(group and group not in represented),
+                bool(group and group not in groups), row['pair'] not in pairs,
+                all(side in sides for side in row['sides']))
+
+    while remaining and len(picked) < LIMIT:
+        # max returns the first maximum, preserving the logged tiebreak.
+        at = max(range(len(remaining)), key=lambda i: rank(remaining[i]))
+        selected = remaining.pop(at)
+        picked.append(selected)
+        represented.add(selected['group'])
+    return picked
+
+
+def compare_day(rounds):
+    """Three replay arms. No outcome, stage or topic is visible to the selector."""
+    firsts = []
+    pool = []
+    for batch in rounds:
+        proposals, outcomes = [], {}
+        for a, b, group, topic, first, stage, positive in batch:
+            pair = tuple(sorted((a, b)))
+            public = dict(pair=pair, group=group, sides=((a, 'no'), (b, 'yes')))
+            if not first:
+                proposals.append(public)
+            outcomes[pair] = dict(public, first=first, topic=topic, priced=stage != 'miss',
+                                  positive=positive, stage=stage)
+        fixed = [r for r in outcomes.values() if r['first']]
+        firsts.extend(fixed)
+        pool.append((fixed, proposals, outcomes))
+
+    baseline_pairs, baseline_groups = set(), set()
+    comparison = {}
+    for policy in ('recorded', 'recent', 'explore'):
+        last, pairs, groups, sides, chosen = {}, set(), set(), set(), []
+        for index, (fixed, proposals, outcomes) in enumerate(pool):
+            if policy == 'recorded':
+                picks = proposals[:LIMIT]
+            elif policy == 'recent':
+                picks = choose(proposals, last)
+            else:
+                picks = _explore(proposals, groups, pairs, sides)
+            require(len(picks) == len({r['pair'] for r in picks}) == min(len(proposals), LIMIT),
+                    'unequal_revisit_budget')
+            selected = [outcomes[r['pair']] for r in picks]
+            chosen.extend(selected)
+            for row in fixed + selected:
+                pair = row['pair']
+                if row['priced']:
+                    pairs.add(pair)
+                    if row['group']:
+                        groups.add(row['group'])
+                    sides.update(row['sides'])
+                    last[pair] = index
+                else:
+                    last.pop(pair, None)
+        if policy == 'recorded':
+            baseline_pairs, baseline_groups = pairs, groups
+        comparison[policy] = dict(metrics(chosen), including_first=len(firsts) + len(chosen),
+                                  day_priced_pairs=len(pairs), day_priced_groups=len(groups),
+                                  gain=len(pairs - baseline_pairs), loss=len(baseline_pairs - pairs),
+                                  groups_gained=len(groups - baseline_groups),
+                                  groups_lost=len(baseline_groups - groups),
+                                  snapshot=sum(x['stage'] == 'snapshot' for x in chosen),
+                                  follow=sum(x['stage'] == 'follow' for x in chosen))
+    return comparison
