@@ -518,3 +518,5 @@ main { padding-top:22px; }
 .pool-grid small:nth-of-type(3){margin-top:10px}
 #nominationPool .link {margin-top:10px}
 @media(max-width:620px){.pool-grid{grid-template-columns:1fr}}
+.pool-counts button { padding:6px 10px; border:1px solid var(--line); color:var(--ink); font-size:14px; }
+.pool-counts button[aria-pressed="true"] { background:#ecf5ff; border-color:#a1caf7; color:#0557ad; }

@@ -2264,8 +2264,8 @@ function nominationSummary(result){
   return `<section class="pool-summary" id="nominationSummary">
     ${f?`<strong>最近一批 · ${number(f.size)} 个事件组标签</strong>
       <small>提名于 ${stamp(f.at,{year:true})} 台北 · ${esc(f.source_run)}</small>`:''}
-    ${first?`<div class="pool-counts">${Array.from(counts,([s,n])=>`<span data-count="${esc(s)}">${esc(poolLabels[s])} <b>${number(n)}</b></span>`).join('')}</div>
-      <small>仅统计本页 ${number(rows.length)} 条 · ${stamp(first.checked_at)} 台北读取滚动目录。目录时限 ${first.ttl==null?'未知':number(first.ttl)+' 秒'}，不代表盘口或逻辑验证结果。</small>`:''}
+    ${first?`<div class="pool-counts">${Array.from(counts,([s,n])=>`<button type="button" aria-pressed="false" data-count="${esc(s)}">${esc(poolLabels[s])} <b>${number(n)}</b></button>`).join('')}</div>
+      <small>点击筛选本页 ${number(rows.length)} 条，再点取消 · ${stamp(first.checked_at)} 台北读取滚动目录。目录时限 ${first.ttl==null?'未知':number(first.ttl)+' 秒'}，不代表盘口或逻辑验证结果。</small>`:''}
   </section>`;
 }
 function nominationPanel(record){
@@ -2327,7 +2327,7 @@ function researchRecord(body, result, type, back, picker) {
   }else{
     const triage=result.developer_triage;
     const clauseLead=result.retrieval==='outcome_clause_bridge';
-    body.innerHTML=returnButton+(result.scope==='admission'?`<h3>${esc(triage?.label||'历史方向复算')}</h3><p>${esc(result.a.id)} → ${esc(result.b.id)} · 事件分组 ${esc(result.family.replace(/^events:/,''))}</p>`:`<h3>候选关系</h3><p>${result.tracking&&result.tracking.state!=='invalid'?esc(result.a.id)+' → '+esc(result.b.id):esc(result.id)} · ${esc(result.retrieval==='prerequisite'?'前置条件':clauseLead?'结算条款线索':result.challenge?'同正文 · '+(ruleChallengeNames[result.challenge]||'待核查'):result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>`)+`
+    body.innerHTML=returnButton+(result.scope==='admission'?`<h3>${esc(triage?.label||'历史方向复算')}</h3><p>${esc(result.a.id)} → ${esc(result.b.id)} · 事件分组 ${esc(result.family.replace(/^events:/,''))}</p>`:`<h3>候选关系</h3><p>${result.tracking&&result.tracking.state!=='invalid'?esc(result.a.id)+' → '+esc(result.b.id):esc(result.id)} · ${esc(result.retrieval==='threshold_review_frontier'?'门槛候选':result.retrieval==='prerequisite'?'前置条件':clauseLead?'结算条款线索':result.challenge?'同正文 · '+(ruleChallengeNames[result.challenge]||'待核查'):result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>`)+`
       ${nominationPanel(result)}
       ${result.scope==='admission'?admissionDetail(result):prerequisiteDetail(result)}
       ${result.archive_sources?.length?`<p>归档来源 ${esc(result.archive_sources.map(s=>s.label).join('、'))}</p>`:''}
@@ -2434,7 +2434,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
       }
       const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}" data-rule-version="${esc(row.version||'')}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button>${compound?`<br><small>${number(row.clauses)} 项条件 · ${number(row.links)} 对线索</small>`:''}</td>
         <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}${row.tracking?`<br><small data-pool-state="${esc(row.tracking.state)}">${esc(poolLabels[row.tracking.state])}</small>`:''}${row.pending_state?`<br><small>${esc(queueAge[row.pending_state])}</small>`:''}</td>
-        <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):audit?admissionStages[row.stage]+' · '+stamp(row.at*1000):row.kind==='prerequisite'?'前置条件':row.challenge?(ruleChallengeNames[row.challenge]||'待核查'):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
+        <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):audit?admissionStages[row.stage]+' · '+stamp(row.at*1000):row.kind==='threshold_review_frontier'?'门槛待核对':row.kind==='prerequisite'?'前置条件':row.challenge?(ruleChallengeNames[row.challenge]||'待核查'):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
       if(compound&&result.scope!=='components'){body.textContent='当前服务无法核对组合条款，请确认后端版本。';return;}
       const scope=compound?`<p id="componentsScope">截至目录读取 ${stamp(result.counts.read_at)} · 入库时合格 ${number(result.counts.scanned)} 份，资料不足 ${number(result.counts.invalid)} 份。<br>
         识别 ${number(result.counts.parents)} 份明确列举条件的合约，${number(result.counts.matched)} 个跨事件标题匹配。支持搜索组合条件、单项标题或市场编号。仅检索全满足或任一否决条款。多期限可重复，未核实独立性。</p>`:rolling?`<p id="poolRead">广域采集池 · ${stamp(result.read_at)} 台北读取<br><small>仅本机滚动留存。翻页期间可能移出或换版，不代表活跃或可定价。此来源仅支持搜索。</small></p>`:
@@ -2450,6 +2450,14 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
         page=0;
         load();
       });
+      const chips=body.querySelectorAll('#nominationSummary button[data-count]');
+      for(const chip of chips)chip.onclick=()=>{
+        const active=chip.getAttribute('aria-pressed')!=='true';
+        for(const other of chips)other.setAttribute('aria-pressed',String(active&&other===chip));
+        for(const badge of body.querySelectorAll('[data-pool-state]')){
+          badge.closest('tr').hidden=active&&badge.dataset.poolState!==chip.dataset.count;
+        }
+      };
       const more=body.querySelector('#searchPool');
       if(more)more.onclick=()=>{form.elements.feed.value='pool';page=0;load();};
       body.querySelector('#researchPrev').onclick=()=>{page--;load();};

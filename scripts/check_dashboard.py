@@ -223,6 +223,18 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert evaluate("document.querySelectorAll('#researchResults [data-pool-state]').length")==len(keys)
             summary=evaluate("document.querySelector('#nominationSummary').innerText")
             screenshot('nomination-list',False)
+            chips=evaluate("Array.from(document.querySelectorAll('#nominationSummary button[data-count]'),b=>b.dataset.count)")
+            assert chips
+            for state_code in chips:
+                assert re.fullmatch('[a-z]+',state_code)
+                button="document.querySelector('#nominationSummary button[data-count="+state_code+"]')"
+                evaluate(button+'.click()')
+                visible=evaluate("Array.from(document.querySelectorAll('#researchResults tr:not([hidden]) [data-pool-state]'),x=>x.dataset.poolState)")
+                assert visible and set(visible)=={state_code}
+                assert evaluate(button+".getAttribute('aria-pressed')")=='true'
+                assert len(visible)==int(evaluate(button+".querySelector('b').textContent"))
+                evaluate(button+'.click()')
+                assert evaluate("document.querySelectorAll('#researchResults tr:not([hidden]) [data-pool-state]').length")==len(keys)
             def search(term):
                 evaluate("document.querySelector('#researchFilters input').value="+json.dumps(term)+
                          ";document.querySelector('#researchFilters').requestSubmit()")
