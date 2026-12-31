@@ -197,3 +197,26 @@ class PromotionSafety(unittest.TestCase):
                 a, b = dict(self.a, **clause), dict(self.b, **clause)
                 self.assertEqual(deterministic_review(a, b, DEMO_NOW)['status'], 'needs_review')
         self.assertEqual(deterministic_review(self.a, self.b, DEMO_NOW)['status'], 'proven')
+
+    def test_sweep_isolates_invalid_event_metadata(self):
+        rows = [self.a, self.b, dict(self.a, id='bad-id', events=[{'title': 'No ID'}]),
+                dict(self.b, id='bad-title', sportsMarketType='totals',
+                     events=[{'id': 'event', 'title': None}])]
+        http = Mock()
+        http.request.return_value = []
+
+        def read(url, params):
+            if url.endswith('market-clarifications'):
+                return []
+            if url.endswith('/book'):
+                return {}
+            return {'markets': [m for m in rows if 'id' not in params or params['id'] == m['id']]}
+
+        http.get.side_effect = read
+        with patch('polyarb.pipeline.time.time', return_value=DEMO_NOW + 2):
+            result = scan(self.s, http, dict(self.cfg, catalog_mode='sweep',
+                          seed_market_ids=[], book_transport='rest'))
+        self.assertEqual(result['catalog_count'], 4)
+        self.assertEqual(result['eligible_count'], 2)
+        self.assertEqual(result['excluded']['invalid_market_events'], 2)
+        self.assertTrue(any(c['a'] != c['b'] for c in result['candidates']))
