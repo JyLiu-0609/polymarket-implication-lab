@@ -1724,5 +1724,27 @@
       "scripts/check_workbench_grid.py"
     ],
     "next_action": "复审原始时点、完整规则、金额口径及证据绑定。不得把其他规模、同市场对照或旧报价计作当前可执行覆盖。"
+  },
+  {
+    "id": "orbit-wait-receipts",
+    "priority": 0,
+    "branch": "codex/orbit-nomination-status-review",
+    "stage": "independent_review_pending",
+    "baseline": "8d1e4fab47018a7b6871cc5fbbc9ea712ac92fdd",
+    "implementation": "6ac362badb33e68780218d895bd046de80bc557a",
+    "browser": "18f32c5e71239263ff36d54c99396cb76147a1bc",
+    "goal": "区分 REST 拒绝和推送等待，定位到原始记录及最后一次逐腿接收。",
+    "acceptance": [
+      "按保留的真实样本核对 14 条时效拒绝，13 条记为超时，逐帧原件缺失，不外推行情。",
+      "独立检查零帧、心跳、时间乱序、订阅前超时、错市场、摘要篡改、保留上限及原同步成功路径。",
+      "验证手机与桌面筛选、按版本重开、真实汇总与未知状态及分离的合成测试。不得借推送覆盖原 REST 决策。"
+    ],
+    "evidence": [
+      "STATUS.md",
+      "polyarb/workbench_watch.py",
+      "tests/test_wait_receipts.py",
+      "scripts/check_dashboard.py"
+    ],
+    "next_action": "独立复审原始市场、时钟与消息身份绑定及重开失败分支。不得据此自动启动前瞻实验。"
   }
 ]
