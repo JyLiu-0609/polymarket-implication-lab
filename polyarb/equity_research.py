@@ -3,12 +3,13 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from hashlib import sha256
 import json
+import sqlite3
 import re
 import time
 from zoneinfo import ZoneInfo
 import zlib
 
-from .market_catalog import market_body, unpack
+from .market_catalog import market_body
 from .markets import array, token, tradable
 from .observation_window import require
 from .util import Blocked, dec, digest, epoch, utc
@@ -80,6 +81,10 @@ def inspect(row, m, ticker):
             and m['question']==row['title'] and m.get('conditionId'), 'identity')
     require(m['version']=='v2' and m['resolutionMechanism']=='oracle'
             and m['fallbackResolutionType']=='equal_split', 'policy')
+    require(isinstance(m['conditionId'],str) and m['conditionId'].strip(), 'incomplete')
+    ids=array(m.get('positionIds'))
+    require(len(ids)==2 and all(isinstance(v,str) and re.fullmatch(r'[1-9][0-9]{0,77}',v)
+                                for v in ids), 'incomplete')
     require(m.get('tradingEligible') is True and m.get('archived') is False, 'state')
     require(len(m['events'])==1, 'event_context')
     event=m['events'][0]
@@ -107,24 +112,32 @@ def inspect(row, m, ticker):
 
 def select(db):
     """Bound decompression work to a declared slice. Never silently cut a cohort."""
-    rows=db.execute("SELECT * FROM markets WHERE title LIKE '% above $%' ORDER BY id LIMIT 1501").fetchall()
-    require(len(rows)<=1500,'equity_slice_limit')
+    rows=db.execute('''SELECT id,title,source,category,seen,status,
+                      CASE WHEN length(body)<=262144 THEN body END AS body
+                      FROM markets WHERE title LIKE '% above $%' ORDER BY id LIMIT 1501''')
     excluded=Counter()
     groups=defaultdict(list)
     categories=Counter()
     events=set()
     seen=[]
     eligible=0
-    for row in rows:
+    for index,row in enumerate(rows):
+        require(index<1500,'equity_slice_limit')
         try:
-            m=unpack(row)
+            inflater=zlib.decompressobj()
+            raw=inflater.decompress(row['body'],256*1024+1)
+            require(len(raw)<=256*1024 and inflater.eof and not inflater.unused_data,
+                    'equity_invalid_catalog')
+            m=json.loads(raw)
             matched=FEED.fullmatch(m.get('resolutionSource') or '')
-        except (ValueError,TypeError,zlib.error,AttributeError) as error:
+        except (ValueError,TypeError,zlib.error,AttributeError,RecursionError) as error:
             raise Blocked('equity_invalid_catalog') from error
         if not matched:
             continue
         categories[row['category']]+=1
-        if len(m.get('events') or [])==1 and isinstance(m['events'][0],dict) and m['events'][0].get('id'):
+        entries=m.get('events')
+        valid=isinstance(entries,list) and len(entries)==1 and isinstance(entries[0],dict)
+        if valid and str(entries[0].get('id')).isascii() and str(entries[0].get('id')).isdigit():
             events.add(str(m['events'][0]['id']))
         seen.append(row['seen'])
         if row['status']!='eligible':
@@ -132,6 +145,7 @@ def select(db):
             continue
         eligible+=1
         try:
+            require(valid, 'incomplete')
             obs=inspect(row,m,matched[1])
         except Blocked as error:
             excluded[str(error)]+=1
@@ -185,7 +199,10 @@ def explore(db, *, key=None,search='',status='',category='',page=0,observer=None
     filters(status,category,search,page)
     stats,chosen=select(db)
     now=time.time()
-    prior=previous_events(db)
+    try:
+        prior=previous_events(db)
+    except sqlite3.DatabaseError:
+        prior=None  # Historical membership is unknown. Never imply a new event.
     stats.update(checked_at=utc(now),past=sum(epoch(v['m']['endDate'])<=now for _,v,_ in chosen),
                  archived_events=None if prior is None else sum(v['event'] in prior for _,v,_ in chosen))
     rows=[]

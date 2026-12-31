@@ -531,6 +531,9 @@ main { padding-top:22px; }
 #equitySummary details,#closePair details{margin:12px 0}
 #equitySummary summary,#closePair summary{font-size:14px;cursor:pointer}
 #closePair .pool-grid small{margin-top:6px;overflow-wrap:anywhere}
-#closePair table{min-width:0;width:100%}
-#closePair th,#closePair td{white-space:normal;font-size:13px;padding:9px}
+#closePair{scroll-margin-top:58px}
+#researchResults #closePair table{min-width:0;width:100%;table-layout:fixed}
+#researchResults #closePair th,#researchResults #closePair td{
+  white-space:normal;min-width:0;overflow-wrap:anywhere;font-size:13px;padding:9px 5px;
+}
 @media(max-width:620px){.close-counts{grid-template-columns:repeat(2,1fr)}}

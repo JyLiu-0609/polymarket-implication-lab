@@ -167,3 +167,33 @@ class EquityResearch(TestCase):
         self.assertTrue(hit['analysis']['collector_pair'])
         self.assertIsNone(hit['analysis']['priceable'])
         self.assertFalse(hit['analysis']['admission'])
+
+    def test_malformed_event_or_identity_does_not_take_down_other_groups(self):
+        self.synthetic()
+        self.put(self.low,self.high)
+        for field,value in [('events',{'id':'88'}),('events',1),('conditionId',['c25']),
+                            ('positionIds',[True,99])]:
+            with self.subTest(field=field):
+                self.put(dict(market(25,'165','123'),**{field:value}),market(26,'175','123'))
+                view=self.query(self.db)
+                self.assertEqual(view['total'],1)
+                self.assertEqual(view['study']['exclusions'].get('incomplete'),1)
+
+    def test_matching_changed_clauses_on_both_markets_and_event_still_fail(self):
+        self.synthetic()
+        for m in (self.low,self.high):
+            m['description']=m['description'].replace('strictly above','at or above')
+            m['events'][0]['description']=m['description']
+        self.put(self.low,self.high)
+        view=self.query(self.db)
+        self.assertEqual(view['total'],0)
+        self.assertEqual(view['study']['exclusions'],{'rule_text':2})
+
+    def test_trailing_bytes_or_large_row_stop_the_slice_instead_of_partial_counts(self):
+        self.synthetic()
+        self.put(self.low,self.high)
+        for body in (zlib.compress(json.dumps(self.high).encode())+b'junk',
+                     zlib.compress(json.dumps(dict(self.high,padding='x'*(256*1024))).encode())):
+            self.db.execute("UPDATE markets SET body=? WHERE id='22'",(body,))
+            with self.assertRaisesRegex(Blocked,'equity_invalid_catalog'):
+                self.query(self.db)

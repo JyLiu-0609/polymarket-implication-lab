@@ -2318,13 +2318,13 @@ function nominationPanel(record){
     <details><summary>提名编号与时间</summary>${esc(record.id)}<br>${when(record.last_review)} 台北</details>
   </section>`;
 }
-const closePeriods={day:'指定日',etf:'ETF 指定日',week:'周末交易日',month:'月末交易日'};
+const closePeriods={day:'指定日',etf:'ETF 指定日',week:'当周最后交易日',month:'当月最后交易日'};
 const seenEvent=v=>v==null?'提名未知':v?'提名中已见':'本地提名未见';
 function equitySummary(r){
   if(r.scope!=='equity')return '';
   const t=r.study;
   const reasons={policy:'规则版本或回退不支持',single:'同组只剩一份',conflicting_group:'分组或份额冲突',
-    identity:'身份不符',event_context:'事件信息不同',rule_text:'正文未识别',extra_context:'附加条款',title_date:'标题日期不符',
+    identity:'身份不符',event_context:'事件信息不同',rule_text:'正文未识别',extra_context:'附加条款',title_date:'标题日期不符',rule_date:'规则日期不符',
     threshold:'门槛不符',issuer:'未支持的标的',clocks:'时间待核',incomplete:'缺少字段',state:'入库状态待核'};
   const metrics=[[t.markets,'目录合约'],[t.eligible,'入库时合格'],[t.representatives,'待审代表对'],[t.symbols,'不同标的']];
   return `<section id="equitySummary" class="pool-summary">
@@ -2345,7 +2345,7 @@ function equityDetail(r){
     <strong>${esc(a.ticker)} · ${esc(closePeriods[a.kind])}收盘价</strong>
     <p>美东目录截止日 ${esc(a.day)} · 事件 ${esc(a.event)} · ${esc(seenEvent(a.event_seen))} · ${a.past?'已过目录截止':'尚未到目录截止'}</p>
     <div class="pool-grid">${[r.a,r.b].map((m,i)=>`<div><b>${i?'B':'A'} · 严格高于 $${esc(i?a.low:a.high)}</b>
-      <small>市场 ${esc(m.id)} · 原分类 ${esc(labelTopic(a.categories[i]))} · ${esc(a.sources[i])}</small></div>`).join('')}</div>
+      <small>市场 ${esc(m.id)} · 原分类 ${esc(labelTopic(a.categories[i]))} · ${esc(a.sources[i]==='collector_pool'?'滚动目录':a.sources[i])}</small></div>`).join('')}</div>
     <p>假设两份规则取同一个未舍入的收盘价，且拆股调整一致。超过高门槛就一定超过低门槛。等于门槛时该腿判否。</p>
     <div class="tablewrap"><table aria-label="假设场景下每组结算额"><thead><tr><th>假设收盘价</th><th>NO(A) + YES(B)</th><th>NO(B) + YES(A)</th></tr></thead>
     <tbody>${[[a.low,a.at_low],[a.high,a.at_high]].map(([price,x])=>`<tr><td>$${esc(price)}</td><td>$${x.forward}</td><td>$${x.reverse}</td></tr>`).join('')}</tbody></table></div>

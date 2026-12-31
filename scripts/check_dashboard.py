@@ -253,6 +253,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("document.querySelector('#closePair').scrollIntoView({block:'start'})")
             assert evaluate("['#sheet','#closePair','#closePair .pool-grid'].every(sel=>{const el=document.querySelector(sel);return el.scrollWidth<=el.clientWidth+1})")
             screenshot('equity-mobile',False)
+            assert evaluate("[...document.querySelectorAll('#closePair .tablewrap,#closePair th,#closePair td')].every(e=>e.scrollWidth<=e.clientWidth+1)"), 'Payment columns require horizontal scrolling'
+            assert evaluate("document.querySelector('#closePair tr th:last-child').getBoundingClientRect().right<=document.documentElement.clientWidth")
             evaluate("document.querySelector('#benchCandidate').click()")
             until("!!document.querySelector('#equityOrigin')")
             assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==ids
