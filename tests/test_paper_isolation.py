@@ -1,4 +1,5 @@
 """R3-01. Synthetic markets, frozen time, real scan, pricing and SQLite. No network."""
+import json
 import unittest
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -8,7 +9,22 @@ from polyarb.forward import report
 from polyarb.markets import MarketClient
 from polyarb.pipeline import scan
 from polyarb.store import Store
-from polyarb.util import Blocked, dec, digest, dumps, load_config, utc
+from polyarb.util import ROOT, Blocked, dec, epoch, digest, dumps, load_config, utc
+
+
+def load_partial_history(store):
+    """Published subset, not a full account. Import only into an empty test DB."""
+    sample = json.loads((ROOT / 'data/paper_live_example.json').read_text())
+    assert sample['label'] == 'PAPER_FILLS_ON_REAL_DATA_NOT_REAL_TRADES'
+    with store.connect() as db:
+        assert db.execute("SELECT count(*) FROM accounts").fetchone()[0] == 0
+        assert db.execute("SELECT count(*) FROM trades").fetchone()[0] == 0
+        for a in sample["accounts_at_export"]:
+            db.execute("INSERT INTO accounts VALUES(?,?,?)", (a["id"], a["cash"], a["initial"]))
+        for t in sample["trades"]:
+            db.execute("INSERT INTO trades VALUES(?,?,?,?,?)",
+                       (t["id"], t["account"], dumps(t), t["cash_spent"], epoch(t["at"])))
+    return sample
 
 
 class PaperIsolation(unittest.TestCase):
@@ -168,3 +184,34 @@ class PaperIsolation(unittest.TestCase):
         self.run_pair(edge=True, revision=1)
         self.assertEqual(self.positions(True), before)
         self.assertEqual(len(self.positions(False)), 2)
+
+    def test_public_history_is_partial_never_infer_spendable_cash(self):
+        sample = load_partial_history(self.s)
+        original = self.s.trades()
+        self.assertEqual(len(original), 4)
+        self.assertTrue(all(t["plan"]["diagnostic"] for t in original))
+        for a in sample["accounts_at_export"]:
+            visible = self.s.trades(a["id"])
+            spent = sum(dec(t["cash_spent"]) for t in visible)
+            self.assertEqual(dec(a["initial"]) - dec(a["cash"]) - spent, dec("20.20"))
+            self.assertEqual(sum(dec(t["unhedged_shares"]) for t in visible), 20)
+        r = report(self.s)
+        self.assertEqual(r["trades"], [])
+        self.assertEqual(r["held"]["trades"], original)
+        self.assertEqual(len(r["held"]["accounts"]), 2)
+        for row in r["held"]["accounts"]:
+            self.assertIsNone(row["available_cash"])
+            self.assertIsNone(row["reserved_buffer"])
+        result = self.run_pair(edge=True, revision=2)
+        self.assertIn("paper_account_scope_conflict", str(result["execution_errors"]))
+        self.assertEqual(self.s.trades(), original)
+
+    def test_held_account_cannot_suppress_healthy_scenario(self):
+        load_partial_history(self.s)
+        with self.s.connect() as db:
+            db.execute("DELETE FROM trades WHERE account='live:lenient'")
+            db.execute("DELETE FROM accounts WHERE id='live:lenient'")
+        partial = self.run_pair(edge=True, revision=2)
+        self.assertIn("paper_account_scope_conflict", str(partial["execution_errors"]))
+        self.assertEqual(len(partial["trades_this_run"]), 1)
+        self.assertEqual([t["scenario"] for t in self.positions(False)], ["lenient"])
