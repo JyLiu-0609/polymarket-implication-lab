@@ -1103,7 +1103,7 @@ function renderPairDetail() {
 function separatePaperPanels(source) {
   const summaries = [
     ["held", "paperHeld", "历史账本待核对 · 涉及的账户暂停模拟",
-      "旧账户混用了模拟资金，或记录与账户不一致。不能按成交标签拆分余额。原始记录已保留，继续测试请使用新的独立数据目录。"],
+      "旧账户含诊断成交，或记录与账户不一致。可用资金和预留额未知。原始记录已保留，继续测试请使用新的独立数据目录。"],
     ["diagnostic", "paperDiagnostic", "诊断模拟 · 不计入普通模拟",
       "无合格正收益时，用独立余额检验成交过程。资金、盘口占用与两腿敞口分别记账。"],
   ];

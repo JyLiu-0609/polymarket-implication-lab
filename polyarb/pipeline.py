@@ -310,8 +310,16 @@ def paper_choices(store,client,cfg,run,markets,choices,demo=False,is_diagnostic=
             if token(a,'no') not in first:
                 raise Blocked('first_execution_book_missing')
             for scenario in ('conservative','lenient'):
-                trade=execute(store,plan,scenario,a,b,first[token(a,'no')],rb,t1,t2,cfg,leg_errors=(first_stop,second_stop))
+                try:
+                    trade=execute(store,plan,scenario,a,b,first[token(a,'no')],rb,t1,t2,cfg,leg_errors=(first_stop,second_stop))
+                except Blocked as exc:
+                    if str(exc) != 'paper_account_scope_conflict':
+                        raise
+                    execution_errors.append(c['id']+':'+scenario+':'+str(exc))
+                    continue
                 trades.append(trade)
+            if not trades:
+                break
             marks,_=client.books([token(a,'no'),token(b,'yes')]);tm=client.clock if demo else time.time()
             for i,t in enumerate(trades):
                 try:

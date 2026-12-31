@@ -101,10 +101,14 @@ class Store:
             key = a["id"]
             trades = grouped[key]
             scope = scopes[key] = account_scope(key, trades)
-            reserve = sum((dec(t["plan"]["quote"]["buffer"]) for t in trades
-                           if t["status"] not in ("settled_demo", "canceled_unfilled")), dec(0))
-            groups[scope]["accounts"].append(dict(a, scope=scope, reserved_buffer=str(reserve),
-                                                  available_cash=str(dec(a["cash"]) - reserve)))
+            # Held balances may be a partial historical export. Do not infer
+            # spendable cash or reserves from the visible subset of trades.
+            row = dict(a, scope=scope, reserved_buffer=None, available_cash=None)
+            if scope != "held":
+                reserve = sum((dec(t["plan"]["quote"]["buffer"]) for t in trades
+                               if t["status"] not in ("settled_demo", "canceled_unfilled")), dec(0))
+                row.update(reserved_buffer=str(reserve), available_cash=str(dec(a["cash"]) - reserve))
+            groups[scope]["accounts"].append(row)
         for key, trade in rows:
             groups[scopes.get(key, "held")]["trades"].append(trade)
         return groups
