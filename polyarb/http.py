@@ -10,6 +10,18 @@ import urllib.request
 from urllib.parse import urlencode
 from .util import Blocked, digest, utc
 
+class CurlTransportError(Blocked):
+    def __init__(self, code):
+        super().__init__('curl_transport_error:'+str(code))
+        self.code=code
+
+
+class HttpStatusError(Blocked):
+    def __init__(self,status):
+        super().__init__(f'HTTP {status}')
+        self.status=status
+
+
 class Http:
     def __init__(self, cfg, store=None):
         self.cfg, self.store = cfg, store
@@ -39,7 +51,7 @@ class Http:
                     break
                 if attempt < self.cfg['retries']:
                     time.sleep(min(4, 0.5 * 2**attempt) + random.random() * .1)
-        raise Blocked('request_failed:' + url.split('?')[0] + ':' + str(last)[:160])
+        raise Blocked('request_failed:' + url.split('?')[0] + ':' + str(last)[:160]) from last
 
     def _request(self, url, data, headers):
         h = {'User-Agent':'ImplicationLab/1.0 (public market research)', 'Accept':'application/json', **headers}
@@ -52,7 +64,7 @@ class Http:
                 with urllib.request.urlopen(req, timeout=self.cfg['request_timeout_seconds']) as response:
                     return json.loads(response.read()), response.status
             except urllib.error.HTTPError as e:
-                raise Blocked(f'HTTP {e.code}') from e
+                raise HttpStatusError(e.code) from e
             except (ssl.SSLCertVerificationError, urllib.error.URLError) as e:
                 # Native curl on macOS can use the OS certificate store. TLS stays on.
                 if not isinstance(getattr(e, 'reason', e), ssl.SSLCertVerificationError):
@@ -71,11 +83,11 @@ class Http:
         except FileNotFoundError as e:
             raise Blocked('TLS_trust_error: configure SSL_CERT_FILE or install curl') from e
         if r.returncode:
-            raise Blocked('curl_transport_error:' + str(r.returncode))
+            raise CurlTransportError(r.returncode)
         content, _, code = r.stdout.rpartition('\n')
         status = int(code)
         if status >= 400:
-            raise Blocked(f'HTTP {status}')
+            raise HttpStatusError(status)
         return json.loads(content), status
 
     def get(self, base, params=None, ttl=0):

@@ -1,0 +1,225 @@
+{
+  "scope": "review preparation with no authorized crossed-market exposure",
+  "frozen_inventory_digest": "df58609ee035eb75bc5dcc096594e41680fe77ba97325367d9433382987b74f1",
+  "candidate_count": 6,
+  "unique_proposals": 6,
+  "candidates": [
+    {
+      "name": "Anduril IPO",
+      "topic": "business",
+      "pair": [
+        "7818374",
+        "7818375"
+      ],
+      "events": [
+        "1560708"
+      ],
+      "declared_equivalent_events": [
+        "1560708"
+      ],
+      "study": "141b3de3f174423b8be2613144688bf6",
+      "rule_versions": [
+        "ec319f7a8c93b96275aadac62dbf6eb6c5542af406dd72793fa4e1b4985d528c",
+        "3a03c2285b286d50e93a398f97113d8af65ac72cd30a062e5a46f3ae075f009c"
+      ],
+      "rule_checked_at": "2026-12-25T12:49:52.042782+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "rule_document_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "proposal": "20018b5205d59647f2b9b09bed3911593e31ed0131c8d53979d56d6b5283937d",
+      "rule_evaluator_version": "a16b8edb2385509f0f4e1d7192e9c744a0b10a91d868c530e09272183c4f2e3d",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "Stripe IPO",
+      "topic": "business",
+      "pair": [
+        "7818413",
+        "7818414"
+      ],
+      "events": [
+        "1560714"
+      ],
+      "declared_equivalent_events": [
+        "1560714"
+      ],
+      "study": "365e025e439a42498138fd771421fbba",
+      "rule_versions": [
+        "ce32ef75fd034ffc1746a22b257f1c76cc7a95dac4f2379765cf2762bb4bbb15",
+        "7393384d2498ba5b6eda28de8f371fb5186e52d84176704f72d6c6917f790a00"
+      ],
+      "rule_checked_at": "2026-12-25T13:10:32.410417+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "rule_document_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "proposal": "3a694e1ef464d2785e2d0360e5c06a5e79317ec349bef1d04567418102d11f51",
+      "rule_evaluator_version": "ac257023591d0a75444e471eef58a5d84394a33472463e2f8225c323f306f326",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "Federal funds upper bound in 2027",
+      "topic": "economy",
+      "pair": [
+        "7773996",
+        "7773995"
+      ],
+      "events": [
+        "1550180"
+      ],
+      "declared_equivalent_events": [
+        "1550180"
+      ],
+      "study": "5adb57822ca346d0a3644bd370aca76a",
+      "rule_versions": [
+        "69e4d2f682778dfdb044a8a29fc432f6a297bc891446f34ec3c2c468cf041a87",
+        "fddcfd7232b6f9d22253c34aea246850f098899bf8e929aa568e9497f0f8390f"
+      ],
+      "rule_checked_at": "2026-12-25T14:10:14.107869+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "fed_threshold_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "proposal": "f6addd4380f823cf04aaf6edbc7017e5ea21b07e569fef3212a793da652455ff",
+      "rule_evaluator_version": "59f839a5c04da6545e5c9e4800a3a20cd38ece036303675eabda258084eb3af1",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "Rahul Gandhi qualifying arrest",
+      "topic": "politics",
+      "pair": [
+        "8014134",
+        "8014132"
+      ],
+      "events": [
+        "1179423"
+      ],
+      "declared_equivalent_events": [
+        "1179423"
+      ],
+      "study": "4637274b4f9d4884b8c232df3a7f54d9",
+      "rule_versions": [
+        "3a168c4c1493a22c28ca0e7b0557d76d4d7dec7e647c3285e808ac5e2d85c09b",
+        "2a4338e7f76adb0a56ce37d225ba85d87e9f02f20f5aba007a7b86f2da8d21f2"
+      ],
+      "rule_checked_at": "2026-12-25T15:19:43.276570+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "manual_deadline_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "proposal": "70576ab9124de4821b4a569f1b922f615082a5ecb58c54a57815e17aa32a941f",
+      "rule_evaluator_version": "3b90586fd4c64d20e79b4f0278aa4dcdc96a17d2da7f74ed3866c6a8c431851f",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "OpenAI qualifying Humanity’s Last Exam result",
+      "topic": "technology",
+      "pair": [
+        "3072354",
+        "3072353"
+      ],
+      "events": [
+        "740958"
+      ],
+      "declared_equivalent_events": [
+        "740958"
+      ],
+      "study": "4bc942cad4484def9477764e0ec8ce17",
+      "rule_versions": [
+        "5eba24ff129bd65906aa402ad8de27294f5dfcda799d415f7716c54e5b23557a",
+        "569261df67032e6f7757305d7dcbc0e5cd231b8d68a31b9ab8a19084e5bbade3"
+      ],
+      "rule_checked_at": "2026-12-25T14:19:06.438948+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "benchmark_threshold_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "proposal": "227838d8a24cd767f2270b2fb958081a6e2ca9abcc09a9be21141530e1c51fa1",
+      "rule_evaluator_version": "019fc67a87ed939489de5d9c433292986da6e49f9bedebd09e7d32aca91049c7",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "120th US Senate federal judge confirmation",
+      "topic": "politics",
+      "pair": [
+        "7836558",
+        "7836559"
+      ],
+      "events": [
+        "1566311"
+      ],
+      "declared_equivalent_events": [
+        "1566311"
+      ],
+      "study": "679134e20a3f409894f2fcf6c70cbdca",
+      "rule_versions": [
+        "3946be2b44024ff1c3817eb01676e0dac018406d8cab56db15beb2b07148c9c9",
+        "7dedc284f6100253c0676e099cabe92718f2b76c8c087c55c1d235a3e4fa7854"
+      ],
+      "rule_checked_at": "2026-12-25T13:10:09.109424+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "manual_deadline_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "proposal": "ff234b34aa9de5445700c492ae519e49e2cf438d93464d7956a56979ca12699d",
+      "rule_evaluator_version": "ac257023591d0a75444e471eef58a5d84394a33472463e2f8225c323f306f326",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    }
+  ],
+  "real_refresh_matches": [
+    {
+      "name": "Anduril IPO",
+      "original": "ebcf9e6b19ea4a9f802eec282f26748d",
+      "proposal": "20018b5205d59647f2b9b09bed3911593e31ed0131c8d53979d56d6b5283937d"
+    },
+    {
+      "name": "Federal funds upper bound in 2027",
+      "original": "06f5756202a74f809db1739264a1d602",
+      "proposal": "f6addd4380f823cf04aaf6edbc7017e5ea21b07e569fef3212a793da652455ff"
+    },
+    {
+      "name": "Rahul Gandhi qualifying arrest",
+      "original": "21d24c2576dd4b1ba76fe37fef154444",
+      "proposal": "70576ab9124de4821b4a569f1b922f615082a5ecb58c54a57815e17aa32a941f"
+    },
+    {
+      "name": "OpenAI qualifying Humanity’s Last Exam result",
+      "original": "53f9dfd846e544fd838b243a1b30f92e",
+      "proposal": "227838d8a24cd767f2270b2fb958081a6e2ca9abcc09a9be21141530e1c51fa1"
+    }
+  ],
+  "browser_recheck": {
+    "browser": "Chrome",
+    "pair": [
+      "7818413",
+      "7818414"
+    ],
+    "receipt": "1f5a54769bd848159fcf2a59d722b321",
+    "proposal": "3a694e1ef464d2785e2d0360e5c06a5e79317ec349bef1d04567418102d11f51",
+    "finished_at": "2026-12-25T16:19:07.930344+00:00",
+    "saved_after_reload": true,
+    "rule_document_sha256": "0090b94e63ecdc5d79b26fff983105a29b9d77e92c9e0071ca8fad06eaae056b",
+    "book_requests": 0,
+    "initial_directory_search_limit": "missing locally retained entries; repaired from the earlier public catalog before any rule request"
+  },
+  "actual_unapproved_cli_probe": {
+    "exit_code": 2,
+    "reason": "independent_rule_approval_missing",
+    "trial_directory_created": false,
+    "market_pair": [
+      "8014134",
+      "8014132"
+    ]
+  },
+  "historical_real_replay": {
+    "outcome": "clock_discontinuity",
+    "planned_pair_intervals": 48,
+    "pair_intervals": 28,
+    "missing_pair_intervals": 20,
+    "decisions_recomputed_from_books": 28,
+    "distinct_book_records_matched_to_tape": 18
+  },
+  "curated_live_rule_approvals": 0,
+  "local_tests": 473
+}

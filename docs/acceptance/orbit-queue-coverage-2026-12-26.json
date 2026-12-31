@@ -1,0 +1,111 @@
+{
+  "allocation": {
+    "book_requests": 0,
+    "model_calls": 0,
+    "overlap": 13,
+    "plan": {
+      "alternative": "Same budget. First pass through same list takes only pairs with complete event IDs, none previously represented in quoted_groups, no event ID reused within pass. Fill remainder with skipped directions in original order. No selection by later verdict.",
+      "approval": "local offline exploratory only, freeze ranking before rendering verdicts; no M5, cross-market live admission, or change to collector",
+      "baseline": "First 48 previously unqueued non-strict directed retrievals by existing retrieval order (no new ordinary slots at saturation). This is a hypothetical extra review lane, not actual production.",
+      "budget": 48,
+      "created_at": "2026-12-26T03:51:28.922280+00:00",
+      "measurement": "Count directed checks, unordered pairs, distinct constituent event IDs and disjoint event sets, title-domain proxy, deterministic review and rejection reasons under frozen evidence. Unknown pricing remains unknown. Require additional valid proof before prioritizing more such review slots.",
+      "name": "queue-capacity-20261226",
+      "scope": "one read snapshot of 300s rolling local pool, background configuration, fresh recorded metadata only. full queue required. No live retrieval, books or model calls."
+    },
+    "prefix": {
+      "directions": 48,
+      "greedy_disjoint_directions": 13,
+      "ids_absent_from_quoted_groups": 13,
+      "known_ids": 13,
+      "missing_id_rows": 0,
+      "pairs": 30,
+      "reasons": {
+        "outside_supported_exact_rule_templates": 48
+      },
+      "selection_digest": "e6128629911660ac94ca158a53ccef9550074ac091bf1bd1098fa7e41e74c6b9",
+      "title_category": {
+        "commodities": 1,
+        "digital_assets": 30,
+        "equities": 5,
+        "other": 12
+      },
+      "verdicts": {
+        "needs_review": 48
+      }
+    },
+    "pricing": null,
+    "projection_digest": "381ac1aea2814e3c4ff6f0f61ae763db76304ceee88d0019b91b9fe68d9344a8",
+    "scope": {
+      "catalog_size": 2805,
+      "deferred": 3110,
+      "eligible": 934,
+      "excluded": {
+        "below_liquidity_filter": 65,
+        "market_expired_or_unknown_end": 18,
+        "negative_risk_or_unknown_unsupported": 1305,
+        "not_accepting_orders": 7,
+        "not_yes_no_market": 476
+      },
+      "queue_rows": 50000,
+      "retrieved": 3399
+    },
+    "snapshot": "2026-12-26T03:51:54.190003+00:00",
+    "source_digest": "05d1d79bad9723fb866fdb85cde390389bab1bc8caa15aba04605bcb2e2e03c4",
+    "unseen_first": {
+      "directions": 48,
+      "greedy_disjoint_directions": 48,
+      "ids_absent_from_quoted_groups": 50,
+      "known_ids": 50,
+      "missing_id_rows": 0,
+      "pairs": 48,
+      "reasons": {
+        "exception_policies_differ": 1,
+        "outside_supported_exact_rule_templates": 47
+      },
+      "selection_digest": "3e02b8654c005ce0aceca8d54b050c88985f06cf853240b5029635376933370c",
+      "title_category": {
+        "commodities": 2,
+        "digital_assets": 9,
+        "equities": 1,
+        "mixed": 1,
+        "other": 19,
+        "politics": 1,
+        "sports": 10,
+        "technology": 5
+      },
+      "verdicts": {
+        "needs_review": 48
+      }
+    }
+  },
+  "archive": {
+    "cross_market": {
+      "by_stored_proof_category": {
+        "sports": 472
+      },
+      "cohort_digest": "a107497169b5c61aeeff0da919d2b553a853cdf746b0ac9790956d1604e7c301",
+      "known_groups_with_past_request": 46,
+      "max_earlier_end": "2026-12-23T01:30:00+00:00",
+      "min_earlier_end": "2026-12-22T17:00:00+00:00",
+      "previously_quoted_unordered_pairs": 0,
+      "rows": 472
+    },
+    "observed": {
+      "as_of": "2026-12-26T03:47:11.068451+00:00",
+      "counts": {
+        "baseline": 1047,
+        "changed": 0,
+        "past_end": 472,
+        "recheck": 0,
+        "unknown": 0
+      },
+      "groups": 46,
+      "pairs": 472,
+      "recheck_groups": 0,
+      "unseen_groups": 0
+    },
+    "queue_rows": 50000,
+    "scope": "current retained versioned collector queue; proven, no directional request receipt; summaries in UTC"
+  }
+}

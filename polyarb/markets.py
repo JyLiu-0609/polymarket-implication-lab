@@ -146,15 +146,24 @@ class MarketClient:
         return result
 
     def refresh(self, market_id):
-        r = self.http.get(GAMMA+'/markets/keyset',{'id':market_id,'closed':'any','limit':1,'version':self.cfg['versions']})
-        if (not isinstance(r,dict) or not isinstance(r.get('markets'),list)
-                or len(r['markets']) != 1 or not isinstance(r['markets'][0],dict)
-                or str(r['markets'][0].get('id')) != str(market_id)):
-            raise Blocked('market_refresh_missing')
-        m = r['markets'][0]
-        return {**m,'_fetched_at':utc(),'_source':GAMMA+'/markets/keyset?id='+str(market_id)}
+        return self.refresh_markets((market_id,))[str(market_id)]
 
-    def books(self, tokens):
+    def refresh_markets(self, market_ids):
+        ids=list(dict.fromkeys(map(str,market_ids)))
+        if not ids:
+            return {}
+        response=self.http.get(GAMMA+'/markets/keyset',{'id':ids if len(ids)>1 else ids[0],'closed':'any','limit':len(ids),
+                                                          'version':self.cfg['versions']})
+        rows=response.get('markets') if isinstance(response,dict) else None
+        if not isinstance(rows,list) or len(rows)!=len(ids) or not all(isinstance(m,dict) for m in rows):
+            raise Blocked('market_refresh_missing')
+        by_id={str(m.get('id')):m for m in rows}
+        if by_id.keys()!=set(ids):
+            raise Blocked('market_refresh_missing')
+        at=utc()
+        return {k:{**by_id[k],'_fetched_at':at,'_source':GAMMA+'/markets/keyset?id='+k} for k in ids}
+
+    def books(self, tokens, *, fallback=True):
         tokens = list(dict.fromkeys(tokens))
         start = time.time()
         result, errors = {}, {}
@@ -176,7 +185,7 @@ class MarketClient:
             raw = self.http.get(CLOB+'/book',{'token_id':t})
             return t,self._book_record(raw,sent,time.time(),'GET /book')
         with ThreadPoolExecutor(max_workers=self.cfg['workers']) as pool:
-            futures = {pool.submit(one,t):t for t in missing}
+            futures = {pool.submit(one,t):t for t in missing} if fallback else {}
             for f in as_completed(futures):
                 t = futures[f]
                 try:

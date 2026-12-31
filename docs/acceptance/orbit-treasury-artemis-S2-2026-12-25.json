@@ -1,0 +1,291 @@
+{
+  "mode": "LIVE_PUBLIC_DATA",
+  "control": {
+    "plan": "orbit-s2-transport-control-plan.json",
+    "paired_rounds": 1,
+    "planned_rounds": 30,
+    "seconds_requested": 1800,
+    "planned_case_slots_per_arm": 60,
+    "recorded_case_slots_per_arm": 2,
+    "unobserved_case_slots_per_arm": 58,
+    "exit_code": 0,
+    "outcome": "clock_discontinuity",
+    "started": "2026-12-25T14:44:27.707014+00:00",
+    "sampled_at": "2026-12-25T14:44:31.897891+00:00",
+    "ended": "2026-12-25T15:00:13.801659+00:00",
+    "wall_seconds": 946.095,
+    "monotonic_seconds": 16.052,
+    "guard_tolerance_seconds": 2,
+    "clock_cause": "host_sleep_confirmed_by_pmset",
+    "control_only": true,
+    "code_id": "57cc6f7cf8b2f14646b59122fca8d052a9fc0dea1e58ced25fcec886d23712d3",
+    "driver_sha256": "a365416484997caddc3d6c27802aec4839bec7c2cbb4e08a2beec063a48cc3be",
+    "http_attempts": [
+      {
+        "event": "http",
+        "endpoint": "https://clob.polymarket.com/books",
+        "count": 1
+      },
+      {
+        "event": "http",
+        "endpoint": "https://gamma-api.polymarket.com/market-clarifications",
+        "count": 2
+      },
+      {
+        "event": "http",
+        "endpoint": "https://gamma-api.polymarket.com/markets/keyset",
+        "count": 2
+      }
+    ],
+    "stream_before_sampling": {
+      "state": "connecting",
+      "frame_count": 0
+    },
+    "stream_at_shutdown": {
+      "state": "stopped",
+      "connections": 1,
+      "frames": 1,
+      "last_depth_at": "2026-12-25T14:44:32.718888+00:00",
+      "book_events_in_first_frame": 4
+    },
+    "observed": [
+      {
+        "slot": 0,
+        "market": "8029977",
+        "rest": {
+          "ages": [
+            22.41589093208313,
+            22.41589093208313
+          ],
+          "status": "no_positive_size",
+          "conditional_net": "-3.62070"
+        },
+        "websocket_status": "waiting_for_depth"
+      },
+      {
+        "slot": 0,
+        "market": "7984296",
+        "rest": {
+          "ages": [
+            399.5928909778595,
+            399.5928909778595
+          ],
+          "status": "stale_book"
+        },
+        "websocket_status": "waiting_for_depth"
+      }
+    ],
+    "host_power_events": [
+      {
+        "type": "maintenance_sleep",
+        "at": "2026-12-25T22:44:37+08:00"
+      },
+      {
+        "type": "dark_wake",
+        "at": "2026-12-25T23:00:09+08:00"
+      }
+    ],
+    "first_websocket_frame_comparison": {
+      "record_type": "initial_book_snapshots",
+      "arrived_after_recorded_decision_seconds": 0.821,
+      "paired_timestamp_evidence": [
+        {
+          "market": "8029977",
+          "websocket_exchange_age_at_receipt_seconds": [
+            23.237,
+            23.237
+          ],
+          "websocket_minus_rest_exchange_timestamp_seconds": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "market": "7984296",
+          "websocket_exchange_age_at_receipt_seconds": [
+            400.414,
+            400.414
+          ],
+          "websocket_minus_rest_exchange_timestamp_seconds": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "browser_plan": {
+    "registered_at": "2026-12-25T15:05:21.958418+00:00",
+    "cases": [
+      [
+        "8029977",
+        "8029976",
+        "treasury_pending"
+      ],
+      [
+        "7984296",
+        "7984297",
+        "artemis_unknown"
+      ],
+      [
+        "8029977",
+        "8029977",
+        "same_condition_rules_only"
+      ],
+      [
+        "8029976",
+        "8029977",
+        "treasury_reverse"
+      ],
+      [
+        "7984297",
+        "7984296",
+        "artemis_reverse"
+      ]
+    ],
+    "mode": "LIVE_PUBLIC_RULES_ONLY",
+    "books_allowed": 0,
+    "retry_budget": "at most one rerun per transient case",
+    "policy": "an existing collector is read-only; save to the isolated preview only"
+  },
+  "browser": [
+    {
+      "case": "treasury_pending",
+      "id": "1121cd713f0d40818feffc149eca4191",
+      "pair": [
+        "8029977",
+        "8029976"
+      ],
+      "status": "blocked",
+      "reason": "treasury_threshold_review_pending",
+      "decision": "needs_review",
+      "finished_at": "2026-12-25T15:07:04.131004+00:00",
+      "code_id": "30b7c86818db74fd1709f19a3c559310fddba416a3664ff575a9a9d151f97ece",
+      "metadata_read_states": {
+        "ok": 3
+      },
+      "book_records": 0,
+      "browser_reload_verified": true
+    },
+    {
+      "case": "artemis_unknown",
+      "id": "ef0271828eb64c83b64e898c185738b9",
+      "pair": [
+        "7984296",
+        "7984297"
+      ],
+      "status": "blocked",
+      "reason": "manual_deadline_start_unresolved",
+      "decision": "needs_evidence",
+      "finished_at": "2026-12-25T15:07:15.404945+00:00",
+      "code_id": "30b7c86818db74fd1709f19a3c559310fddba416a3664ff575a9a9d151f97ece",
+      "metadata_read_states": {
+        "ok": 3
+      },
+      "book_records": 0,
+      "browser_reload_verified": true
+    },
+    {
+      "case": "same_condition_rules_only",
+      "id": "db0374681e854d22a9bdead1bab368ce",
+      "pair": [
+        "8029977",
+        "8029977"
+      ],
+      "status": "rules_reviewed",
+      "reason": "rule_only_no_book_request",
+      "decision": "proven",
+      "finished_at": "2026-12-25T15:07:26.948603+00:00",
+      "code_id": "30b7c86818db74fd1709f19a3c559310fddba416a3664ff575a9a9d151f97ece",
+      "metadata_read_states": {
+        "ok": 2
+      },
+      "book_records": 0,
+      "browser_reload_verified": true
+    },
+    {
+      "case": "treasury_reverse",
+      "id": "7a9eb212d6094c529b53b6615d4917ea",
+      "pair": [
+        "8029976",
+        "8029977"
+      ],
+      "status": "blocked",
+      "reason": "treasury_threshold_reverse_direction",
+      "decision": "rejected",
+      "finished_at": "2026-12-25T15:07:38.698169+00:00",
+      "code_id": "30b7c86818db74fd1709f19a3c559310fddba416a3664ff575a9a9d151f97ece",
+      "metadata_read_states": {
+        "ok": 3
+      },
+      "book_records": 0,
+      "browser_reload_verified": true
+    },
+    {
+      "case": "artemis_reverse",
+      "id": "d308f9276c044993983eed11e2952ab2",
+      "pair": [
+        "7984297",
+        "7984296"
+      ],
+      "status": "blocked",
+      "reason": "manual_deadline_reverse_direction",
+      "decision": "rejected",
+      "finished_at": "2026-12-25T15:07:50.859897+00:00",
+      "code_id": "30b7c86818db74fd1709f19a3c559310fddba416a3664ff575a9a9d151f97ece",
+      "metadata_read_states": {
+        "ok": 3
+      },
+      "book_records": 0,
+      "browser_reload_verified": true
+    }
+  ],
+  "old_regressions": {
+    "generic_rules_only": 1,
+    "candidate_reviews": 3
+  },
+  "acceptance": {
+    "independent_business_review": "pending",
+    "unittest_passed": 449,
+    "clean_wheel": "passed",
+    "frontend_syntax": "passed",
+    "local_and_hosted_http": "passed",
+    "positive_opportunity_observed": false,
+    "pricing_improvement": "not_evaluable"
+  },
+  "separate_browser_quote_smoke": {
+    "registered": {
+      "registered_at": "2026-12-25T15:10:15.440470+00:00",
+      "mode": "LIVE_PUBLIC_DATA",
+      "pair": [
+        "8029977",
+        "8029977"
+      ],
+      "purpose": "Verify the regular Workbench quote action remains usable alongside rules-only",
+      "comparison": false,
+      "book_user_attempts": 1
+    },
+    "id": "baed231e47774bbfbb038940191650fa",
+    "finished_at": "2026-12-25T15:10:22.155229+00:00",
+    "code_id": "30b7c86818db74fd1709f19a3c559310fddba416a3664ff575a9a9d151f97ece",
+    "status": "no_positive_size",
+    "book_records": 2,
+    "browser_reload_verified": true,
+    "legs": [
+      {
+        "age_seconds": 0.26263427734375,
+        "method": "POST /books"
+      },
+      {
+        "age_seconds": 0.26263427734375,
+        "method": "POST /books"
+      }
+    ],
+    "best": {
+      "quantity": "23.81",
+      "spend": "24.8356",
+      "net_floor": "-1.16465",
+      "conditional_payout_floor": "23.81"
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "3072354": {
+    "id": "3072354",
+    "question": "Will the highest score achieved by an OpenAI model on Humanity’s Last Exam in 2026 be 65% or higher?",
+    "description": "This market will resolve to \"Yes\" if any model published by OpenAI achieves at least the specified accuracy on Humanity’s Last Exam by December 31, 2026, 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nFor resolution, “accuracy” refers solely to the value labeled “HLE Accuracy” or a clear equivalent metric if the data’s presentation or terminology is restructured, regardless of the model’s Calibration Error or any other displayed metric.\n\nThe resolution source will be the official Humanity’s Last Exam leaderboard at https://agi.safe.ai/. If the resolution source becomes unavailable during the listed timeframe, this market will remain open to allow the relevant data to become available again. If the source remains unavailable after the end of the listed timeframe or is otherwise confirmed to be permanently unavailable, official Humanity’s Last Exam results published elsewhere may be used. If no official alternative source is available, this market will resolve to \"No\".",
+    "resolutionSource": "https://agi.safe.ai/",
+    "endDate": "2027-01-01T04:59:00Z",
+    "startDate": "2026-07-23T22:56:36.378501Z",
+    "createdAt": "2026-07-23T22:52:56.702638Z",
+    "conditionId": "0x70437415f632ad4e8fa21bb4b9c5ff28c1f31187b920630816fef00e8a5abf3d",
+    "clobTokenIds": "[\"102427589039731409598005049803960085230544662913651611517928726170788662588995\", \"9262857297738420502307743841114828528272824332238862687500941739575752766159\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "none",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0x6241666caa28b1205e83e8030d5641941b3c3af4979c36c2121908f96bc194c4",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "1360.47043",
+    "liquidityNum": 1360.47043,
+    "groupItemTitle": "65%+",
+    "events": [
+      {
+        "id": "740958",
+        "title": "Highest OpenAI score on Humanity’s Last Exam in 2026?"
+      }
+    ]
+  },
+  "3072353": {
+    "id": "3072353",
+    "question": "Will the highest score achieved by an OpenAI model on Humanity’s Last Exam in 2026 be 60% or higher?",
+    "description": "This market will resolve to \"Yes\" if any model published by OpenAI achieves at least the specified accuracy on Humanity’s Last Exam by December 31, 2026, 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nFor resolution, “accuracy” refers solely to the value labeled “HLE Accuracy” or a clear equivalent metric if the data’s presentation or terminology is restructured, regardless of the model’s Calibration Error or any other displayed metric.\n\nThe resolution source will be the official Humanity’s Last Exam leaderboard at https://agi.safe.ai/. If the resolution source becomes unavailable during the listed timeframe, this market will remain open to allow the relevant data to become available again. If the source remains unavailable after the end of the listed timeframe or is otherwise confirmed to be permanently unavailable, official Humanity’s Last Exam results published elsewhere may be used. If no official alternative source is available, this market will resolve to \"No\".",
+    "resolutionSource": "https://agi.safe.ai/",
+    "endDate": "2027-01-01T04:59:00Z",
+    "startDate": "2026-07-23T22:55:10.650677Z",
+    "createdAt": "2026-07-23T22:52:56.571827Z",
+    "conditionId": "0x2b071ab38aad8c77a564168ea9d098df986c80d4642af4c002b300bd703c8163",
+    "clobTokenIds": "[\"98702525727507873090971630240388903632041189534811728534540010314099930030441\", \"56907067907293748413568175622799179363128473527944796726773537650077042437524\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "none",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0xecaecefd3edee8be3b76781c8eef33275e4b694ede7617e898148f315a858843",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "1988.39171",
+    "liquidityNum": 1988.39171,
+    "groupItemTitle": "60%+",
+    "events": [
+      {
+        "id": "740958",
+        "title": "Highest OpenAI score on Humanity’s Last Exam in 2026?"
+      }
+    ]
+  },
+  "3212720": {
+    "id": "3212720",
+    "question": "Will the next Google Gemini Pro model debut with a Humanity’s Last Exam score of 45% or higher?",
+    "description": "This market will resolve to \"Yes\" if the next Google Gemini Pro model added to the Humanity’s Last Exam results at https://agi.safe.ai/ has an HLE Accuracy of at least the specified percentage at 12:00 PM ET on the calendar date following the date on which it first appears on the site. Otherwise, this market will resolve to \"No\".\n\nIf a model first appears on the site but is removed before 12:00 PM ET on the following calendar date, its appearance will not qualify as added to the Humanity’s Last Exam results.\n\nAny Gemini model labeled as \"Pro\" may qualify (e.g., gemini-3.2-pro, gemini-3.5-pro, or gemini-4.0-pro-preview). Gemini models labeled only as Flash, Flash-Lite, or another non-Pro variant will not qualify. Products labeled as a GA promotion of an already-existing Preview model (e.g., gemini-3.1-pro-ga) may qualify.\n\nThe percentage displayed as “HLE Accuracy” for the model in its result card on the “AI Progress on Humanity’s Last Exam” chart at https://agi.safe.ai/ will be used to resolve this market. This market will resolve solely based on the displayed HLE Accuracy, regardless of the model’s Calibration Error, chart position, other configuration scores, or any underlying granular or unrounded data presented elsewhere.\n\nIf multiple qualifying models are added to the Humanity’s Last Exam results on the same calendar date (ET), the model with the highest HLE Accuracy will be used for resolution. Models added to the results on the calendar date following the initial qualifying model’s first appearance will not be considered.\n\nA qualifying model must be newly added to the Humanity’s Last Exam results at https://agi.safe.ai/. Whether the model was previously released, publicly accessible, in beta, or otherwise available before appearing on the site is irrelevant for this market.\n\nThe resolution source for this market is the official Humanity’s Last Exam website found at https://agi.safe.ai/. If this resolution source is unavailable at 12:00 PM ET on the calendar date following the date on which the qualifying model first appears on the site, this market will resolve based on the first subsequent instance at which the model’s HLE Accuracy becomes available on the site. If it remains unavailable through the end of the seventh day after the qualifying model first appears on the site or if no qualifying model is added by December 31, 2026, 11:59 PM ET, this market will resolve to \"No\".",
+    "resolutionSource": "https://agi.safe.ai/",
+    "endDate": "2027-01-01T04:59:00Z",
+    "startDate": "2026-07-29T23:58:19.978214Z",
+    "createdAt": "2026-07-29T23:00:22.268066Z",
+    "conditionId": "0x8c167bd5ed8c173517f1266a460a1d27f4e94b428c1e4998aaecf87b3929951f",
+    "clobTokenIds": "[\"14468150072305860151439241177850686113656123773934349453504221456985624518313\", \"92589814311259715004712441236688164082994957544415032576021774794965408147443\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "none",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0x27910343e767b4bc57a12d448a69c3859e0821f2398fa792276949bdf49e86b1",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "1726.26912",
+    "liquidityNum": 1726.26912,
+    "groupItemTitle": "45%+",
+    "events": [
+      {
+        "id": "770183",
+        "title": "Next Google Gemini Pro Model: Humanity’s Last Exam Debut?"
+      }
+    ]
+  },
+  "3212719": {
+    "id": "3212719",
+    "question": "Will the next Google Gemini Pro model debut with a Humanity’s Last Exam score of 40% or higher?",
+    "description": "This market will resolve to \"Yes\" if the next Google Gemini Pro model added to the Humanity’s Last Exam results at https://agi.safe.ai/ has an HLE Accuracy of at least the specified percentage at 12:00 PM ET on the calendar date following the date on which it first appears on the site. Otherwise, this market will resolve to \"No\".\n\nIf a model first appears on the site but is removed before 12:00 PM ET on the following calendar date, its appearance will not qualify as added to the Humanity’s Last Exam results.\n\nAny Gemini model labeled as \"Pro\" may qualify (e.g., gemini-3.2-pro, gemini-3.5-pro, or gemini-4.0-pro-preview). Gemini models labeled only as Flash, Flash-Lite, or another non-Pro variant will not qualify. Products labeled as a GA promotion of an already-existing Preview model (e.g., gemini-3.1-pro-ga) may qualify.\n\nThe percentage displayed as “HLE Accuracy” for the model in its result card on the “AI Progress on Humanity’s Last Exam” chart at https://agi.safe.ai/ will be used to resolve this market. This market will resolve solely based on the displayed HLE Accuracy, regardless of the model’s Calibration Error, chart position, other configuration scores, or any underlying granular or unrounded data presented elsewhere.\n\nIf multiple qualifying models are added to the Humanity’s Last Exam results on the same calendar date (ET), the model with the highest HLE Accuracy will be used for resolution. Models added to the results on the calendar date following the initial qualifying model’s first appearance will not be considered.\n\nA qualifying model must be newly added to the Humanity’s Last Exam results at https://agi.safe.ai/. Whether the model was previously released, publicly accessible, in beta, or otherwise available before appearing on the site is irrelevant for this market.\n\nThe resolution source for this market is the official Humanity’s Last Exam website found at https://agi.safe.ai/. If this resolution source is unavailable at 12:00 PM ET on the calendar date following the date on which the qualifying model first appears on the site, this market will resolve based on the first subsequent instance at which the model’s HLE Accuracy becomes available on the site. If it remains unavailable through the end of the seventh day after the qualifying model first appears on the site or if no qualifying model is added by December 31, 2026, 11:59 PM ET, this market will resolve to \"No\".",
+    "resolutionSource": "https://agi.safe.ai/",
+    "endDate": "2027-01-01T04:59:00Z",
+    "startDate": "2026-07-29T23:18:21.854661Z",
+    "createdAt": "2026-07-29T23:00:22.095677Z",
+    "conditionId": "0x4db8c55db6d02654aa84c15ec45ec0011fa960c1405902ab0ea1d234daa05724",
+    "clobTokenIds": "[\"61626396936135534387255598822072032822427356046085661886191264067533617653935\", \"67951575343428346736827544478449934796473993940055164453800722378542887483258\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "none",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0x924775dbf992e6e839a29982fdc7022f31e3af5115ded397ac901a05623f587b",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "1766.89717",
+    "liquidityNum": 1766.89717,
+    "groupItemTitle": "40%+",
+    "events": [
+      {
+        "id": "770183",
+        "title": "Next Google Gemini Pro Model: Humanity’s Last Exam Debut?"
+      }
+    ]
+  },
+  "7433807": {
+    "id": "7433807",
+    "question": "Will the next Claude Sonnet model (5.6+) debut in the top 5 of the Text Arena leaderboard by June 30, 2027?",
+    "description": "This market will resolve to \"Yes\" if the next Anthropic Claude Sonnet model (5.6+) added to the Arena.AI Leaderboard (https://arena.ai/leaderboard/text/overall-no-style-control) holds a rank within the specified top ranks when the table under the \"Leaderboard\" tab is checked at 12:00 PM ET on the calendar date following the date on which it first appears on the leaderboard. Otherwise, this market will resolve to \"No\".\n\nA qualifying model must have a name or model identifier that includes \"Sonnet\" and be designated as version 5.6 or higher, regardless of capitalization or surrounding prefixes, suffixes, dates, or descriptors. For example, a version 5.6 or higher named in the same manner as Claude Sonnet 5 or Claude Sonnet 5.5 would qualify, including a new whole-number generation such as Claude Sonnet 6, while models whose name does not include \"Sonnet\" or which retain a version designation below 5.6, such as Claude Sonnet 5.5, including any rollout, promotion, or snapshot of it, will not qualify.\n\nResults from the \"Rank\" column under the \"Text Arena | Overall\" Leaderboard tab at https://arena.ai/leaderboard/text/overall-no-style-control with style control off (Adjustments: None), in the \"Models\" view, and with no other filters applied will be used to resolve this market. A model debuts within the specified top ranks if its displayed rank at the check time is equal to or better than the specified rank (for example, a displayed rank of 4 is within the top 5 and the top 10). This market will resolve solely based on the specified rank in the Rank column of the leaderboard, regardless of the model's score, rank spread or confidence intervals, ranks shown under other adjustments, filters, or categories, or any underlying granular or unrounded data presented elsewhere.\n\nA model marked \"AutoEval\" will not be considered added to the leaderboard. A model is considered to first appear on the leaderboard on the first calendar date (ET) on which it is displayed with a rank and without the \"AutoEval\" label; only such ranks will be considered. An entry listed under a preliminary, code, or placeholder name is considered newly added on the first date it is displayed under a name satisfying the model specification clause above; a renamed entry's first appearance under a qualifying name counts as its addition to the leaderboard. Each separately listed entry, including reasoning or thinking-level variants of the same model, is a distinct model for the purposes of this market, and the first qualifying entry added governs resolution.\n\nIf multiple qualifying models are added to the leaderboard on the same calendar date (ET), the highest-ranking model will be used for resolution. Models added to the leaderboard on the calendar date following the initial qualifying model's first appearance will not be considered. If a qualifying model is not displayed on the leaderboard at 12:00 PM ET on the calendar date following its first appearance, that appearance will not qualify; if the model is subsequently displayed again, the date on which it reappears will be treated as a new first appearance.\n\nA qualifying model must be newly added to the Arena.AI Leaderboard. Whether the model was previously released, publicly accessible, in beta, or otherwise available before appearing on the leaderboard is irrelevant for this market.\n\nThe resolution source for this market is the Arena.AI Leaderboard found at https://arena.ai/leaderboard/text/overall-no-style-control. If the leaderboard's URL, tab names, or control labels change, the equivalent default Text Overall view with style control disabled and no filters applied on arena.ai constitutes the same resolution source; such changes do not make the source unavailable. If this resolution source is unavailable at 12:00 PM ET on the calendar date following the date on which the qualifying model first appears on the leaderboard, this market will resolve based on the first subsequent instance at which the model's rank becomes available on the leaderboard. If it remains unavailable through the end of the seventh day after the qualifying model first appears on the leaderboard or if no qualifying model is added to the leaderboard by June 30, 2027, 11:59 PM ET, this market will resolve to \"No\".",
+    "resolutionSource": "https://arena.ai/leaderboard/text/overall-no-style-control",
+    "endDate": "2027-07-01T03:59:00Z",
+    "startDate": "2026-11-28T21:47:55Z",
+    "createdAt": "2026-11-28T21:47:37.70262Z",
+    "conditionId": "0x52e04979776d311fc2bf63bdf123b662e4b24a5e1a205609c288aac0115bcafc",
+    "clobTokenIds": "[\"28122484128994068845485917726249298612988338360818991496140541975507737611045\", \"3019277412398931836961115594820937954294470722441692559435926261257771212919\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0x7f796d286c0e982d9416bf5d16ffb8db9dc643b3405c585e1a739ae0b48a3713",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "1404.09236",
+    "liquidityNum": 1404.09236,
+    "groupItemTitle": "Top 5",
+    "events": [
+      {
+        "id": "1475439",
+        "title": "Next Claude Sonnet Model (5.6+): Text Arena Rank Debut?"
+      }
+    ]
+  },
+  "7433808": {
+    "id": "7433808",
+    "question": "Will the next Claude Sonnet model (5.6+) debut in the top 10 of the Text Arena leaderboard by June 30, 2027?",
+    "description": "This market will resolve to \"Yes\" if the next Anthropic Claude Sonnet model (5.6+) added to the Arena.AI Leaderboard (https://arena.ai/leaderboard/text/overall-no-style-control) holds a rank within the specified top ranks when the table under the \"Leaderboard\" tab is checked at 12:00 PM ET on the calendar date following the date on which it first appears on the leaderboard. Otherwise, this market will resolve to \"No\".\n\nA qualifying model must have a name or model identifier that includes \"Sonnet\" and be designated as version 5.6 or higher, regardless of capitalization or surrounding prefixes, suffixes, dates, or descriptors. For example, a version 5.6 or higher named in the same manner as Claude Sonnet 5 or Claude Sonnet 5.5 would qualify, including a new whole-number generation such as Claude Sonnet 6, while models whose name does not include \"Sonnet\" or which retain a version designation below 5.6, such as Claude Sonnet 5.5, including any rollout, promotion, or snapshot of it, will not qualify.\n\nResults from the \"Rank\" column under the \"Text Arena | Overall\" Leaderboard tab at https://arena.ai/leaderboard/text/overall-no-style-control with style control off (Adjustments: None), in the \"Models\" view, and with no other filters applied will be used to resolve this market. A model debuts within the specified top ranks if its displayed rank at the check time is equal to or better than the specified rank (for example, a displayed rank of 4 is within the top 5 and the top 10). This market will resolve solely based on the specified rank in the Rank column of the leaderboard, regardless of the model's score, rank spread or confidence intervals, ranks shown under other adjustments, filters, or categories, or any underlying granular or unrounded data presented elsewhere.\n\nA model marked \"AutoEval\" will not be considered added to the leaderboard. A model is considered to first appear on the leaderboard on the first calendar date (ET) on which it is displayed with a rank and without the \"AutoEval\" label; only such ranks will be considered. An entry listed under a preliminary, code, or placeholder name is considered newly added on the first date it is displayed under a name satisfying the model specification clause above; a renamed entry's first appearance under a qualifying name counts as its addition to the leaderboard. Each separately listed entry, including reasoning or thinking-level variants of the same model, is a distinct model for the purposes of this market, and the first qualifying entry added governs resolution.\n\nIf multiple qualifying models are added to the leaderboard on the same calendar date (ET), the highest-ranking model will be used for resolution. Models added to the leaderboard on the calendar date following the initial qualifying model's first appearance will not be considered. If a qualifying model is not displayed on the leaderboard at 12:00 PM ET on the calendar date following its first appearance, that appearance will not qualify; if the model is subsequently displayed again, the date on which it reappears will be treated as a new first appearance.\n\nA qualifying model must be newly added to the Arena.AI Leaderboard. Whether the model was previously released, publicly accessible, in beta, or otherwise available before appearing on the leaderboard is irrelevant for this market.\n\nThe resolution source for this market is the Arena.AI Leaderboard found at https://arena.ai/leaderboard/text/overall-no-style-control. If the leaderboard's URL, tab names, or control labels change, the equivalent default Text Overall view with style control disabled and no filters applied on arena.ai constitutes the same resolution source; such changes do not make the source unavailable. If this resolution source is unavailable at 12:00 PM ET on the calendar date following the date on which the qualifying model first appears on the leaderboard, this market will resolve based on the first subsequent instance at which the model's rank becomes available on the leaderboard. If it remains unavailable through the end of the seventh day after the qualifying model first appears on the leaderboard or if no qualifying model is added to the leaderboard by June 30, 2027, 11:59 PM ET, this market will resolve to \"No\".",
+    "resolutionSource": "https://arena.ai/leaderboard/text/overall-no-style-control",
+    "endDate": "2027-07-01T03:59:00Z",
+    "startDate": "2026-11-28T21:47:56Z",
+    "createdAt": "2026-11-28T21:47:39.301817Z",
+    "conditionId": "0x7514bba87b60b6d14437460655006c96f7bf3a9dee4e9d6242bd6a277b29b532",
+    "clobTokenIds": "[\"74391785518160691549470574800203278303319187748425731548777154414564094811548\", \"37520934509961096018466577986353637831470201839099353948393918656285774125798\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0x9072537a17645077548e489daea92799b27232be8259f57c38fb1d9f03c258d6",
+    "active": true,
+    "closed": false,
+    "archived": false,
+    "acceptingOrders": true,
+    "liquidity": "1449.06441",
+    "liquidityNum": 1449.06441,
+    "groupItemTitle": "Top 10",
+    "events": [
+      {
+        "id": "1475439",
+        "title": "Next Claude Sonnet Model (5.6+): Text Arena Rank Debut?"
+      }
+    ]
+  }
+}

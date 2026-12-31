@@ -1,18 +1,62 @@
 from __future__ import annotations
 import json
+import math
 import base64
 import hmac
 import os
+import re
 import sqlite3
 import threading
 import time
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse,parse_qs
-from .util import Blocked,dumps,dec,epoch,utc
+from .util import Blocked,dumps,dec,epoch,utc,digest
 from .store import Store
 from .pipeline import latest
 from .pricing import Book,quote
+
+
+def snapshot_version(run,candidate,markets):
+    """A legacy observer may replace a candidate without changing its run ID."""
+    return digest([run['id'],candidate,run.get('config'),markets[candidate['a']],markets[candidate['b']]])
+
+
+def decision_time(candidate,books):
+    """Check the captured decision, including both legs of pre-ledger curves."""
+    try:
+        best = candidate['curve']['best']
+        if len(books)!=2 or any(isinstance(best['age_'+k],bool) for k in 'ab'):
+            raise Blocked('saved_quote_time_unknown')
+        times = [book.exchange + float(best['age_'+side]) for side,book in zip('ab',books)]
+        if not all(math.isfinite(t) for t in times) or abs(times[1]-times[0])>1e-6:
+            raise Blocked('saved_quote_time_mismatch')
+        at = times[0]
+        method = 'two_recorded_ages'
+        if candidate.get('decision_at') is not None:
+            at = epoch(candidate['decision_at'])
+            method = 'decision_at'
+        if candidate.get('stream_tick') is not None or 'stream_checked_at' in candidate:
+            if abs(epoch(candidate['stream_checked_at'])-at)>1e-6:
+                raise Blocked('saved_quote_time_mismatch')
+            if method!='decision_at':
+                method='stream_tick_and_ages'
+        if any(abs(at-t)>1e-6 for t in times):
+            raise Blocked('saved_quote_time_mismatch')
+        return at,method
+    except Blocked:
+        raise
+    except (ValueError,AttributeError,TypeError,KeyError,OverflowError):
+        raise Blocked('saved_quote_time_unknown') from None
+
+
+def book_time(value):
+    if isinstance(value, bool):
+        return None
+    try:
+        return utc(epoch(value))
+    except (Blocked, OverflowError, OSError, ValueError):
+        return None
 
 
 def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,observe_dir=None,workbench=False):
@@ -52,6 +96,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
     from .scout import Scout
     control_lock = threading.Lock()
     workbench_lock=threading.Lock()
+    clock_lock=threading.Lock()
     workbench_last=float('-inf')
     if workbench:
         from .workbench import History, inputs, public_client, sample
@@ -111,7 +156,12 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             return report(Store.readonly(directory) if read_only else Store(directory))
         def deployment_info(self):
             result={'location':os.environ.get('POLYARB_DEPLOYMENT','local'),'read_only':read_only,
-                    'observer':observer,'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
+                    'observer':observer,'queue_challenges':observer,'review_window':observer,'price_paths':observer,'pool_search':observer,
+                    'admission':observer and (storage/'admission.sqlite3').is_file(),
+                    'prerequisites':observer,'components':observer,'domain_outcomes':observer,'deadline_windows':observer,
+                    'repeat_books':bool(workbench and observer),'follow_selection':observer,'follow_clocks':observer,'archive_replay':bool(workbench and observer),
+                    'cost_receipts':bool(observer and workbench),
+                    'rule_comparison':bool(observer and workbench),'authenticated':bool(expected_auth),'api_version':3,'code_id':build}
             path=Path(directory_root)/'cloud_status.json'
             if path.exists():
                 value=json.loads(path.read_text())
@@ -126,7 +176,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
             try:
                 if parsed.path.startswith('/api/'):
                     store,r,mode=self.context(q,parsed.path not in (
-                        '/api/state','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
+                        '/api/state','/api/research/price-paths','/api/research/follow','/api/research/follow-cost','/api/research/reviews','/api/discovery/daily','/api/discovery/day','/api/discovery/queue',
                         '/api/discovery/links','/api/discovery/bridge','/api/discovery/detail','/api/discovery/coverage',
                         '/api/research/markets','/api/research/candidates','/api/research/overview','/api/research/workbench',
                         '/api/forward','/api/forward/detail','/api/evidence'),
@@ -143,7 +193,9 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                     UNION ALL SELECT updated FROM scout_cache WHERE kind='run' AND key=?
                                     LIMIT 1""",(rid,rid)).fetchone()
                                 token_time=observed['updated'] if observed else 0
-                                revision=f"{rid}:{token_time}:{row['updated'] if row else 0}"
+                                # A backend or workbench switch can change available
+                                # controls without changing the collector's latest run.
+                                revision=f"{rid}:{token_time}:{row['updated'] if row else 0}:{build}:{int(bool(workbench))}"
                                 marker=db.execute("SELECT body,updated FROM objects WHERE kind='status' AND key='scan'").fetchone()
                             requested_revision=q.get('revision',[None])[0]
                             unchanged=observer and requested_revision==revision
@@ -152,8 +204,12 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             else:
                                 r=dashboard_run(view,mode)
                             progress=json.loads(marker['body']) if marker else None
+                            from .observation_window import quote_stage
+                            stage,follow_at=quote_stage(view,r) if mode=='live' else (None,None)
                             published=r.get('published_at') if r else None
                             completed=r.get('finished_at') if r else None
+                            book=view.get('connection','last_book_success') if mode=='live' else None
+                            book=book if isinstance(book,dict) else {}
                             now=time.time()
                             scan_age=max(0,now-epoch(published or completed)) if published or completed else None
                             control_reason=('collector_owned_elsewhere' if observer else 'dashboard_is_read_only'
@@ -162,8 +218,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                 source={'kind':'synthetic_demo' if mode=='demo' else 'collector_database'
                                                if observer else 'local_database',
                                         'last_success':published or completed,'snapshot_at':completed,
+                                        'quote_stage':stage,'follow_finished_at':follow_at,
                                         'published_at':published,'catalog_at':r.get('catalog_at') if r else None,
                                         'run_id':r.get('id') if r else None,'age_seconds':scan_age,
+                                        'book_receipt_at':book_time(book.get('at')),
+                                        'book_exchange_at':book_time(book.get('latest_exchange_at')),
                                         'stale':scan_age>300 if scan_age is not None and mode=='live' else None,
                                         'progress_at':utc(marker['updated']) if marker else None,
                                         'progress_recent':0<=now-marker['updated']<=300 if marker and mode=='live' else None,
@@ -186,10 +245,114 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                     elif parsed.path=='/api/research/workbench':
                         if not workbench or mode!='live':
                             raise Blocked('workbench_requires_live_local_observer')
+                        q=parse_qs(parsed.query,keep_blank_values=True)
                         ident=q.get('id',[None])[0]
-                        self.send(200,workbench_history.read(ident))
+                        if 'repeats' in q or 'revision' in q:
+                            from .repeat_books import history,original
+                            base={'mode':['live'],'repeats':['1']}
+                            rev=q.get('revision',[None])[0]
+                            if q==base:
+                                self.send(200,history(workbench_history))
+                            elif ident and rev and q==dict(base,id=[ident],revision=[rev]):
+                                self.send(200,original(workbench_history,ident,rev))
+                            else:
+                                raise Blocked('invalid_workbench_history_query')
+                        elif 'compare' in q:
+                            if (q['compare']!=['1'] or len(q.get('id',[]))!=1 or not ident
+                                    or len(q.get('nomination',[]))>1 or 'reprice' in q):
+                                raise Blocked('invalid_workbench_history_query')
+                            from .rule_comparison import compare
+                            from .market_catalog import FILE, connection
+                            saved=workbench_history.read(ident)
+                            nomination=q.get('nomination',[None])[0]
+                            if 'deadline_context' in saved:
+                                result=compare(None,saved,nomination)
+                            else:
+                                with connection(storage/FILE,readonly=True) as index:
+                                    result=compare(index,saved,nomination)
+                            self.send(200,result)
+                        elif 'reprice' in q:
+                            if len(q['reprice']) != 1 or len(q.get('id',[])) != 1:
+                                raise Blocked('invalid_workbench_history_query')
+                            self.send(200,workbench_history.reprice(ident,q['reprice'][0]))
+                        elif ident is None and q.get('archive',['0'])[0]=='1':
+                            priced=q.get('priced',['0'])
+                            if priced not in (['0'],['1']):
+                                raise Blocked('invalid_workbench_history_query')
+                            self.send(200,workbench_history.browse(q.get('q',[''])[0].strip(),
+                                      int(q.get('page',['0'])[0]),priced_only=priced==['1']))
+                        else:
+                            self.send(200,workbench_history.read(ident,include_replay=True))
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
+                    elif parsed.path=='/api/research/price-paths':
+                        if mode!='live' or not observer:
+                            raise Blocked('coverage_requires_live_source')
+                        from .price_paths import history
+                        if len(q.get('date',[]))!=1 or q.get('days') not in (['1'],['4']):
+                            raise Blocked('invalid_price_period')
+                        self.send(200,history(store,q['date'][0],int(q['days'][0])))
+                    elif parsed.path=='/api/research/reviews':
+                        if mode!='live' or not observer:
+                            raise Blocked('coverage_requires_live_source')
+                        from .review_window import read_history
+                        self.send(200,read_history(store))
+                    elif parsed.path=='/api/research/follow-cost':
+                        if mode!='live' or not observer or not workbench:
+                            raise Blocked('workbench_requires_live_local_observer')
+                        from .receipt import capture, verify
+                        parts=parse_qs(parsed.query,keep_blank_values=True)
+                        required={'mode','round','candidate','pin'}
+                        if (set(parts) not in (required,required|{'quantity'})
+                                or any(len(v)!=1 for v in parts.values())
+                                or not re.fullmatch('live-[0-9a-f]{12}',parts['round'][0])
+                                or not re.fullmatch('[0-9a-f]{16}',parts['candidate'][0])
+                                or not re.fullmatch('[0-9a-f]{64}',parts['pin'][0])):
+                            raise Blocked('invalid_saved_price')
+                        pin=parts['pin'][0]
+                        data=capture(store,parts['round'][0],parts['candidate'][0],pin)
+                        if 'quantity' in parts:
+                            self.send(200,dict(pin=pin,result=verify(data,parts['quantity'][0])))
+                        else:
+                            # Preserve the original JSON number representations across a JS download.
+                            self.send(200,dict(pin=pin,file=dumps(data)))
+                    elif parsed.path=='/api/research/deadline-windows':
+                        if not observer or parse_qs(parsed.query,keep_blank_values=True)!={'mode':['live']}:
+                            raise Blocked('research_explorer_requires_live_observer')
+                        from .market_catalog import FILE, connection as catalog_connection
+                        from .deadline_windows import scan as scan_deadlines
+                        with catalog_connection(storage/FILE,readonly=True) as index:
+                            result=scan_deadlines(index)
+                        self.send(200,result)
+                    elif parsed.path=='/api/research/domain-outcomes':
+                        if mode!='live' or not observer:
+                            raise Blocked('research_explorer_requires_live_observer')
+                        from .market_catalog import FILE, connection as catalog_connection
+                        from .domain_outcomes import study
+                        with catalog_connection(storage/FILE,readonly=True) as index:
+                            result=study(index)
+                        self.send(200,result)
+                    elif parsed.path=='/api/research/follow':
+                        if mode!='live' or not observer:
+                            raise Blocked('coverage_requires_live_source')
+                        from .observation_window import read_rounds
+                        parts=parse_qs(parsed.query,keep_blank_values=True)
+                        if parts=={'mode':['live']}:
+                            self.send(200,read_rounds(store))
+                        else:
+                            if (set(parts)!={'mode','round','pin'} or any(len(x)!=1 for x in parts.values())
+                                    or not re.fullmatch('live-[0-9a-f]{12}',parts['round'][0])
+                                    or not re.fullmatch('[a-f0-9]{64}',parts['pin'][0])):
+                                raise Blocked('invalid_follow_clock_query')
+                            from .follow_clocks import replay
+                            rid,pin=parts['round'][0],parts['pin'][0]
+                            if not clock_lock.acquire(blocking=False):
+                                raise Blocked('follow_clock_read_busy')
+                            try:
+                                detail=replay(store,rid,pin)
+                            finally:
+                                clock_lock.release()
+                            self.send(200,dict(detail,run=rid,pin=pin))
                     elif parsed.path in ('/api/research/markets','/api/research/candidates','/api/research/overview'):
                         # The source store stays query-only. The separately owned market index
                         # also opens read-only and must already have been built by the operator.
@@ -201,21 +364,36 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             return q.get(key,[default])[0]
                         query=dict(search=param('q'),category=param('category'),status=param('status'),page=int(param('page','0')))
                         with store.snapshot() as view,view.connect() as db:
-                            if parsed.path=='/api/research/candidates' and param('source')!='offline':
-                                result=candidate_list(db,**query,market_id=param('market') or None,key=param('id') or None)
+                            if parsed.path=='/api/research/markets' and param('feed')=='pool':
+                                from .research_explorer import pool_list
+                                result=pool_list(db,**query,market_id=param('id') or None,expected=param('version'))
+                            elif parsed.path=='/api/research/candidates' and param('source')=='admission':
+                                from .admission import FILE as audit_file, search
+                                if not (storage/audit_file).is_file() or (storage/audit_file).is_symlink():
+                                    raise Blocked('missing_admission_snapshot')
+                                with catalog_connection(storage/audit_file,readonly=True) as archive:
+                                    result=search(archive,**query,key=param('id') or None,stage=param('stage'))
+                            elif parsed.path=='/api/research/candidates' and param('source') not in ('offline','challenges','prerequisites'):
+                                result=candidate_list(db,**query,market_id=param('market') or None,
+                                                      key=param('id') or None,pending=param('pending'))
                             else:
                                 with catalog_connection(storage/FILE,readonly=True) as index:
                                     if parsed.path=='/api/research/candidates':
-                                        result=nominations(index,**query,key=param('id') or None)
+                                        result=nominations(index,**query,key=param('id') or None,
+                                                           challenges=param('source')=='challenges',
+                                                           prerequisites=param('source')=='prerequisites')
                                     elif parsed.path=='/api/research/markets':
-                                        result=market_list(index,**query,market_id=param('id') or None)
+                                        result=market_list(index,**query,market_id=param('id') or None,feed=param('feed','retained'),expected=param('version'))
                                     else:
                                         from .survey import report
-                                        day=report(store,activity=True)
+                                        day=report(view,activity=True)
                                         daily={k:day.get(k) for k in ('date','rounds','new_markets','first','first_priced',
-                                              'new_groups','attempts','repeats','valid_requests','positive','by_topic','blocked_requests',
+                                              'request_quality','new_groups','attempts','repeats','valid_requests','positive','by_topic','blocked_requests',
                                               'codex_calls','codex_nominated','codex_reviews','codex_verdicts')}
                                         result=overview(index,db,dashboard_run(view,mode),daily)
+                            if parsed.path=='/api/research/markets' and result.get('boundary'):
+                                from .research_explorer import link_reviews
+                                link_reviews(db,result)
                         self.send(200,result)
                     elif parsed.path=='/api/discovery/events':
                         if mode!='live':
@@ -273,9 +451,21 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         markets=store.get('run_markets',r['id'],{})
                         if c['a'] not in markets or c['b'] not in markets:
                             raise Blocked('saved_market_evidence_unavailable')
+                        extra={}
+                        if 'review_key' in q:
+                            from .markets import rule_hash
+                            key=digest([c['a'],c['b'],rule_hash(markets[c['a']]),rule_hash(markets[c['b']])])
+                            if (q['review_key']!=[key] or c.get('queue_key')!=key
+                                    or q.get('run')!=[r['id']] or c.get('proof_withdrawn')):
+                                raise Blocked('saved_review_changed')
+                            from .timing import rest_capacity
+                            if 'first_quote' in c:
+                                extra['rest_capacity']=rest_capacity(store,c,markets,r.get('config'))
+                            from .review_window import deadline_detail
+                            extra['deadline_hint']=deadline_detail(markets[c['a']],markets[c['b']])
                         from .timing import gaps
-                        self.send(200,{'run_id':r['id'],'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
-                            'timing':gaps(store,c) if c.get('quote_error') in ('stale_book','asynchronous_books') else None,
+                        self.send(200,{**extra,'run_id':r['id'],'version':snapshot_version(r,c,markets),'candidate':c,'a':markets[c['a']],'b':markets[c['b']],
+                            'timing':gaps(store,c,markets,r.get('config')) if c.get('quote_error') in ('stale_book','asynchronous_books','request_latency_exceeded') else None,
                             'books':[store.get('book',key) for key in c.get('book_ids',[])],
                             'plans':[p for p in store.all('plan') if p['candidate_id']==cid]})
                     elif parsed.path=='/api/quote':
@@ -290,15 +480,22 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         if c['a'] not in markets or c['b'] not in markets:
                             raise Blocked('saved_market_evidence_unavailable')
                         a,b=markets[c['a']],markets[c['b']]
+                        version=snapshot_version(r,c,markets)
+                        if 'version' in q and q['version']!=[version]:
+                            raise Blocked('saved_quote_changed')
                         records=[store.get('book',key) for key in c.get('book_ids',[])]
                         # This is a frozen snapshot calculator, explicitly NOT a
                         # current tradable quote, in both UI modes.
                         if len(records)!=2 or any(record is None for record in records):
                             raise Blocked('saved_book_unavailable')
                         ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
-                        when=c.get('decision_at',max(x['received_at'] for x in records))
+                        if ([digest(x) for x in records]!=c['book_ids']
+                                or [ba.snapshot_id,bb.snapshot_id]!=c['book_ids']
+                                or [c.get('curve',{}).get('best',{}).get('snapshot_'+k) for k in 'ab']!=c['book_ids']):
+                            raise Blocked('saved_book_changed')
+                        when,source=decision_time(c,(ba,bb))
                         result=quote(a,b,ba,bb,dec(q.get('quantity',['10'])[0]),when,r['config'])
-                        self.send(200,{'quote':result,'label':'FROZEN SNAPSHOT CALCULATOR; not a fresh execution quote','sampled_at':utc(when)})
+                        self.send(200,{'quote':result,'version':version,'time_source':source,'label':'FROZEN SNAPSHOT CALCULATOR; not a fresh execution quote','sampled_at':utc(when)})
                     elif parsed.path=='/api/export':
                         if not r:
                             raise Blocked('no_run')
@@ -355,6 +552,21 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             or body.get('mode')!='live'):
                         self.send(403,{'error':'workbench_requires_live_local_observer'});return
                     a,b,quantity=inputs(body,cfg)
+                    rules_only=body.get('rules_only',False)
+                    synchronize=body.get('synchronize',False)
+                    compare_push=body.get('compare_push',False)
+                    if type(synchronize) is not bool or type(compare_push) is not bool or compare_push and not synchronize:
+                        raise Blocked('invalid_workbench_sync')
+                    if type(rules_only) is not bool or rules_only and synchronize:
+                        raise Blocked('invalid_workbench_rule_only')
+                    if 'deadline_pin' in body and (not rules_only or not isinstance(body['deadline_pin'],str)
+                            or not re.fullmatch(r'[0-9a-f]{64}',body['deadline_pin'])):
+                        raise Blocked('invalid_deadline_reference')
+                    watch=None
+                    if synchronize:
+                        from functools import partial
+                        from .workbench_watch import watch_public_pair
+                        watch=partial(watch_public_pair,retain_trace=compare_push)
                     if not workbench_lock.acquire(blocking=False):
                         self.send(409,{'error':'workbench_request_in_progress'});return
                     try:
@@ -363,8 +575,19 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             self.send(429,{'error':'workbench_request_cooldown'});return
                         if live.get('control','emergency_stop',False):
                             self.send(409,{'error':'emergency_stop'});return
+                        ref=None
+                        if 'deadline_pin' in body:
+                            from .market_catalog import FILE, connection
+                            from .deadline_windows import freeze
+                            with connection(storage/FILE,readonly=True) as db:
+                                ref=freeze(db,a,b,body['deadline_pin'],time.time())
                         workbench_last=now
-                        result=sample(a,b,quantity,cfg,public_client(cfg))
+                        def stopped():
+                            return live.get('control','emergency_stop',False)
+                        result=sample(a,b,quantity,cfg,public_client(cfg,stopped=stopped),
+                                      watch=watch,compare_push=compare_push,stopped=stopped,rules_only=rules_only)
+                        if ref is not None:
+                            result['deadline_context']=ref
                         workbench_history.save(result)
                     finally:
                         workbench_lock.release()

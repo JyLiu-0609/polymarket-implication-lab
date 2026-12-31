@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-28T02:27:51.456617+00:00",
+  "source_pin": "74440c41fbf43e8a5e40b22412fafde31560d5d20c2551950dbbfe347b15c057",
+  "rounds_by_day": {
+    "2026-12-23": 455,
+    "2026-12-24": 555,
+    "2026-12-25": 279,
+    "2026-12-26": 510,
+    "2026-12-27": 586
+  },
+  "target_days": [
+    "2026-12-26",
+    "2026-12-27"
+  ],
+  "scope": "Retrospective on logged availability only. Daily totals were inspected before design. Not a prospective or untouched holdout. No sampling or allocation changes.",
+  "history": "For each target date use the three preceding Taipei dates and completed earlier rounds that day. Use NO(A) and YES(B) separately. Count prior requests and prior prices as proxies only. Summary rows lack rule versions, order book updates and per-leg prices. Isolate pair firsts in the event group debut round, other firsts, and revisits. No same-round feedback.",
+  "budgets": "Keep all first requests. At most six revisits per round. In each arm use the same archived pool. Reset feedback every Taipei midnight. Compare selection counts, not equal network cost.",
+  "recorded": "First six in recorded order.",
+  "recent": "Unchanged revisit_replay.choose. Keep first two then diversify by group and most recent selected pair success.",
+  "explore": "Keep first two. Fill remaining by preferring a distinct known group, then a known group not priced today, then an unpriced pair today, then both sides with previous price evidence today. Break ties by recorded order. For all policies update only after the round using selected rows.",
+  "decision": "Require more priced revisits than recorded with no loss of distinct day-priced groups, pairs or non-sports/non-crypto priced requests across both days. Day memberships count once per day. Report gains and losses by day. Do not tune on these dates. No production promotion."
+}

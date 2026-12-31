@@ -1,0 +1,60 @@
+{
+  "study": "S1",
+  "registered_at": "2026-12-25T11:58:15.790901+00:00",
+  "seconds": 240,
+  "interval": 20,
+  "cases": [
+    {
+      "pair": [
+        "6948989",
+        "6948988"
+      ],
+      "anchor": "Google Krypton first Arena appearance",
+      "event": "1360353",
+      "rules": [
+        "5d855b0f9cd18e1ecad1b47106c723b3c055037c5562742b6403f0b70b6c3b19",
+        "79fa29797f81b106d1f43e627c980531eb0fb2e6f04a180c470d8cbde589fc63"
+      ]
+    },
+    {
+      "pair": [
+        "7715957",
+        "7715956"
+      ],
+      "anchor": "Anthropic FY2026 Q4 earnings guidance",
+      "event": "1537486",
+      "rules": [
+        "7cbfc79e75dbd72095440e96f67c0c9a74478d1e117e89963d327d7247f87b27",
+        "ff543917389be6b8fcee965c3f653742ff8dcc8751af3869f9d2ee7ac74e26af"
+      ]
+    },
+    {
+      "pair": [
+        "1087310",
+        "1087309"
+      ],
+      "anchor": "United States monthly unemployment in 2026",
+      "event": "138976",
+      "rules": [
+        "416a9688f2dcc98c5cd1497bf2ddaf97f75d74e94b7865a06395ec8d2b2995d9",
+        "1135c42f7f2f7f58d9cab1dbaacd3c322f1d589e646315fb527533236348c189"
+      ]
+    },
+    {
+      "pair": [
+        "8023027",
+        "8023028"
+      ],
+      "anchor": "WTI December 28 close",
+      "event": "1611853",
+      "rules": [
+        "bb9b4b2ffef5e4c84be387870d08b6af2f2abee326e2513aa40e34687d47e8c4",
+        "b7b12d9073c77987d3af23191fabe4d2955ca951af2f25588f6817a4eaa0bc6b"
+      ]
+    }
+  ],
+  "selection": "H3 and H4 development anchors for a prospective transport comparison. Different economic anchors within S1; not unseen from H3/H4 research.",
+  "methods": "Common warm public stream; 12 planned matched slots per anchor, one check per arm per slot. Preflight refreshes only pinned rules and one shared batched REST constraint read.",
+  "criteria": "Measure matched priceable gains and losses, observed failures, proof failures and distinct quantity/gross/net states. Keep the full denominator even with no active stream. No changes to quote quality or economics.",
+  "implementation_sha256": "ad887378ff51c445481a5bde9a19dad1138b6d2f2d08f25b62abe225d178f5f2"
+}

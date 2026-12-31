@@ -1,0 +1,32 @@
+{
+  "catalog_digest": "2f105c0a8ed726124ae0a203642404b4619630a026675e50037bdd08aed89b16",
+  "catalog_records": 18411,
+  "baseline": "14cc5566d95e13fcefaac772fe1498a69986f370",
+  "scope": "Development replay using the same archived public metadata, frozen quote history, catalog clocks and eligibility thresholds. The intervention uses exact same-event deadline nomination and deduplicates matching outcome rules across event IDs.",
+  "budget": {
+    "placement_slots_per_pass": 12,
+    "passes": 4,
+    "book_calls": 0,
+    "model_calls": 0
+  },
+  "excluded_pilot_events": [
+    "1360353",
+    "1537486",
+    "138976",
+    "1611853",
+    "1461124",
+    "1469778",
+    "1508525",
+    "1487417",
+    "80773",
+    "1481853",
+    "1413728",
+    "1560708",
+    "1495198",
+    "1525659",
+    "1588363",
+    "1461090"
+  ],
+  "outcomes": "Archive placements by pass, event ID, sector and review status, supported proofs, deadline rule anchors and exact repeats. Report quote yield as unknown and identify any displaced threshold or proven leads.",
+  "registered_at": "2026-12-25T12:56:05.659808+00:00"
+}

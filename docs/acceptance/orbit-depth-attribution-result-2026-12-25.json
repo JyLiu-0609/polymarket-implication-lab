@@ -1,0 +1,251 @@
+{
+  "historical_s1": {
+    "outcome": "clock_discontinuity",
+    "planned_pair_intervals": 48,
+    "pair_intervals": 28,
+    "missing_pair_intervals": 20,
+    "decisions_recomputed_from_books": 28,
+    "decisions_without_book_evidence": 0,
+    "distinct_book_records_matched_to_tape": 18,
+    "totals": {
+      "periodic_priced": 0,
+      "policy_priced": 0,
+      "gained": 0,
+      "lost": 0,
+      "scheduled_fallbacks": 28,
+      "triggered": 0,
+      "scheduled_attempts": 28,
+      "policy_attempts": 28,
+      "qualified": 0,
+      "intervals": 28,
+      "distinct_triggered_economics": 0
+    },
+    "depth_attribution": {
+      "6948989:6948988": {
+        "legs": [
+          {
+            "updates": 0,
+            "exchange_advances": 0,
+            "stale_on_receipt": 0,
+            "last_exchange_at": null,
+            "last_received_at": null
+          },
+          {
+            "updates": 2,
+            "exchange_advances": 1,
+            "stale_on_receipt": 0,
+            "last_exchange_at": "2026-12-25T11:59:50.914000+00:00",
+            "last_received_at": "2026-12-25T11:59:51.042964+00:00"
+          }
+        ],
+        "states": {
+          "stale_book": 2
+        },
+        "completed_windows": 7,
+        "windows_with_relevant_updates": 2,
+        "windows_with_sync_cue": 0,
+        "windows_with_recorded_trigger": 0,
+        "windows_with_cue_without_recorded_trigger": 0
+      },
+      "7715957:7715956": {
+        "legs": [
+          {
+            "updates": 28,
+            "exchange_advances": 27,
+            "stale_on_receipt": 0,
+            "last_exchange_at": "2026-12-25T12:00:03.408000+00:00",
+            "last_received_at": "2026-12-25T12:00:03.680367+00:00"
+          },
+          {
+            "updates": 8,
+            "exchange_advances": 7,
+            "stale_on_receipt": 0,
+            "last_exchange_at": "2026-12-25T12:00:09.707000+00:00",
+            "last_received_at": "2026-12-25T12:00:09.836277+00:00"
+          }
+        ],
+        "states": {
+          "asynchronous_books": 25,
+          "stale_book": 11
+        },
+        "completed_windows": 7,
+        "windows_with_relevant_updates": 6,
+        "windows_with_sync_cue": 0,
+        "windows_with_recorded_trigger": 0,
+        "windows_with_cue_without_recorded_trigger": 0
+      },
+      "1087310:1087309": {
+        "legs": [
+          {
+            "updates": 0,
+            "exchange_advances": 0,
+            "stale_on_receipt": 0,
+            "last_exchange_at": null,
+            "last_received_at": null
+          },
+          {
+            "updates": 0,
+            "exchange_advances": 0,
+            "stale_on_receipt": 0,
+            "last_exchange_at": null,
+            "last_received_at": null
+          }
+        ],
+        "states": {},
+        "completed_windows": 7,
+        "windows_with_relevant_updates": 0,
+        "windows_with_sync_cue": 0,
+        "windows_with_recorded_trigger": 0,
+        "windows_with_cue_without_recorded_trigger": 0
+      },
+      "8023027:8023028": {
+        "legs": [
+          {
+            "updates": 0,
+            "exchange_advances": 0,
+            "stale_on_receipt": 0,
+            "last_exchange_at": null,
+            "last_received_at": null
+          },
+          {
+            "updates": 0,
+            "exchange_advances": 0,
+            "stale_on_receipt": 0,
+            "last_exchange_at": null,
+            "last_received_at": null
+          }
+        ],
+        "states": {},
+        "completed_windows": 7,
+        "windows_with_relevant_updates": 0,
+        "windows_with_sync_cue": 0,
+        "windows_with_recorded_trigger": 0,
+        "windows_with_cue_without_recorded_trigger": 0
+      }
+    }
+  },
+  "browser_plan": {
+    "registered_at": "2026-12-25T13:54:03.157907+00:00",
+    "cases": [
+      {
+        "anchor": "Previously observed Werwulf Tomatometer control",
+        "pair": [
+          "7298990",
+          "7298986"
+        ],
+        "rules": [
+          "2d9066d36e5ebc5e0fa9503818879112b89502618df72b046dfa210c4a719079",
+          "100936e9cba3b70edb418f19939a84577b0a78a8d75f3abdaf3c609318ad6824"
+        ]
+      },
+      {
+        "anchor": "Previously observed Anthropic earnings guidance control",
+        "pair": [
+          "7715957",
+          "7715956"
+        ],
+        "rules": [
+          "7cbfc79e75dbd72095440e96f67c0c9a74478d1e117e89963d327d7247f87b27",
+          "ff543917389be6b8fcee965c3f653742ff8dcc8751af3869f9d2ee7ac74e26af"
+        ]
+      }
+    ],
+    "scope": "Two previously observed controls; one Workbench visit each, exact rule versions, 8-second optional synchronized watcher unchanged; no priced completeness or novel family claims."
+  },
+  "browser_results": [
+    {
+      "id": "415e84d7636047f585e72bd21ba9aebb",
+      "a": "7298990",
+      "b": "7298986",
+      "code_id": "4d9cab0d968ca3deb6863840957c71bbfed2ed4db4d3f86785abeb17b9c71a0e",
+      "quantity": "12",
+      "finished_at": "2026-12-25T13:55:50.147763+00:00",
+      "status": "blocked",
+      "reason": "stale_book",
+      "quantity_error": null,
+      "exchange_skew_seconds": 42.72699999809265,
+      "receipt_skew_seconds": 0.0,
+      "retake": {
+        "status": "retake_watch_timeout",
+        "frames": 3,
+        "depth_observation": {
+          "legs": [
+            {
+              "updates": 1,
+              "exchange_advances": 0,
+              "stale_on_receipt": 1,
+              "last_exchange_at": "2026-12-25T13:54:55.459000+00:00",
+              "last_received_at": "2026-12-25T13:55:44.674028+00:00"
+            },
+            {
+              "updates": 3,
+              "exchange_advances": 2,
+              "stale_on_receipt": 0,
+              "last_exchange_at": "2026-12-25T13:55:47.783000+00:00",
+              "last_received_at": "2026-12-25T13:55:48.135293+00:00"
+            }
+          ],
+          "states": {
+            "stale_book": 3
+          }
+        },
+        "last_gate": "stale_book"
+      },
+      "captured_book_clocks": [
+        {
+          "exchange": "2026-12-25T13:54:55.459000+00:00",
+          "received": "2026-12-25T13:55:41.921674+00:00",
+          "age_seconds": 46.46294665336609,
+          "latency_seconds": 2.742255926132202,
+          "method": "POST /books"
+        },
+        {
+          "exchange": "2026-12-25T13:55:38.186000+00:00",
+          "received": "2026-12-25T13:55:41.921674+00:00",
+          "age_seconds": 3.7359466552734375,
+          "latency_seconds": 2.742255926132202,
+          "method": "POST /books"
+        }
+      ]
+    },
+    {
+      "id": "52926414cb304af6837f48c4e4c8eb8e",
+      "a": "7715957",
+      "b": "7715956",
+      "code_id": "4d9cab0d968ca3deb6863840957c71bbfed2ed4db4d3f86785abeb17b9c71a0e",
+      "quantity": "12",
+      "finished_at": "2026-12-25T13:56:43.440114+00:00",
+      "status": "no_positive_size",
+      "reason": null,
+      "quantity_error": "below_minimum_cash",
+      "exchange_skew_seconds": 0.42600011825561523,
+      "receipt_skew_seconds": 0.0,
+      "retake": {
+        "status": "initial_books_passed"
+      },
+      "captured_book_clocks": [
+        {
+          "exchange": "2026-12-25T13:56:15.765000+00:00",
+          "received": "2026-12-25T13:56:43.430185+00:00",
+          "age_seconds": 27.66627788543701,
+          "latency_seconds": 0.7443418502807617,
+          "method": "POST /books"
+        },
+        {
+          "exchange": "2026-12-25T13:56:15.339000+00:00",
+          "received": "2026-12-25T13:56:43.430185+00:00",
+          "age_seconds": 28.092278003692627,
+          "latency_seconds": 0.7443418502807617,
+          "method": "POST /books"
+        }
+      ],
+      "best": {
+        "quantity": "22.73",
+        "spend": "24.3211",
+        "buffer": "0.13365",
+        "conditional_payout_floor": "22.73",
+        "net_floor": "-1.72475"
+      }
+    }
+  ]
+}

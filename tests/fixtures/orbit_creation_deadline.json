@@ -1,0 +1,62 @@
+[
+  {
+    "id": "8014134",
+    "question": "Rahul Gandhi arrested by March 31, 2027?",
+    "description": "This market will resolve to \"Yes\" if Rahul Gandhi is arrested between market creation and the specified date, 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nA qualifying arrest occurs when Rahul Gandhi is taken into physical custody by law enforcement authorities in any jurisdiction, voluntarily or involuntarily, and at least one of the following is true:\n\n(i) he is criminally booked or processed;\n(ii) he is taken into custody in response to a criminal arrest warrant, criminal charge, chargesheet, or equivalent criminal charging instrument;\n(iii) he is held for remand, bail, extradition, or other criminal court proceedings other than as a witness; or\n(iv) he is transported to a police station or equivalent criminal law enforcement center.\n\nThe issuance of an arrest warrant, being named in a chargesheet, or being charged without being taken into physical custody will not qualify. The following will not qualify on their own: brief detention, being interviewed or questioned, being searched, house arrest, electronic monitoring, protective custody, witness protection, or medical holds.\n\nRelease on bail, recognizance, bond, dismissal of charges, withdrawal of charges, acquittal, pardon, or any other post-arrest development will not affect resolution once a qualifying arrest has occurred.\n\nThe primary resolution source for this market will be official information from the arresting government and law enforcement; however, a consensus of credible reporting may also be used.",
+    "resolutionSource": "",
+    "endDate": "2027-04-01T03:59:00Z",
+    "startDate": "2026-12-23T17:49:47Z",
+    "createdAt": "2026-12-23T17:49:37.833406Z",
+    "conditionId": "0x34864aac952a439e25f589cb47d0e7ecb816fc788aea64bc1c1f85159cb38c06",
+    "clobTokenIds": "[\"72256958647837220970817824861926337578191370847680402452878801974408632451448\", \"59427460765205124296436689043574102856461473517558088720669597312660950346393\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0x737711114e256feb0dea313502e9ef453914336a5e0d79ce72c4a514a63f2355",
+    "active": true,
+    "acceptingOrders": true,
+    "closed": false,
+    "archived": false,
+    "enableOrderBook": true,
+    "events": [
+      {
+        "id": "1179423",
+        "title": "Rahul Gandhi arrested by...?"
+      }
+    ],
+    "groupItemTitle": "March 31, 2027"
+  },
+  {
+    "id": "8014132",
+    "question": "Rahul Gandhi arrested by June 30, 2027?",
+    "description": "This market will resolve to \"Yes\" if Rahul Gandhi is arrested between market creation and the specified date, 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nA qualifying arrest occurs when Rahul Gandhi is taken into physical custody by law enforcement authorities in any jurisdiction, voluntarily or involuntarily, and at least one of the following is true:\n\n(i) he is criminally booked or processed;\n(ii) he is taken into custody in response to a criminal arrest warrant, criminal charge, chargesheet, or equivalent criminal charging instrument;\n(iii) he is held for remand, bail, extradition, or other criminal court proceedings other than as a witness; or\n(iv) he is transported to a police station or equivalent criminal law enforcement center.\n\nThe issuance of an arrest warrant, being named in a chargesheet, or being charged without being taken into physical custody will not qualify. The following will not qualify on their own: brief detention, being interviewed or questioned, being searched, house arrest, electronic monitoring, protective custody, witness protection, or medical holds.\n\nRelease on bail, recognizance, bond, dismissal of charges, withdrawal of charges, acquittal, pardon, or any other post-arrest development will not affect resolution once a qualifying arrest has occurred.\n\nThe primary resolution source for this market will be official information from the arresting government and law enforcement; however, a consensus of credible reporting may also be used.",
+    "resolutionSource": "",
+    "endDate": "2027-07-01T03:59:00Z",
+    "startDate": "2026-12-23T17:49:47Z",
+    "createdAt": "2026-12-23T17:49:37.53752Z",
+    "conditionId": "0x0404983eedb9b866ac60935ab35b74e63ccb2d6facdfcc1881cc91a7d651a568",
+    "clobTokenIds": "[\"52952282678612557971420278477279474235255350724887494896545208917982059749137\", \"52360019747072522950727057449289729693201926798505713307441118736463072583198\"]",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v1",
+    "umaResolutionStatuses": "[]",
+    "questionID": "0x288c805cb08adf2bca8110e6508d16129f5aabc47e56b4f70136f250f0ab6c58",
+    "active": true,
+    "acceptingOrders": true,
+    "closed": false,
+    "archived": false,
+    "enableOrderBook": true,
+    "events": [
+      {
+        "id": "1179423",
+        "title": "Rahul Gandhi arrested by...?"
+      }
+    ],
+    "groupItemTitle": "June 30, 2027"
+  }
+]

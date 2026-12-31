@@ -1,0 +1,470 @@
+{
+  "arms": {
+    "ordinary": {
+      "groups": 12,
+      "outside_prior": 8,
+      "priced": null,
+      "proven": 0,
+      "rejected": 0,
+      "requested": 0,
+      "slots": 12,
+      "subjects": 9,
+      "topics": 5,
+      "unknown": 12,
+      "without_checks": 12
+    },
+    "portfolio": {
+      "groups": 12,
+      "outside_prior": 12,
+      "priced": null,
+      "proven": 0,
+      "rejected": 0,
+      "requested": 0,
+      "slots": 12,
+      "subjects": 12,
+      "topics": 5,
+      "unknown": 12,
+      "without_checks": 12
+    }
+  },
+  "at": "2026-12-25T16:46:58.982436+00:00",
+  "by_tag": {
+    "business": {
+      "below_liquidity_filter": 19,
+      "negative_risk_or_unknown_unsupported": 17,
+      "searched": 164
+    },
+    "economy": {
+      "below_liquidity_filter": 10,
+      "negative_risk_or_unknown_unsupported": 119,
+      "searched": 71
+    },
+    "geopolitics": {
+      "below_liquidity_filter": 4,
+      "negative_risk_or_unknown_unsupported": 59,
+      "searched": 137
+    },
+    "politics": {
+      "below_liquidity_filter": 3,
+      "negative_risk_or_unknown_unsupported": 157,
+      "searched": 40
+    },
+    "science": {
+      "below_liquidity_filter": 6,
+      "negative_risk_or_unknown_unsupported": 105,
+      "outside_topic": 7,
+      "searched": 82
+    },
+    "tech": {
+      "below_liquidity_filter": 6,
+      "negative_risk_or_unknown_unsupported": 104,
+      "searched": 90
+    }
+  },
+  "evidence": {
+    "ordinary": "4cad58af99f5468aa455e999b11afc8b52ca227120ec77f46c6673680fed904b",
+    "plan": "e9950277b4b7cf9b24b77f81a8a356ec9589d89c59188c4dd1cdd278e296f732",
+    "portfolio": "35687f811d55c05d7b9662f853fb9e44ffc47bfc89a2f98be7c5006da80bf5b6",
+    "receipt": "00424611f7055ebb58aa4db9a60c4f031112d098d6206016a13baa35b8e39ffe"
+  },
+  "funnel": {
+    "below_liquidity_filter": 46,
+    "eligible": 542,
+    "negative_risk": 546,
+    "negative_risk_or_unknown_unsupported": 556,
+    "negative_risk_unknown": 10,
+    "outside_topic": 7,
+    "retained": 1144,
+    "searched": 535,
+    "unlabeled_searched": 466
+  },
+  "rows": [
+    {
+      "a": "7989838",
+      "b": "7989837",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1603501"
+      ],
+      "known": false,
+      "pins": [
+        "bea6e9e5ee611be27d0654c3f9fae57ece7eb170ee4e00aaeb6baf3f061838b6",
+        "73273725cc4e53805fb32fbeb0868744644dd464141fd259ae23c4793e0d030b"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 1,
+        "portfolio": 1
+      },
+      "subject": "events:1603501",
+      "topic": "business",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "8014149",
+      "b": "8014150",
+      "basis": "unclassified",
+      "clarifications": false,
+      "events": [
+        "1038649"
+      ],
+      "known": false,
+      "pins": [
+        "1356e2086587ae6f33b04af871e833640117bc10d5ece9434e4459b7b9a3a468",
+        "82b3321194ebd8edb69b347c19506a4ea4d82a604416b13092da798c6d75f664"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 2
+      },
+      "subject": "events:1038649",
+      "topic": "unknown",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7714553",
+      "b": "7714567",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1537184",
+        "1537185"
+      ],
+      "known": false,
+      "pins": [
+        "6bfaa868b44dfcbe9777d68241469a3d3814d26b6ad253e02ba5ada92ef832c2",
+        "fcf03f96f870fc7398b99e9738c61d6e881450f6e75dda3f80f65d80972c1ede"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 3
+      },
+      "subject": "events:1537184,1537185",
+      "topic": "business",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "8029995",
+      "b": "8029994",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1613982"
+      ],
+      "known": true,
+      "pins": [
+        "fbe92db2782c0a4b1e56bf7f9d6303a8eb8b2ca890cabff09df176f3717552b5",
+        "10f5a2c1825aaa12aa8bd09b67377009be15e5a4771300d46fe60537983906da"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 4
+      },
+      "subject": "us_treasury_daily_curve:2027",
+      "topic": "economy",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "8030005",
+      "b": "8030004",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1613983"
+      ],
+      "known": true,
+      "pins": [
+        "c9224153126df6e8581d65fd2e8a5f00fb2d67f8c04a5b7cd6e07423d66d5e2b",
+        "07d8276495bfd64a2db15283afe594a86b2ebcc21be3165241cba686c84bc29b"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 5
+      },
+      "subject": "us_treasury_daily_curve:2027",
+      "topic": "economy",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "8014137",
+      "b": "8014135",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "118172"
+      ],
+      "known": false,
+      "pins": [
+        "3f578fdbb8422495d09e17635fc4608038214e4d867bf6cdd8d9c9a79af43b3d",
+        "53787ad5b601488b27604219927be1ce47e246eeb9b52add9673ba984cee6731"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 6,
+        "portfolio": 2
+      },
+      "subject": "events:118172",
+      "topic": "politics",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "8030013",
+      "b": "8030012",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1613984"
+      ],
+      "known": true,
+      "pins": [
+        "80acab3a53ced0de1948f768606d928c4f76437a9c1359c2321fda570d2a4d65",
+        "402dc96657f7db69aa88ba8d0a1889b991b445a399c14f0abcd2da6661501ff5"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 7
+      },
+      "subject": "us_treasury_daily_curve:2027",
+      "topic": "economy",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7746052",
+      "b": "7746053",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1320942"
+      ],
+      "known": false,
+      "pins": [
+        "93e2cefe3596b24f3461a4220c1beaaab3c690c3a6a009bdaaeb5bcf9301452b",
+        "2e24d9c0fd06d310e1977e2cc7d71b7314a8b38266e6b48c7316a74bac6cde77"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 8,
+        "portfolio": 4
+      },
+      "subject": "events:1320942",
+      "topic": "geopolitics",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "8030023",
+      "b": "8030022",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1613985"
+      ],
+      "known": true,
+      "pins": [
+        "2ebdb33e164fd54e6f51d15c6539f82b42f465ee6ed9a48e6bf4b9bd0f99bbe8",
+        "275c9ca5c682533b738015e3d1e417c71868b0f2a64cedeee1f684b5e69762e9"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 9
+      },
+      "subject": "us_treasury_daily_curve:2027",
+      "topic": "economy",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7815129",
+      "b": "7815128",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1367271"
+      ],
+      "known": false,
+      "pins": [
+        "ae5873704e07cbdae5fb23b5f7505cc078d9b624da1b957ef907561735cf21df",
+        "18110e627c8aab0d87b753878eb6517548d167741ce335625bb0f805e9c0797d"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 10,
+        "portfolio": 6
+      },
+      "subject": "events:1367271",
+      "topic": "business",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7746098",
+      "b": "8013354",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "91942"
+      ],
+      "known": false,
+      "pins": [
+        "6ba5dec6fcc10cdbb154760be6bf267b4699820c22220570b6ad2ae946fd7c8c",
+        "849b8c0b6def0b3fa7a62a56d0284139220f873878dfd1da6cc18ed594479989"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 11,
+        "portfolio": 5
+      },
+      "subject": "events:91942",
+      "topic": "science",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7703284",
+      "b": "7703285",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1373238"
+      ],
+      "known": false,
+      "pins": [
+        "97852c8017e195721856955a14f7df251d033a8c06ceaba22df5f7628189250c",
+        "87832e0385a8d953f6288d4166986f57a1794b5a824499be8e5c517e22c90bb3"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "ordinary": 12,
+        "portfolio": 7
+      },
+      "subject": "events:1373238",
+      "topic": "geopolitics",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7714562",
+      "b": "7714575",
+      "basis": "title_bucket",
+      "clarifications": false,
+      "events": [
+        "1537184",
+        "1537185"
+      ],
+      "known": false,
+      "pins": [
+        "8e4862f695d00f2a6a452dc086d524c2e2bfecac68b43e016535f1e2d2d6f8e8",
+        "c5d1085b0c1a05549994dc565c7a42bf88ef452198dfd7a946664c91690cb1b0"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "portfolio": 3
+      },
+      "subject": "events:1537184,1537185",
+      "topic": "technology",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7560696",
+      "b": "7560697",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1501120"
+      ],
+      "known": false,
+      "pins": [
+        "7a5d4b7f8b6139a534b038a17b3ff438d770ef57d9efea89e64360fe7e9d6a18",
+        "399e8daf7531f9974f897338292930881abe115bd2adf12fb1e292684b2a02f7"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "portfolio": 8
+      },
+      "subject": "events:1501120",
+      "topic": "science",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "8013996",
+      "b": "8013995",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1508738"
+      ],
+      "known": false,
+      "pins": [
+        "919a58cd934eb4fbe0cc70c253b0beb5c862b514caf8edf04d7ddcda0d57c724",
+        "6735e16600626db4eae367c36be2b86c3d29e26af35adeab545e6d1129920861"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "portfolio": 9
+      },
+      "subject": "events:1508738",
+      "topic": "politics",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7870927",
+      "b": "7870928",
+      "basis": "title_bucket",
+      "clarifications": false,
+      "events": [
+        "1573711"
+      ],
+      "known": false,
+      "pins": [
+        "b6e45aee2185da992d8e59d668c249eca2f229600d57bebfcec0d8b2e0e81446",
+        "968106e10c4fc15dffdf43dd6e1d6c4884ed09d09a365c9ce4268044c062c752"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "portfolio": 10
+      },
+      "subject": "events:1573711",
+      "topic": "technology",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7709576",
+      "b": "7709577",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1376006"
+      ],
+      "known": false,
+      "pins": [
+        "f688e203b2c2b19ee31140b35aa6bc77718daf4ed0a87196d5c23612dbcb84ef",
+        "dc92aa1ed2b1f0ec57ddf39c4d981361a6fd09154007ae3a145ee6e8543d883d"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "portfolio": 11
+      },
+      "subject": "events:1376006",
+      "topic": "geopolitics",
+      "verdict": "needs_review"
+    },
+    {
+      "a": "7561107",
+      "b": "7561108",
+      "basis": "confirmed_topic_tag",
+      "clarifications": false,
+      "events": [
+        "1501281"
+      ],
+      "known": false,
+      "pins": [
+        "c8b9b078c4332e3ffd449862ca8904243407f4418e95fe43eb390a03dc14e21f",
+        "cd6ba87a24f6d6ccefb97057a9db7795b07d9f0b7e319377e7ee41c1aa1f9a63"
+      ],
+      "reason": "outside_supported_exact_rule_templates",
+      "slots": {
+        "portfolio": 12
+      },
+      "subject": "events:1501281",
+      "topic": "science",
+      "verdict": "needs_review"
+    }
+  ],
+  "source": "a840a5ef0d6b0d6714e883ede1863a130c443c138f0f7c8f6f7669674917e555"
+}

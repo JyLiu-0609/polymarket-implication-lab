@@ -1,0 +1,160 @@
+{
+  "catalog_at": "2026-12-25T13:01:04.702639+00:00",
+  "catalog_digest": "412d0cc37158d6a5d177975911ba10e16c719810adf8c7b29be9ccd42c294aa5",
+  "prior_studies": [
+    "S1"
+  ],
+  "recognized_markets": 32,
+  "compatible_rule_groups": 12,
+  "counts": {
+    "groups_with_two_or_more_rules": 10,
+    "in_collector_quote_history": 7,
+    "in_prior_study": 3,
+    "excluded_by_frozen_catalog": 0,
+    "eligible_to_consider_for_freeze": 0
+  },
+  "groups": [
+    {
+      "event": "138976",
+      "pair": [
+        "1087312",
+        "1087310"
+      ],
+      "topic": "rates",
+      "rules": [
+        "a239646afb982c1802b296ad0f0da4b15d5b6a567bc09a00b69266108dcfb82c",
+        "416a9688f2dcc98c5cd1497bf2ddaf97f75d74e94b7865a06395ec8d2b2995d9"
+      ],
+      "status": "in_prior_study",
+      "reason": "verified_shared_predicate_and_nested_cutoffs"
+    },
+    {
+      "event": "1426897",
+      "pair": [
+        "7179127",
+        "7179126"
+      ],
+      "topic": "entertainment",
+      "rules": [
+        "fc1db976ec4ef677aa06b2b812a345ebfa8966adc73d4d33c2cf7b0e53320e51",
+        "8a19361d7cb9b6c16e1aea5153a149e736c38ec35215b24de31251d40643d1b5"
+      ],
+      "status": "in_collector_quote_history",
+      "reason": "same_film_time_critics_and_score_cutoff"
+    },
+    {
+      "event": "1426898",
+      "pair": [
+        "7179135",
+        "7179134"
+      ],
+      "topic": "entertainment",
+      "rules": [
+        "25381faa9c97183e964a62c8328cee14edc85aa92aafb42df0b8a5656c0ac2dc",
+        "6e0df546b3bab7c62f11f1e607cfb543c0c988ab8398da5fa8cae1f3b106eb23"
+      ],
+      "status": "in_collector_quote_history",
+      "reason": "same_film_time_critics_and_score_cutoff"
+    },
+    {
+      "event": "1450555",
+      "pair": [
+        "7298990",
+        "7298986"
+      ],
+      "topic": "entertainment",
+      "rules": [
+        "2d9066d36e5ebc5e0fa9503818879112b89502618df72b046dfa210c4a719079",
+        "100936e9cba3b70edb418f19939a84577b0a78a8d75f3abdaf3c609318ad6824"
+      ],
+      "status": "in_collector_quote_history",
+      "reason": "same_film_time_critics_and_score_cutoff"
+    },
+    {
+      "event": "1461200",
+      "pair": [
+        "7360811",
+        "7360803"
+      ],
+      "topic": "technology",
+      "rules": [
+        "04773528c2a49f0431949278890c3fc3044dc527d24c884e973daeb27de90e6d",
+        "13f6c2c98e87a133501d3dc1e8a9479dc4b4af71b0b5dca822832c620ab4092c"
+      ],
+      "status": "in_collector_quote_history",
+      "reason": "verified_shared_predicate_and_nested_cutoffs"
+    },
+    {
+      "event": "1487417",
+      "pair": [
+        "7867363",
+        "7492521"
+      ],
+      "topic": "technology",
+      "rules": [
+        "1adcbbf78376851a288fa964286694508b8d1feebcf5e6f59ba0a5507ce5f054",
+        "15d89970abe1ac14a7362b85160d0d889b5c9911906af321b4f5e696d495227a"
+      ],
+      "status": "in_collector_quote_history",
+      "reason": "verified_shared_predicate_and_nested_cutoffs"
+    },
+    {
+      "event": "1491229",
+      "pair": [
+        "7513147",
+        "7513145"
+      ],
+      "topic": "entertainment",
+      "rules": [
+        "7141d8b65bf5683b6f972d4b4f9440af62f78239e8a0d1f8299438bc0c59004a",
+        "7859944312ec5bf00b9cd111a16b95034b779fd6f9571d2b5c44d1e4aa441fa3"
+      ],
+      "status": "in_collector_quote_history",
+      "reason": "same_film_time_critics_and_score_cutoff"
+    },
+    {
+      "event": "1537486",
+      "pair": [
+        "7715954",
+        "7715953"
+      ],
+      "topic": "technology",
+      "rules": [
+        "72db826e53517d6104822488ebdf28272b5f93478b093a63b6dbe305e9faa064",
+        "bf397bcf24a4b8d2513fb7e74ced711422b7eadab1589e51964a3398f5ea05b5"
+      ],
+      "status": "in_prior_study",
+      "reason": "verified_shared_predicate_and_nested_cutoffs"
+    },
+    {
+      "event": "1611853",
+      "pair": [
+        "8023017",
+        "8023018"
+      ],
+      "topic": "energy",
+      "rules": [
+        "b547c000204c2889ce73bc3e5252ed92668ebc104b28f08e233a522260aac481",
+        "d90f094b25f30dfc900a68722a568b17350d9390fa2cecab4914d5bec24af887"
+      ],
+      "status": "in_prior_study",
+      "reason": "verified_shared_predicate_and_nested_cutoffs"
+    },
+    {
+      "event": "80773",
+      "pair": [
+        "680953",
+        "680952"
+      ],
+      "topic": "rates",
+      "rules": [
+        "4a77b953e5aab73419fa0b6693cb97d41e1d39d6a8bf8a8a8f1321393e716386",
+        "098c004ec3162387efd54942b83444d3b37314ce4313c8d4b09bbd17f891514e"
+      ],
+      "status": "in_collector_quote_history",
+      "reason": "common_observations_and_nested_thresholds"
+    }
+  ],
+  "books_requested": 0,
+  "model_calls": 0
+}

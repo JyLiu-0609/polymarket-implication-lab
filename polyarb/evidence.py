@@ -157,6 +157,10 @@ def check_publication(bundle):
                                if 'first_quote' in c and c.get('family','unclassified')!='unclassified'}),
             control_quotes=sum(candidates[cid]['a']==candidates[cid]['b'] for cid in by_id),
         )
+    if ('review_count_scope' in expected_coverage or 'prior_outside_queue' in expected_coverage
+            or 'prior_in_queue' in expected_coverage or any('review_history' in c for c in candidates.values())):
+        from .discovery import check_selection
+        check_selection([c for c in candidates.values() if c['a']!=c['b']],expected_coverage)
     semantic = sum(c['a']!=c['b'] for c in candidates.values())
     require(expected_coverage.get('semantic_pairs_reviewed')==semantic
             and expected_coverage.get('baselines')==len(candidates)-semantic

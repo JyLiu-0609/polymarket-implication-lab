@@ -6,6 +6,7 @@ import json
 import re
 import time
 
+from .revisit_replay import daily_comparison
 from .rotation import identity
 from .util import dec, epoch, utc
 
@@ -97,6 +98,69 @@ def record(store,r):
                 indexed=r['discovery']['catalog'].get('frontier',{}))
 
 
+def request_quality(rounds):
+    """Compare the same saved requests before and after within-round recovery."""
+    if not any(r['survey']['rows'] for r in rounds):
+        return None
+
+    def lanes():
+        return {name: dict(requests=0, initial=0, recovered=0, priced=0, positive=0, groups=set())
+                for name in ('first', 'revisit')}
+
+    totals = lanes()
+    topics = defaultdict(lanes)
+    new_unpriced = set()
+    later_priced = set()
+    unmatched = 0
+    remaining = Counter()
+    rescued = Counter()
+    for r in rounds:
+        survey = r['survey']
+        rows = survey['rows']
+        if not rows:
+            continue
+        priced = {(a,b) for a,b,_,_,_,ok,*_ in rows if ok}
+        recovery = survey.get('recovered')
+        keys = {(a,b) for a,b,_ in recovery or []}
+        counts = r.get('blocked')
+        complete = (recovery is not None and len(keys) == len(recovery) and keys <= priced
+                    and len({(row[0],row[1]) for row in rows}) == len(rows)
+                    and r.get('valid') == len(priced) and isinstance(counts,dict)
+                    and all(type(n) is int and n >= 0 for n in counts.values())
+                    and sum(counts.values()) == len(rows) - len(priced))
+        if complete:
+            remaining.update(counts)
+            rescued.update(reason for _,_,reason in recovery)
+        else:
+            unmatched += 1
+        for a,b,sector,group,first,ok,positive,_ in rows:
+            key = a,b
+            if first and not ok:
+                new_unpriced.add(key)
+            elif not first and ok and key in new_unpriced:
+                later_priced.add(key)
+            lane = 'first' if first else 'revisit'
+            for item in (totals[lane], topics[sector][lane]):
+                item['requests'] += 1
+                item['priced'] += int(ok)
+                item['positive'] += int(positive)
+                if group and group != 'unclassified':
+                    item['groups'].add(group)
+                if not complete:
+                    item['initial'] = item['recovered'] = None
+                elif item['initial'] is not None:
+                    item['initial'] += int(ok and key not in keys)
+                    item['recovered'] += int(key in keys)
+    for bucket in (totals, *topics.values()):
+        for item in bucket.values():
+            item['groups'] = len(item['groups'])
+    reasons = None if unmatched else {
+        k: dict(initial=rescued[k]+remaining[k], recovered=rescued[k], remaining=remaining[k])
+        for k in sorted(rescued.keys() | remaining.keys())}
+    return dict(**totals, by_topic=dict(topics), later_priced=len(later_priced),
+                unknown_rounds=unmatched, reasons=reasons)
+
+
 def report(store, date=None, *, activity=False):
     date=date or day(time.time())
     if datetime.strptime(date,'%Y-%m-%d').date().isoformat()!=date:
@@ -123,10 +187,15 @@ def report(store, date=None, *, activity=False):
     blocks=Counter()
     prices=Counter()
     with store.connect() as db:
-        db.execute('BEGIN')
+        if not db.in_transaction:
+            db.execute('BEGIN')
         as_of=utc()
-        rounds=[json.loads(row[0]) for row in db.execute("""SELECT body FROM objects
-            WHERE kind='scout_round' AND json_extract(body,'$.survey.day')=? ORDER BY updated""",(date,))]
+        rows=db.execute("""SELECT body,updated FROM objects
+            WHERE kind='scout_round' AND json_extract(body,'$.survey.day')=? ORDER BY updated,key""",(date,))
+        rounds, published = [], []
+        for body, written in rows:
+            rounds.append(json.loads(body))
+            published.append(written)
         midnight=datetime.strptime(date,'%Y-%m-%d').replace(tzinfo=TAIPEI).timestamp()
         # Early background rounds recorded counters but no per-pair survey rows.
         # Keep them visible without guessing which first requests were priceable.
@@ -220,6 +289,9 @@ def report(store, date=None, *, activity=False):
     if prices:
         more['price_stages']=dict(prices)
     if activity:
+        more['request_quality']=request_quality(rounds)
+        more['revisit_replay']=daily_comparison(rounds,published)
+        more['read_at']=as_of
         more['valid_requests']=sum(int(row[5]) for r in rounds for row in r['survey']['rows'])
         more['zero_seconds']=sum(not r.get('stream',{}).get('covered_seconds') for r in rounds+earlier)
     if earlier:

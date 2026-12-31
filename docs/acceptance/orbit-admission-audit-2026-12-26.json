@@ -1,0 +1,162 @@
+{
+  "batches": [
+    {
+      "as_of": "2026-12-26T06:41:04.144602+00:00",
+      "deferred_reasons": {
+        "discretionary_replacement_source": 12,
+        "exception_policies_differ": 244,
+        "lower_close_does_not_imply_higher": 13,
+        "lower_score_does_not_imply_higher": 3,
+        "outside_supported_exact_rule_templates": 5770,
+        "weaker_predicate_does_not_imply_stronger": 81
+      },
+      "deferred_topics": {
+        "business": 48,
+        "crypto": 535,
+        "energy": 2,
+        "entertainment": 6,
+        "mixed": 172,
+        "politics": 2,
+        "sports": 864,
+        "technology": 41,
+        "unknown": 4453
+      },
+      "eligible": 1349,
+      "gates": {
+        "deferred": {
+          "needs_evidence": 12,
+          "needs_review": 6014,
+          "rejected": 97
+        },
+        "queued": {
+          "needs_evidence": 28,
+          "needs_review": 116,
+          "proven": 116,
+          "rejected": 16
+        },
+        "transient": {
+          "needs_evidence": 5,
+          "proven": 6
+        }
+      },
+      "no_repeat_members": {
+        "directions": 16,
+        "distinct_pairs": 16,
+        "event_ids": 32,
+        "source_count": 11
+      },
+      "queue": 50000,
+      "retrieval_order": {
+        "directions": 16,
+        "distinct_pairs": 12,
+        "event_ids": 12,
+        "source_count": 6
+      },
+      "retrieved": 6410,
+      "snapshot": "a2241527f7a078460f661dcb811da9def56d0c5a55237622377f3129e565e66f",
+      "source_matched": 97
+    },
+    {
+      "as_of": "2026-12-26T06:48:10.895185+00:00",
+      "deferred_reasons": {
+        "exception_policies_differ": 58,
+        "lower_close_does_not_imply_higher": 8,
+        "outside_supported_exact_rule_templates": 4044,
+        "weaker_predicate_does_not_imply_stronger": 58
+      },
+      "deferred_topics": {
+        "business": 9,
+        "crypto": 124,
+        "mixed": 49,
+        "sports": 328,
+        "technology": 23,
+        "unknown": 3635
+      },
+      "eligible": 842,
+      "gates": {
+        "deferred": {
+          "needs_review": 4102,
+          "rejected": 66
+        },
+        "queued": {
+          "needs_evidence": 4,
+          "needs_review": 104,
+          "proven": 77,
+          "rejected": 14
+        },
+        "transient": {
+          "proven": 2
+        }
+      },
+      "no_repeat_members": {
+        "directions": 11,
+        "distinct_pairs": 11,
+        "event_ids": 22,
+        "source_count": 10
+      },
+      "queue": 50000,
+      "retrieval_order": {
+        "directions": 11,
+        "distinct_pairs": 7,
+        "event_ids": 11,
+        "source_count": 4
+      },
+      "retrieved": 4369,
+      "snapshot": "e2e8dbd1e6762c51421cddf2d2f415870674a34bb1030bdcf22cea01730feb42",
+      "source_matched": 42
+    }
+  ],
+  "book_requests": 0,
+  "deferred": 10291,
+  "deferred_proven": 0,
+  "fresh_proven": 3,
+  "model_calls": 0,
+  "previous": [
+    {
+      "ended": "2026-12-25T10:38:34.190346+00:00",
+      "events": [
+        "1413728",
+        "1461090",
+        "1481853",
+        "1487417",
+        "80773"
+      ],
+      "label": "H1",
+      "pin": "aa411218108ee893b762ff81285c61728ab29b38cf376a0500d4ab47b23bb962"
+    },
+    {
+      "ended": "2026-12-25T10:43:45.745770+00:00",
+      "events": [
+        "1461124",
+        "1469778"
+      ],
+      "label": "H2",
+      "pin": "90665f86171f00371a43fd6e0c310eebf914edb415a9320b8ac3ac23a1f090a5"
+    },
+    {
+      "ended": "2026-12-25T10:55:31.360957+00:00",
+      "events": [
+        "138976",
+        "1508525",
+        "1611853"
+      ],
+      "label": "H3",
+      "pin": "dc190a3a30113884ce54aac8a083a02cc11dd2df8bedc32c972dbf9f48a65671"
+    },
+    {
+      "ended": "2026-12-25T11:18:14.802023+00:00",
+      "events": [
+        "1360353",
+        "1537486"
+      ],
+      "label": "H4",
+      "pin": "f026220b4081e701f03bd7d479f902438f37f67301bbe19fa84697511c8f94bf"
+    }
+  ],
+  "previous_overlap": 3,
+  "pricing": null,
+  "reading_list": 27,
+  "scope": "saturated_template_retrieval_v1",
+  "total": 10779,
+  "unique_keys": 10553
+}

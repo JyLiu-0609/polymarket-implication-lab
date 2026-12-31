@@ -25,7 +25,8 @@ class SectorTests(unittest.TestCase):
     def setUp(self):
         self.fixture=json.loads((ROOT/'data/sector_cases.json').read_text())
         new=json.loads((ROOT/'data/event_rules.json').read_text())
-        self.markets={m['id']:m for m in self.fixture['markets']+new['markets']}
+        v1=json.loads((ROOT/'data/v1_rule_cases.json').read_text())
+        self.markets={m['id']:m for m in self.fixture['markets']+new['markets']+v1['markets']}
         self.game=json.loads((ROOT/'data/totals_capture.json').read_text())
         self.a,self.b=self.game['a'],self.game['b']
         self.now=self.game['observed_epoch']

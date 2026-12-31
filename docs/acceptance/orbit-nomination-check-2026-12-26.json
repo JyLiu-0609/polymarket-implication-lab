@@ -1,0 +1,163 @@
+{
+  "type": "developer_observation_public_metadata_only",
+  "selection": "All 5 of 35 new directions without a proposed zero-payment scenario, once each via the existing rule-only browser control",
+  "plan_frozen_at": "2026-12-26T04:19:47.695653+00:00",
+  "plan": "80250d2e9063fe3ed6ca42f007a3b089de167e79bcecc829fb2ee57d238003f1",
+  "freeze_input": "05d1d79bad9723fb866fdb85cde390389bab1bc8caa15aba04605bcb2e2e03c4",
+  "read_version": "55b6dbe6897bb6c68901cbbaa57f8261c646efbd",
+  "history_before": {
+    "rows": 27,
+    "mutated_copies": 21,
+    "old_reader_accepted": 21,
+    "corrected_reader_accepted": 0
+  },
+  "cases": [
+    {
+      "pair": [
+        "3091686",
+        "4852555"
+      ],
+      "at": "2026-12-26T04:20:33.486853+00:00",
+      "metadata_calls": {
+        "market_rules_ok": 1,
+        "clarifications_ok": 1
+      },
+      "state": "matched",
+      "prior_checks": 0,
+      "earlier_clarifications": [
+        null,
+        null
+      ],
+      "rule_result": "needs_review",
+      "rule_reason": "outside_supported_exact_rule_templates",
+      "gate": "no_current_independent_proof",
+      "fields": [
+        [],
+        []
+      ],
+      "as_of": "2026-12-26T03:51:54.190003+00:00",
+      "books": 0,
+      "same_body": true,
+      "hashed_evidence": "6b3693ad220a97ca5b316ab8dd84d520f5073915bd80c75709ba336ad97d4582"
+    },
+    {
+      "pair": [
+        "3222416",
+        "3222415"
+      ],
+      "at": "2026-12-26T04:20:43.161165+00:00",
+      "metadata_calls": {
+        "market_rules_ok": 1,
+        "clarifications_ok": 1
+      },
+      "state": "clarification_gap",
+      "prior_checks": 0,
+      "earlier_clarifications": [
+        1,
+        1
+      ],
+      "rule_result": "needs_review",
+      "rule_reason": "provided_rule_context_requires_independent_review",
+      "gate": "clarification_requires_manual_reaudit",
+      "fields": [
+        [
+          "clarifications"
+        ],
+        [
+          "clarifications"
+        ]
+      ],
+      "as_of": "2026-12-26T03:51:54.190003+00:00",
+      "books": 0,
+      "same_body": true,
+      "hashed_evidence": "b566b7c00dfcb00722f9f7ce6fdd97db2ba5056622a28108a2b7e718eed951b3"
+    },
+    {
+      "pair": [
+        "4338100",
+        "4338099"
+      ],
+      "at": "2026-12-26T04:20:53.549289+00:00",
+      "metadata_calls": {
+        "market_rules_ok": 1,
+        "clarifications_ok": 1
+      },
+      "state": "matched",
+      "prior_checks": 0,
+      "earlier_clarifications": [
+        null,
+        null
+      ],
+      "rule_result": "needs_review",
+      "rule_reason": "outside_supported_exact_rule_templates",
+      "gate": "no_current_independent_proof",
+      "fields": [
+        [],
+        []
+      ],
+      "as_of": "2026-12-26T03:51:54.190003+00:00",
+      "books": 0,
+      "same_body": true,
+      "hashed_evidence": "fc18b8f29553e425cb85a52946c4a722441087b9c226f044c897fe52a4ed3dd7"
+    },
+    {
+      "pair": [
+        "3081957",
+        "8014151"
+      ],
+      "at": "2026-12-26T04:21:03.272927+00:00",
+      "metadata_calls": {
+        "market_rules_ok": 1,
+        "clarifications_ok": 1
+      },
+      "state": "matched",
+      "prior_checks": 0,
+      "earlier_clarifications": [
+        null,
+        null
+      ],
+      "rule_result": "needs_review",
+      "rule_reason": "exception_policies_differ",
+      "gate": "no_current_independent_proof",
+      "fields": [
+        [],
+        []
+      ],
+      "as_of": "2026-12-26T03:51:54.190003+00:00",
+      "books": 0,
+      "same_body": true,
+      "hashed_evidence": "33495c159b0cc598c103b823d20aee69452023ba55e1893c330eb514d15d2277"
+    },
+    {
+      "pair": [
+        "3368746",
+        "3368745"
+      ],
+      "at": "2026-12-26T04:21:12.712041+00:00",
+      "metadata_calls": {
+        "market_rules_ok": 1,
+        "clarifications_ok": 1
+      },
+      "state": "matched",
+      "prior_checks": 0,
+      "earlier_clarifications": [
+        null,
+        null
+      ],
+      "rule_result": "needs_review",
+      "rule_reason": "outside_supported_exact_rule_templates",
+      "gate": "no_current_independent_proof",
+      "fields": [
+        [],
+        []
+      ],
+      "as_of": "2026-12-26T03:51:54.190003+00:00",
+      "books": 0,
+      "same_body": true,
+      "hashed_evidence": "45dd04a5f3e01f9df8793bebce220acebd76d58dd1314095c01f13b02f91d6d5"
+    }
+  ],
+  "prices": null,
+  "independent_review": "pending",
+  "signed_off_directions": 0
+}

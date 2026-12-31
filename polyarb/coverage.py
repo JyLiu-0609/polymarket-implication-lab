@@ -5,7 +5,7 @@ import re
 import time
 
 from .markets import eligibility
-from .survey import day, topic
+from .survey import day, request_quality, topic
 from .util import Blocked, utc
 
 
@@ -117,7 +117,11 @@ def report(view, run):
     with view.connect() as db:
         rows=db.execute("""SELECT body FROM objects WHERE kind='scout_round'
             AND json_extract(body,'$.survey.day')=? ORDER BY updated,key""",(day(now),))
-        data['comparison']=compare_requests(json.loads(row[0]) for row in rows)
+        rounds=[json.loads(row[0]) for row in rows]
+        data['comparison']=compare_requests(rounds)
+        data['request_quality']=request_quality(rounds)
+        data['survey_day']=day(now)
+        data['new_groups']=sum(r['first_groups'] for r in rounds) if rounds else None
     data['catalog']=dict(
         oldest=utc(oldest) if oldest else None,
         markets=sum(row['markets'] for row in buckets.values()),

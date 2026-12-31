@@ -194,6 +194,52 @@ class FollowTests(unittest.TestCase):
         self.assertEqual(clock[0]-self.now,16)
         self.assertEqual((r['covered_seconds'],r['recovered_pairs'],r['positive_pairs']),(0,0,0))
 
+    def test_recovered_cost_can_be_replayed_without_granting_rule_approval(self):
+        from copy import deepcopy
+        from polyarb.follow import recover
+        from polyarb.observation_window import replay_cost
+        self.c.update(quote_error='stale_book',first_quote=True)
+        run=dict(id='round',config=self.cfg,candidates=[self.c])
+        records=self.state.capture(self.legs)
+        # The test transport is local. Use unique tape references per side.
+        for i,r in enumerate(records.values()):
+            r['tape_ref']=dict(file='test',seq=i+1,tape_session='test')
+        bases={}
+        for tid,rest in self.legs.items():
+            base=dict(rest,method='POST /books')
+            base.pop('snapshot_id')
+            bases[tid]=dict(base,snapshot_id=self.store.evidence('book',base))
+            records[tid]['constraints_source_snapshot']=bases[tid]['snapshot_id']
+        self.c['constraint_ids']=[r['snapshot_id'] for r in bases.values()]
+        curves={}
+        row=observe(self.pair,records,self.now,self.cfg,curves,bases)
+        ticks=[dict(session='round',at=self.now,rows=[row],stream=dict(state='connected',
+                    connection_session='connection',connection_healthy=True,updated_at=utc(self.now)))]
+        self.assertTrue(recover(self.store,run,self.markets,records,curves,1,self.now))
+        def read(c,trace=ticks):
+            return replay_cost(self.store,run,c,self.markets,trace)
+        proven=read(self.c)
+        self.assertEqual(proven['state'],'cost_matched',proven)
+        self.assertEqual(proven['certificate'],'bound')
+        self.assertEqual(proven['clarifications'],'checked_empty')
+        old=deepcopy(self.c)
+        old['review'].pop('certificate')
+        receipt=read(old)
+        self.assertEqual(receipt['certificate'],'missing_or_mismatched')
+        self.assertEqual(receipt['state'],'cost_matched')
+        self.assertNotIn('net_floor',receipt)
+        altered=deepcopy(self.c)
+        altered['curve']['best']['spend']='0'
+        swapped=deepcopy(ticks)
+        swapped[0]['rows'][0]['best']['spend']='0'
+        self.assertEqual(read(altered,swapped)['reason'],'recomputed_cost_mismatch')
+        lost=deepcopy(ticks)
+        lost[0]['stream']['connection_session']='other'
+        self.assertEqual(read(self.c,lost)['reason'],'book_tick_mismatch')
+        changed=deepcopy(self.c)
+        changed['book_ids'].reverse()
+        self.assertEqual(read(changed)['state'],'unknown')
+
     def test_stream_bound(self):
         path = Path(self.store.directory)/'config.json'
         for value in (-1, True, 181, 1.2):

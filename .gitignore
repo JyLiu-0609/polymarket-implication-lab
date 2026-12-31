@@ -11,3 +11,6 @@ __pycache__/
 playwright-report/
 build/
 dist/
+orbit-cost-*.json
+orbit-follow-*.json.gz
+orbit-follow-*.html

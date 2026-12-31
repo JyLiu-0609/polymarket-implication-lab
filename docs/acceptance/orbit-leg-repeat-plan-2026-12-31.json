@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-12-31T11:24:08.093706+00:00",
+  "base": "6b8b6ca0fbe1923aad5992a06a306bb51189bf0c",
+  "method": "74ab353c95d6c40b899f1df3f95613bb20922d5d72e4f8416202761768f9407f",
+  "dates": [
+    "2026-12-29",
+    "2026-12-30"
+  ],
+  "prefix_begin": "2026-12-26",
+  "limit": 6,
+  "scope": "Offline chronological replication on the two complete Taipei dates following the design date. Retained requests only. No online allocation or model test. No claim of sealed holdout access.",
+  "conditions": "Use the same selectors, daily reset, first requests, choice limits and decision rule from the Dec 28 plan. Check counts and prices against revisit_replay. Compare each arm with recorded over these two dates, with day-distinct coverage including fixed first requests. No tuning. If evidence is missing, report the gap and do not substitute other dates."
+}

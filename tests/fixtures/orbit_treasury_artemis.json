@@ -1,0 +1,138 @@
+[
+  {
+    "id": "8029977",
+    "question": "Will the 2-year Treasury yield hit 5.00% in 2027?",
+    "description": "This market will resolve to \"Yes\" if the daily 2-year Treasury par yield curve rate is greater than or equal to 5.00% for any date from January 1, 2027 through December 31, 2027. Otherwise, this market will resolve to \"No\". Outcome sourced from the United States Department of the Treasury.\n\nThis market resolves based on the Treasury Par Yield Curve Rates published daily at [U.S. Department of the Treasury - Daily Treasury Rates](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2027). Each date's rate is taken as first published; later revisions will not be considered, except to correct a clearly erroneous figure as described below. Rates are evaluated at the level of precision used by the Department of the Treasury to report them.\n\nIf the Department of the Treasury publishes an otherwise-qualifying rate that is clearly erroneous and the result of technical or operational error, or unauthorized interference with the Department of the Treasury or its data, resolution will be postponed until the earlier of a corrected rate being made available or 7 calendar days after the originally scheduled resolution. If a corrected rate is made available within that period, the corrected rate will be used.\n\nIf the Department of the Treasury does not publish complete data for the specified period by January 7, 2028, 11:59 PM ET, this market will resolve based on the data published up to that point.\n\nThis market will resolve as soon as the Treasury 2-year yield reaches or exceeds 5.00% for a date in that period, or once data is available for all days in that period.",
+    "resolutionSource": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2027",
+    "endDate": "2028-01-01T04:59:00Z",
+    "startDate": "2026-12-25T00:33:30Z",
+    "createdAt": "2026-12-25T00:33:01.714562Z",
+    "conditionId": "0x01e8e13d5121b716c2ef32219d7426320b000000000000000000000000000000",
+    "clobTokenIds": "[\"863775913640791376166995688564833459632917543240410428304439712824369872896\", \"863775913640791376166995688564833459632917543240410428304439712824369872897\"]",
+    "positionIds": [
+      "863775913640791376166995688564833459632917543240410428304439712824369872896",
+      "863775913640791376166995688564833459632917543240410428304439712824369872897"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x01e8e13d5121b716c2ef32219d7426320b000000000000000000000000000000",
+    "active": true,
+    "acceptingOrders": true,
+    "closed": false,
+    "archived": false,
+    "enableOrderBook": true,
+    "events": [
+      {
+        "id": "1613980",
+        "title": "How high will 2-year Treasury yield go in 2027?"
+      }
+    ],
+    "groupItemTitle": "5.00%"
+  },
+  {
+    "id": "8029976",
+    "question": "Will the 2-year Treasury yield hit 4.95% in 2027?",
+    "description": "This market will resolve to \"Yes\" if the daily 2-year Treasury par yield curve rate is greater than or equal to 4.95% for any date from January 1, 2027 through December 31, 2027. Otherwise, this market will resolve to \"No\". Outcome sourced from the United States Department of the Treasury.\n\nThis market resolves based on the Treasury Par Yield Curve Rates published daily at [U.S. Department of the Treasury - Daily Treasury Rates](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2027). Each date's rate is taken as first published; later revisions will not be considered, except to correct a clearly erroneous figure as described below. Rates are evaluated at the level of precision used by the Department of the Treasury to report them.\n\nIf the Department of the Treasury publishes an otherwise-qualifying rate that is clearly erroneous and the result of technical or operational error, or unauthorized interference with the Department of the Treasury or its data, resolution will be postponed until the earlier of a corrected rate being made available or 7 calendar days after the originally scheduled resolution. If a corrected rate is made available within that period, the corrected rate will be used.\n\nIf the Department of the Treasury does not publish complete data for the specified period by January 7, 2028, 11:59 PM ET, this market will resolve based on the data published up to that point.\n\nThis market will resolve as soon as the Treasury 2-year yield reaches or exceeds 4.95% for a date in that period, or once data is available for all days in that period.",
+    "resolutionSource": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2027",
+    "endDate": "2028-01-01T04:59:00Z",
+    "startDate": "2026-12-25T00:33:30Z",
+    "createdAt": "2026-12-25T00:33:01.041589Z",
+    "conditionId": "0x012a00487eb6f1a65c72f5f94df5b0fdfc000000000000000000000000000000",
+    "clobTokenIds": "[\"526522379764726088992607257572541316045081432098862873134101697641230368768\", \"526522379764726088992607257572541316045081432098862873134101697641230368769\"]",
+    "positionIds": [
+      "526522379764726088992607257572541316045081432098862873134101697641230368768",
+      "526522379764726088992607257572541316045081432098862873134101697641230368769"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x012a00487eb6f1a65c72f5f94df5b0fdfc000000000000000000000000000000",
+    "active": true,
+    "acceptingOrders": true,
+    "closed": false,
+    "archived": false,
+    "enableOrderBook": true,
+    "events": [
+      {
+        "id": "1613980",
+        "title": "How high will 2-year Treasury yield go in 2027?"
+      }
+    ],
+    "groupItemTitle": "4.95%"
+  },
+  {
+    "id": "7984296",
+    "question": "Will Artemis III launch by June 30, 2027?",
+    "description": "If the Artemis III rocket successfully launches from its launch pad by June 30, 2027, 11:59 PM ET, this market will resolve to \"Yes\". Otherwise, this market will resolve to \"No\".\n\nThe outcome of any launch will be corroborated by examining official video provided by NASA (https://www.youtube.com/nasa), as well as secondary video feeds and/or written reports if necessary.\n\nAny subsequent anomaly (e.g., an explosion) after the launch will have no bearing on the outcome. Any name change of the Artemis III mission or vehicle, or any change to the Artemis III mission profile (e.g., an Earth-orbit mission instead of a lunar landing), will have no bearing on the outcome of the market.",
+    "resolutionSource": "https://www.youtube.com/nasa",
+    "endDate": "2027-07-01T03:59:00Z",
+    "startDate": "2026-12-22T15:56:02Z",
+    "createdAt": "2026-12-22T15:55:33.343835Z",
+    "conditionId": "0x01267cbb1f7be54d63da2c41625542b93c000000000000000000000000000000",
+    "clobTokenIds": "[\"520313898417522561437011531045701233172062747915597384962339797508491837440\", \"520313898417522561437011531045701233172062747915597384962339797508491837441\"]",
+    "positionIds": [
+      "520313898417522561437011531045701233172062747915597384962339797508491837440",
+      "520313898417522561437011531045701233172062747915597384962339797508491837441"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x01267cbb1f7be54d63da2c41625542b93c000000000000000000000000000000",
+    "active": true,
+    "acceptingOrders": true,
+    "closed": false,
+    "archived": false,
+    "enableOrderBook": true,
+    "events": [
+      {
+        "id": "1602483",
+        "title": "When will Artemis III launch?"
+      }
+    ],
+    "groupItemTitle": "by June 30, 2027"
+  },
+  {
+    "id": "7984297",
+    "question": "Will Artemis III launch by September 30, 2027?",
+    "description": "If the Artemis III rocket successfully launches from its launch pad by September 30, 2027, 11:59 PM ET, this market will resolve to \"Yes\". Otherwise, this market will resolve to \"No\".\n\nThe outcome of any launch will be corroborated by examining official video provided by NASA (https://www.youtube.com/nasa), as well as secondary video feeds and/or written reports if necessary.\n\nAny subsequent anomaly (e.g., an explosion) after the launch will have no bearing on the outcome. Any name change of the Artemis III mission or vehicle, or any change to the Artemis III mission profile (e.g., an Earth-orbit mission instead of a lunar landing), will have no bearing on the outcome of the market.",
+    "resolutionSource": "https://www.youtube.com/nasa",
+    "endDate": "2027-10-01T03:59:00Z",
+    "startDate": "2026-12-22T15:56:02Z",
+    "createdAt": "2026-12-22T15:55:33.88736Z",
+    "conditionId": "0x01da0f6358ea7ba9d92629f18b33095dec000000000000000000000000000000",
+    "clobTokenIds": "[\"837591713298818481563074215494054525039409135093683502045031642683850883072\", \"837591713298818481563074215494054525039409135093683502045031642683850883073\"]",
+    "positionIds": [
+      "837591713298818481563074215494054525039409135093683502045031642683850883072",
+      "837591713298818481563074215494054525039409135093683502045031642683850883073"
+    ],
+    "outcomes": "[\"Yes\", \"No\"]",
+    "negRisk": false,
+    "fallbackResolutionType": "equal_split",
+    "resolutionMechanism": "oracle",
+    "version": "v2",
+    "umaResolutionStatuses": "[]",
+    "requestId": "0x01da0f6358ea7ba9d92629f18b33095dec000000000000000000000000000000",
+    "active": true,
+    "acceptingOrders": true,
+    "closed": false,
+    "archived": false,
+    "enableOrderBook": true,
+    "events": [
+      {
+        "id": "1602483",
+        "title": "When will Artemis III launch?"
+      }
+    ],
+    "groupItemTitle": "by September 30, 2027"
+  }
+]

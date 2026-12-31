@@ -1,0 +1,3502 @@
+{
+  "read_at": "2026-12-26T03:14:51.080886+00:00",
+  "rounds": [
+    {
+      "at": "2026-12-26T03:13:04.729385+00:00",
+      "available": true
+    },
+    {
+      "at": "2026-12-26T03:10:44.352867+00:00",
+      "available": true
+    },
+    {
+      "at": "2026-12-26T03:08:49.081114+00:00",
+      "available": true
+    },
+    {
+      "at": "2026-12-26T03:06:59.435948+00:00",
+      "available": true
+    },
+    {
+      "at": "2026-12-26T03:05:08.073889+00:00",
+      "available": true
+    },
+    {
+      "at": "2026-12-26T03:02:56.614285+00:00",
+      "available": true
+    },
+    {
+      "at": "2026-12-26T03:00:51.427737+00:00",
+      "available": true
+    },
+    {
+      "at": "2026-12-26T02:59:27.814799+00:00",
+      "available": true
+    }
+  ],
+  "pairs": [
+    {
+      "round_index": 0,
+      "reason": "asynchronous_books",
+      "recovered": true,
+      "timing": {
+        "exchange": 12.702,
+        "arrival": 0.0,
+        "request": 0.42494,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 15.391250133514404,
+        "max_age_at_receipt": 15.816190004348755,
+        "max_age_at_pair": 15.816190004348755,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254766239"
+        ],
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254753537"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 47.381,
+        "arrival": 0.0,
+        "request": 0.42494,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 47.11525011062622,
+        "max_age_at_receipt": 47.54018998146057,
+        "max_age_at_pair": 47.54018998146057,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254769194"
+        ],
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254721813"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "asynchronous_books",
+      "recovered": true,
+      "timing": {
+        "exchange": 13.072,
+        "arrival": 0.0,
+        "request": 0.42494,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 14.009250164031982,
+        "max_age_at_receipt": 14.434190034866333,
+        "max_age_at_pair": 14.434190034866333,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254754919"
+        ],
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254767991"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 18.028,
+        "arrival": 0.0,
+        "request": 0.408258,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 38.94908618927002,
+        "max_age_at_receipt": 39.35734415054321,
+        "max_age_at_pair": 39.35734415054321,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254769.3840861,
+          1798254769.792344,
+          "1798254748463"
+        ],
+        [
+          "POST /books",
+          1798254769.3840861,
+          1798254769.792344,
+          "1798254730435"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 1.0,
+        "arrival": 0.0,
+        "request": 0.42494,
+        "age_stage": "before_request",
+        "skew_source": "neither",
+        "same_response": true,
+        "max_exchange_age_at_send": 33.9282500743866,
+        "max_age_at_receipt": 34.35318994522095,
+        "max_age_at_pair": 34.35318994522095,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254735000"
+        ],
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254736000"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 3.592,
+        "arrival": 0.0,
+        "request": 0.42494,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 19.000250101089478,
+        "max_age_at_receipt": 19.425189971923828,
+        "max_age_at_pair": 19.425189971923828,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254753520"
+        ],
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254749928"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 26.142,
+        "arrival": 0.0,
+        "request": 0.42494,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 26.563250064849854,
+        "max_age_at_receipt": 26.988189935684204,
+        "max_age_at_pair": 26.988189935684204,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254742365"
+        ],
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254768507"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 31.149,
+        "arrival": 0.0,
+        "request": 0.408258,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 34.20408606529236,
+        "max_age_at_receipt": 34.61234402656555,
+        "max_age_at_pair": 34.61234402656555,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254769.3840861,
+          1798254769.792344,
+          "1798254735180"
+        ],
+        [
+          "POST /books",
+          1798254769.3840861,
+          1798254769.792344,
+          "1798254766329"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 14.945,
+        "arrival": 0.0,
+        "request": 0.42494,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 37.535250186920166,
+        "max_age_at_receipt": 37.96019005775452,
+        "max_age_at_pair": 37.96019005775452,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254731393"
+        ],
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254746338"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 1.533,
+        "arrival": 0.0,
+        "request": 0.42494,
+        "age_stage": "before_request",
+        "skew_source": "neither",
+        "same_response": true,
+        "max_exchange_age_at_send": 94.36425018310547,
+        "max_age_at_receipt": 94.78919005393982,
+        "max_age_at_pair": 94.78919005393982,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254674564"
+        ],
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254676097"
+        ]
+      ]
+    },
+    {
+      "round_index": 0,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 2.188,
+        "arrival": 0.0,
+        "request": 0.42494,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 46.028249979019165,
+        "max_age_at_receipt": 46.453189849853516,
+        "max_age_at_pair": 46.453189849853516,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254722900"
+        ],
+        [
+          "POST /books",
+          1798254768.92825,
+          1798254769.35319,
+          "1798254725088"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 36.281,
+        "arrival": 0.0,
+        "request": 0.511916,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 46.78866004943848,
+        "max_age_at_receipt": 47.300575971603394,
+        "max_age_at_pair": 47.300575971603394,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254626000"
+        ],
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254589719"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 9.05,
+        "arrival": 0.0,
+        "request": 0.511916,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 15.519660234451294,
+        "max_age_at_receipt": 16.03157615661621,
+        "max_age_at_pair": 16.03157615661621,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254630038"
+        ],
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254620988"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 37.933,
+        "arrival": 0.0,
+        "request": 0.44983,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 54.62560820579529,
+        "max_age_at_receipt": 55.075438022613525,
+        "max_age_at_pair": 55.075438022613525,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254637.0636082,
+          1798254637.513438,
+          "1798254620371"
+        ],
+        [
+          "POST /books",
+          1798254637.0636082,
+          1798254637.513438,
+          "1798254582438"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "asynchronous_books",
+      "recovered": true,
+      "timing": {
+        "exchange": 22.542,
+        "arrival": 0.0,
+        "request": 0.44983,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 23.420608282089233,
+        "max_age_at_receipt": 23.87043809890747,
+        "max_age_at_pair": 23.87043809890747,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254637.0636082,
+          1798254637.513438,
+          "1798254636185"
+        ],
+        [
+          "POST /books",
+          1798254637.0636082,
+          1798254637.513438,
+          "1798254613643"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 17.496,
+        "arrival": 0.0,
+        "request": 0.511916,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 17.607660055160522,
+        "max_age_at_receipt": 18.11957597732544,
+        "max_age_at_pair": 18.11957597732544,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254636396"
+        ],
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254618900"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 4.95,
+        "arrival": 0.0,
+        "request": 0.511916,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 6.507660150527954,
+        "max_age_at_receipt": 7.019576072692871,
+        "max_age_at_pair": 7.019576072692871,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254634950"
+        ],
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254630000"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 25.922,
+        "arrival": 0.0,
+        "request": 0.511916,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 26.98066020011902,
+        "max_age_at_receipt": 27.492576122283936,
+        "max_age_at_pair": 27.492576122283936,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254609527"
+        ],
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254635449"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 2.034,
+        "arrival": 0.0,
+        "request": 0.511916,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 12.41566014289856,
+        "max_age_at_receipt": 12.927576065063477,
+        "max_age_at_pair": 12.927576065063477,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254624092"
+        ],
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254626126"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 42.175,
+        "arrival": 0.0,
+        "request": 0.511916,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 90.5306601524353,
+        "max_age_at_receipt": 91.04257607460022,
+        "max_age_at_pair": 91.04257607460022,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254588152"
+        ],
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254545977"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 307.335,
+        "arrival": 0.0,
+        "request": 0.511916,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 350.6156601905823,
+        "max_age_at_receipt": 351.1275761127472,
+        "max_age_at_pair": 351.1275761127472,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254593227"
+        ],
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254285892"
+        ]
+      ]
+    },
+    {
+      "round_index": 1,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 10.974,
+        "arrival": 0.0,
+        "request": 0.511916,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 17.282660245895386,
+        "max_age_at_receipt": 17.794576168060303,
+        "max_age_at_pair": 17.794576168060303,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254630199"
+        ],
+        [
+          "POST /books",
+          1798254636.5076602,
+          1798254637.019576,
+          "1798254619225"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 3.146,
+        "arrival": 0.0,
+        "request": 0.409686,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 39.309930086135864,
+        "max_age_at_receipt": 39.7196159362793,
+        "max_age_at_pair": 39.7196159362793,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254488483"
+        ],
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254485337"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 6.826,
+        "arrival": 0.0,
+        "request": 0.396656,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 7.165995121002197,
+        "max_age_at_receipt": 7.562650918960571,
+        "max_age_at_pair": 7.562650918960571,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254525.0729952,
+          1798254525.469651,
+          "1798254524733"
+        ],
+        [
+          "POST /books",
+          1798254525.0729952,
+          1798254525.469651,
+          "1798254517907"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 26.542,
+        "arrival": 0.0,
+        "request": 0.409686,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 35.90193009376526,
+        "max_age_at_receipt": 36.31161594390869,
+        "max_age_at_pair": 36.31161594390869,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254515287"
+        ],
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254488745"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 0.003,
+        "arrival": 0.0,
+        "request": 0.396656,
+        "age_stage": "before_request",
+        "skew_source": "neither",
+        "same_response": true,
+        "max_exchange_age_at_send": 241.1969952583313,
+        "max_age_at_receipt": 241.59365105628967,
+        "max_age_at_pair": 241.59365105628967,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254525.0729952,
+          1798254525.469651,
+          "1798254283876"
+        ],
+        [
+          "POST /books",
+          1798254525.0729952,
+          1798254525.469651,
+          "1798254283879"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 0.803,
+        "arrival": 0.0,
+        "request": 0.409686,
+        "age_stage": "before_request",
+        "skew_source": "neither",
+        "same_response": true,
+        "max_exchange_age_at_send": 52.339930057525635,
+        "max_age_at_receipt": 52.74961590766907,
+        "max_age_at_pair": 52.74961590766907,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254472307"
+        ],
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254473110"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 239.669,
+        "arrival": 0.0,
+        "request": 0.409686,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 261.48692989349365,
+        "max_age_at_receipt": 261.8966157436371,
+        "max_age_at_pair": 261.8966157436371,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254263160"
+        ],
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254502829"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 9.804,
+        "arrival": 0.0,
+        "request": 0.409686,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 48.249929904937744,
+        "max_age_at_receipt": 48.65961575508118,
+        "max_age_at_pair": 48.65961575508118,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254476397"
+        ],
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254486201"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "asynchronous_books",
+      "recovered": true,
+      "timing": {
+        "exchange": 24.159,
+        "arrival": 0.0,
+        "request": 0.409686,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 23.900929927825928,
+        "max_age_at_receipt": 24.31061577796936,
+        "max_age_at_pair": 24.31061577796936,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254500746"
+        ],
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254524905"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 39.65,
+        "arrival": 0.0,
+        "request": 0.409686,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 45.24692988395691,
+        "max_age_at_receipt": 45.65661573410034,
+        "max_age_at_pair": 45.65661573410034,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254479400"
+        ],
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254519050"
+        ]
+      ]
+    },
+    {
+      "round_index": 2,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 18.868,
+        "arrival": 0.0,
+        "request": 0.409686,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 52.11293005943298,
+        "max_age_at_receipt": 52.522615909576416,
+        "max_age_at_pair": 52.522615909576416,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254491402"
+        ],
+        [
+          "POST /books",
+          1798254524.64693,
+          1798254525.0566158,
+          "1798254472534"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 3.951,
+        "arrival": 0.0,
+        "request": 0.432434,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 38.239290952682495,
+        "max_age_at_receipt": 38.671725034713745,
+        "max_age_at_pair": 38.671725034713745,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254379290"
+        ],
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254375339"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 8.33,
+        "arrival": 0.0,
+        "request": 0.432434,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 23.868290901184082,
+        "max_age_at_receipt": 24.300724983215332,
+        "max_age_at_pair": 24.300724983215332,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254389710"
+        ],
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254398040"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 6.293,
+        "arrival": 0.0,
+        "request": 0.432434,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 26.065290927886963,
+        "max_age_at_receipt": 26.497725009918213,
+        "max_age_at_pair": 26.497725009918213,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254387513"
+        ],
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254393806"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "stale_book",
+      "recovered": true,
+      "timing": {
+        "exchange": 12.39,
+        "arrival": 0.0,
+        "request": 0.392875,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 43.154690980911255,
+        "max_age_at_receipt": 43.547565937042236,
+        "max_age_at_pair": 43.547565937042236,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254414.035691,
+          1798254414.428566,
+          "1798254383271"
+        ],
+        [
+          "POST /books",
+          1798254414.035691,
+          1798254414.428566,
+          "1798254370881"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "asynchronous_books",
+      "recovered": true,
+      "timing": {
+        "exchange": 6.67,
+        "arrival": 0.0,
+        "request": 0.392875,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 6.843691110610962,
+        "max_age_at_receipt": 7.236566066741943,
+        "max_age_at_pair": 7.236566066741943,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254414.035691,
+          1798254414.428566,
+          "1798254407192"
+        ],
+        [
+          "POST /books",
+          1798254414.035691,
+          1798254414.428566,
+          "1798254413862"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 35.188,
+        "arrival": 0.0,
+        "request": 0.432434,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 87.16829085350037,
+        "max_age_at_receipt": 87.60072493553162,
+        "max_age_at_pair": 87.60072493553162,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254326410"
+        ],
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254361598"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 65.149,
+        "arrival": 0.0,
+        "request": 0.432434,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 107.60829091072083,
+        "max_age_at_receipt": 108.04072499275208,
+        "max_age_at_pair": 108.04072499275208,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254305970"
+        ],
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254371119"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 31.881,
+        "arrival": 0.0,
+        "request": 0.432434,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 34.46029090881348,
+        "max_age_at_receipt": 34.89272499084473,
+        "max_age_at_pair": 34.89272499084473,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254379118"
+        ],
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254410999"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 647.099,
+        "arrival": 0.0,
+        "request": 0.432434,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 793.9312908649445,
+        "max_age_at_receipt": 794.3637249469757,
+        "max_age_at_pair": 794.3637249469757,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798253619647"
+        ],
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254266746"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 83.041,
+        "arrival": 0.0,
+        "request": 0.432434,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 99.15929102897644,
+        "max_age_at_receipt": 99.59172511100769,
+        "max_age_at_pair": 99.59172511100769,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254314419"
+        ],
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254397460"
+        ]
+      ]
+    },
+    {
+      "round_index": 3,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 10.943,
+        "arrival": 0.0,
+        "request": 0.432434,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 27.089290857315063,
+        "max_age_at_receipt": 27.521724939346313,
+        "max_age_at_pair": 27.521724939346313,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254386489"
+        ],
+        [
+          "POST /books",
+          1798254413.578291,
+          1798254414.010725,
+          "1798254397432"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 9.852,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 34.758204221725464,
+        "max_age_at_receipt": 35.18251419067383,
+        "max_age_at_pair": 35.18251419067383,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254276609"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254266757"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 6.166,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 19.776204109191895,
+        "max_age_at_receipt": 20.20051407814026,
+        "max_age_at_pair": 20.20051407814026,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254287905"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254281739"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 16.653,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 16.72020411491394,
+        "max_age_at_receipt": 17.144514083862305,
+        "max_age_at_pair": 17.144514083862305,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254284795"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254301448"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 13.771,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 39.57220411300659,
+        "max_age_at_receipt": 39.996514081954956,
+        "max_age_at_pair": 39.996514081954956,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254275714"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254261943"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 22.622,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 38.35820412635803,
+        "max_age_at_receipt": 38.7825140953064,
+        "max_age_at_pair": 38.7825140953064,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254263157"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254285779"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 6.273,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 41.54720425605774,
+        "max_age_at_receipt": 41.9715142250061,
+        "max_age_at_pair": 41.9715142250061,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254259968"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254266241"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 161.04,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 162.33420419692993,
+        "max_age_at_receipt": 162.7585141658783,
+        "max_age_at_pair": 162.7585141658783,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254300221"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254139181"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 97.772,
+        "arrival": 0.0,
+        "request": 0.515284,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 109.67149686813354,
+        "max_age_at_receipt": 110.18678116798401,
+        "max_age_at_pair": 110.18678116798401,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.9644969,
+          1798254302.4797812,
+          "1798254290065"
+        ],
+        [
+          "POST /books",
+          1798254301.9644969,
+          1798254302.4797812,
+          "1798254192293"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 20.008,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 20.72620415687561,
+        "max_age_at_receipt": 21.150514125823975,
+        "max_age_at_pair": 21.150514125823975,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254280789"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254300797"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 140.167,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 319.6562042236328,
+        "max_age_at_receipt": 320.0805141925812,
+        "max_age_at_pair": 320.0805141925812,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798253981859"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254122026"
+        ]
+      ]
+    },
+    {
+      "round_index": 4,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 40.962,
+        "arrival": 0.0,
+        "request": 0.42431,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 44.14420413970947,
+        "max_age_at_receipt": 44.56851410865784,
+        "max_age_at_pair": 44.56851410865784,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254257371"
+        ],
+        [
+          "POST /books",
+          1798254301.5152042,
+          1798254301.9395142,
+          "1798254298333"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 43.716,
+        "arrival": 0.0,
+        "request": 0.411127,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 123.42220902442932,
+        "max_age_at_receipt": 123.83333587646484,
+        "max_age_at_pair": 123.83333587646484,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254089524"
+        ],
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254045808"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 66.0,
+        "arrival": 0.0,
+        "request": 0.414451,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 121.67693996429443,
+        "max_age_at_receipt": 122.09139108657837,
+        "max_age_at_pair": 122.09139108657837,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.67694,
+          1798254170.091391,
+          "1798254114000"
+        ],
+        [
+          "POST /books",
+          1798254169.67694,
+          1798254170.091391,
+          "1798254048000"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 15.826,
+        "arrival": 0.0,
+        "request": 0.414451,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 221.68894004821777,
+        "max_age_at_receipt": 222.1033911705017,
+        "max_age_at_pair": 222.1033911705017,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.67694,
+          1798254170.091391,
+          "1798253963814"
+        ],
+        [
+          "POST /books",
+          1798254169.67694,
+          1798254170.091391,
+          "1798253947988"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 233.486,
+        "arrival": 0.0,
+        "request": 0.411127,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 241.02220916748047,
+        "max_age_at_receipt": 241.433336019516,
+        "max_age_at_pair": 241.433336019516,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254161694"
+        ],
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798253928208"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 203.323,
+        "arrival": 0.0,
+        "request": 0.411127,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 222.53920912742615,
+        "max_age_at_receipt": 222.95033597946167,
+        "max_age_at_pair": 222.95033597946167,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798253946691"
+        ],
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254150014"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": true,
+      "timing": {
+        "exchange": 113.866,
+        "arrival": 0.0,
+        "request": 0.414451,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 122.14693999290466,
+        "max_age_at_receipt": 122.5613911151886,
+        "max_age_at_pair": 122.5613911151886,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.67694,
+          1798254170.091391,
+          "1798254161396"
+        ],
+        [
+          "POST /books",
+          1798254169.67694,
+          1798254170.091391,
+          "1798254047530"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 288.651,
+        "arrival": 0.0,
+        "request": 0.414451,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 596.5989398956299,
+        "max_age_at_receipt": 597.0133910179138,
+        "max_age_at_pair": 597.0133910179138,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.67694,
+          1798254170.091391,
+          "1798253573078"
+        ],
+        [
+          "POST /books",
+          1798254169.67694,
+          1798254170.091391,
+          "1798253861729"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 3.728,
+        "arrival": 0.0,
+        "request": 0.411127,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 49.23020911216736,
+        "max_age_at_receipt": 49.64133596420288,
+        "max_age_at_pair": 49.64133596420288,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254123728"
+        ],
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254120000"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 47.185,
+        "arrival": 0.0,
+        "request": 0.411127,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 94.38920903205872,
+        "max_age_at_receipt": 94.80033588409424,
+        "max_age_at_pair": 94.80033588409424,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254074841"
+        ],
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254122026"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 16.171,
+        "arrival": 0.0,
+        "request": 0.411127,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 20.563209056854248,
+        "max_age_at_receipt": 20.97433590888977,
+        "max_age_at_pair": 20.97433590888977,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254148667"
+        ],
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254164838"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 142.927,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 209.9344482421875,
+        "max_age_at_receipt": 210.35541415214539,
+        "max_age_at_pair": 210.35541415214539,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798254101175"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253958248"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 0.835,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "neither",
+        "same_response": true,
+        "max_exchange_age_at_send": 67.8424482345581,
+        "max_age_at_receipt": 68.26341414451599,
+        "max_age_at_pair": 68.26341414451599,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798254101175"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798254100340"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 340.378,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 408.0105929374695,
+        "max_age_at_receipt": 408.41090416908264,
+        "max_age_at_pair": 408.41090416908264,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798254101175"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253760797"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 477.695,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 636.1394481658936,
+        "max_age_at_receipt": 636.5604140758514,
+        "max_age_at_pair": 636.5604140758514,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253532043"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798254009738"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 413.197,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 636.1394481658936,
+        "max_age_at_receipt": 636.5604140758514,
+        "max_age_at_pair": 636.5604140758514,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253532043"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253945240"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 242.014,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 636.1394481658936,
+        "max_age_at_receipt": 636.5604140758514,
+        "max_age_at_pair": 636.5604140758514,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253532043"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253774057"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 517.506,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 584.5134482383728,
+        "max_age_at_receipt": 584.9344141483307,
+        "max_age_at_pair": 584.9344141483307,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253583669"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798254101175"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 612.187,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 636.1394481658936,
+        "max_age_at_receipt": 636.5604140758514,
+        "max_age_at_pair": 636.5604140758514,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253532043"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798254144230"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 431.017,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 590.086592912674,
+        "max_age_at_receipt": 590.4869041442871,
+        "max_age_at_pair": 590.4869041442871,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253578721"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798254009738"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 366.519,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 590.086592912674,
+        "max_age_at_receipt": 590.4869041442871,
+        "max_age_at_pair": 590.4869041442871,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253578721"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253945240"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 195.336,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 590.086592912674,
+        "max_age_at_receipt": 590.4869041442871,
+        "max_age_at_pair": 590.4869041442871,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253578721"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253774057"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 24.889,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 67.00744819641113,
+        "max_age_at_receipt": 67.42841410636902,
+        "max_age_at_pair": 67.42841410636902,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798254126064"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798254101175"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 565.509,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 590.086592912674,
+        "max_age_at_receipt": 590.4869041442871,
+        "max_age_at_pair": 590.4869041442871,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253578721"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798254144230"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 46.678,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 636.1394481658936,
+        "max_age_at_receipt": 636.5604140758514,
+        "max_age_at_pair": 636.5604140758514,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253578721"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253532043"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 142.285,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 301.3545928001404,
+        "max_age_at_receipt": 301.75490403175354,
+        "max_age_at_pair": 301.75490403175354,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253867453"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798254009738"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 77.787,
+        "arrival": 0.0,
+        "request": 0.411127,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 301.7772090435028,
+        "max_age_at_receipt": 302.18833589553833,
+        "max_age_at_pair": 302.18833589553833,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798253867453"
+        ],
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798253945240"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 93.396,
+        "arrival": 0.0,
+        "request": 0.411127,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 395.17320919036865,
+        "max_age_at_receipt": 395.5843360424042,
+        "max_age_at_pair": 395.5843360424042,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798253867453"
+        ],
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798253774057"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 234.996,
+        "arrival": 0.0,
+        "request": 0.420966,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 302.00344824790955,
+        "max_age_at_receipt": 302.42441415786743,
+        "max_age_at_pair": 302.42441415786743,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798253866179"
+        ],
+        [
+          "POST /books",
+          1798254168.1824481,
+          1798254168.603414,
+          "1798254101175"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 276.777,
+        "arrival": 0.0,
+        "request": 0.411127,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 301.7772090435028,
+        "max_age_at_receipt": 302.18833589553833,
+        "max_age_at_pair": 302.18833589553833,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798253867453"
+        ],
+        [
+          "POST /books",
+          1798254169.230209,
+          1798254169.641336,
+          "1798254144230"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 335.41,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 636.7645928859711,
+        "max_age_at_receipt": 637.1649041175842,
+        "max_age_at_pair": 637.1649041175842,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253867453"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253532043"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 288.732,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 590.086592912674,
+        "max_age_at_receipt": 590.4869041442871,
+        "max_age_at_pair": 590.4869041442871,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253867453"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253578721"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 166.238,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 376.7975928783417,
+        "max_age_at_receipt": 377.19790410995483,
+        "max_age_at_pair": 377.19790410995483,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253792010"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253958248"
+        ]
+      ]
+    },
+    {
+      "round_index": 5,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 308.33,
+        "arrival": 0.0,
+        "request": 0.400311,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 376.7975928783417,
+        "max_age_at_receipt": 377.19790410995483,
+        "max_age_at_pair": 377.19790410995483,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798253792010"
+        ],
+        [
+          "POST /books",
+          1798254168.8075929,
+          1798254169.207904,
+          "1798254100340"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 43.412,
+        "arrival": 0.0,
+        "request": 0.416851,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 45.66646409034729,
+        "max_age_at_receipt": 46.08331489562988,
+        "max_age_at_pair": 46.08331489562988,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254000000"
+        ],
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254043412"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 59.981,
+        "arrival": 0.0,
+        "request": 0.416782,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 61.17163920402527,
+        "max_age_at_receipt": 61.5884211063385,
+        "max_age_at_pair": 61.5884211063385,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254046.1196392,
+          1798254046.536421,
+          "1798253984948"
+        ],
+        [
+          "POST /books",
+          1798254046.1196392,
+          1798254046.536421,
+          "1798254044929"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 10.02,
+        "arrival": 0.0,
+        "request": 0.416851,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 10.256464004516602,
+        "max_age_at_receipt": 10.673314809799194,
+        "max_age_at_pair": 10.673314809799194,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254035410"
+        ],
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254045430"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 798.494,
+        "arrival": 0.0,
+        "request": 0.416851,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 2379.8714640140533,
+        "max_age_at_receipt": 2380.288314819336,
+        "max_age_at_pair": 2380.288314819336,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798252464289"
+        ],
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798251665795"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 386.424,
+        "arrival": 0.0,
+        "request": 0.416782,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 473.04163908958435,
+        "max_age_at_receipt": 473.4584209918976,
+        "max_age_at_pair": 473.4584209918976,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254046.1196392,
+          1798254046.536421,
+          "1798253573078"
+        ],
+        [
+          "POST /books",
+          1798254046.1196392,
+          1798254046.536421,
+          "1798253959502"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 9.997,
+        "arrival": 0.0,
+        "request": 0.416851,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 14.370464086532593,
+        "max_age_at_receipt": 14.787314891815186,
+        "max_age_at_pair": 14.787314891815186,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254041293"
+        ],
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254031296"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 39.635,
+        "arrival": 0.0,
+        "request": 0.416851,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 45.30146408081055,
+        "max_age_at_receipt": 45.71831488609314,
+        "max_age_at_pair": 45.71831488609314,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254040000"
+        ],
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254000365"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 195.678,
+        "arrival": 0.0,
+        "request": 0.416851,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 195.77346420288086,
+        "max_age_at_receipt": 196.19031500816345,
+        "max_age_at_pair": 196.19031500816345,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798253849893"
+        ],
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254045571"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "asynchronous_books",
+      "recovered": true,
+      "timing": {
+        "exchange": 19.35,
+        "arrival": 0.0,
+        "request": 0.416851,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 21.289463996887207,
+        "max_age_at_receipt": 21.7063148021698,
+        "max_age_at_pair": 21.7063148021698,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254024377"
+        ],
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254043727"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 7.793,
+        "arrival": 0.0,
+        "request": 0.416851,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 13.989464044570923,
+        "max_age_at_receipt": 14.406314849853516,
+        "max_age_at_pair": 14.406314849853516,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254039470"
+        ],
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254031677"
+        ]
+      ]
+    },
+    {
+      "round_index": 6,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 18.259,
+        "arrival": 0.0,
+        "request": 0.416851,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 26.27946400642395,
+        "max_age_at_receipt": 26.696314811706543,
+        "max_age_at_pair": 26.696314811706543,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254037646"
+        ],
+        [
+          "POST /books",
+          1798254045.666464,
+          1798254046.083315,
+          "1798254019387"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 187.915,
+        "arrival": 0.0,
+        "request": 0.401782,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 188.27424907684326,
+        "max_age_at_receipt": 188.6760311126709,
+        "max_age_at_pair": 188.6760311126709,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253966.430249,
+          1798253966.832031,
+          "1798253966071"
+        ],
+        [
+          "POST /books",
+          1798253966.430249,
+          1798253966.832031,
+          "1798253778156"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 16.813,
+        "arrival": 0.0,
+        "request": 0.418552,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 18.909785747528076,
+        "max_age_at_receipt": 19.328337907791138,
+        "max_age_at_pair": 19.328337907791138,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253963884"
+        ],
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253947071"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 14.759,
+        "arrival": 0.0,
+        "request": 0.401782,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 50.75324892997742,
+        "max_age_at_receipt": 51.155030965805054,
+        "max_age_at_pair": 51.155030965805054,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253966.430249,
+          1798253966.832031,
+          "1798253930436"
+        ],
+        [
+          "POST /books",
+          1798253966.430249,
+          1798253966.832031,
+          "1798253915677"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 16.76,
+        "arrival": 0.0,
+        "request": 0.418552,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 26.784785747528076,
+        "max_age_at_receipt": 27.203337907791138,
+        "max_age_at_pair": 27.203337907791138,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253939196"
+        ],
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253955956"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 13.098,
+        "arrival": 0.0,
+        "request": 0.418552,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 21.1977858543396,
+        "max_age_at_receipt": 21.61633801460266,
+        "max_age_at_pair": 21.61633801460266,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253944783"
+        ],
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253957881"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 250.596,
+        "arrival": 0.0,
+        "request": 0.418552,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 252.76278591156006,
+        "max_age_at_receipt": 253.18133807182312,
+        "max_age_at_pair": 253.18133807182312,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253963814"
+        ],
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253713218"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 52.266,
+        "arrival": 0.0,
+        "request": 0.418552,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 168.35378575325012,
+        "max_age_at_receipt": 168.77233791351318,
+        "max_age_at_pair": 168.77233791351318,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253849893"
+        ],
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253797627"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "stale_book",
+      "recovered": false,
+      "timing": {
+        "exchange": 76.775,
+        "arrival": 0.0,
+        "request": 0.418552,
+        "age_stage": "before_request",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 87.08478593826294,
+        "max_age_at_receipt": 87.503338098526,
+        "max_age_at_pair": 87.503338098526,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253878896"
+        ],
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253955671"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 12.068,
+        "arrival": 0.0,
+        "request": 0.418552,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 12.336785793304443,
+        "max_age_at_receipt": 12.755337953567505,
+        "max_age_at_pair": 12.755337953567505,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253965712"
+        ],
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253953644"
+        ]
+      ]
+    },
+    {
+      "round_index": 7,
+      "reason": "asynchronous_books",
+      "recovered": false,
+      "timing": {
+        "exchange": 10.595,
+        "arrival": 0.0,
+        "request": 0.418552,
+        "age_stage": "within_at_pair",
+        "skew_source": "exchange_only",
+        "same_response": true,
+        "max_exchange_age_at_send": 23.49578595161438,
+        "max_age_at_receipt": 23.91433811187744,
+        "max_age_at_pair": 23.91433811187744,
+        "age_limit": 30,
+        "skew_limit": 2
+      },
+      "clocks": [
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253953080"
+        ],
+        [
+          "POST /books",
+          1798253965.9807858,
+          1798253966.399338,
+          "1798253942485"
+        ]
+      ]
+    }
+  ],
+  "scope": "Latest eight completed rolling summaries at read time. Only initially stale or asynchronous cross-market requests. Public timestamps and derived statistics only.",
+  "clock_columns": [
+    "method",
+    "sent_epoch_seconds",
+    "received_epoch_seconds",
+    "exchange_epoch_milliseconds"
+  ]
+}

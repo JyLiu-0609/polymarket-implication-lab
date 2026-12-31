@@ -1,0 +1,532 @@
+{
+  "source_digest": "05d1d79bad9723fb866fdb85cde390389bab1bc8caa15aba04605bcb2e2e03c4",
+  "observed_at": "2026-12-26T04:01:41.721183+00:00",
+  "scope": "developer_only_frozen_direction_challenges",
+  "cases": [
+    {
+      "pair": [
+        "2300138",
+        "2300137"
+      ],
+      "versions": [
+        "e588fbe0fdb2880ad9d01f5020b7d9e1577189cc537faf700f93098c6602de37",
+        "18c3d166050a5d171af28ae880bf24d703d8ba3b8553373488c654dba97bb969"
+      ],
+      "sector": "business",
+      "kind": "wrong_way",
+      "finding": "Databricks 的估值门槛方向相反。达到 A 的要求仍可能没达到 B。",
+      "scenario": "公司全期维持非上市状态，无并购或更正。按时公布的 NPM 估值最高为 2600 亿美元，其余交易日均未触及 B。",
+      "open_question": "如研究反向，须检查创建时间差、上市后口径、停止覆盖和数据更正。"
+    },
+    {
+      "pair": [
+        "2300209",
+        "2300207"
+      ],
+      "versions": [
+        "33b3fb60f591a3f2099c481068aa0587d97ead02e3aeac4ef75e8ba0761fa5df",
+        "120f763ea3b86588ad799320478c3524cd261cdbae59a5c89ef147aa9eb30296"
+      ],
+      "sector": "business",
+      "kind": "wrong_way",
+      "finding": "Canva 的估值门槛方向相反。达到 A 的要求仍可能没达到 B。",
+      "scenario": "公司全期维持非上市状态，无并购或更正。按时公布的 NPM 估值最高为 700 亿美元，其余交易日均未触及 B。",
+      "open_question": "如研究反向，须检查创建时间差、上市后口径、停止覆盖和数据更正。"
+    },
+    {
+      "pair": [
+        "2300311",
+        "2300312"
+      ],
+      "versions": [
+        "aadd9195d8dbc94f597420d6be3d86e868f54af8b35f06e9a1dce99f673a877e",
+        "da85a37ba108becb5df08e45efdab8fd05b381007f103e54cd52964c9fed020c"
+      ],
+      "sector": "business",
+      "kind": "wrong_way",
+      "finding": "Lambda 的估值门槛方向相反。达到 A 的要求仍可能没达到 B。",
+      "scenario": "公司全期维持非上市状态，无并购或更正。按时公布的 NPM 估值最低为 55 亿美元，其余交易日均未触及 B。",
+      "open_question": "如研究反向，须检查创建时间差、上市后口径、停止覆盖和数据更正。"
+    },
+    {
+      "pair": [
+        "2697677",
+        "2697675"
+      ],
+      "versions": [
+        "3f2a1a28da52b6261afb944ba76fa192a72c2d5963edf69a98ed143290385d54",
+        "6a1eff2c28e4ff2bebddcea0753f5a32b63c9c77274c6067cc4e4b9f8622923d"
+      ],
+      "sector": "crypto",
+      "kind": "wrong_way",
+      "finding": "A 的截止时间更晚。",
+      "scenario": "Linera 首个合格代币于 2027 年 8 月 1 日正式发行并公开交易，6 月末前未发行。",
+      "open_question": "反向仍需核对代币定义、来源及两个截止日的时区。"
+    },
+    {
+      "pair": [
+        "2759166",
+        "2759176"
+      ],
+      "versions": [
+        "2f669f7430e056763c4e1cb732baa1953b231738e42ac7671bc990851e849a77",
+        "6688f53a7cc11668f2bc4de8610489aef00932f522e6d4384dea5afcd4a293bb"
+      ],
+      "sector": "business",
+      "kind": "opposite_tail",
+      "finding": "同一公司的一次向上触及不能推出曾向下触及。",
+      "scenario": "Glean 全期未上市，NPM 每日估值均介于 100 亿至 160 亿美元之间，最高为 160 亿。",
+      "open_question": "确认数据连续、无并购及上市口径变化。"
+    },
+    {
+      "pair": [
+        "2850859",
+        "2850862"
+      ],
+      "versions": [
+        "8b2157d021cacd4961555cb18a62ef17214102b2e08a86efde8cb3c861911695",
+        "a87eb1412e7a01adf6ce468f5b7db488615f5caf5f5dd64ed787f21d19dd0e78"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "官方按时确认马刺队获得附加赛席位，奇才队未获席位。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3020440",
+        "3020449"
+      ],
+      "versions": [
+        "1abfb750a829dce3da949fade821f394f1865d0bf0579c3566c39a873279eb98",
+        "6cf14bb9b1a70c5b12263afb5b9aa5b1215b6d1874bbb1c3db7ac598f9c4642e"
+      ],
+      "sector": "crypto",
+      "kind": "opposite_tail",
+      "finding": "总市值上穿一条线不保证下穿另一条线。",
+      "scenario": "CoinGecko 各日终值均完整发布，区间为 2 万亿至 4.1 万亿美元，最高达 4.1 万亿。",
+      "open_question": "核对取值日期、次日确认和数据缺失条款。"
+    },
+    {
+      "pair": [
+        "3081957",
+        "8014151"
+      ],
+      "versions": [
+        "a1447d710246b90b48d023ca3512cc9e2b643b5da3c3eed0b91792394e66a08f",
+        "7edaed26dd805283d81a29ca8a5968f805f3d5f04c439cdbea1260f61825ef70"
+      ],
+      "sector": "politics",
+      "kind": "fallback_mismatch",
+      "finding": "A 的截止日更早，但异常结算元数据分别为 none 与 equal_split。",
+      "scenario": "",
+      "open_question": "确认辞职先后顺序、非正式表态排除及两个异常支付机制。"
+    },
+    {
+      "pair": [
+        "3091686",
+        "4852555"
+      ],
+      "versions": [
+        "0164c803ce585fae627b973298735eb8aee4ee761475f45e850fc14583b885e7",
+        "0478800d77f9f1dd503997262c84314ffb1183acb77383f81718990b724592c6"
+      ],
+      "sector": "technology",
+      "kind": "conditional_lead",
+      "finding": "A 要求 2026 年底前公开可用，B 截至 2027 年 3 月末。若相同的合格发布能被两边承认，则 A 可能推出 B。",
+      "scenario": "",
+      "open_question": "排除封闭测试及仅有名称的页面。核对前段历史、换代定义、公开候补名单、时区及最新澄清。"
+    },
+    {
+      "pair": [
+        "3208506",
+        "3208509"
+      ],
+      "versions": [
+        "414cf9f079dbf8065c8e94b6f7f02fee1c2ae2ed3e1ed16f30cab555dcfed062",
+        "35ae0eb04096be2509721de860f6347f8f56408adc9abded203929f7fe2d93e0"
+      ],
+      "sector": "politics",
+      "kind": "different_subject",
+      "finding": "两个席位的投票互不绑定。",
+      "scenario": "首次符合定义的参议院全院最终表决在截止前结束，Mike Lee 投赞成票，Jerry Moran 投反对票，均按官方公布结果记录。",
+      "open_question": "核对引用法案定义和投票是否已发生。程序性投票不计。"
+    },
+    {
+      "pair": [
+        "3222416",
+        "3222415"
+      ],
+      "versions": [
+        "7374a2dc988c06dca97ee7018f969494697ad52aa89f0c7778e34259f682720b",
+        "cd03196763d72b7f2967c714d85b4110046ddee1385f879400ca6023b12ca906"
+      ],
+      "sector": "commodities",
+      "kind": "conditional_lead",
+      "finding": "若两边共同采用同一交易日的 CME 活跃月官方首次结算价，价格 ≤3000 同时满足 ≤3500。A 的创建时间稍晚。",
+      "scenario": "",
+      "open_question": "核查换月、首发口径、最终交易日与 72 小时缺值回退。日内低价不算。"
+    },
+    {
+      "pair": [
+        "3368746",
+        "3368745"
+      ],
+      "versions": [
+        "4c7527331fe060496e60f8fc293bef2033e9bfdf414137d344b4944f92ff1567",
+        "50dcfc85183863c12437d0bb7a0d258e136cfb746588136a27e75b0eff26d425"
+      ],
+      "sector": "crypto",
+      "kind": "measurement_unresolved",
+      "finding": "同一次发行且价格源和供应量相同时，大于五亿美元才能推出大于四亿美元。规则没有写死唯一价格源。",
+      "scenario": "",
+      "open_question": "核实两份市场创建间隔内有无发行、代币唯一性及发行次日美东 16 点最活跃报价来源是否一致。"
+    },
+    {
+      "pair": [
+        "3682805",
+        "3682807"
+      ],
+      "versions": [
+        "37b93d0299637a0597dbd45f30f5942232c7c06649413f689178d305c9242fca",
+        "cbf5c29943d759a36f5a71abfc7ead9640fbe6640914199237dd27559bf9ea59"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季正常结束，A 队凭合格的当季赛事结果取得所列资格，B 队未取得任何合格路径的席位。没有计入下季资格赛。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3847482",
+        "3847498"
+      ],
+      "versions": [
+        "955c479fc701bbcda1171d878e618b6d2acb0a4e5d47e5dfedcc8e7faaee5e7b",
+        "8c125829944464346a1326cc3f10819a963962f16bf5d3a314a4710c837f092b"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季正常结束，A 队凭合格的当季赛事结果取得所列资格，B 队未取得任何合格路径的席位。没有计入下季资格赛。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3847602",
+        "3847598"
+      ],
+      "versions": [
+        "c7ea0e53cbf542fdf6b519fa7c32ec0d5ce55cc763ba581bfe936b979edcb26f",
+        "693e9b233bb33176014584ec05d5e6221624dfab9609c437d811d6c567d06bc0"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季正常结束，A 队凭合格的当季赛事结果取得所列资格，B 队未取得任何合格路径的席位。没有计入下季资格赛。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3847605",
+        "3847601"
+      ],
+      "versions": [
+        "df7d355f9d30e51c886e00dda5c1a155f4f69de7607a7b1c1baddb391b04d96d",
+        "0e0fd784e6df072383eb1a7b1a97fa819ccdff28348b9c329031b7121ea8f18d"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季正常结束，A 队凭合格的当季赛事结果取得所列资格，B 队未取得任何合格路径的席位。没有计入下季资格赛。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3848025",
+        "3848030"
+      ],
+      "versions": [
+        "36bc4f4aaa9449a1585afb9f892c3e40b201941983cfb6810ee873b1950f45c3",
+        "f4f4005ff9985bed4f5e4ccae42619a6a05924ccdf804b1cf5b21de6c233ca45"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季按时结束，联赛正式确认 A 队按最终排名降级，B 队保级。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3848075",
+        "3848109"
+      ],
+      "versions": [
+        "9bd89d8be5d76966aa8b5fb64785ef72e9872279aa592d30fec69510484bb31a",
+        "359678a0f90777a88b1e5d670fff19ac32c957509165da0484c78054165f2078"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季按时结束，联赛正式确认 A 队按最终排名降级，B 队保级。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3848395",
+        "3848401"
+      ],
+      "versions": [
+        "d0250a796381438c573ba2b64548691bb236f022cfd0c461fea4535fb7d3ee5b",
+        "530da064c198c7ee3e14736a4eb5e6af994d315c8760d7035e0623ccbc1346f0"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季按时结束，联赛正式确认 A 队按最终排名降级，B 队保级。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3848445",
+        "3848451"
+      ],
+      "versions": [
+        "28347729b948372527f1d1b2c7add45aa06e65902d4e0a446e8437f78497826b",
+        "4c6b04a2a1faddc6ae8d1bb71e440bc79930c96287fe1b0501e225926f8a119b"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季按时结束，联赛正式确认 A 队按最终排名降级，B 队保级。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3849944",
+        "3849943"
+      ],
+      "versions": [
+        "b57e74d9200867f7a2b9ec2bc7ff80f5fd7f776e04e4d4821d4e664f7610394d",
+        "0257b843c009a77f50a465a9c13546a8886dad8666a722b28de6c8965e6b214d"
+      ],
+      "sector": "crypto",
+      "kind": "wrong_way",
+      "finding": "A 多出十月至十二月的观察时间。",
+      "scenario": "所有早期币安 MEGA/USDT 一分钟最高价均低于 0.10 美元，2027 年 11 月首次达到 0.10 美元。",
+      "open_question": "反向不能直接推断。核查创建时刻的差异及首根合格 K 线。"
+    },
+    {
+      "pair": [
+        "3887348",
+        "3887788"
+      ],
+      "versions": [
+        "2f5a2dfdcd14a4ebdf92c3547c2f5d68f8c71e9a104102e373e65b5d7ae6fe5a",
+        "3add0dc724a81225f0b43b710ad5f47617975aaba14dceaedc507f43d37e90c1"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "两队正常打完常规赛，亚利桑那取得 6 胜，新英格兰取得 8 胜。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3887813",
+        "3887823"
+      ],
+      "versions": [
+        "0841fd83a03526f8bc19f896c90b584d5a9d380646aec64488d3aa3dde5c62db",
+        "871651f35eb7d14ab9479776e1bd5ce7a72e74baa089e5c3915c3e59a2a1c4a3"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "两队正常打完常规赛，西雅图取得 10 胜，田纳西取得 5 胜。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3913429",
+        "3913441"
+      ],
+      "versions": [
+        "7a0e03f28593b8e70261ede6a03d5bb7b367057041eb56407e1759702b481688",
+        "c3cd6ea7c06d7a5eef438eeabe99f80ecaccc56c4fe95fd21b0e7b840d68bf18"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季按时结束，联赛正式确认 A 队按最终排名降级，B 队保级。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "3959657",
+        "3959663"
+      ],
+      "versions": [
+        "0cc2e35aa7f6fc6a4ec22837cc683be2735ba5c8d1bb300d837d0de738ab1991",
+        "6b77dbac82efb0593936d729b3bc7355f5390fc0af9ca2cb5594d716ddd4d178"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季正常完成，两名球员均出场。官方常规赛传球码数分别为 3500 与 3499，不含季后赛。",
+      "open_question": "核对已完成比赛和数据可得性。取消或数据未决的五五分账情形需另算。"
+    },
+    {
+      "pair": [
+        "3959681",
+        "3959684"
+      ],
+      "versions": [
+        "ce4cb2368bb59d5be525e850537742bbc2884da716e47e79da292f663d07aba0",
+        "a7b8ad345c3be91779314f976bc4a23fe2b0baa20717c48c1c7728f16da79dd6"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季正常完成，两名球员均出场。官方常规赛冲球码数分别为 1000 与 999，不含季后赛。",
+      "open_question": "核对已完成比赛和数据可得性。取消或数据未决的五五分账情形需另算。"
+    },
+    {
+      "pair": [
+        "3959707",
+        "3959717"
+      ],
+      "versions": [
+        "702f6e0688ebce33dcc378e6aa5426cb53e8655d64b6e06ce1684d644654c2c0",
+        "d79d9aa6af4ea29142073f6a1559db672dab724bfeaec165c285ed71aa7c8b30"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季正常完成，两名球员均出场。官方常规赛接球码数分别为 1000 与 999，不含季后赛。",
+      "open_question": "核对已完成比赛和数据可得性。取消或数据未决的五五分账情形需另算。"
+    },
+    {
+      "pair": [
+        "3959900",
+        "3959917"
+      ],
+      "versions": [
+        "bf0639849c6224ccbcc6b2390566a637faff69b9519a0437c476b1797358cb38",
+        "d4c9c4fb02df68adb80df52fc01f17466ab078435a43bccb379138cfdd2e24a6"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛季正常完成，两名球员均出场。官方常规赛接球达阵次数分别为 10 与 9，不含季后赛。",
+      "open_question": "核对已完成比赛和数据可得性。取消或数据未决的五五分账情形需另算。"
+    },
+    {
+      "pair": [
+        "3960052",
+        "3960050"
+      ],
+      "versions": [
+        "78897a1f4e2ce44e20871c85377d5d659ff855cee1f203d3e5ebb9431833af48",
+        "3810babbef8ea3063cb842a1fdea4cf9a1e58f49e9acd981e64e3e79a31c9399"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "常规赛季按时完成，官方最终排名 A 队第四、B 队第五。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "4175451",
+        "4175453"
+      ],
+      "versions": [
+        "29a521bffa0ea5425573287ee91fc2b630ae6228f283ff459bdc0dd9d63e7c54",
+        "12572313ce7cddfd70ce828a3b8164fba0cacae45364fcc6fc3711e3b3fc1204"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛事正常完成，A 队晋级指定轮次，B 队在此前出局。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "4175531",
+        "4175538"
+      ],
+      "versions": [
+        "e223a98d8fc2c8d99a450f8b15fb9739db18742589d3f1e74084ae49611444ae",
+        "7161906f2b804cb21f17acf84dd8675ae9b12df20b05704baf091ed9311bf650"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛事正常完成，A 队晋级指定轮次，B 队在此前出局。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "4175676",
+        "4175680"
+      ],
+      "versions": [
+        "dadc2fd7cada7c3bca3ed69f5a0e35c47aa456c506db899e126209abb490b75c",
+        "3ad4916731a40b6d6ed984883addd1b6fbbc77d4bd11da34bbfbc7e17ebd18b0"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛事正常完成，A 队晋级指定轮次，B 队在此前出局。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "4175688",
+        "4175692"
+      ],
+      "versions": [
+        "c526d68abad121d899e67b5ece5c5d15ccf55b437387d1cd6a03c18b2c870417",
+        "d401b7933d03343a8cc6a4ca1b84f09b0bf176df1bc9e4a867848f2d8e644b99"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "赛事正常完成，A 队晋级指定轮次，B 队在此前出局。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    },
+    {
+      "pair": [
+        "4338100",
+        "4338099"
+      ],
+      "versions": [
+        "ac691989eaaafb732126665d9418220aad0c5d6617e3b80db81fb4fdf37feb8b",
+        "b687588e7d3d34385021496afc8703a75a35f66d18260b098e3aae4148499fbc"
+      ],
+      "sector": "crypto",
+      "kind": "conditional_lead",
+      "finding": "若采用同一份已确认的月度成交量，达到 250 亿美元也满足 200 亿美元。两份合约创建于同一 UTC 月。",
+      "scenario": "",
+      "open_question": "核对 DefiLlama 月柱确认时刻、缺值截止、勘误期与是否允许提前结算。"
+    },
+    {
+      "pair": [
+        "4566903",
+        "4566921"
+      ],
+      "versions": [
+        "8ab99c20ef6b2032b4ddb40dd1a180748f8546f0ccf8339f830faea347925058",
+        "aa80162f8937bc6c23b669534544778e2ec352a8243326d409b957031e1d0a58"
+      ],
+      "sector": "sports",
+      "kind": "different_subject",
+      "finding": "正文用占位词指代标题中的不同参赛方。不能把两者的结果当成同一结果。",
+      "scenario": "欧联联赛阶段按期完成，无退赛和并列，A 队官方排名第 12，B 队第 26。",
+      "open_question": "核对赛事规则、已公布战绩及取消或延期条款。"
+    }
+  ]
+}

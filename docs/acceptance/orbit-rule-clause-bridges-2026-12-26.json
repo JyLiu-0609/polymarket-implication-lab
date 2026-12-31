@@ -1,0 +1,1128 @@
+{
+  "plan": {
+    "protocol": "orbit-cross-event-clause-discovery/1",
+    "registered_at": "2026-12-25T17:31:17.541353+00:00",
+    "base": "6981c21da4564d98331f5520a7d4235139108bae",
+    "snapshot_sha256": "71f358bd453c9a91050257e204106368e6459697309724f2801409d98a3997ab",
+    "catalog_records": 21335,
+    "placement_slots_per_arm": 12,
+    "arms": [
+      "catalog_title_control",
+      "outcome_clause"
+    ],
+    "controls": "Same original metadata cutoff, configured eligibility, prior quoted/event exclusions, distinct public event IDs, one representative use of each event per arm. Use a maximum one-year end-date difference.",
+    "hypothesis": "Distinctive literal fragments in each explicit YES condition can surface review leads across separate events whose titles have no substantive words in common. Compare with the existing title/time retrieval.",
+    "limits": "Offline candidate selection only. Run the current deterministic verifier in both directions and list its reasons. Scope no new books, trades or external models. Do not infer independence from different event IDs or logical implication from shared phrases."
+  },
+  "report": {
+    "snapshot_at": "2026-12-25T14:06:01.429659+00:00",
+    "config_digest": "6f79ee8d1b9e66815b4966c898fb23c1ffc6b60e494ccbc1632a761b68033e35",
+    "catalog_count": 21335,
+    "eligible_count": 1875,
+    "eligible_by_topic": {
+      "unknown": 1567,
+      "business": 53,
+      "politics": 107,
+      "technology": 79,
+      "geopolitics": 22,
+      "rates": 16,
+      "entertainment": 11,
+      "energy": 20
+    },
+    "explicit_yes_clause_count": 1733,
+    "excluded": {
+      "not_accepting_orders": 5,
+      "below_liquidity_filter": 1313,
+      "excluded_domain": 12608,
+      "history_overlap": 506,
+      "negative_risk_or_unknown_unsupported": 4903,
+      "market_expired_or_unknown_end": 19,
+      "not_yes_no_market": 106
+    },
+    "budget_per_arm": 12,
+    "arms": {
+      "catalog_title_control": {
+        "retrieved": 8506,
+        "candidate_pairs": 12,
+        "title_disjoint": 0,
+        "status_counts": {
+          "needs_review": 24
+        },
+        "rows": [
+          {
+            "a": "3128768",
+            "b": "7404245",
+            "retrieval": "same_rule_text",
+            "priority": 1,
+            "event_ids": [
+              "634802",
+              "1470180"
+            ],
+            "family": "events:1470180,634802",
+            "title_overlap": [
+              "airspace",
+              "closure",
+              "full",
+              "iran"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Iran full airspace closure by December 31?",
+              "Iran full airspace closure by January 31, 2027?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "exception_policies_differ"
+              },
+              {
+                "status": "needs_review",
+                "reason": "exception_policies_differ"
+              }
+            ]
+          },
+          {
+            "a": "3914548",
+            "b": "5105320",
+            "retrieval": "same_rule_text",
+            "priority": 1,
+            "event_ids": [
+              "917892",
+              "1100761"
+            ],
+            "family": "events:1100761,917892",
+            "title_overlap": [
+              "meet",
+              "putin",
+              "zelenskyy"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Will Putin meet with Zelenskyy by December 31, 2026?",
+              "Will Putin meet with Zelenskyy by March 31, 2027?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "5478425",
+            "b": "677394",
+            "retrieval": "same_rule_text",
+            "priority": 1,
+            "event_ids": [
+              "1162367",
+              "79221"
+            ],
+            "family": "events:1162367,79221",
+            "title_overlap": [
+              "modi",
+              "out"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Modi out by June 30, 2027?",
+              "Modi out by December 31, 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1028588",
+            "b": "1028586",
+            "retrieval": "topic_words_and_time",
+            "priority": 5,
+            "event_ids": [
+              "91925",
+              "103469"
+            ],
+            "family": "events:103469,91925",
+            "title_overlap": [
+              "day",
+              "fdv",
+              "launch",
+              "one"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Pacifica FDV above $300M one day after launch?",
+              "Variational FDV above $500M one day after launch?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1046969",
+            "b": "1066009",
+            "retrieval": "topic_words_and_time",
+            "priority": 5,
+            "event_ids": [
+              "99445",
+              "128933"
+            ],
+            "family": "events:128933,99445",
+            "title_overlap": [
+              "tim",
+              "walz"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Tim Walz charged by December 31, 2026?",
+              "Will Tim Walz resign by December 31, 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1048199",
+            "b": "1833504",
+            "retrieval": "topic_words_and_time",
+            "priority": 5,
+            "event_ids": [
+              "22448",
+              "336967"
+            ],
+            "family": "events:22448,336967",
+            "title_overlap": [
+              "swift",
+              "taylor"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Taylor Swift pregnant before 2027?",
+              "Will Taylor Swift release \"Taylor Swift (Taylor's Version)\" in 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1059730",
+            "b": "1918981",
+            "retrieval": "topic_words_and_time",
+            "priority": 5,
+            "event_ids": [
+              "131563",
+              "125790"
+            ],
+            "family": "events:125790,131563",
+            "title_overlap": [
+              "peace",
+              "referendum",
+              "ukraine"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Ukraine peace referendum passed by December 31, 2026?",
+              "Ukraine peace referendum scheduled by December 31?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1059772",
+            "b": "1360762",
+            "retrieval": "topic_words_and_time",
+            "priority": 5,
+            "event_ids": [
+              "131586",
+              "203645"
+            ],
+            "family": "events:131586,203645",
+            "title_overlap": [
+              "confirmed",
+              "epstein"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Jeffrey Epstein confirmed to be alive before 2027?",
+              "Epstein confirmed to be Satoshi by December 31?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1068692",
+            "b": "1271613",
+            "retrieval": "topic_words_and_time",
+            "priority": 5,
+            "event_ids": [
+              "133760",
+              "189551"
+            ],
+            "family": "events:133760,189551",
+            "title_overlap": [
+              "launch",
+              "token"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Will Phantom launch a token by December 31, 2026?",
+              "Will OpenSea launch a token by December 31, 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1087497",
+            "b": "3347353",
+            "retrieval": "topic_words_and_time",
+            "priority": 5,
+            "event_ids": [
+              "139006",
+              "798125"
+            ],
+            "family": "events:139006,798125",
+            "title_overlap": [
+              "tim",
+              "walz"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Tim Walz in jail by December 31?",
+              "Will Tim Walz announce a Presidential run before 2028?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1090000",
+            "b": "3567199",
+            "retrieval": "topic_words_and_time",
+            "priority": 5,
+            "event_ids": [
+              "139482",
+              "844659"
+            ],
+            "family": "events:139482,844659",
+            "title_overlap": [
+              "new",
+              "pandemic"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "New Coronavirus Pandemic in 2026?",
+              "New pandemic before 2028?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1090496",
+            "b": "1124834",
+            "retrieval": "topic_words_and_time",
+            "priority": 5,
+            "event_ids": [
+              "48930",
+              "25410"
+            ],
+            "family": "events:25410,48930",
+            "title_overlap": [
+              "clash",
+              "military",
+              "russia"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "NATO x Russia military clash by December 31, 2026?",
+              "US x Russia military clash by December 31, 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          }
+        ]
+      },
+      "outcome_clause": {
+        "retrieved": 1615,
+        "candidate_pairs": 12,
+        "title_disjoint": 12,
+        "status_counts": {
+          "needs_review": 24
+        },
+        "rows": [
+          {
+            "a": "2483766",
+            "b": "7975709",
+            "score": 16384,
+            "shared_phrases": [
+              "italian general elections",
+              "next italian general",
+              "the next italian",
+              "general elections",
+              "italian general"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:1599803,577960",
+            "event_ids": [
+              "577960",
+              "1599803"
+            ],
+            "topics": [
+              "unknown",
+              "politics"
+            ],
+            "titles": [
+              "Will Futuro Nazionale get at least 3% of the vote in the next Italian general elections?",
+              "Italy Election: PD & M5S Run in Same Coalition?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "exception_policies_differ"
+              },
+              {
+                "status": "needs_review",
+                "reason": "exception_policies_differ"
+              }
+            ]
+          },
+          {
+            "a": "1229937",
+            "b": "1231087",
+            "score": 12288,
+            "shared_phrases": [
+              "intention to legally",
+              "separate or divorce",
+              "announce their intention",
+              "legally separate"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:177372,177730",
+            "event_ids": [
+              "177372",
+              "177730"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Will Kanye West and Bianca Censori separate in 2026?",
+              "Justin & Hailey Bieber split in 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "2485818",
+            "b": "566760",
+            "score": 12288,
+            "shared_phrases": [
+              "presidential pardon commutation",
+              "receives a presidential",
+              "pardon commutation",
+              "presidential pardon"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:33705,578061",
+            "event_ids": [
+              "578061",
+              "33705"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Pedro Castillo pardoned in 2026?",
+              "Will Trump pardon Ghislaine Maxwell by end of 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1720308",
+            "b": "665729",
+            "score": 10984,
+            "shared_phrases": [
+              "bill with the",
+              "effect of banning",
+              "the effect",
+              "signed into law"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:307879,73332",
+            "event_ids": [
+              "307879",
+              "73332"
+            ],
+            "topics": [
+              "unknown",
+              "politics"
+            ],
+            "titles": [
+              "Law banning sports prediction markets enacted in 2026?",
+              "US congress stock trading ban before 2027?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "2176270",
+            "b": "4477142",
+            "score": 9009,
+            "shared_phrases": [
+              "imf portwatch publishes",
+              "arrivals of ships",
+              "ships for the",
+              "transit calls arrivals",
+              "portwatch publishes"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:1006356,455875",
+            "event_ids": [
+              "455875",
+              "1006356"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Strait of Hormuz traffic returns to normal by December 31?",
+              "0 ships transit Bab el-Mandeb on any date by December 31?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "2747434",
+            "b": "3249688",
+            "score": 8192,
+            "shared_phrases": [
+              "the gaza strip",
+              "gaza strip",
+              "the gaza"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:34889,778984",
+            "event_ids": [
+              "34889",
+              "778984"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Will Hamas agree to disarm by December 31?",
+              "Will Trump visit Gaza in 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "4586462",
+            "b": "7814940",
+            "score": 8192,
+            "shared_phrases": [
+              "previously publicly available",
+              "previously publicly",
+              "publicly available"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:1028408,1550956",
+            "event_ids": [
+              "1028408",
+              "1550956"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Frontier AI lab pulls a model over safety concerns in 2026?",
+              "Trump declassifies new UFO files by January 8, 2027?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "exception_policies_differ"
+              },
+              {
+                "status": "needs_review",
+                "reason": "exception_policies_differ"
+              }
+            ]
+          },
+          {
+            "a": "1059772",
+            "b": "670058",
+            "score": 7509,
+            "shared_phrases": [
+              "the new york",
+              "the new",
+              "new york"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:131586,75598",
+            "event_ids": [
+              "131586",
+              "75598"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Jeffrey Epstein confirmed to be alive before 2027?",
+              "NYSE marketwide circuit breaker before 2027?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "2745561",
+            "b": "653788",
+            "score": 7468,
+            "shared_phrases": [
+              "the company announces",
+              "official representative",
+              "representative of the",
+              "the company",
+              "company announces"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:652109,67081",
+            "event_ids": [
+              "652109",
+              "67081"
+            ],
+            "topics": [
+              "unknown",
+              "technology"
+            ],
+            "titles": [
+              "Will Apple purchase memory CXMT chips in 2026?",
+              "OpenAI announces it has achieved AGI before 2027?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "2734380",
+            "b": "7592464",
+            "score": 6348,
+            "shared_phrases": [
+              "legislation becomes law",
+              "legislation becomes",
+              "becomes law"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:1508738,648756",
+            "event_ids": [
+              "648756",
+              "1508738"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "Jones Act domestic shipping requirements removed by December 31?",
+              "FY2027 NDAA becomes law by December 31, 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "2749485",
+            "b": "994859",
+            "score": 6144,
+            "shared_phrases": [
+              "engagement between the",
+              "military engagement"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:117601,81607",
+            "event_ids": [
+              "117601",
+              "81607"
+            ],
+            "topics": [
+              "unknown",
+              "geopolitics"
+            ],
+            "titles": [
+              "Greece x Turkey military engagement by December 31?",
+              "Sudan civil war ceasefire by December 31, 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          },
+          {
+            "a": "1231857",
+            "b": "1388704",
+            "score": 5632,
+            "shared_phrases": [
+              "court of the",
+              "the supreme court",
+              "supreme court",
+              "the supreme"
+            ],
+            "title_overlap": [],
+            "retrieval": "outcome_clause_bridge",
+            "family": "events:212877,32565",
+            "event_ids": [
+              "32565",
+              "212877"
+            ],
+            "topics": [
+              "unknown",
+              "unknown"
+            ],
+            "titles": [
+              "SCOTUS accepts sports event contract case by December 31, 2026?",
+              "Will Samuel Alito announce his retirement by December 31, 2026?"
+            ],
+            "directional_checks": [
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              },
+              {
+                "status": "needs_review",
+                "reason": "outside_supported_exact_rule_templates"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "book_requests": 0,
+    "model_calls": 0,
+    "developer_triage": [
+      {
+        "pair": [
+          "2483766",
+          "7975709"
+        ],
+        "finding": "两个合约观察同一届选举。一个结算依据是特定政党的有效票，另一个是另外两党的正式组阁申报。",
+        "open_question": "当前版本与官方澄清仍须逐腿核对。",
+        "witnesses": [
+          {
+            "antecedent": "2483766",
+            "consequent": "7975709",
+            "outcomes": {
+              "2483766": true,
+              "7975709": false
+            },
+            "scenario": "Futuro Nazionale 获得 4% 有效票，PD 和 M5S 分属不同申报联盟。",
+            "paired_payout": 0
+          },
+          {
+            "antecedent": "7975709",
+            "consequent": "2483766",
+            "outcomes": {
+              "7975709": true,
+              "2483766": false
+            },
+            "scenario": "PD 和 M5S 正式申报同一联盟，Futuro Nazionale 独立参选并获得 2% 有效票。",
+            "paired_payout": 0
+          }
+        ],
+        "evidence": [
+          {
+            "market_id": "2483766",
+            "rule_hash": "24810e635c5599b68e3769ae9d2deca4457fb2db535f51d0c51437b4ceecf8a8",
+            "excerpt": "Futuro Nazionale receives at least the listed percentage of total valid votes"
+          },
+          {
+            "market_id": "7975709",
+            "rule_hash": "ce780774f18525d18e9269c39d4e5a75b375316b072e9f84924fd51ea1def2e9",
+            "excerpt": "contest the next Italian general elections for the Chamber of Deputies as part of the same coalition"
+          }
+        ],
+        "observed_at": "2026-12-25T17:34:12.813217+00:00",
+        "scope": "developer_frozen_rule_triage"
+      },
+      {
+        "pair": [
+          "2176270",
+          "4477142"
+        ],
+        "finding": "两个水域共用 IMF PortWatch。霍尔木兹看七日移动平均，曼德海峡看单日零船。",
+        "open_question": "例子假设数据按原条款及时发布，无数据完整性例外。",
+        "witnesses": [
+          {
+            "antecedent": "2176270",
+            "consequent": "4477142",
+            "outcomes": {
+              "2176270": true,
+              "4477142": false
+            },
+            "scenario": "霍尔木兹某日的七日均值为 61 且完整发布，曼德海峡整个合资格区间每天都有通航记录。",
+            "paired_payout": 0
+          },
+          {
+            "antecedent": "4477142",
+            "consequent": "2176270",
+            "outcomes": {
+              "4477142": true,
+              "2176270": false
+            },
+            "scenario": "曼德海峡某天正式记录零船，霍尔木兹的七日均值在整段窗口内始终低于 60。",
+            "paired_payout": 0
+          }
+        ],
+        "evidence": [
+          {
+            "market_id": "2176270",
+            "rule_hash": "2a181d85f938dcd47b60941c33bbf24dae1290d0686c37fb9f29f248ef0893a6",
+            "excerpt": "7-day moving average of transit calls"
+          },
+          {
+            "market_id": "4477142",
+            "rule_hash": "d409528f0bf3c9447a23bf1984574f005ca118e62769c719a3298a3da803dec1",
+            "excerpt": "Bab el-Mandeb Strait equal to 0"
+          }
+        ],
+        "observed_at": "2026-12-25T17:34:12.813217+00:00",
+        "scope": "developer_frozen_rule_triage"
+      },
+      {
+        "pair": [
+          "1059730",
+          "1918981"
+        ],
+        "finding": "同一意义的全国公投有两个不同结算动作。正式通过与具授权机关指定并公开日期，分别需要证据。",
+        "open_question": "通过 ⇒ 安排仍待核查。需要确认早于合约创建的安排是否计入，以及合格公投是否必经两腿要求的同一项正式公告。",
+        "witnesses": [
+          {
+            "antecedent": "1918981",
+            "consequent": "1059730",
+            "outcomes": {
+              "1918981": true,
+              "1059730": false
+            },
+            "scenario": "具法定权限的机关正式公布公投日期，公投后来举行，但多数有效票投反对。",
+            "paired_payout": 0
+          }
+        ],
+        "evidence": [
+          {
+            "market_id": "1059730",
+            "rule_hash": "7f356fb8bdf16bb26ab3b09ff4e7dcbb1e4b045d1af8269744b42b2718b03cfd",
+            "excerpt": "a majority of valid votes cast nationwide support the proposal"
+          },
+          {
+            "market_id": "1918981",
+            "rule_hash": "d6429a57480ce901590886d67185584106774fa846b5493d54d72bee510f8239",
+            "excerpt": "officially scheduled and publicly announced by a relevant Ukrainian government authority"
+          }
+        ],
+        "observed_at": "2026-12-25T17:34:12.813217+00:00",
+        "scope": "developer_frozen_rule_triage"
+      }
+    ]
+  },
+  "current_rule_checks": {
+    "plan": {
+      "registered_at": "2026-12-25T17:35:52.137183+00:00",
+      "cases": [
+        [
+          "2483766",
+          "7975709"
+        ],
+        [
+          "1059730",
+          "1918981"
+        ]
+      ],
+      "scope": "Two current rule-only Workbench checks after archived candidate selection. No price, order book, trades or model calls. Preserve failed reads. Follow the existing one-retry limit."
+    },
+    "observations": [
+      {
+        "id": "fa88f67afa4647c9ad3f6d4dcab11a2d",
+        "pair": [
+          "2483766",
+          "7975709"
+        ],
+        "at": "2026-12-25T17:36:56.133517+00:00",
+        "outcome": "no_current_independent_proof",
+        "review": "exception_policies_differ",
+        "exact_rule_versions_match": {
+          "2483766": true,
+          "7975709": true
+        },
+        "clarifications": {
+          "2483766": 0,
+          "7975709": 0
+        },
+        "metadata_reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "2483766",
+              "7975709"
+            ],
+            "started_at": "2026-12-25T17:36:53.476194+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.42
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "2483766",
+              "7975709"
+            ],
+            "started_at": "2026-12-25T17:36:54.896809+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.236
+          }
+        ],
+        "book_requests": 0
+      },
+      {
+        "id": "79fd2ca1aab54d7ba65aadc10991b5f8",
+        "pair": [
+          "1059730",
+          "1918981"
+        ],
+        "at": "2026-12-25T17:37:02.825147+00:00",
+        "outcome": "no_current_independent_proof",
+        "review": "outside_supported_exact_rule_templates",
+        "exact_rule_versions_match": {
+          "1059730": true,
+          "1918981": true
+        },
+        "clarifications": {
+          "1059730": 0,
+          "1918981": 0
+        },
+        "metadata_reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "1059730",
+              "1918981"
+            ],
+            "started_at": "2026-12-25T17:36:59.940563+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.343
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "1059730",
+              "1918981"
+            ],
+            "started_at": "2026-12-25T17:37:01.284218+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.539
+          }
+        ],
+        "book_requests": 0
+      }
+    ]
+  }
+}

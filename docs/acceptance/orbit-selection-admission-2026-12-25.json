@@ -1,0 +1,544 @@
+{
+  "catalog_digest": "c477f843ea7764ed0c918fb95b2fa13ae00db26de07bf877749bdc33b7fb4e13",
+  "catalog_at": "2026-12-25T14:06:01.429659+00:00",
+  "prior_admission": {
+    "groups_with_two_or_more_rules": 16,
+    "in_collector_quote_history": 11,
+    "in_prior_study": 4,
+    "excluded_by_frozen_catalog": 0,
+    "eligible_to_consider_for_freeze": 1
+  },
+  "strict_admission": {
+    "groups_with_two_or_more_rules": 16,
+    "in_collector_quote_history": 11,
+    "in_prior_study": 5,
+    "excluded_by_frozen_catalog": 0,
+    "eligible_to_consider_for_freeze": 0
+  },
+  "excluded_nvidia": {
+    "event": "1508525",
+    "pair": [
+      "7590471",
+      "7590470"
+    ],
+    "topic": "business",
+    "rules": [
+      "2cd3531835035bf3bb41f9d71b1b807a568d50015f26db9ca60c6a9582ffa4a8",
+      "3f98c9ea67ba670012c6d5f0e76cdefab773a069592fa93b606e0a8e64e2e229"
+    ],
+    "status": "in_prior_study",
+    "reason": "verified_shared_predicate_and_nested_cutoffs"
+  },
+  "report_sources": {
+    "sources": [
+      {
+        "source": "H1-one-check.json",
+        "sha256": "9dce16e61e845af83c0bea80f7ea4a9e2a659ee540fe11f70f4da7f0d369c482",
+        "observed_pairs": 4,
+        "events": [
+          "1413728",
+          "1461090",
+          "1481853",
+          "1487417",
+          "80773"
+        ],
+        "pairs": [
+          [
+            "680951",
+            "680952"
+          ],
+          [
+            "7134350",
+            "7467889"
+          ],
+          [
+            "7360381",
+            "7360381"
+          ],
+          [
+            "7492521",
+            "7867363"
+          ]
+        ]
+      },
+      {
+        "source": "H2-one-check.json",
+        "sha256": "ece44280a245e80d42115d160fe0a65e0d25d3243b9a1107bddcdd9a4816a8c4",
+        "observed_pairs": 2,
+        "events": [
+          "1461124",
+          "1469778"
+        ],
+        "pairs": [
+          [
+            "7360424",
+            "7360425"
+          ],
+          [
+            "7401645",
+            "7401646"
+          ]
+        ]
+      },
+      {
+        "source": "H3-one-check.json",
+        "sha256": "349a1dd90653fa459a28992def5d9bfec0685f334f94ac5f151c781a0a734c71",
+        "observed_pairs": 3,
+        "events": [
+          "138976",
+          "1508525",
+          "1611853"
+        ],
+        "pairs": [
+          [
+            "1087309",
+            "1087310"
+          ],
+          [
+            "7590470",
+            "7590471"
+          ],
+          [
+            "8023027",
+            "8023028"
+          ]
+        ]
+      },
+      {
+        "source": "H4-one-check.json",
+        "sha256": "ff710e437d2a8d3cbabf04dff25cdba1e172a19ee5cda06a03200cc712da99c1",
+        "observed_pairs": 2,
+        "events": [
+          "1360353",
+          "1537486"
+        ],
+        "pairs": [
+          [
+            "6948988",
+            "6948989"
+          ],
+          [
+            "7715956",
+            "7715957"
+          ]
+        ]
+      }
+    ],
+    "archives": [
+      {
+        "source": "H1/metadata.ndjson",
+        "sha256": "257061c9dd17ce4c1855f4bcfd0ae6408fcb42007ff77c68fdecd57fd849cd8f",
+        "receipts": 2
+      },
+      {
+        "source": "H2/metadata.ndjson",
+        "sha256": "d83f5573724f492a6a2664ffd054bebe1a50819a18f96da36dac19d69151da70",
+        "receipts": 2
+      },
+      {
+        "source": "H3/metadata.ndjson",
+        "sha256": "ec6669f3549b7e0ec4a7b5543167d24a8827f3becd73f2400464ac5acae5da2e",
+        "receipts": 2
+      },
+      {
+        "source": "H4/metadata.ndjson",
+        "sha256": "63e8185959ab03f8126ca253193b143c12edf4d6fad062535813f622cd58ba45",
+        "receipts": 2
+      }
+    ],
+    "events": [
+      "1360353",
+      "138976",
+      "1413728",
+      "1461090",
+      "1461124",
+      "1469778",
+      "1481853",
+      "1487417",
+      "1508525",
+      "1537486",
+      "1611853",
+      "80773"
+    ],
+    "market_events": {
+      "1087309": [
+        "138976"
+      ],
+      "1087310": [
+        "138976"
+      ],
+      "680951": [
+        "80773"
+      ],
+      "680952": [
+        "80773"
+      ],
+      "6948988": [
+        "1360353"
+      ],
+      "6948989": [
+        "1360353"
+      ],
+      "7134350": [
+        "1413728"
+      ],
+      "7360381": [
+        "1461090"
+      ],
+      "7360424": [
+        "1461124"
+      ],
+      "7360425": [
+        "1461124"
+      ],
+      "7401645": [
+        "1469778"
+      ],
+      "7401646": [
+        "1469778"
+      ],
+      "7467889": [
+        "1481853"
+      ],
+      "7492521": [
+        "1487417"
+      ],
+      "7590470": [
+        "1508525"
+      ],
+      "7590471": [
+        "1508525"
+      ],
+      "7715956": [
+        "1537486"
+      ],
+      "7715957": [
+        "1537486"
+      ],
+      "7867363": [
+        "1487417"
+      ],
+      "8023027": [
+        "1611853"
+      ],
+      "8023028": [
+        "1611853"
+      ]
+    },
+    "unmapped_market_ids": []
+  },
+  "browser_plan": {
+    "registered_at": "2026-12-25T14:18:43.760399+00:00",
+    "cases": [
+      {
+        "pair": [
+          "3072354",
+          "3072353"
+        ],
+        "expected": "benchmark_threshold_review_pending"
+      },
+      {
+        "pair": [
+          "3072353",
+          "3072354"
+        ],
+        "expected": "benchmark_reverse_direction"
+      },
+      {
+        "pair": [
+          "3212720",
+          "3212719"
+        ],
+        "expected": "benchmark_shared_selection_unresolved"
+      },
+      {
+        "pair": [
+          "7433807",
+          "7433808"
+        ],
+        "expected": "benchmark_shared_selection_unresolved"
+      }
+    ],
+    "scope": "Bounded actual public rule and clarification checks by Chrome. Four attempts. No order books or models. Bracket fallback and version changes as evidence gaps."
+  },
+  "observations": [
+    {
+      "id": "4bc942cad4484def9477764e0ec8ce17",
+      "pair": [
+        "3072354",
+        "3072353"
+      ],
+      "at": "2026-12-25T14:19:06.438948+00:00",
+      "code_id": "019fc67a87ed939489de5d9c433292986da6e49f9bedebd09e7d32aca91049c7",
+      "outcome": "benchmark_threshold_review_pending",
+      "review_status": "needs_review",
+      "measurement": {
+        "event": "740958",
+        "selection": "any",
+        "source": "https://agi.safe.ai/",
+        "operator": ">=",
+        "level_a": "65",
+        "level_b": "60",
+        "window_contained": true,
+        "opening_offsets_seconds": {
+          "createdAt": 0.130811,
+          "startDate": 85.727824
+        },
+        "same_model_witness": {
+          "value": "62",
+          "basket_payout": "0"
+        },
+        "split_witness": null,
+        "review_status": "independent_business_review_pending"
+      },
+      "rule_versions": [
+        "5eba24ff129bd65906aa402ad8de27294f5dfcda799d415f7716c54e5b23557a",
+        "569261df67032e6f7757305d7dcbc0e5cd231b8d68a31b9ab8a19084e5bbade3"
+      ],
+      "clarification_ids": [
+        [],
+        []
+      ],
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "3072354",
+            "3072353"
+          ],
+          "started_at": "2026-12-25T14:19:01.179863+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.321
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "3072354"
+          ],
+          "started_at": "2026-12-25T14:19:02.501775+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.198
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "3072353"
+          ],
+          "started_at": "2026-12-25T14:19:02.502731+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 3.933
+        }
+      ],
+      "book_records": 0
+    },
+    {
+      "id": "c3da122dd1df47aea8f9aa3a15c20a1b",
+      "pair": [
+        "3072353",
+        "3072354"
+      ],
+      "at": "2026-12-25T14:19:12.957528+00:00",
+      "code_id": "019fc67a87ed939489de5d9c433292986da6e49f9bedebd09e7d32aca91049c7",
+      "outcome": "benchmark_reverse_direction",
+      "review_status": "rejected",
+      "measurement": {
+        "event": "740958",
+        "selection": "any",
+        "source": "https://agi.safe.ai/",
+        "operator": ">=",
+        "level_a": "60",
+        "level_b": "65",
+        "window_contained": true,
+        "opening_offsets_seconds": {
+          "createdAt": 0.130811,
+          "startDate": 85.727824
+        },
+        "same_model_witness": {
+          "value": "62",
+          "basket_payout": "0"
+        },
+        "split_witness": null,
+        "review_status": "independent_business_review_pending"
+      },
+      "rule_versions": [
+        "569261df67032e6f7757305d7dcbc0e5cd231b8d68a31b9ab8a19084e5bbade3",
+        "5eba24ff129bd65906aa402ad8de27294f5dfcda799d415f7716c54e5b23557a"
+      ],
+      "clarification_ids": [
+        [],
+        []
+      ],
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "3072353",
+            "3072354"
+          ],
+          "started_at": "2026-12-25T14:19:08.979651+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.522
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "3072353"
+          ],
+          "started_at": "2026-12-25T14:19:10.502440+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.297
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "3072354"
+          ],
+          "started_at": "2026-12-25T14:19:10.502856+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 2.453
+        }
+      ],
+      "book_records": 0
+    },
+    {
+      "id": "d3370021932c41bd8a6aadc2f669c25b",
+      "pair": [
+        "3212720",
+        "3212719"
+      ],
+      "at": "2026-12-25T14:19:18.628148+00:00",
+      "code_id": "019fc67a87ed939489de5d9c433292986da6e49f9bedebd09e7d32aca91049c7",
+      "outcome": "clarification_requires_manual_reaudit",
+      "review_status": "needs_review",
+      "measurement": null,
+      "rule_versions": [
+        "9bbc61aedcc725332874cebbb9bbf8b967f8c29d03799f3bd78a9c906f044364",
+        "434c44482c80e180f94eed93e52c56e9c2c186fb840a5b0bf47bac0d16565fb3"
+      ],
+      "clarification_ids": [
+        [
+          29374
+        ],
+        [
+          29372
+        ]
+      ],
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "3212720",
+            "3212719"
+          ],
+          "started_at": "2026-12-25T14:19:15.860871+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.583
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "3212720"
+          ],
+          "started_at": "2026-12-25T14:19:17.443941+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.156
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "3212719"
+          ],
+          "started_at": "2026-12-25T14:19:17.444305+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.182
+        }
+      ],
+      "book_records": 0
+    },
+    {
+      "id": "8dc55c214af8456581fd9542867d026f",
+      "pair": [
+        "7433807",
+        "7433808"
+      ],
+      "at": "2026-12-25T14:21:11.831852+00:00",
+      "code_id": "019fc67a87ed939489de5d9c433292986da6e49f9bedebd09e7d32aca91049c7",
+      "outcome": "benchmark_shared_selection_unresolved",
+      "review_status": "needs_evidence",
+      "measurement": {
+        "event": "1475439",
+        "selection": "next",
+        "source": "https://arena.ai/leaderboard/text/overall-no-style-control",
+        "operator": "<=",
+        "level_a": "5",
+        "level_b": "10",
+        "window_contained": false,
+        "opening_offsets_seconds": {
+          "createdAt": -1.599197,
+          "startDate": -1.0
+        },
+        "same_model_witness": {
+          "value": "8",
+          "basket_payout": "0"
+        },
+        "split_witness": {
+          "strict_value": "5",
+          "broad_value": "11",
+          "basket_payout": "0"
+        },
+        "review_status": "independent_business_review_pending"
+      },
+      "rule_versions": [
+        "6c0b40d676b8563c9738b996b571ac2563f78813c950a94a9ab22a8e2b525ec4",
+        "ccdab6b94c69493077d83d28519d0f8a585aae16c27cf7ceb896fda6931164b0"
+      ],
+      "clarification_ids": [
+        [],
+        []
+      ],
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "7433807",
+            "7433808"
+          ],
+          "started_at": "2026-12-25T14:21:08.123813+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.679
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7433808"
+          ],
+          "started_at": "2026-12-25T14:21:09.805231+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.606
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "7433807"
+          ],
+          "started_at": "2026-12-25T14:21:09.804863+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 2.022
+        }
+      ],
+      "book_records": 0
+    }
+  ]
+}

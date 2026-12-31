@@ -1,0 +1,154 @@
+{
+  "1060714": {
+    "bytes": 105673,
+    "notes": {
+      "1633611": {
+        "case": "later_event",
+        "index": 1,
+        "pin": "8c19c0fdbe949d50d60a4b5b7207b71bdd108a4550d8985325b16a9ab8ee06fe",
+        "state": "counterexample"
+      },
+      "1811266": {
+        "case": "later_event",
+        "index": 1,
+        "pin": "65c94361f130d6e5c1201e4c43943d4d03cb802d33bf2fd06f6a6d4eef39ae9f",
+        "state": "counterexample"
+      },
+      "2749367": {
+        "case": "cutoff_unclear",
+        "index": 8,
+        "pin": "bfbced435e7824c221dad2384f348c081a5e600ba354dba73f6acf6674ae8312",
+        "state": "unresolved"
+      },
+      "559651": {
+        "case": "earlier_scope",
+        "index": 2,
+        "pin": "e07f1ca21b652cd5beba3eda17dff61405c18b37b61478ec156834dc459651a1",
+        "state": "unresolved"
+      },
+      "567621": {
+        "case": "cutoff_unclear",
+        "index": 1,
+        "pin": "3424ee974f8e66e1972ef8421b0f3920468df547641f1a5c641c779b06772003",
+        "state": "unresolved"
+      },
+      "666861": {
+        "case": "cutoff_unclear",
+        "index": 0,
+        "pin": "c21d5d292401132330191e59f1510d619e8459b6a7ec2ea26f92d7e4925cd54a",
+        "state": "unresolved"
+      },
+      "8014135": {
+        "case": "later_event",
+        "index": 9,
+        "pin": "f04790b7eeb116630577695c63ff801adb5860e0d702f75e9b94d1cc24a7856c",
+        "state": "counterexample"
+      },
+      "8014136": {
+        "case": "later_event",
+        "index": 9,
+        "pin": "4d00cf45142fa2cd0fef28ca718eb72394cccbd0bc0ae9a463e01f20085b889f",
+        "state": "counterexample"
+      },
+      "8014137": {
+        "case": "later_event",
+        "index": 9,
+        "pin": "4099e60d99f302541f4cf6e1a5cf2470c593ed24a8af58671050d352fa9e613b",
+        "state": "counterexample"
+      },
+      "897843": {
+        "case": "earlier_quake",
+        "index": 10,
+        "pin": "cb42ca39557d6db8680573fbeac76dac4ac95a64af5fa340ec28f2d4ba19c3a3",
+        "state": "unresolved"
+      },
+      "997488": {
+        "case": "cutoff_unclear",
+        "index": 9,
+        "pin": "7bd77f4530056ff2776b3bd684e1f4d7c3231c045e85bfb002812ad38a0df9eb",
+        "state": "unresolved"
+      }
+    },
+    "pin": "ac0ed703a5c405b52b399ed31ab6bc680a5b10352d1bf98ded7286f20464a8e7",
+    "received_file_mtime": "2026-12-26T08:00:14.098679+00:00",
+    "sha256": "8d38fa9b81941a7341e6680be9577af62209f88ff74b227976a995a1475222c6",
+    "url": "https://polymarket-upload.s3.us-east-2.amazonaws.com/market_products/NEH/NEH+2026.pdf"
+  },
+  "1346522": {
+    "bytes": 38262,
+    "notes": {},
+    "pin": "836e1a0e6cb6dfcd7a4d8650080b27df6b97a546d7b815649b8d57acde017950",
+    "received_file_mtime": "2026-12-26T08:00:16.455899+00:00",
+    "sha256": "716aabda39aaa11ac491d765aebe93660e14b441ea3a1a73135d2a38a1566978",
+    "url": "https://polymarket-upload.s3.us-east-2.amazonaws.com/Elon+Bull+Run+Parlay.pdf"
+  },
+  "694027": {
+    "bytes": 48264,
+    "notes": {
+      "2264328": {
+        "case": "later_effect",
+        "index": 0,
+        "pin": "c32775658c4971fb5ea1d732af3b799e0bf0de781e7dfc02ea02425c413c825c",
+        "state": "counterexample"
+      },
+      "5998480": {
+        "case": "later_effect",
+        "index": 0,
+        "pin": "6b68c3ec5e9221a7b04611edb68f778cbb560f09503e08d962fbd8e5ebf8b7d9",
+        "state": "counterexample"
+      },
+      "5998481": {
+        "case": "later_effect",
+        "index": 0,
+        "pin": "b9a7ca1c937bc811c28e5e7a4fea2517634f9f0e10c8abc733d18983fa4b6e0f",
+        "state": "counterexample"
+      },
+      "6280832": {
+        "case": "pledge",
+        "index": 1,
+        "pin": "ccb1661d8fb214bcae9c6e40aedea1f8a17156a9fb9635fd369f76d4fba1bd79",
+        "state": "screened"
+      },
+      "6280833": {
+        "case": "pledge",
+        "index": 1,
+        "pin": "f612f66ed621c0c515a19f7db702cf858455500df6a530c03bbfb7fd0dafc309",
+        "state": "screened"
+      },
+      "6638498": {
+        "case": "signature",
+        "index": 2,
+        "pin": "5d975d0eaa0bbf7716fa8d80d5fa0c2caa996404231b58153f4e7588a3d3ae6a",
+        "state": "screened"
+      },
+      "6638499": {
+        "case": "signature",
+        "index": 2,
+        "pin": "c112311400ea4c59ff42eecf6cb397f65fcbf534591fa1095c44e61e9ac8a2bd",
+        "state": "screened"
+      },
+      "665224": {
+        "case": "signature",
+        "index": 2,
+        "pin": "42cb6e1840a4d9edf2938715b285fdb49ae3b5c09c47ebb6c2d12310509dc7bf",
+        "state": "screened"
+      },
+      "665353": {
+        "case": "pledge",
+        "index": 1,
+        "pin": "6fcaa2fc26977fad32bdcdf119f907b83bc790e03a5aa37dac22a5dad918ea01",
+        "state": "screened"
+      },
+      "7506891": {
+        "case": "later_effect",
+        "index": 0,
+        "pin": "eb5bcbbfb12de69b961f15c8fb016ec97d14c512cb40fd48f9d60f0ef690b8b9",
+        "state": "counterexample"
+      }
+    },
+    "pin": "c682757db75aa8e419234fa5b454e2daa58bdbe673faaf093d6c8c28651990cf",
+    "received_file_mtime": "2026-12-26T08:00:15.338061+00:00",
+    "sha256": "eb24b5a59331a33a39f6205793385e9a3673e2565950f378e71b8f50c6304956",
+    "url": "https://polymarket-upload.s3.us-east-2.amazonaws.com/Russia+x+Ukraine+2026+Peace+Parlay.pdf"
+  }
+}

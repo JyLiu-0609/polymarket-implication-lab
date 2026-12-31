@@ -116,7 +116,7 @@
     "topic": "government",
     "operator": ">=",
     "metric": "First qualifying US shutdown, inclusive calendar days",
-    "window": "Starts Dec 12\u201320 2026 ET at 10am, through enactment. Include weekends and partial shutdowns.",
+    "window": "Starts Dec 12–20 2026 ET at 10am, through enactment. Include weekends and partial shutdowns.",
     "probe": {
       "event": "1541832",
       "ids": [
@@ -262,5 +262,65 @@
       ],
       "expires": "2026-12-31T00:00:00Z"
     }
+  },
+  {
+    "signature": "5ce110c55fe11f04b0f966b932d48101a477a005995301d02c51ea3f5210966c",
+    "example": "1087309",
+    "question": "Will US unemployment reach at least (\\d{1,2}\\.\\d)% in 2026\\?",
+    "topic": "rates",
+    "operator": ">=",
+    "metric": "BLS seasonally adjusted U-3 (%)",
+    "window": "January through December 2026 reference months. Table A-15, one decimal, same March 31, 2027 fallback cutoff.",
+    "relative": false,
+    "reviewed_event": "138976",
+    "listed_title": "{}%"
+  },
+  {
+    "signature": "b7863c3da70d2c90dd07ff60e3ab9fe1498c452365597c252bb61b1bf0b545eb",
+    "example": "7590470",
+    "question": "Will NVIDIA guide Q1 FY2028 revenue above \\$(\\d+(?:\\.\\d+)?)B\\?",
+    "topic": "earnings",
+    "operator": ">",
+    "metric": "NVIDIA Q1 FY2028 reported revenue guidance, USD billions",
+    "window": "Q4 FY2027 earnings materials and accompanying call through April 30, 2027. Shared exact figure, range midpoint, directional bounds and missing-data policy.",
+    "relative": false,
+    "reviewed_event": "1508525",
+    "listed_title": "Above ${}B"
+  },
+  {
+    "signature": "f44d757e895b1da4a858a688e4376e2722a7ce61672d828365d5238b9db940ca",
+    "example": "8023028",
+    "question": "WTI Crude Oil \\(WTI\\) closes above \\$(\\d+(?:\\.\\d+)?) on December 28\\?",
+    "topic": "energy",
+    "operator": ">",
+    "metric": "Pyth UWTI final session minute Close, USD",
+    "window": "December 28, 2026 trading session. Shared last-valid Pyth then primary exchange settlement fallback; no trade or non-trading day resolves 50-50.",
+    "relative": false,
+    "reviewed_event": "1611853",
+    "listed_title": "${}"
+  },
+  {
+    "signature": "9edf7bf44323874b1b4754637bb17aa08aa8f45d685ae097c57a868b1219bb28",
+    "example": "6948988",
+    "question": "Will Gemini Krypton debut at a score of at least (\\d+) by June 30, 2027\\?",
+    "topic": "technology",
+    "operator": ">=",
+    "metric": "Arena Overall Text score for verified Google Krypton",
+    "window": "June 30, 2027 23:59 ET qualification. Score at noon ET after first appearance with shared week-long missing-source rule.",
+    "relative": false,
+    "reviewed_event": "1360353",
+    "listed_title": "{}+"
+  },
+  {
+    "signature": "af0fe4d3e374c73212feab5dc7f92cb947d60157ad254e66ad47bb5ff64a5dff",
+    "example": "7715956",
+    "question": "Will Anthropic \\(ANT\\) guide 2027 revenue above \\$(\\d+(?:\\.\\d+)?)B\\?",
+    "topic": "earnings",
+    "operator": ">",
+    "metric": "Anthropic fiscal 2027 total revenue guidance, USD billions",
+    "window": "Fiscal 2026 fourth-quarter earnings materials and call. Identical reported-number, growth conversion, floor, ceiling, and April 30 missing-data rules.",
+    "relative": false,
+    "reviewed_event": "1537486",
+    "listed_title": "${} billion"
   }
 ]

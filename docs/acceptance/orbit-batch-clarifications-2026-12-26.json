@@ -1,0 +1,505 @@
+{
+  "base": "b621f86e7d65884256d09285a7651f6a2b640d6b",
+  "plan": {
+    "study": "Gamma Workbench clarification batch",
+    "registered_at": "2026-12-25T17:02:27.130537+00:00",
+    "rounds": 2,
+    "cases": [
+      {
+        "anchor": "FY2027 NDAA deadlines, empty clarification control",
+        "pair": [
+          "8013996",
+          "8013995"
+        ],
+        "rules": [
+          "01e1849e38bd3304ae3f5c42dfe8592c0db38af1bd813a2a85ff472e92d914ac",
+          "6187d7feceb6aae48a9d726f14b693cee5983819f0c4b72b6635a91d8d33a833"
+        ]
+      },
+      {
+        "anchor": "Gemini Pro thresholds, known clarifications on both legs",
+        "pair": [
+          "3212720",
+          "3212719"
+        ],
+        "rules": [
+          "9bbc61aedcc725332874cebbb9bbf8b967f8c29d03799f3bd78a9c906f044364",
+          "434c44482c80e180f94eed93e52c56e9c2c186fb840a5b0bf47bac0d16565fb3"
+        ]
+      }
+    ],
+    "comparison": "Market lookup batched in both arms. Compare per-leg versus shared clarification request with the same single transient retry, 4+2 s bounds, strict identity and complete pagination. Alternate order. Exact pin comparison. No CLOB, model or trade. At most 4 extra UI metadata calls for one live browser check.",
+    "actual_resource_limits": {
+      "arm_studies": 8,
+      "retry_per_study": 1,
+      "books": 0,
+      "models": 0
+    }
+  },
+  "result": {
+    "scope": "public metadata only",
+    "book_calls": 0,
+    "model_calls": 0,
+    "arms": {
+      "individual_clarifications": {
+        "studies": 4,
+        "complete": 3,
+        "gamma_calls": 13,
+        "retries": 1,
+        "states": {
+          "ok": 11,
+          "connection_closed": 2
+        },
+        "median_seconds": 6.056
+      },
+      "batched_clarifications": {
+        "studies": 4,
+        "complete": 4,
+        "gamma_calls": 8,
+        "retries": 0,
+        "states": {
+          "ok": 8
+        },
+        "median_seconds": 3.097
+      }
+    },
+    "observations": [
+      {
+        "round": 1,
+        "pair": [
+          "8013996",
+          "8013995"
+        ],
+        "started_at": "2026-12-25T17:02:39.917549+00:00",
+        "arm": "individual_clarifications",
+        "elapsed_seconds": 3.795,
+        "rule_pins_match": true,
+        "complete_markets": 2,
+        "reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "8013996",
+              "8013995"
+            ],
+            "started_at": "2026-12-25T17:02:39.918286+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 2.116
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "8013996"
+            ],
+            "started_at": "2026-12-25T17:02:42.034720+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.549
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "8013995"
+            ],
+            "started_at": "2026-12-25T17:02:42.035136+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.677
+          }
+        ],
+        "rule_versions": {
+          "8013996": "01e1849e38bd3304ae3f5c42dfe8592c0db38af1bd813a2a85ff472e92d914ac",
+          "8013995": "6187d7feceb6aae48a9d726f14b693cee5983819f0c4b72b6635a91d8d33a833"
+        },
+        "clarification_counts": {
+          "8013996": 0,
+          "8013995": 0
+        }
+      },
+      {
+        "round": 1,
+        "pair": [
+          "8013996",
+          "8013995"
+        ],
+        "started_at": "2026-12-25T17:02:43.712511+00:00",
+        "arm": "batched_clarifications",
+        "elapsed_seconds": 3.088,
+        "rule_pins_match": true,
+        "complete_markets": 2,
+        "reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "8013996",
+              "8013995"
+            ],
+            "started_at": "2026-12-25T17:02:43.713446+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.563
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "8013996",
+              "8013995"
+            ],
+            "started_at": "2026-12-25T17:02:45.276286+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.523
+          }
+        ],
+        "rule_versions": {
+          "8013996": "01e1849e38bd3304ae3f5c42dfe8592c0db38af1bd813a2a85ff472e92d914ac",
+          "8013995": "6187d7feceb6aae48a9d726f14b693cee5983819f0c4b72b6635a91d8d33a833"
+        },
+        "clarification_counts": {
+          "8013996": 0,
+          "8013995": 0
+        }
+      },
+      {
+        "round": 1,
+        "pair": [
+          "3212720",
+          "3212719"
+        ],
+        "started_at": "2026-12-25T17:02:46.801346+00:00",
+        "arm": "batched_clarifications",
+        "elapsed_seconds": 3.106,
+        "rule_pins_match": true,
+        "complete_markets": 2,
+        "reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "3212720",
+              "3212719"
+            ],
+            "started_at": "2026-12-25T17:02:46.804771+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.332
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "3212720",
+              "3212719"
+            ],
+            "started_at": "2026-12-25T17:02:48.137325+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.769
+          }
+        ],
+        "rule_versions": {
+          "3212720": "9bbc61aedcc725332874cebbb9bbf8b967f8c29d03799f3bd78a9c906f044364",
+          "3212719": "434c44482c80e180f94eed93e52c56e9c2c186fb840a5b0bf47bac0d16565fb3"
+        },
+        "clarification_counts": {
+          "3212720": 1,
+          "3212719": 1
+        }
+      },
+      {
+        "round": 1,
+        "pair": [
+          "3212720",
+          "3212719"
+        ],
+        "started_at": "2026-12-25T17:02:49.907093+00:00",
+        "arm": "individual_clarifications",
+        "elapsed_seconds": 6.019,
+        "rule_pins_match": false,
+        "complete_markets": 1,
+        "reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "3212720",
+              "3212719"
+            ],
+            "started_at": "2026-12-25T17:02:49.907847+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.554
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "3212720"
+            ],
+            "started_at": "2026-12-25T17:02:51.462004+00:00",
+            "attempt": 1,
+            "state": "connection_closed",
+            "elapsed_seconds": 3.014
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "3212719"
+            ],
+            "started_at": "2026-12-25T17:02:51.462364+00:00",
+            "attempt": 1,
+            "state": "connection_closed",
+            "elapsed_seconds": 3.014
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "3212720"
+            ],
+            "started_at": "2026-12-25T17:02:54.476545+00:00",
+            "attempt": 2,
+            "state": "ok",
+            "elapsed_seconds": 1.449
+          }
+        ],
+        "rule_versions": {
+          "3212720": "9bbc61aedcc725332874cebbb9bbf8b967f8c29d03799f3bd78a9c906f044364"
+        },
+        "clarification_counts": {
+          "3212720": 1
+        }
+      },
+      {
+        "round": 2,
+        "pair": [
+          "8013996",
+          "8013995"
+        ],
+        "started_at": "2026-12-25T17:02:55.926624+00:00",
+        "arm": "batched_clarifications",
+        "elapsed_seconds": 1.886,
+        "rule_pins_match": true,
+        "complete_markets": 2,
+        "reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "8013996",
+              "8013995"
+            ],
+            "started_at": "2026-12-25T17:02:55.929093+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 0.905
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "8013996",
+              "8013995"
+            ],
+            "started_at": "2026-12-25T17:02:56.834695+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 0.978
+          }
+        ],
+        "rule_versions": {
+          "8013996": "01e1849e38bd3304ae3f5c42dfe8592c0db38af1bd813a2a85ff472e92d914ac",
+          "8013995": "6187d7feceb6aae48a9d726f14b693cee5983819f0c4b72b6635a91d8d33a833"
+        },
+        "clarification_counts": {
+          "8013996": 0,
+          "8013995": 0
+        }
+      },
+      {
+        "round": 2,
+        "pair": [
+          "8013996",
+          "8013995"
+        ],
+        "started_at": "2026-12-25T17:02:57.813306+00:00",
+        "arm": "individual_clarifications",
+        "elapsed_seconds": 6.779,
+        "rule_pins_match": true,
+        "complete_markets": 2,
+        "reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "8013996",
+              "8013995"
+            ],
+            "started_at": "2026-12-25T17:02:57.814573+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 4.114
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "8013996"
+            ],
+            "started_at": "2026-12-25T17:03:01.929651+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.638
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "8013995"
+            ],
+            "started_at": "2026-12-25T17:03:01.931184+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 2.66
+          }
+        ],
+        "rule_versions": {
+          "8013996": "01e1849e38bd3304ae3f5c42dfe8592c0db38af1bd813a2a85ff472e92d914ac",
+          "8013995": "6187d7feceb6aae48a9d726f14b693cee5983819f0c4b72b6635a91d8d33a833"
+        },
+        "clarification_counts": {
+          "8013996": 0,
+          "8013995": 0
+        }
+      },
+      {
+        "round": 2,
+        "pair": [
+          "3212720",
+          "3212719"
+        ],
+        "started_at": "2026-12-25T17:03:04.592637+00:00",
+        "arm": "individual_clarifications",
+        "elapsed_seconds": 6.092,
+        "rule_pins_match": true,
+        "complete_markets": 2,
+        "reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "3212720",
+              "3212719"
+            ],
+            "started_at": "2026-12-25T17:03:04.594149+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 3.649
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "3212720"
+            ],
+            "started_at": "2026-12-25T17:03:08.244729+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.81
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "3212719"
+            ],
+            "started_at": "2026-12-25T17:03:08.247189+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 2.437
+          }
+        ],
+        "rule_versions": {
+          "3212720": "9bbc61aedcc725332874cebbb9bbf8b967f8c29d03799f3bd78a9c906f044364",
+          "3212719": "434c44482c80e180f94eed93e52c56e9c2c186fb840a5b0bf47bac0d16565fb3"
+        },
+        "clarification_counts": {
+          "3212720": 1,
+          "3212719": 1
+        }
+      },
+      {
+        "round": 2,
+        "pair": [
+          "3212720",
+          "3212719"
+        ],
+        "started_at": "2026-12-25T17:03:10.685217+00:00",
+        "arm": "batched_clarifications",
+        "elapsed_seconds": 3.417,
+        "rule_pins_match": true,
+        "complete_markets": 2,
+        "reads": [
+          {
+            "stage": "market_rules",
+            "market_ids": [
+              "3212720",
+              "3212719"
+            ],
+            "started_at": "2026-12-25T17:03:10.687074+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.613
+          },
+          {
+            "stage": "clarifications",
+            "market_ids": [
+              "3212720",
+              "3212719"
+            ],
+            "started_at": "2026-12-25T17:03:12.300684+00:00",
+            "attempt": 1,
+            "state": "ok",
+            "elapsed_seconds": 1.8
+          }
+        ],
+        "rule_versions": {
+          "3212720": "9bbc61aedcc725332874cebbb9bbf8b967f8c29d03799f3bd78a9c906f044364",
+          "3212719": "434c44482c80e180f94eed93e52c56e9c2c186fb840a5b0bf47bac0d16565fb3"
+        },
+        "clarification_counts": {
+          "3212720": 1,
+          "3212719": 1
+        }
+      }
+    ],
+    "browser": {
+      "id": "35170b415c25498a97e7adc0e5514636",
+      "pair": [
+        "3212720",
+        "3212719"
+      ],
+      "finished_at": "2026-12-25T17:03:42.467350+00:00",
+      "status": "blocked",
+      "reason": "clarification_requires_manual_reaudit",
+      "rules_only": true,
+      "quotes": 0,
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "3212720",
+            "3212719"
+          ],
+          "started_at": "2026-12-25T17:03:39.399396+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.946
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "3212720",
+            "3212719"
+          ],
+          "started_at": "2026-12-25T17:03:41.345734+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.12
+        }
+      ],
+      "clarification_counts": {
+        "3212720": 1,
+        "3212719": 1
+      }
+    }
+  }
+}

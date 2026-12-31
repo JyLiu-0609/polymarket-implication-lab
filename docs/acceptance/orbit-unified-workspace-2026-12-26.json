@@ -1,0 +1,213 @@
+{
+  "base": "68756079f2e7e1d6f0c0a965efeae7608ab0d57b",
+  "assembled": {
+    "kind": "local_orbit_workspace",
+    "assembled_at": "2026-12-25T17:48:32.203404+00:00",
+    "catalogs": {
+      "current-index": {
+        "markets": 21603,
+        "candidate_records": 33,
+        "candidate_variants": 0
+      },
+      "depth": {
+        "markets": 21335,
+        "candidate_records": 87,
+        "candidate_variants": 4
+      },
+      "domain": {
+        "markets": 1144,
+        "candidate_records": 12,
+        "candidate_variants": 0
+      },
+      "clauses": {
+        "markets": 47,
+        "candidate_records": 24,
+        "candidate_variants": 0
+      },
+      "timing": {
+        "markets": 0,
+        "candidate_records": 0,
+        "candidate_variants": 0
+      }
+    },
+    "histories": {
+      "review": 1,
+      "depth": 2,
+      "domain": 3,
+      "clauses": 2,
+      "clarification": 1,
+      "earlier-review": 4,
+      "benchmark": 4,
+      "custody": 2,
+      "broad": 4,
+      "earlier-catalog": 3
+    },
+    "study_sources": {
+      "verified_frontier": "domain",
+      "clause_bridge_comparison": "clauses",
+      "decision_delay_replay": "timing"
+    },
+    "catalog_rows": 22212,
+    "candidate_records": 156,
+    "history_records": 26
+  },
+  "verified_rebuild": {
+    "kind": "local_orbit_workspace",
+    "assembled_at": "2026-12-25T20:02:43.632220+00:00",
+    "catalogs": {
+      "current-index": {
+        "tied_market_variants": 0,
+        "markets": 21603,
+        "candidate_records": 33,
+        "candidate_variants": 0
+      },
+      "depth": {
+        "tied_market_variants": 0,
+        "markets": 21335,
+        "candidate_records": 87,
+        "candidate_variants": 4
+      },
+      "domain": {
+        "tied_market_variants": 0,
+        "markets": 1144,
+        "candidate_records": 12,
+        "candidate_variants": 0
+      },
+      "clauses": {
+        "tied_market_variants": 0,
+        "markets": 47,
+        "candidate_records": 24,
+        "candidate_variants": 0
+      },
+      "timing": {
+        "tied_market_variants": 0,
+        "markets": 0,
+        "candidate_records": 0,
+        "candidate_variants": 0
+      }
+    },
+    "histories": {
+      "review": 1,
+      "depth": 2,
+      "domain": 3,
+      "clauses": 2,
+      "clarification": 1,
+      "earlier-review": 4,
+      "benchmark": 4,
+      "custody": 2,
+      "broad": 4,
+      "earlier-catalog": 3
+    },
+    "study_sources": {
+      "verified_frontier": "domain",
+      "clause_bridge_comparison": "clauses",
+      "decision_delay_replay": "timing"
+    },
+    "catalog_rows": 22212,
+    "catalog_payload_bytes": 61665796,
+    "candidate_records": 156,
+    "history_records": 26
+  },
+  "current_preview_history_records": 27,
+  "live_browser_plan": {
+    "registered_at": "2026-12-25T17:49:53.511095+00:00",
+    "market": "8029977",
+    "complement": [
+      "NO",
+      "YES"
+    ],
+    "quantity": "12",
+    "scope": "One browser Workbench public pricing attempt for the previously observed Treasury same-market control.",
+    "max_primary_book_requests": 1,
+    "maximum_per_token_fallback_requests": 2,
+    "model_calls": 0,
+    "trades": 0,
+    "cross_market_trials": 0
+  },
+  "live_browser_observation": {
+    "kind": "real_public_workbench_same_market_control",
+    "model_calls": 0,
+    "order_submissions": 0,
+    "evidence": {
+      "id": "37746e88f1e14dd794f4f10fae92b23a",
+      "a": "8029977",
+      "b": "8029977",
+      "finished_at": "2026-12-25T18:39:11.549135+00:00",
+      "decided_at": "2026-12-25T18:39:11.541404+00:00",
+      "status": "no_positive_size",
+      "quantity": "12",
+      "quantity_error": "below_minimum_cash",
+      "exchange_skew_seconds": 0.0,
+      "receipt_skew_seconds": 0.0,
+      "timing": [
+        {
+          "exchange": "2026-12-25T18:38:45.105000+00:00",
+          "sent": "2026-12-25T18:39:11.030562+00:00",
+          "received": "2026-12-25T18:39:11.540826+00:00",
+          "age_seconds": 26.43640398979187,
+          "latency_seconds": 0.5102639198303223,
+          "method": "POST /books",
+          "ask_levels": 22,
+          "top_ask": [
+            "0.18",
+            "5"
+          ],
+          "snapshot": "57950c8a8ba1748ae0171c478faf9ac03ecc05a28cc5c3e83b68fdaa5f893f48"
+        },
+        {
+          "exchange": "2026-12-25T18:38:45.105000+00:00",
+          "sent": "2026-12-25T18:39:11.030562+00:00",
+          "received": "2026-12-25T18:39:11.540826+00:00",
+          "age_seconds": 26.43640398979187,
+          "latency_seconds": 0.5102639198303223,
+          "method": "POST /books",
+          "ask_levels": 9,
+          "top_ask": [
+            "0.83",
+            "5"
+          ],
+          "snapshot": "a0aca0cfdf607d3a0b7322112b5df3a862f884de8abc7e38354b0f68b8b79516"
+        }
+      ],
+      "metadata_reads": [
+        {
+          "stage": "market_rules",
+          "market_ids": [
+            "8029977"
+          ],
+          "started_at": "2026-12-25T18:39:08.118504+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.557
+        },
+        {
+          "stage": "clarifications",
+          "market_ids": [
+            "8029977"
+          ],
+          "started_at": "2026-12-25T18:39:09.678683+00:00",
+          "attempt": 1,
+          "state": "ok",
+          "elapsed_seconds": 1.349
+        }
+      ]
+    },
+    "rule_status": "proven",
+    "best": {
+      "quantity": "15.64",
+      "spend": "18.1425",
+      "capital": "18.24070",
+      "conditional_payout_floor": "15.64",
+      "net_floor": "-2.60070",
+      "common_depth": "3975.29",
+      "gross_floor": "-2.4484",
+      "buffer": "0.09820"
+    },
+    "fees": [
+      "0.0326",
+      "0.0215"
+    ],
+    "observed_book_batches": 1
+  },
+  "archived_pricing_record": "52926414cb304af6837f48c4e4c8eb8e"
+}

@@ -1,0 +1,612 @@
+{
+  "as_of": "2026-12-25T15:53:11.730105+00:00",
+  "declared_family_mapping": "operator supplied; requires independent review",
+  "candidates": [
+    {
+      "name": "Anduril IPO",
+      "topic": "business",
+      "pair": [
+        "7818374",
+        "7818375"
+      ],
+      "events": [
+        "1560708"
+      ],
+      "declared_equivalent_events": [
+        "1560708"
+      ],
+      "study": "141b3de3f174423b8be2613144688bf6",
+      "rule_versions": [
+        "ec319f7a8c93b96275aadac62dbf6eb6c5542af406dd72793fa4e1b4985d528c",
+        "3a03c2285b286d50e93a398f97113d8af65ac72cd30a062e5a46f3ae075f009c"
+      ],
+      "rule_checked_at": "2026-12-25T12:49:52.042782+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "rule_document_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "Stripe IPO",
+      "topic": "business",
+      "pair": [
+        "7818413",
+        "7818414"
+      ],
+      "events": [
+        "1560714"
+      ],
+      "declared_equivalent_events": [
+        "1560714"
+      ],
+      "study": "365e025e439a42498138fd771421fbba",
+      "rule_versions": [
+        "ce32ef75fd034ffc1746a22b257f1c76cc7a95dac4f2379765cf2762bb4bbb15",
+        "7393384d2498ba5b6eda28de8f371fb5186e52d84176704f72d6c6917f790a00"
+      ],
+      "rule_checked_at": "2026-12-25T13:10:32.410417+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "rule_document_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "Federal funds upper bound in 2027",
+      "topic": "economy",
+      "pair": [
+        "7773996",
+        "7773995"
+      ],
+      "events": [
+        "1550180"
+      ],
+      "declared_equivalent_events": [
+        "1550180"
+      ],
+      "study": "5adb57822ca346d0a3644bd370aca76a",
+      "rule_versions": [
+        "69e4d2f682778dfdb044a8a29fc432f6a297bc891446f34ec3c2c468cf041a87",
+        "fddcfd7232b6f9d22253c34aea246850f098899bf8e929aa568e9497f0f8390f"
+      ],
+      "rule_checked_at": "2026-12-25T14:10:14.107869+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "fed_threshold_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "Rahul Gandhi qualifying arrest",
+      "topic": "politics",
+      "pair": [
+        "8014134",
+        "8014132"
+      ],
+      "events": [
+        "1179423"
+      ],
+      "declared_equivalent_events": [
+        "1179423"
+      ],
+      "study": "4637274b4f9d4884b8c232df3a7f54d9",
+      "rule_versions": [
+        "3a168c4c1493a22c28ca0e7b0557d76d4d7dec7e647c3285e808ac5e2d85c09b",
+        "2a4338e7f76adb0a56ce37d225ba85d87e9f02f20f5aba007a7b86f2da8d21f2"
+      ],
+      "rule_checked_at": "2026-12-25T15:19:43.276570+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "manual_deadline_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "Daily US Treasury par yield in 2027",
+      "topic": "economy",
+      "pair": [
+        "8029977",
+        "8029976"
+      ],
+      "events": [
+        "1613980"
+      ],
+      "declared_equivalent_events": [
+        "1613980",
+        "1613981",
+        "1613986"
+      ],
+      "study": "1121cd713f0d40818feffc149eca4191",
+      "rule_versions": [
+        "98e9485d9b79dbbeb21967882171b14e426d56fedd7a8e5b6e8f2493dec306da",
+        "9a11ce18d041c314afdd370d24e1278c656a50f53de6e8db81efbea3468d1dd2"
+      ],
+      "rule_checked_at": "2026-12-25T15:07:04.131004+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "treasury_threshold_review_pending",
+      "history": "prior_same_market_control",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "Artemis III launch",
+      "topic": "space",
+      "pair": [
+        "7984296",
+        "7984297"
+      ],
+      "events": [
+        "1602483"
+      ],
+      "declared_equivalent_events": [
+        "1602483"
+      ],
+      "study": "ef0271828eb64c83b64e898c185738b9",
+      "rule_versions": [
+        "10bcfffbcf57ef60e576832c306fa5bccdbd7a29ecb3c56afd8a16a4df75345f",
+        "699c95cceb49fbfecddb73801ef78f29f55cd56a98c9d393fa2bede0fae8dfbb"
+      ],
+      "rule_checked_at": "2026-12-25T15:07:15.404945+00:00",
+      "rule_status": "needs_evidence",
+      "rule_reason": "manual_deadline_start_unresolved",
+      "history": "prior_same_market_control",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "OpenAI qualifying Humanity’s Last Exam result",
+      "topic": "technology",
+      "pair": [
+        "3072354",
+        "3072353"
+      ],
+      "events": [
+        "740958"
+      ],
+      "declared_equivalent_events": [
+        "740958"
+      ],
+      "study": "4bc942cad4484def9477764e0ec8ce17",
+      "rule_versions": [
+        "5eba24ff129bd65906aa402ad8de27294f5dfcda799d415f7716c54e5b23557a",
+        "569261df67032e6f7757305d7dcbc0e5cd231b8d68a31b9ab8a19084e5bbade3"
+      ],
+      "rule_checked_at": "2026-12-25T14:19:06.438948+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "benchmark_threshold_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "Next Claude Sonnet Arena entry",
+      "topic": "technology",
+      "pair": [
+        "7433807",
+        "7433808"
+      ],
+      "events": [
+        "1475439"
+      ],
+      "declared_equivalent_events": [
+        "1475439"
+      ],
+      "study": "8dc55c214af8456581fd9542867d026f",
+      "rule_versions": [
+        "6c0b40d676b8563c9738b996b571ac2563f78813c950a94a9ab22a8e2b525ec4",
+        "ccdab6b94c69493077d83d28519d0f8a585aae16c27cf7ceb896fda6931164b0"
+      ],
+      "rule_checked_at": "2026-12-25T14:21:11.831852+00:00",
+      "rule_status": "needs_evidence",
+      "rule_reason": "benchmark_shared_selection_unresolved",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "120th US Senate federal judge confirmation",
+      "topic": "politics",
+      "pair": [
+        "7836558",
+        "7836559"
+      ],
+      "events": [
+        "1566311"
+      ],
+      "declared_equivalent_events": [
+        "1566311"
+      ],
+      "study": "679134e20a3f409894f2fcf6c70cbdca",
+      "rule_versions": [
+        "3946be2b44024ff1c3817eb01676e0dac018406d8cab56db15beb2b07148c9c9",
+        "7dedc284f6100253c0676e099cabe92718f2b76c8c087c55c1d235a3e4fa7854"
+      ],
+      "rule_checked_at": "2026-12-25T13:10:09.109424+00:00",
+      "rule_status": "needs_review",
+      "rule_reason": "manual_deadline_review_pending",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    },
+    {
+      "name": "UK second-chamber replacement Royal Assent",
+      "topic": "politics",
+      "pair": [
+        "7892366",
+        "7892367"
+      ],
+      "events": [
+        "1579999"
+      ],
+      "declared_equivalent_events": [
+        "1579999"
+      ],
+      "study": "0375cb1f8ab64a94bc77c271d3ec0798",
+      "rule_versions": [
+        "281757239657d0cf48a3f7f97ca3089ab287f274eca778ea66a17a7e8d9795d7",
+        "89e9ae5458befcd306a8219b702a13bef5feb69ae451d5c47548f89441741a74"
+      ],
+      "rule_checked_at": "2026-12-25T13:10:20.138476+00:00",
+      "rule_status": "needs_evidence",
+      "rule_reason": "manual_deadline_start_unresolved",
+      "history": "no_evidence_of_prior_quote_in_supplied_sources",
+      "independent_review": "pending",
+      "eligible_for_pricing_trial": false
+    }
+  ],
+  "counts": {
+    "no_evidence_of_prior_quote_in_supplied_sources": 8,
+    "prior_same_market_control": 2,
+    "history_clear_pending_review": 6,
+    "eligible_for_pricing_trial": 0
+  },
+  "books_requested": 0,
+  "model_calls": 0,
+  "catalog_digest": "c477f843ea7764ed0c918fb95b2fa13ae00db26de07bf877749bdc33b7fb4e13",
+  "catalog_at": "2026-12-25T14:06:01.429659+00:00",
+  "collector_snapshot": {
+    "as_of": "2026-12-25T15:53:11.729760+00:00",
+    "event_count": 296,
+    "sha256": "c7aafbeeaebf0d46341aa8455a71f46ba07216c57f15a94a97660ee4cd21c6ea"
+  },
+  "roster_digest": "df58609ee035eb75bc5dcc096594e41680fe77ba97325367d9433382987b74f1",
+  "roster": {
+    "as_of": "2026-12-25T15:53:11.730105+00:00",
+    "definition": "Archived Workbench rule leads. Declared related events exclude reuse at the economic-family level. No independent approval is represented.",
+    "cases": [
+      {
+        "name": "Anduril IPO",
+        "topic": "business",
+        "study": "141b3de3f174423b8be2613144688bf6",
+        "pair": [
+          "7818374",
+          "7818375"
+        ],
+        "equivalent_events": [
+          "1560708"
+        ]
+      },
+      {
+        "name": "Stripe IPO",
+        "topic": "business",
+        "study": "365e025e439a42498138fd771421fbba",
+        "pair": [
+          "7818413",
+          "7818414"
+        ],
+        "equivalent_events": [
+          "1560714"
+        ]
+      },
+      {
+        "name": "Federal funds upper bound in 2027",
+        "topic": "economy",
+        "study": "5adb57822ca346d0a3644bd370aca76a",
+        "pair": [
+          "7773996",
+          "7773995"
+        ],
+        "equivalent_events": [
+          "1550180"
+        ]
+      },
+      {
+        "name": "Rahul Gandhi qualifying arrest",
+        "topic": "politics",
+        "study": "4637274b4f9d4884b8c232df3a7f54d9",
+        "pair": [
+          "8014134",
+          "8014132"
+        ],
+        "equivalent_events": [
+          "1179423"
+        ]
+      },
+      {
+        "name": "Daily US Treasury par yield in 2027",
+        "topic": "economy",
+        "study": "1121cd713f0d40818feffc149eca4191",
+        "pair": [
+          "8029977",
+          "8029976"
+        ],
+        "equivalent_events": [
+          "1613980",
+          "1613981",
+          "1613986"
+        ]
+      },
+      {
+        "name": "Artemis III launch",
+        "topic": "space",
+        "study": "ef0271828eb64c83b64e898c185738b9",
+        "pair": [
+          "7984296",
+          "7984297"
+        ],
+        "equivalent_events": [
+          "1602483"
+        ]
+      },
+      {
+        "name": "OpenAI qualifying Humanity’s Last Exam result",
+        "topic": "technology",
+        "study": "4bc942cad4484def9477764e0ec8ce17",
+        "pair": [
+          "3072354",
+          "3072353"
+        ],
+        "equivalent_events": [
+          "740958"
+        ]
+      },
+      {
+        "name": "Next Claude Sonnet Arena entry",
+        "topic": "technology",
+        "study": "8dc55c214af8456581fd9542867d026f",
+        "pair": [
+          "7433807",
+          "7433808"
+        ],
+        "equivalent_events": [
+          "1475439"
+        ]
+      },
+      {
+        "name": "120th US Senate federal judge confirmation",
+        "topic": "politics",
+        "study": "679134e20a3f409894f2fcf6c70cbdca",
+        "pair": [
+          "7836558",
+          "7836559"
+        ],
+        "equivalent_events": [
+          "1566311"
+        ]
+      },
+      {
+        "name": "UK second-chamber replacement Royal Assent",
+        "topic": "politics",
+        "study": "0375cb1f8ab64a94bc77c271d3ec0798",
+        "pair": [
+          "7892366",
+          "7892367"
+        ],
+        "equivalent_events": [
+          "1579999"
+        ]
+      }
+    ],
+    "archive_pinned_at": "2026-12-25T15:57:28.390525+00:00"
+  },
+  "historical_archive": {
+    "source_count": 19,
+    "mapped_market_ids": 29,
+    "mapped_event_ids": 18,
+    "unmapped_market_ids": [],
+    "sources": [
+      {
+        "source": "H1-one-check.json",
+        "sha256": "9dce16e61e845af83c0bea80f7ea4a9e2a659ee540fe11f70f4da7f0d369c482",
+        "observed_pairs": 4
+      },
+      {
+        "source": "H2-one-check.json",
+        "sha256": "ece44280a245e80d42115d160fe0a65e0d25d3243b9a1107bddcdd9a4816a8c4",
+        "observed_pairs": 2
+      },
+      {
+        "source": "H3-one-check.json",
+        "sha256": "349a1dd90653fa459a28992def5d9bfec0685f334f94ac5f151c781a0a734c71",
+        "observed_pairs": 3
+      },
+      {
+        "source": "H4-one-check.json",
+        "sha256": "ff710e437d2a8d3cbabf04dff25cdba1e172a19ee5cda06a03200cc712da99c1",
+        "observed_pairs": 2
+      },
+      {
+        "source": "Anduril-preview",
+        "sha256": "8bd990b0779bd494f440e3059692ddcb69aeaa2d7dd67af42fc72ac9f74f62a1",
+        "observed_pairs": 0
+      },
+      {
+        "source": "Benchmark-selection-20261225",
+        "sha256": "8bd990b0779bd494f440e3059692ddcb69aeaa2d7dd67af42fc72ac9f74f62a1",
+        "observed_pairs": 0
+      },
+      {
+        "source": "Custody-window-20261225",
+        "sha256": "8bd990b0779bd494f440e3059692ddcb69aeaa2d7dd67af42fc72ac9f74f62a1",
+        "observed_pairs": 0
+      },
+      {
+        "source": "Depth-preview-20261225",
+        "sha256": "59870bb4eec1e5518fa6283f9eeebc1c9d7b9902e1c6a0b8ba9f79a70ed0de5c",
+        "observed_pairs": 2
+      },
+      {
+        "source": "Expanded-frontier-20261225",
+        "sha256": "8bd990b0779bd494f440e3059692ddcb69aeaa2d7dd67af42fc72ac9f74f62a1",
+        "observed_pairs": 0
+      },
+      {
+        "source": "Gamma-preview-20261225",
+        "sha256": "b0c05dc195dff2407a358558c1ab73f10ef0f90a5e2c16eb75c8b1c007566756",
+        "observed_pairs": 1
+      },
+      {
+        "source": "Latest-catalog-20261225/research-preview",
+        "sha256": "8bd990b0779bd494f440e3059692ddcb69aeaa2d7dd67af42fc72ac9f74f62a1",
+        "observed_pairs": 0
+      },
+      {
+        "source": "Pending-rule-windows-20261225",
+        "sha256": "c22fff0c890821d15b015f7ca4183018397925d29db7503da2d33c38e8225de7",
+        "observed_pairs": 1
+      },
+      {
+        "source": "Push-study-W2",
+        "sha256": "87f2f5b2de343518ae222c4ccbfb852e35d41d29260f120e845d56e67527cd00",
+        "observed_pairs": 3
+      },
+      {
+        "source": "Treasury-Artemis-20261225/review-preview",
+        "sha256": "39d62f64a623cfb4a7f7b19468717230a7f611e07e9e777a80d37200be27dda5",
+        "observed_pairs": 1
+      },
+      {
+        "source": "dashboard-v2",
+        "sha256": "c6601ea7e6ef961f014ea15114a130f018a64b5cecadaefa895afd4690bcfa0c",
+        "observed_pairs": 3
+      },
+      {
+        "source": "sync-preview",
+        "sha256": "2be308af7ba3027343734bef44b19a5a11e970136a176e7b04ed1ef44bd7310c",
+        "observed_pairs": 4
+      },
+      {
+        "source": "v1-preview",
+        "sha256": "b7a6b8aaeeaffd9d5cca6dc5a0b017264de76b1390b7e2659edbb052975dc0f4",
+        "observed_pairs": 3
+      },
+      {
+        "source": "S2-control",
+        "sha256": "9db347c5766c0a9d92ea1a97c7b646b577eb50dd47724b7a63c8b87d2a8bb8ec",
+        "observed_pairs": 2
+      },
+      {
+        "source": "S3-warm-20261225",
+        "sha256": "4d850eba2d30825ce20a61f1207db6ec84731456b039f43f19707ded2ab8412c",
+        "observed_pairs": 2
+      }
+    ]
+  },
+  "live_rule_recheck": {
+    "registered_at": "2026-12-25T15:54:09.995841+00:00",
+    "maximum_studies": 4,
+    "results": [
+      {
+        "name": "Anduril IPO",
+        "pair": [
+          "7818374",
+          "7818375"
+        ],
+        "finished_at": "2026-12-25T15:54:13.865721+00:00",
+        "study": "ebcf9e6b19ea4a9f802eec282f26748d",
+        "reason": "rule_document_review_pending",
+        "status": "needs_review",
+        "original_rule_versions": [
+          "ec319f7a8c93b96275aadac62dbf6eb6c5542af406dd72793fa4e1b4985d528c",
+          "3a03c2285b286d50e93a398f97113d8af65ac72cd30a062e5a46f3ae075f009c"
+        ],
+        "current_rule_versions": [
+          "ec319f7a8c93b96275aadac62dbf6eb6c5542af406dd72793fa4e1b4985d528c",
+          "3a03c2285b286d50e93a398f97113d8af65ac72cd30a062e5a46f3ae075f009c"
+        ],
+        "rule_versions_match": true,
+        "market_metadata_errors": {},
+        "book_records": 0
+      },
+      {
+        "name": "Federal funds upper bound in 2027",
+        "pair": [
+          "7773996",
+          "7773995"
+        ],
+        "finished_at": "2026-12-25T15:54:17.092223+00:00",
+        "study": "06f5756202a74f809db1739264a1d602",
+        "reason": "fed_threshold_review_pending",
+        "status": "needs_review",
+        "original_rule_versions": [
+          "69e4d2f682778dfdb044a8a29fc432f6a297bc891446f34ec3c2c468cf041a87",
+          "fddcfd7232b6f9d22253c34aea246850f098899bf8e929aa568e9497f0f8390f"
+        ],
+        "current_rule_versions": [
+          "69e4d2f682778dfdb044a8a29fc432f6a297bc891446f34ec3c2c468cf041a87",
+          "fddcfd7232b6f9d22253c34aea246850f098899bf8e929aa568e9497f0f8390f"
+        ],
+        "rule_versions_match": true,
+        "market_metadata_errors": {},
+        "book_records": 0
+      },
+      {
+        "name": "Rahul Gandhi qualifying arrest",
+        "pair": [
+          "8014134",
+          "8014132"
+        ],
+        "finished_at": "2026-12-25T15:54:20.237102+00:00",
+        "study": "21d24c2576dd4b1ba76fe37fef154444",
+        "reason": "manual_deadline_review_pending",
+        "status": "needs_review",
+        "original_rule_versions": [
+          "3a168c4c1493a22c28ca0e7b0557d76d4d7dec7e647c3285e808ac5e2d85c09b",
+          "2a4338e7f76adb0a56ce37d225ba85d87e9f02f20f5aba007a7b86f2da8d21f2"
+        ],
+        "current_rule_versions": [
+          "3a168c4c1493a22c28ca0e7b0557d76d4d7dec7e647c3285e808ac5e2d85c09b",
+          "2a4338e7f76adb0a56ce37d225ba85d87e9f02f20f5aba007a7b86f2da8d21f2"
+        ],
+        "rule_versions_match": true,
+        "market_metadata_errors": {},
+        "book_records": 0
+      },
+      {
+        "name": "OpenAI qualifying Humanity’s Last Exam result",
+        "pair": [
+          "3072354",
+          "3072353"
+        ],
+        "finished_at": "2026-12-25T15:54:23.336860+00:00",
+        "study": "53f9dfd846e544fd838b243a1b30f92e",
+        "reason": "benchmark_threshold_review_pending",
+        "status": "needs_review",
+        "original_rule_versions": [
+          "5eba24ff129bd65906aa402ad8de27294f5dfcda799d415f7716c54e5b23557a",
+          "569261df67032e6f7757305d7dcbc0e5cd231b8d68a31b9ab8a19084e5bbade3"
+        ],
+        "current_rule_versions": [
+          "5eba24ff129bd65906aa402ad8de27294f5dfcda799d415f7716c54e5b23557a",
+          "569261df67032e6f7757305d7dcbc0e5cd231b8d68a31b9ab8a19084e5bbade3"
+        ],
+        "rule_versions_match": true,
+        "market_metadata_errors": {},
+        "book_records": 0
+      }
+    ],
+    "book_requests": 0,
+    "model_calls": 0
+  },
+  "verification": {
+    "identical_archive_replay": true,
+    "formal_independent_review": "pending",
+    "local_test_count": 463,
+    "chrome_saved_recheck": {
+      "study": "21d24c2576dd4b1ba76fe37fef154444",
+      "eastern_start": "2026-12-23 12:49",
+      "additional_market_requests": 0
+    }
+  }
+}

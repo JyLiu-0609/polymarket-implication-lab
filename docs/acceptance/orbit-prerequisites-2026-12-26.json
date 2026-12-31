@@ -1,0 +1,503 @@
+{
+  "protocol": "prerequisites-v1",
+  "implementation": "66945d51c2637265a23412a9545170927abad791",
+  "daily_inference": false,
+  "snapshots": [
+    {
+      "batch": "A",
+      "read_utc": "2026-12-26T06:41:04.144602+00:00",
+      "published_utc": "2026-12-26T06:39:09.073379+00:00",
+      "input_digest": "a2241527f7a078460f661dcb811da9def56d0c5a55237622377f3129e565e66f",
+      "pool": 10000,
+      "older": 6781,
+      "excluded": {
+        "not_accepting_orders": 7,
+        "negative_risk_or_unknown_unsupported": 1144,
+        "not_yes_no_market": 690,
+        "market_expired_or_unknown_end": 17,
+        "below_liquidity_filter": 12
+      },
+      "eligible": 1349,
+      "baseline_directions": 6410,
+      "matched": 12,
+      "outside": 7,
+      "selected": {
+        "proposed": [
+          {
+            "direction_version": 1,
+            "members": [
+              1,
+              2
+            ],
+            "status": "needs_review",
+            "lead": "playoffs",
+            "outside": false
+          },
+          {
+            "direction_version": 2,
+            "members": [
+              3,
+              4
+            ],
+            "status": "needs_review",
+            "lead": "ipo",
+            "outside": false
+          },
+          {
+            "direction_version": 3,
+            "members": [
+              5,
+              6
+            ],
+            "status": "needs_review",
+            "lead": "playoffs",
+            "outside": false
+          },
+          {
+            "direction_version": 4,
+            "members": [
+              7,
+              8
+            ],
+            "status": "needs_review",
+            "lead": "token",
+            "outside": true
+          },
+          {
+            "direction_version": 5,
+            "members": [
+              9,
+              10
+            ],
+            "status": "needs_review",
+            "lead": "token",
+            "outside": true
+          },
+          {
+            "direction_version": 6,
+            "members": [
+              11
+            ],
+            "status": "proven",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 7,
+            "members": [
+              12
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 8,
+            "members": [
+              13
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 9,
+            "members": [
+              14
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 10,
+            "members": [
+              15
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 11,
+            "members": [
+              16
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 12,
+            "members": [
+              17
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          }
+        ],
+        "control": [
+          {
+            "direction_version": 6,
+            "members": [
+              11
+            ],
+            "status": "proven",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 7,
+            "members": [
+              12
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 8,
+            "members": [
+              13
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 9,
+            "members": [
+              14
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 10,
+            "members": [
+              15
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 13,
+            "members": [
+              8
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 11,
+            "members": [
+              16
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 12,
+            "members": [
+              17
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 14,
+            "members": [
+              18
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 15,
+            "members": [
+              19
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 16,
+            "members": [
+              20
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 17,
+            "members": [
+              21
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          }
+        ]
+      }
+    },
+    {
+      "batch": "B",
+      "read_utc": "2026-12-26T06:48:10.895185+00:00",
+      "published_utc": "2026-12-26T06:46:49.219552+00:00",
+      "input_digest": "e2e8dbd1e6762c51421cddf2d2f415870674a34bb1030bdcf22cea01730feb42",
+      "pool": 10616,
+      "older": 7773,
+      "excluded": {
+        "not_accepting_orders": 7,
+        "negative_risk_or_unknown_unsupported": 1076,
+        "not_yes_no_market": 902,
+        "market_expired_or_unknown_end": 6,
+        "below_liquidity_filter": 10
+      },
+      "eligible": 842,
+      "baseline_directions": 4369,
+      "matched": 2,
+      "outside": 1,
+      "selected": {
+        "proposed": [
+          {
+            "direction_version": 18,
+            "members": [
+              22
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 19,
+            "members": [
+              19
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 20,
+            "members": [
+              23
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 21,
+            "members": [
+              21
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 22,
+            "members": [
+              24
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 23,
+            "members": [
+              25
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 24,
+            "members": [
+              26
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 25,
+            "members": [
+              27
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 26,
+            "members": [
+              28
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 27,
+            "members": [
+              29
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 28,
+            "members": [
+              30
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 29,
+            "members": [
+              31
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          }
+        ],
+        "control": [
+          {
+            "direction_version": 18,
+            "members": [
+              22
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 20,
+            "members": [
+              23
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 22,
+            "members": [
+              24
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 23,
+            "members": [
+              25
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 24,
+            "members": [
+              26
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 25,
+            "members": [
+              27
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 26,
+            "members": [
+              28
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 27,
+            "members": [
+              29
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 28,
+            "members": [
+              30
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 29,
+            "members": [
+              31
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 30,
+            "members": [
+              32
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          },
+          {
+            "direction_version": 31,
+            "members": [
+              33
+            ],
+            "status": "needs_review",
+            "lead": null,
+            "outside": false
+          }
+        ]
+      }
+    }
+  ],
+  "prior_members": [
+    2,
+    3,
+    10,
+    11,
+    29
+  ],
+  "quoted_by_study": 0,
+  "priceable": null
+}
