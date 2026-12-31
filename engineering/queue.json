@@ -1570,5 +1570,29 @@
       "无可比区间标未知，不据此新增准入门槛"
     ],
     "next_action": "下一业务窗口先查首次事件决策前可观察的双腿历史。保留冷启动和完整分母。独立复查另列。"
+  },
+  {
+    "id": "orbit-debut-pricing",
+    "branch": "codex/orbit-heldout",
+    "priority": 0,
+    "baseline": "c8d98aa349eeba9fe02c81730423cfe0cd8f5881",
+    "implementation": "81ca765bb09db5115086f2c713f53e63c9daf2d2",
+    "stage": "browser_verified_independent_pending",
+    "goal": "把新组首次可定价路径与原方向证据关联，核查相同回访预算下的真实覆盖。",
+    "evidence": [
+      "STATUS.md",
+      "polyarb/leg_history.py",
+      "scripts/replay_leg_history.py",
+      "tests/test_leg_history.py",
+      "tests/test_price_paths.py",
+      "docs/acceptance/orbit-leg-original-2026-12-31.json",
+      "docs/acceptance/orbit-leg-repeat-2026-12-31.json"
+    ],
+    "acceptance": [
+      "对两个冻结时间段复算。日期、版本、跨日首次、同轮并列、回访重分类和补价计数反例不得误报。",
+      "按日前缀只用已发布记录。Chrome 展示真实轮次并将原方向带入研究台。",
+      "新候选须重新独立复核。两项替代排序均未达标，保持线上原序。"
+    ],
+    "next_action": "先复审 81ca765。再对 12 个超出模板的离线提名做标的去重和规则差异核查。无前瞻准入前不请求这些组合的盘口。"
   }
 ]

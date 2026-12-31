@@ -1,5 +1,7 @@
 # Orbit · Implication Lab
 
+Open **事件首次有价** on a populated observer and select four days ending on a retained Taipei date. The day panel traces each new group’s first price back to its ordered contracts. A handoff only fills in the Workbench. Three historical selectors keep all first requests and up to six revisits per round. In the [later sample](docs/acceptance/orbit-leg-repeat-2026-12-31.json), prioritizing recent successes produced 55 more priced revisits but lost nine day-distinct priced pairs. Live scheduling is unchanged. [Evidence boundaries and reproduction](STATUS.md).
+
 [Replay four historical rounds offline](#private-replay) to check time alignment, fees and available sizes after rolling data expires. In the [four-round check](docs/acceptance/orbit-follow-archive-2026-12-27.md), all ten recovered prices came from six sports events.
 
 Orbit looks for Polymarket contracts where one outcome implies another. It checks the rules, prices both legs against public asks and simulates sequential fills.
