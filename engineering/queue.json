@@ -1638,5 +1638,26 @@
       "独立核查冻结代码与可用原件。无原件时区分合成回归与历史复算。"
     ],
     "next_action": "复审 fa4c46e。清点已留存首次请求的同口径证据。仅有回访记录时保留外推限制，禁止在线回填。"
+  },
+  {
+    "id": "orbit-follow-visit-evidence",
+    "branch": "codex/orbit-nomination-status-review",
+    "priority": 0,
+    "baseline": "e7f2d375ba4bf9bc55369c167f6e44ad2db855b7",
+    "implementation": "493a641d9fe97dc42fbb0473d47cacadaecfe32a",
+    "stage": "independent_review_pending",
+    "goal": "保留首次取价与回访的可回放证据，阻止附带非空交易引用或未知字段的归档。",
+    "evidence": [
+      "STATUS.md",
+      "polyarb/follow_archive.py",
+      "tests/test_follow_archive.py",
+      "scripts/check_follow_reader.py"
+    ],
+    "acceptance": [
+      "核对四轮原顺序和每条流记录。空引用以外的字段与端点证据不得变更。",
+      "拒绝非空引用、混入私有字段、篡改副本和无效取价标记。",
+      "Chrome 在两份样本按取价类型、领域和补价结果交叉核对。复验关闭状态和原有规则查看。"
+    ],
+    "next_action": "独立核对 493a641 和两份存档的可用范围。按已发布历史确认七个首次请求与旧事件、共享腿的关系，不对缺失记录作肯定推断。"
   }
 ]
