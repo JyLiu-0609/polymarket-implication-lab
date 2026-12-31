@@ -4,14 +4,18 @@ from collections import Counter, defaultdict
 from contextlib import closing
 from decimal import Decimal
 import json
+import os
+from tempfile import TemporaryDirectory
 from pathlib import Path
 import sqlite3
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts.assemble_orbit_workspace import WORKBENCH
+from polyarb.store import Store
 from polyarb.repeat_books import history
-from polyarb.util import digest
-from polyarb.workbench import History
+from polyarb.util import digest, dumps
+from polyarb.workbench import ARCHIVE_SCHEMA, SAMPLES_SCHEMA, History, history_summary, verify_history_row
 
 PINS={'w1':'afccfeef392b99c2d0f2230931e9c8f37cb19619fad070157909aeabee5b62f6',
       'w2':'1e9b3603c04a7fdb52499f23850a8005c187a58bf3ad89a346b2c80ffd6effd2'}
@@ -64,7 +68,7 @@ def audit(rows,links):
                 clocks={k:metrics[k] for k in ('legs','advanced','advanced_same_asks')})
 
 
-def main(path):
+def replay(path):
     replay=history(History(path))
     links={(t['before']['id'],t['after']['id']):t for t in replay['links']}
     result={}
@@ -76,10 +80,67 @@ def main(path):
                 WHERE label=? ORDER BY json_extract(body,'$.started_at')""",(label,))]
             require(digest(rows)==pin)
             result[label]=audit(rows,links)
+    return result
+
+
+def _unused(folder):
+    paths=[folder/(WORKBENCH+suffix) for suffix in ('','-wal','-shm','-journal')]
+    paths.append(Store.readonly(folder).path)
+    if folder.is_symlink() or not folder.is_dir() or any(map(os.path.lexists,paths)):
+        raise ValueError('Use a separate existing directory without a collector, Workbench or journal.')
+
+
+def prepare_history(source,folder):
+    """Publish a fresh, private Workbench containing only both pinned public-data samples."""
+    _unused(folder)
+    if source.is_symlink() or not source.is_file() or source.parent.is_symlink():
+        raise ValueError('Expected an existing unlinked Workbench input.')
+    output=folder/WORKBENCH
+    with TemporaryDirectory(dir=folder,prefix='.w1-w2-') as tmp:
+        stage=Path(tmp)/output.name
+        stage.touch(mode=0o600)
+        with closing(sqlite3.connect(source.resolve().as_uri()+'?mode=ro',uri=True)) as db, \
+                closing(sqlite3.connect(stage)) as out, out:
+            db.execute('PRAGMA query_only=ON')
+            db.execute('BEGIN')
+            out.execute(SAMPLES_SCHEMA)
+            out.execute(ARCHIVE_SCHEMA)
+            for label,pin in PINS.items():
+                cohort=[]
+                for ident,summary,body in db.execute("""
+                    SELECT s.id,CASE WHEN length(s.summary)<=8192 THEN s.summary END,
+                           CASE WHEN length(cast(s.body AS blob))<=524288 THEN s.body END
+                    FROM workspace_history_sources AS a LEFT JOIN samples AS s ON s.id=a.id
+                    WHERE a.label=? ORDER BY s.seq LIMIT 16""",(label,)):
+                    require(body and summary and len(cohort)<15)
+                    row=json.loads(body)
+                    require(row['id']==ident and history_summary(row)==json.loads(summary))
+                    cohort.append(row)
+                cohort.sort(key=lambda row:row['started_at'])
+                require(digest(cohort)==pin)
+                for row in cohort:
+                    verified=verify_history_row(row,include_replay=True)
+                    require(verified.get('archive_replay') and 'archive_replay' not in row)
+                    # Never export the source DB, unrelated studies, extra tags or arbitrary JSON bytes.
+                    out.execute('INSERT INTO samples(id,summary,body) VALUES(?,?,?)',
+                                (row['id'],dumps(history_summary(row)),dumps(row)))
+                    out.execute('INSERT INTO workspace_history_sources VALUES(?,?)',(row['id'],label))
+        result=replay(stage)
+        # SQLite has closed. A competing first save must win, even after the last preflight.
+        _unused(folder)
+        os.link(stage,output)
+    return result
+
+
+def main(path,prepare=None):
+    result=prepare_history(path,prepare) if prepare is not None else replay(path.resolve(strict=True))
     print(json.dumps(result,sort_keys=True,indent=2))
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('workbench',type=Path,help='Local Workbench SQLite file with the two original W1 and W2 selections')
-    main(parser.parse_args().workbench.resolve(strict=True))
+    parser.add_argument('--prepare-history',type=Path,metavar='PREVIEW',
+                        help='seed only W1 and W2 in a separate private preview with no Workbench yet')
+    args=parser.parse_args()
+    main(args.workbench,args.prepare_history)

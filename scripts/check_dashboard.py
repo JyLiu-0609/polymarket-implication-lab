@@ -37,6 +37,7 @@ deadline=p.add_mutually_exclusive_group()
 deadline.add_argument('--read-deadline-rules',nargs=2,metavar=('A','B'),help='explicit live public rule read, no pricing')
 deadline.add_argument('--reopen-deadline',help='read an existing deadline comparison without contacting Gamma')
 p.add_argument('--deadline-windows',action='store_true',help='inspect the retained deadline pairs on the fixed observer')
+p.add_argument('--heldout-history',action='store_true',help='verify the fixed W1/W2-only Workbench including blocked sizes')
 p.add_argument('--repeat-books',action='store_true',help='inspect archived W1 and W2 on combined observer')
 p.add_argument('--domain-outcomes',action='store_true',help='inspect fixed domain outcomes with the corresponding catalog')
 p.add_argument('--components',action='store_true',help='inspect archived compound conditions on the frozen observer')
@@ -120,7 +121,7 @@ if args.read_deadline_rules and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) fo
     p.error('two market IDs required')
 if args.reopen_deadline and not re.fullmatch(r'[a-f0-9]{32}',args.reopen_deadline):
     p.error('invalid stored study ID')
-if (args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -179,7 +180,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
+                if (args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -782,16 +783,28 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert '已变更' in evaluate("document.querySelector('#deadlineBinding').textContent")
             print('PASS: 7 vs 12 IDs, paging, archived-ID filter, gap, differing fallback, mobile, NDAA review handoff. GET only.')
             raise SystemExit(0)
-        if args.repeat_books:
+        if args.repeat_books or args.heldout_history:
             command('Network.enable')
             evaluate("document.querySelector('#openWorkbench').click()")
             until("!!document.querySelector('#benchHistoryQuery')")
+            if args.heldout_history:
+                assert evaluate("document.querySelector('#benchHistoryCount').textContent")=='15 条记录', 'Expected 15 archived records'
+                for src,count in [('w1',9),('w2',6)]:
+                    assert evaluate(f"[...document.querySelectorAll('#benchHistory p')].filter(e=>e.innerText.includes('归档 {src}')).length")==count
+                evaluate("document.querySelector('#benchHistoryCount').scrollIntoView({block:'start'})")
+                screenshot('heldout-list',False)
+                evaluate("document.querySelector('#pricedOnly').click()")
+                until("document.querySelector('#benchHistoryCount').textContent==='3 条记录'")
+                assert evaluate("document.querySelectorAll('[data-study]').length")==3
             evaluate("document.querySelector('#benchRepeats summary').click()")
             until("!!document.querySelector('#repeatKind')")
             assert evaluate("document.querySelectorAll('#repeatPair option').length")==9
             summary=evaluate("document.querySelector('#repeatMovement').innerText")
             assert '18 次' in summary and '13 次' in summary and '5 次' in summary,summary
-            assert '缺可复算盘口 1' in evaluate("document.querySelector('#repeatOmitted').innerText")
+            if args.heldout_history:
+                assert evaluate("!document.querySelector('#repeatOmitted')")
+            else:
+                assert '缺可复算盘口 1' in evaluate("document.querySelector('#repeatOmitted').innerText")
             def select_repeat(kind,count,pair):
                 evaluate(f"var k=document.querySelector('#repeatKind');k.value='{kind}';k.onchange()")
                 assert evaluate("document.querySelectorAll('#repeatPair option').length")==count
@@ -808,11 +821,31 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 evaluate(f"""document.querySelector('[data-visit="{which}"]').click()""")
                 until(f"document.querySelector('#benchReceipt')?.dataset.replay==='{state}'")
                 assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==[a,b]
+            def trial(q,expected):
+                evaluate(f"document.querySelector('#savedQuantity').value='{q}';document.querySelector('#savedCalculator form').requestSubmit()")
+                until("!document.querySelector('#savedQuantity').disabled")
+                actual=evaluate("document.querySelector('#savedCalculator output').innerText")
+                assert expected in actual,(q,actual)
+                return actual
+            if args.heldout_history:
+                select_repeat('gain',2,'7590471-7590470')
+                original('after','price','7590471','7590470')
+                for size in ('12','15.62'):
+                    trial(size,'未达到单腿最低金额')
+                assert '条件净下界 -2.91155' in trial('15.63','含费成本 18.4434')
+                evaluate("document.querySelector('#savedCalculator details summary').click()")
+                evaluate("document.querySelector('#savedCalculator').scrollIntoView({block:'center'})")
+                screenshot('heldout-minimum',False)
+                select_repeat('neither',5,'7298990-7298986')
             original('before','timing_failure','7298990','7298986')
             gain=select_repeat('gain',2,'7401646-7401645')
             assert '指定份额可定价' in gain and '净下界' in gain and '6.20' in gain,gain
             original('after','price','7401646','7401645')
             assert evaluate("!!document.querySelector('#savedCalculator')")
+            if args.heldout_history:
+                assert '条件净下界 -6.2000' in trial('12','含费成本 18.1200')
+                evaluate("document.querySelector('#savedCalculator').scrollIntoView({block:'center'})")
+                screenshot('heldout-original',False)
             screenshot('repeat-priced',False)
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             evaluate("document.querySelector('#repeatDetail').scrollIntoView({block:'start'})")
@@ -821,7 +854,9 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                             "document.querySelector('#closeSheet').getBoundingClientRect().bottom")
             screenshot('repeat-mobile',False)
             assert requests and all(r['method']=='GET' for r in requests) and not errors,errors
-            assert len([r for r in requests if 'repeats=1&revision=' in r['url']])==2
+            assert len([r for r in requests if 'repeats=1&revision=' in r['url']])==(3 if args.heldout_history else 2)
+            if args.heldout_history:
+                assert len([r for r in requests if 'reprice=' in r['url']])==4
             print('PASS: adjacent comparisons, size constraints, lag switch, two original receipts, mobile, GET only',summary)
             raise SystemExit(0)
         if args.domain_outcomes:
