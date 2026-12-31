@@ -205,3 +205,25 @@ class Delivery(unittest.TestCase):
         for lane in result['comparison'].values():
             self.assertEqual(lane['priced'],0)
         self.assertEqual(result['lanes']['revisit']['prior_priced'], [6,0,1])
+
+
+class ReviewCases(unittest.TestCase):
+    def test_reclassified_revisit_can_price_a_group_in_its_debut_round(self):
+        from polyarb.leg_history import analyze
+        for new_stage, lane in [('miss','revisit'), ('follow','tied')]:
+            with self.subTest(lane=lane):
+                data=sessions([[request(1,2,7,True,new_stage),request(3,4,7,False,'snapshot')]],[7])
+                data[1][2]=[request(4,3,0,True)]
+                x=analyze(data,'2026-12-26',labels={'events:77':7})
+                self.assertEqual(x['arrival_groups']['events:77'],lane)
+                self.assertEqual(x['arrival']['debut'],0)
+
+    def test_first_label_checked_across_available_prefix_without_extending_features(self):
+        from polyarb.leg_history import analyze
+        for old_group,pair,reason in [(3,(2,1),'invalid_directional_request'),
+                                      (7,(3,4),'invalid_new_group')]:
+            with self.subTest(reason=reason):
+                rows=sessions([[request(1,2,7,True)]],[7])
+                rows.insert(0,['2026-12-22',[],[request(*pair,old_group,True)]])
+                with self.assertRaisesRegex(Blocked,reason):
+                    analyze(rows,'2026-12-26')
