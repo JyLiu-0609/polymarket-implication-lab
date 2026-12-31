@@ -278,6 +278,16 @@ MIT applies to original project code. Third-party rules, prices, documentation a
 Use the [unified local workspace](docs/acceptance/orbit-unified-workspace-2026-12-26.md) to open existing catalog and Workbench history alongside fresh public rule and quote checks.
 
 
+To replay the original W1 and W2 public-market samples, use a **local** archive containing both pinned cohorts. The samples are excluded from Git. Choose a private preview directory without a Workbench database. Preparation is optional and refuses an existing history. It imports the two verified cohorts only, including rejected attempts.
+
+```sh
+python scripts/replay_repeat_books.py "$ARCHIVE" --clock-audit
+python scripts/replay_repeat_books.py "$ARCHIVE" --prepare-history "$PREVIEW"
+python -m polyarb --data-dir "$PREVIEW" serve --observe-dir "$COLLECTOR" --read-only --workbench --port 8793
+```
+
+Open **双腿研究台 → 比较历次盘口** and choose **后来有价**. For the NVIDIA pair, open the later record and try 15.62 and 15.63 shares in **用当时的卖盘试算**. This reuses the historical asks without requesting fresh prices. To verify a preview containing just these cohorts, run `python scripts/check_dashboard.py --chrome-pipe --url http://127.0.0.1:8793 --heldout-history` in another terminal. [Results and limitations](STATUS.md).
+
 Use an existing public-market collector data directory and a distinct local dashboard directory.
 
 ```sh

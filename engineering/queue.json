@@ -1680,5 +1680,27 @@
       "桌面和手机核对反向零支付，检查只传编号、无自动请求、无证明升级。"
     ],
     "next_action": "独立复核 56d9df1 及原目录完整条款，优先验证真实交易日、拆股、缺失回退与单腿平分风险。"
+  },
+  {
+    "id": "orbit-heldout-history",
+    "priority": 0,
+    "branch": "codex/orbit-nomination-status-review",
+    "stage": "independent_review_pending",
+    "baseline": "3a3cd4ef0fa825861cdda18eccd72fcd53102eca",
+    "implementation": "d8e2c11760f70a4c46206422dc635aab99bf16fe",
+    "browser": "f0aedba407b13c6d7b52f63ffa639597c929d859",
+    "goal": "让空白本机研究台重开原两批报价及拒绝，拆分发出前过旧、传输、处理与交易所时差。",
+    "acceptance": [
+      "固定两批摘要、标签、原时序和明细。拒绝缺批、篡改、已有目标或竞争创建，不导入其他历史。",
+      "浏览器重开三份原件，核对 W1 申请规模、最小金额边界与 W2 时效拒绝。复验旧版混合工作区。",
+      "逐条对照原始时间和第一道拦截。时钟因素有交集，不能重复计数或更改原时效门槛。"
+    ],
+    "evidence": [
+      "STATUS.md",
+      "scripts/check_dashboard.py",
+      "scripts/replay_repeat_books.py",
+      "tests/test_history_seed.py"
+    ],
+    "next_action": "独立复核固定输入、逐笔复算及并发保护。限已有公开记录，区分交易所时间未前进与本地未收到消息。不得据此启动前瞻取价。"
   }
 ]
