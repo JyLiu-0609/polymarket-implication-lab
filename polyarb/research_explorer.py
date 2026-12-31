@@ -305,6 +305,7 @@ def candidate_list(db, *, search='', category='', status='', page=0, market_id=N
 def nominations(db, *, search='', category='', status='', page=0, key=None, challenges=False, prerequisites=False,
                 observer=None, now=None, frontier=False, expected_batch=None):
     from .nomination_tracking import batch, compare
+    from .deadline_windows import archived_dates
     track=compare(observer,now)
     filters(status,category,search,page)
     scope=(" AND json_extract(body,'$.candidate.topic_source')='developer_frozen_rule_triage'"
@@ -335,7 +336,7 @@ def nominations(db, *, search='', category='', status='', page=0, key=None, chal
                     category=row['sector'],topic_source=c.get('topic_source'),challenge=c.get('challenge'),
                     portfolio_subject=c.get('portfolio_subject'),shared_phrases=c.get('shared_phrases',[]),
                     condition=c.get('condition'),comparison_arm=c.get('comparison_arm'),developer_triage=item['review'].get('developer_triage'),
-                    archive_sources=archive_sources,frontier=report,tracking=track(key,item))
+                    deadline=archived_dates(item),archive_sources=archive_sources,frontier=report,tracking=track(key,item))
     where=' WHERE 1=1'+scope
     args=bindings.copy()
     if category:
@@ -352,7 +353,8 @@ def nominations(db, *, search='', category='', status='', page=0, key=None, chal
     rows=[]
     for row in db.execute('SELECT * FROM nominations'+where+' ORDER BY at DESC,key LIMIT 20 OFFSET ?',(*args,page*20)):
         item=json.loads(row['body'])
-        rows.append(dict(id=row['key'],tracking=track(row['key'],item),question_a=item['markets'][0]['question'],question_b=item['markets'][1]['question'],
+        rows.append(dict(id=row['key'],tracking=track(row['key'],item),deadline=archived_dates(item),
+                         question_a=item['markets'][0]['question'],question_b=item['markets'][1]['question'],
                          category=row['sector'],status=row['status'],kind=item['candidate']['retrieval'],
                          challenge=item['candidate'].get('challenge')))
     return dict(total=total,rows=rows,page=page,size=20,scope='offline_nominations',

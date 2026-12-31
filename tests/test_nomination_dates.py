@@ -100,3 +100,22 @@ class DeadlineReceipts(unittest.TestCase):
         self.update(lambda x:x['markets'][0].update(groupItemTitle='March 31, 2027'))
         with self.assertRaisesRegex(Blocked,'nomination_batch_changed'):
             nominations(self.db,frontier=True,key=row['id'],expected_batch=page['frontier']['version'])
+
+    def test_reverse_gap_is_never_presented_as_forward(self):
+        from polyarb.deadline_windows import nomination_dates
+        self.legs[1]['createdAt']='2026-12-02T00:10:00Z'
+        d=nomination_dates(*reversed(self.legs))
+        self.assertEqual(d['state'],'reverse_order')
+        self.assertIsNone(d['gap'])
+        self.assertFalse(d['admission'])
+
+    def test_missing_clock_and_equivalent_offsets(self):
+        from polyarb.deadline_windows import nomination_dates
+        a,b=self.legs
+        for value in (None,'2027-01-31T23:59:00','invalid'):
+            d=nomination_dates(dict(a,endDate=value),b)
+            self.assertEqual(d['state'],'insufficient_dates')
+            self.assertIsNone(d['legs'][0]['catalog_et'])
+        d=nomination_dates(dict(a,endDate='2027-01-31T23:59:00-05:00'),b)
+        self.assertEqual(d['state'],'nested_time_only')
+        self.assertFalse(d['admission'])

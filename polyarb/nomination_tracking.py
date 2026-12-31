@@ -29,7 +29,7 @@ def batch(db):
     if (not isinstance(placements, dict) or type(size) is not int
             or size != len(placements) or not at or not report.get('source_run')):
         raise Blocked('nomination_batch_inconsistent')
-    keys = {}
+    keys, evidence = {}, {}
     for row in db.execute("SELECT * FROM nominations WHERE json_extract(body,'$.as_of')=?",
                           (report['at'],)):
         item = json.loads(row['body'])
@@ -46,10 +46,12 @@ def batch(db):
                 or not timestamp(row['at']) or abs(timestamp(row['at']) - at) > 1e-6):
             raise Blocked('nomination_batch_inconsistent')
         keys[family] = row['key']
+        # Group labels and observed times may change without changing a rule ID.
+        evidence[family] = digest(item)
     if keys.keys() != placements.keys():
         raise Blocked('nomination_batch_incomplete')
     return dict(size=size, at=report['at'], source_run=report['source_run'],
-                version=digest([report, keys])), list(keys.values())
+                version=digest([report, keys, evidence])), list(keys.values())
 
 
 def leg(db, tables, market, version, archived, as_of, now, ttl):

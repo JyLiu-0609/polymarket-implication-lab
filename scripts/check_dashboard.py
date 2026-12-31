@@ -246,8 +246,12 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 filtered=json.load(response)
             match=next(r for r in filtered['rows'] if [l['id'] for l in r['tracking']['legs']]==[first,second])
             key=match['id']
+            note=match.get('deadline')
             assert re.fullmatch('[a-f0-9]{64}',key)
-            evaluate("document.querySelector('[data-record=\""+key+"\"]').click()")
+            selector=json.dumps(f'[data-record="{key}"]')
+            if note:
+                assert evaluate(f"document.querySelector({selector}).closest('tr').querySelector('[data-date-note]').dataset.dateNote")==note['state']
+            evaluate(f"document.querySelector({selector}).click()")
             until("!!document.querySelector('#poolReload')")
             for reload in (False,True):
                 if reload:
@@ -258,16 +262,36 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelectorAll('#researchResults details[open] summary').length")==2
                 assert '离线探索未请求盘口' in evaluate("document.querySelector('#researchResults').textContent")
                 assert '距提名' in evaluate("document.querySelector('#nominationPool').textContent")
+            if note:
+                assert evaluate("document.querySelector('#archivedClock').dataset.clockState")==note['state']
+                content=evaluate("document.querySelector('#archivedClock').innerText")
+                for leg in note['legs']:
+                    assert leg['id'] in content
+                    for field in ('title_date','catalog_et','group'):
+                        if leg[field]:
+                            assert leg[field] in content
+                if note['state']=='order_conflict':
+                    assert '标题与目录的截止顺序相反' in content
+                    assert '不得按目录顺序推断蕴含方向' in content
+                evaluate("document.querySelector('#archivedClock').scrollIntoView({block:'center'})")
+                screenshot('archived-clock',False)
+            else:
+                assert evaluate("!document.querySelector('#archivedClock')")
             evaluate("document.querySelector('#nominationPool').scrollIntoView({block:'center'})")
             screenshot('nomination-detail',False)
             command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
             evaluate("document.querySelector('#nominationPool').scrollIntoView({block:'start'})")
             assert evaluate("['#sheet','#nominationPool','.pool-grid'].every(sel=>{const n=document.querySelector(sel);return n.scrollWidth<=n.clientWidth+1;})")
             screenshot('nomination-mobile',False)
+            if note:
+                assert evaluate("document.querySelector('#archivedClock').scrollWidth<=document.querySelector('#archivedClock').clientWidth+1")
+                evaluate("document.querySelector('#archivedClock').scrollIntoView({block:'start'})")
+                screenshot('archived-clock-mobile',False)
             evaluate("document.querySelector('#benchCandidate').click()")
             until("!!document.querySelector('#benchRulesOnly')")
             assert evaluate("['A','B'].map(s=>document.querySelector('#bench'+s).value)")==ids
             assert '已带入冻结提名' in evaluate("document.querySelector('#benchCompareInfo').textContent")
+            assert evaluate("!!document.querySelector('#benchOrderWarning')")==bool(note and note['state']=='order_conflict')
             sent=[r for r in requests if '/api/' in r['url']]
             pinned=[r for r in sent if '&id='+key in r['url'] and '&batch='+batch['frontier']['version'] in r['url']]
             assert len(pinned)>=2 and all(r['method']=='GET' for r in sent)

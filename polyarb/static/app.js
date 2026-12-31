@@ -1655,6 +1655,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
     '<button type="submit" id="benchSubmit">核查规则并取价</button><button type="submit" id="benchRulesOnly" class="link">只核查规则</button></form>'+
     '<p><label><input type="checkbox" id="benchSynchronize"> 盘口陈旧或不同步时，等待至多 8 秒再尝试复取</label></p>'+
     '<p><label><input type="checkbox" id="benchPushStudy"> 对比同步推送与 REST 复取的定价证据</label></p>'+
+    (nomination?.deadline?.state==='order_conflict'?`<p id="benchOrderWarning">原提名 ${esc(nomination.a.id)} → ${esc(nomination.b.id)} 的标题与目录截止顺序相反。请先点「只核查规则」。</p>`:'')+
     (nomination&&state.deployment?.rule_comparison?'<p id="benchCompareInfo">已带入冻结提名。点击「只核查规则」可比较同方向的规则版本，不取盘口。</p>':'')+
     (deadline?'<p id="deadlineBinding" role="status"></p>':'')+
     '<p id="benchStatus" role="status"></p><div id="benchResult"></div>'+
@@ -2268,6 +2269,29 @@ function nominationSummary(result){
       <small>点击筛选本页 ${number(rows.length)} 条，再点取消 · ${stamp(first.checked_at)} 台北读取滚动目录。目录时限 ${first.ttl==null?'未知':number(first.ttl)+' 秒'}，不代表盘口或逻辑验证结果。</small>`:''}
   </section>`;
 }
+const archivedClockLabel={
+  order_conflict:'标题与目录的截止顺序相反', insufficient_dates:'截止日期依据不足',
+  reverse_order:'原提名中 A 截止更晚', date_mismatch:'截止日期或时区需复核',
+  history_needed:'缺少早期观察记录', nested_time_only:'只确认时间范围包含',
+  policy_mismatch:'结算条款不同', unknown_start:'观察起点未知', unknown_policy:'结算条款不全',
+  different_event:'不同事件，需另查条件', different_subject:'标题主体待核对',
+  different_body:'两份规则正文不同', read_terms:'还需核查附加条款'
+};
+function archivedClockPanel(d){
+  if(!d)return '';
+  const ordering=x=>({earlier:'A 早于 B',later:'A 晚于 B',equal:'同时截止'})[x]||'未知';
+  const conflict=d.state==='order_conflict';
+  return `<section id="archivedClock" class="pool-summary" data-clock-state="${esc(d.state)}">
+    <strong>${esc(archivedClockLabel[d.state]||'日期待查')}</strong>
+    <p>按标题 · ${ordering(d.title_order)}　按目录 · ${ordering(d.catalog_order)}</p>
+    ${d.legs.map((leg,i)=>`<div data-clock-leg="${i?'B':'A'}">
+      <b>${i?'B':'A'} · ${esc(leg.id)}</b>　标题 ${esc(leg.title_date||'未知')}　分组 ${esc(leg.group||'未知')}
+      <small>目录截止（美东） ${esc(leg.catalog_et||'未知')}</small>
+    </div>`).join('')}
+    ${d.gap?`<p>需补查的历史区间（原时间） ${esc(d.gap[0])} 至 ${esc(d.gap[1])}</p>`:''}
+    <p>${conflict?'请先核对官方截止日及澄清。不得按目录顺序推断蕴含方向。':'日期比较只用于核查线索，尚未证明事件包含。'} 保留提名原序，未取价。</p>
+  </section>`;
+}
 function nominationPanel(record){
   const data=record.tracking;
   if(!data)return '';
@@ -2328,6 +2352,7 @@ function researchRecord(body, result, type, back, picker) {
     const triage=result.developer_triage;
     const clauseLead=result.retrieval==='outcome_clause_bridge';
     body.innerHTML=returnButton+(result.scope==='admission'?`<h3>${esc(triage?.label||'历史方向复算')}</h3><p>${esc(result.a.id)} → ${esc(result.b.id)} · 事件分组 ${esc(result.family.replace(/^events:/,''))}</p>`:`<h3>候选关系</h3><p>${result.tracking&&result.tracking.state!=='invalid'?esc(result.a.id)+' → '+esc(result.b.id):esc(result.id)} · ${esc(result.retrieval==='threshold_review_frontier'?'门槛候选':result.retrieval==='prerequisite'?'前置条件':clauseLead?'结算条款线索':result.challenge?'同正文 · '+(ruleChallengeNames[result.challenge]||'待核查'):result.retrieval==='cross_event_deadline_review_frontier'?'跨事件 ID 的截止日期候选':result.retrieval==='deadline_review_frontier'?'截止日期候选':result.retrieval)} · ${esc(result.family)}</p>`)+`
+      ${result.tracking?.state==='invalid'?'':archivedClockPanel(result.deadline)}
       ${nominationPanel(result)}
       ${result.scope==='admission'?admissionDetail(result):prerequisiteDetail(result)}
       ${result.archive_sources?.length?`<p>归档来源 ${esc(result.archive_sources.map(s=>s.label).join('、'))}</p>`:''}
@@ -2343,7 +2368,7 @@ function researchRecord(body, result, type, back, picker) {
           按正常二元结算，每对支付 ${displayCount(w.paired_payout)} 美元。</p>`).join('')}
         <p>待核查 ${esc(triage.open_question)}</p></details>`:''}
       ${result.official_tags?.length?`<p>已核对的 Polymarket 标签 ${result.official_tags.map(tag=>'#'+esc(tag)).join('、')}</p>`:''}
-      <p>${result.scope==='admission'?'确定性复算':'规则审核'} ${esc(explorerStatus[result.status]||result.status)} · ${esc(({outside_supported_exact_rule_templates:'当前确定性证明模板未覆盖',exception_policies_differ:'例外政策不同',retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核',shared_rule_deadline_candidate:'同事件的早截止与晚截止，方向待审核',shared_rule_cross_event_deadline_candidate:'两个事件 ID 的规则接近，须核对观察区间及方向',archived_clause_lead_requires_current_rule_review:'冻结规则仅用于发现线索，当前规则和两个方向均须核查'})[result.reason]||result.reason||'未记录')} ${result.scope==='admission'?'':'· '+stamp(result.last_review)}</p>
+      <p>${result.scope==='admission'?'确定性复算':'规则审核'} ${esc(explorerStatus[result.status]||result.status)} · ${esc(({outside_supported_exact_rule_templates:'当前确定性证明模板未覆盖',exception_policies_differ:'例外政策不同',retained_rules_require_current_refresh:'留存规则需重新核对',shared_rule_threshold_candidate:'同事件的门槛候选，方向待审核',deadline_order_conflict:'日期顺序冲突，方向待审核',shared_rule_deadline_candidate:result.deadline?.state==='order_conflict'?'存档提名，日期顺序冲突':'同事件的早截止与晚截止，方向待审核',shared_rule_cross_event_deadline_candidate:'两个事件 ID 的规则接近，须核对观察区间及方向',archived_clause_lead_requires_current_rule_review:'冻结规则仅用于发现线索，当前规则和两个方向均须核查'})[result.reason]||result.reason||'未记录')} ${result.scope==='admission'?'':'· '+stamp(result.last_review)}</p>
       <p>取价 ${result.last_request?'最后记录 '+stamp(result.last_request.at)+' · '+esc(result.last_request.stage||'状态未知'):
         result.scope==='admission'?'历史复算不提供现价':result.scope==='offline_nominations'?'离线探索未请求盘口':'未留存请求记录'}。该记录不足以确认现在可成交。</p>
       ${result.review?`<details><summary>冻结审查依据与反例</summary><pre class="rule">${esc(JSON.stringify(result.review,null,2))}</pre></details>`:''}
@@ -2433,7 +2458,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
         return;
       }
       const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}" data-rule-version="${esc(row.version||'')}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button>${compound?`<br><small>${number(row.clauses)} 项条件 · ${number(row.links)} 对线索</small>`:''}</td>
-        <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}${row.tracking?`<br><small data-pool-state="${esc(row.tracking.state)}">${esc(poolLabels[row.tracking.state])}</small>`:''}${row.pending_state?`<br><small>${esc(queueAge[row.pending_state])}</small>`:''}</td>
+        <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}${row.deadline?`<br><small data-date-note="${esc(row.deadline.state)}">${esc(archivedClockLabel[row.deadline.state]||'日期待查')}</small>`:''}${row.tracking?`<br><small data-pool-state="${esc(row.tracking.state)}">${esc(poolLabels[row.tracking.state])}</small>`:''}${row.pending_state?`<br><small>${esc(queueAge[row.pending_state])}</small>`:''}</td>
         <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):audit?admissionStages[row.stage]+' · '+stamp(row.at*1000):row.kind==='threshold_review_frontier'?'门槛待核对':row.kind==='prerequisite'?'前置条件':row.challenge?(ruleChallengeNames[row.challenge]||'待核查'):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
       if(compound&&result.scope!=='components'){body.textContent='当前服务无法核对组合条款，请确认后端版本。';return;}
       const scope=compound?`<p id="componentsScope">截至目录读取 ${stamp(result.counts.read_at)} · 入库时合格 ${number(result.counts.scanned)} 份，资料不足 ${number(result.counts.invalid)} 份。<br>
