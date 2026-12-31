@@ -290,3 +290,37 @@ class PromotionSafety(unittest.TestCase):
         self.assertEqual(before - cash(), trade['cash_spent'])
         with self.assertRaisesRegex(Blocked, 'already_consumed'):
             execute(self.s, dict(plan, id='cannot-reuse-first'), *args[2:])
+
+    def test_nba_duplicate_needs_grounded_team_identity(self):
+        template = dict(description='This market will resolve to "Yes" if the listed team clinches '
+                        'a spot in the 2027 NBA Playoffs per the rules of the NBA. Otherwise, the '
+                        'associated market will resolve to "No".', resolutionSource='NBA',
+                        endDate='2027-05-15T23:59:00-04:00')
+        for team in ('listed team', 'home team', 'Los Angeles team', 'Boston Celtics'):
+            question = f'Will the {team} make the 2027 NBA Playoffs?'
+            a, b = [dict(template, id=mid, question=question) for mid in ('a', 'b')]
+            with self.subTest(team=team):
+                expected = 'proven' if team == 'Boston Celtics' else 'needs_review'
+                self.assertEqual(deterministic_review(a, b, DEMO_NOW)['status'], expected)
+                a['teamName'], b['teamName'] = 'Los Angeles Lakers', 'Los Angeles Clippers'
+                self.assertEqual(deterministic_review(a, b, DEMO_NOW)['status'], 'needs_review')
+
+    def test_bad_fee_and_unrepresentable_order_minimum_are_quote_failures(self):
+        original = DemoClient.books
+        for key in ('feeSchedule', 'min_order_size'):
+            with self.subTest(key=key):
+                markets = fixtures()
+                if key == 'feeSchedule':
+                    markets[-2][key] = 'invalid'
+
+                def books(client, tokens):
+                    records, errors = original(client, tokens)
+                    if key == 'min_order_size' and 'demo-150-no' in records:
+                        records['demo-150-no']['raw'][key] = '1e1000000'
+                    return records, errors
+
+                with patch.object(DemoClient, 'books', books), patch('polyarb.demo.fixtures', return_value=markets):
+                    result = scan(self.s, None, self.cfg, demo=True)
+                self.assertEqual(result['valid_quotes'], 0)
+                self.assertTrue(any(c.get('quote_error') in ('unknown_or_unsupported_fee_schedule',
+                    'below_minimum_shares') for c in result['candidates']))
