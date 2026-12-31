@@ -1385,6 +1385,7 @@ const workbenchError={...statusLabels,
   rule_document_format:'官方规则文件格式或大小异常',
   rule_document_changed:'官方规则 PDF 已变化，需要重新核查',
   rule_document_history_mismatch:'历史规则文件与保存的研究结论不一致',
+  workbench_wait_history_mismatch:'推送等待记录无法复算，请核对原始存档',
   push_study_trace_limit:'推送证据超过记录上限，无法独立复算',
   push_study_sequence_unknown:'推送增量缺少可核验的连续序号',
   push_study_evidence_invalid:'推送证据无法核对',
@@ -1419,7 +1420,7 @@ const workbenchError={...statusLabels,
   book_unavailable:'一条或两条腿未返回可用盘口',
   initial_books_passed:'首次盘口已同步，无需复取',
   synchronized_signal:'检测到同步更新，已尝试一次批量 REST 复取',
-  retake_watch_timeout:'8 秒内未检测到合格同步信号',
+  retake_watch_timeout:'等候超时，未取得同步盘口',
   waiting_for_depth:'两条腿的盘口尚未齐备',
   retake_stream_unavailable:'行情推送暂不可用',
   retake_stream_disconnected:'行情推送中断',
@@ -1466,8 +1467,37 @@ function benchReceipt(row){
       <p>交易所时差 ${label(r.exchange_gap,r.exchange_block)}，收到时差 ${label(r.receipt_gap,r.receipt_block)}。</p>
       <small>当时上限 · 年龄 ${sec(r.age_limit)} · 请求 ${sec(r.latency_limit)} · 时差 ${sec(r.skew_limit)}。按原始精度判定。</small>
     </details>
-    <small>仅核对留存数据的内部一致性。${row.retake?'推送等待过程未由本次复算证明。':''}不能据此推断当前可成交。</small>
+    <small>仅核对留存数据的内部一致性。${row.retake&&!row.wait_detail?'推送等待过程未由本次复算证明。':''}不能据此推断当前可成交。</small>
   </section>`;
+}
+
+function benchWait(row){
+  const d=row.wait_detail;
+  if(!d)return '';
+  const title={replayed:'按留存帧复算',summary_only:'仅有逐腿汇总',unknown:'逐腿情况未知'}[d.state];
+  const elapsed=d.elapsed==null?'订阅后时长未知':'订阅请求发出后 '+d.elapsed.toFixed(3)+' 秒';
+  const frames=d.frames==null?'总帧数未知':'收到 '+number(d.frames)+' 帧';
+  const realFrames=d.state==='replayed';
+  const synthetic=row.records?.some(r=>String(r?.raw?.asset_id).startsWith('demo-'));
+  const counts=realFrames?' · 深度更新 '+number(d.depth_frames)+' 帧 · 心跳 '+number(d.heartbeats)+' 帧':'';
+  const legs=d.legs?.map((leg,i)=>{
+    const summary=leg.updates===0?'未记录深度更新':
+      number(leg.updates)+' 次更新 · 收到时已过旧 '+number(leg.stale_on_receipt)+' 次 · 交易所时间前进 '+number(leg.exchange_advances)+' 次';
+    const last=leg.last_received_at?'最后盘口 '+(leg.last_exchange_at?stamp(leg.last_exchange_at):'时间未知')+
+      ' · 收到 '+stamp(leg.last_received_at):'';
+    return '<div><dt>'+(i?'B 是':'A 否')+' · '+esc(i?row.b:row.a)+'</dt><dd>'+summary+
+      (last?'<br><small>'+esc(last)+'</small>':'')+'</dd></div>';
+  }).join('');
+  const gates=Object.entries(d.states).map(([key,n])=>esc(workbenchReason(key))+' '+number(n)+' 帧').join(' · ');
+  const limit=row.retake.push_study_gate;
+  const missing=limit?workbenchReason(limit):row.retake.subscription_sent===false?'连接阶段已超时，未发出订阅请求':'未保留逐帧证据';
+  const scope=realFrames?'同一帧可以更新两条腿。仅核对已收到的消息。':esc(missing)+'，无法复核推送过程。';
+  return '<section class="researchnote" id="benchWait" data-state="'+esc(d.state)+'">'+
+    '<b>'+(synthetic?'合成测试 · ':'')+'推送等待 · '+esc(title)+'</b>'+
+    '<p>'+esc(elapsed)+' · '+frames+counts+'</p>'+
+    (legs?'<dl id="benchDepthObservation" class="fact-list">'+legs+'</dl>':'')+
+    (gates?'<p>'+gates+'</p>':'')+
+    '<small>'+scope+'仅凭未收到消息，无法判断交易所是否有更新。</small></section>';
 }
 
 function sizeNote(issues){
@@ -1701,7 +1731,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
     '<label>配对份额<input id="benchQuantity" inputmode="decimal" required></label>'+
     '<button type="submit" id="benchSubmit">核查规则并取价</button><button type="submit" id="benchRulesOnly" class="link">只核查规则</button></form>'+
     '<p><label><input type="checkbox" id="benchSynchronize"> 盘口陈旧或不同步时，等待至多 8 秒再尝试复取</label></p>'+
-    '<p><label><input type="checkbox" id="benchPushStudy"> 对比同步推送与 REST 复取的定价证据</label></p>'+
+    '<p><label><input type="checkbox" id="benchPushStudy"> 对比推送与 REST 复取，超时也保留有限的逐帧证据</label></p>'+
     (nomination?.deadline?.state==='order_conflict'?`<p id="benchOrderWarning">原提名 ${esc(nomination.a.id)} → ${esc(nomination.b.id)} 的标题与目录截止顺序相反。请先点「只核查规则」。</p>`:'')+
     (nomination&&state.deployment?.rule_comparison?'<p id="benchCompareInfo">已带入冻结提名。点击「只核查规则」可比较同方向的规则版本，不取盘口。</p>':'')+
     (deadline?'<p id="deadlineBinding" role="status"></p>':'')+
@@ -1765,7 +1795,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
       const part=Object.fromEntries(easternClock.formatToParts(seconds).map(({type,value})=>[type,value]));
       return esc(`${part.year}-${part.month}-${part.day} ${part.hour}:${part.minute}`);
     };
-    const push=row.push_study, receipt=row.retake?.depth_observation;
+    const push=row.push_study, receipt=row.wait_detail?null:row.retake?.depth_observation;
     const metadataReads=row.metadata_reads||[];
     const recovery=metadataReads.find(entry=>entry.attempt===2);
     const metadataStage={market_rules:'规则版本',clarifications:'规则澄清'};
@@ -1801,6 +1831,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
         <p>推送观察 ${esc(workbenchReason(push?.decision||row.retake?.push_study_gate||row.retake?.status||row.reason))}
           ${push?.best?` · ${esc(push.best.quantity)} 份，条件净下界 ${money(push.best.net_floor)}`:''}</p>
         <p>${row.retake?.status==='synchronized_signal'?'REST 复取':'首次 REST'} ${esc(workbenchReason(row.reason||row.status))}。推送结果用于研究。</p></details>`:''}
+      ${benchWait(row)}
       ${receipt?`<details id="benchDepthObservation"><summary>推送更新与两腿时钟</summary>
         <dl class="fact-list">${receipt.legs.map((leg,i)=>`<div><dt>${i?'B 是':'A 否'}</dt>
           <dd>${number(leg.updates)} 次更新 · 其中 ${number(leg.stale_on_receipt)} 次收到时盘口已过旧

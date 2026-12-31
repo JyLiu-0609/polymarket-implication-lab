@@ -37,6 +37,7 @@ deadline=p.add_mutually_exclusive_group()
 deadline.add_argument('--read-deadline-rules',nargs=2,metavar=('A','B'),help='explicit live public rule read, no pricing')
 deadline.add_argument('--reopen-deadline',help='read an existing deadline comparison without contacting Gamma')
 p.add_argument('--deadline-windows',action='store_true',help='inspect the retained deadline pairs on the fixed observer')
+p.add_argument('--wait-history',choices=['mixed','fixture'],help='inspect saved public timeout cases or the separate offline socket fixture')
 p.add_argument('--requested-sizes',action='store_true',help='check requested vs feasible size on saved public Workbench studies')
 p.add_argument('--heldout-history',action='store_true',help='verify the fixed W1/W2-only Workbench including blocked sizes')
 p.add_argument('--repeat-books',action='store_true',help='inspect archived W1 and W2 on combined observer')
@@ -122,7 +123,7 @@ if args.read_deadline_rules and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) fo
     p.error('two market IDs required')
 if args.reopen_deadline and not re.fullmatch(r'[a-f0-9]{32}',args.reopen_deadline):
     p.error('invalid stored study ID')
-if (args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -181,7 +182,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
+                if (args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.heldout_history or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -203,7 +204,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
-        if args.requested_sizes or args.equity or args.nomination_pool or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
+        if args.wait_history or args.requested_sizes or args.equity or args.nomination_pool or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
@@ -783,6 +784,42 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             evaluate("var a=document.querySelector('#benchA');a.value='9';a.oninput()")
             assert '已变更' in evaluate("document.querySelector('#deadlineBinding').textContent")
             print('PASS: 7 vs 12 IDs, paging, archived-ID filter, gap, differing fallback, mobile, NDAA review handoff. GET only.')
+            raise SystemExit(0)
+        if args.wait_history:
+            assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan")
+            evaluate("document.querySelector('#openWorkbench').click()")
+            until("!!document.querySelector('#benchHistoryQuery')")
+            if args.wait_history=='mixed':
+                evaluate("""window.oldSearch=document.querySelector('#benchHistoryQuery');
+                         oldSearch.value='7298990';document.querySelector('#benchHistorySearch').requestSubmit()""")
+                until("document.querySelector('#benchHistoryQuery')!==oldSearch && document.querySelectorAll('[data-study]').length===3")
+                checks=[('summary_only',['仅有逐腿汇总','3 帧','收到时已过旧 1 次','时间前进 2 次']),
+                        ('unknown',['逐腿情况未知','1 帧','未保留逐帧证据'])]
+            else:
+                until("document.querySelectorAll('[data-study]').length===1")
+                checks=[('replayed',['按留存帧复算','心跳 1 帧','深度更新 2 帧','收到时已过旧 1 次'])]
+            for i,(kind,phrases) in enumerate(checks):
+                evaluate(f"document.querySelectorAll('[data-study]')[{i}].click()")
+                until("document.querySelector('#benchReceipt')?.dataset.replay==='timing_failure'")
+                until(f"document.querySelector('#benchWait')?.dataset.state==='{kind}'")
+                panel=evaluate("document.querySelector('#benchWait').innerText")
+                assert all(s in panel for s in phrases),panel
+                assert '无法判断交易所是否有更新' in panel and '8 秒内' not in panel
+                assert not evaluate("!!document.querySelector('#savedCalculator')")
+                assert evaluate("document.querySelectorAll('#benchWait dt').length")== (0 if kind=='unknown' else 2)
+                if kind!='replayed':
+                    assert '订阅后时长未知' in panel and '深度更新 0 帧' not in panel
+                if kind=='replayed':
+                    assert '合成测试' in panel
+                evaluate("document.querySelector('#benchWait').scrollIntoView({block:'center'})")
+                screenshot('wait-'+kind,False)
+                command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+                evaluate("document.querySelector('#benchWait').scrollIntoView({block:'center'})")
+                assert evaluate("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
+                screenshot('wait-mobile-'+kind,False)
+                command('Emulation.clearDeviceMetricsOverride')
+            assert requests and all(r['method']=='GET' for r in requests) and not errors,errors
+            print('PASS: GET only, mobile, no calculator, verified REST rejection, wait evidence',args.wait_history)
             raise SystemExit(0)
         if args.requested_sizes:
             assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan")

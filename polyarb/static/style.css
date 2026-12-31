@@ -562,3 +562,14 @@ main { padding-top:22px; }
   #benchForm>label{grid-column:1/-1}
   #benchForm button{white-space:normal;padding-inline:6px}
 }
+
+#benchWait { background: #f7f9fc; border: 1px solid var(--line); line-height: 1.6; }
+#benchWait b { color: #173459; }
+#benchWait dl { margin: 0; }
+#benchWait dt { flex: none; font-weight: 600; }
+#benchWait dd { margin: 0; }
+#benchWait dl div { border-top: 1px solid var(--line); border-bottom: 0; padding: 10px 0; }
+#benchWait small { color: #516480; }
+@media(max-width: 660px) {
+  #benchWait dl div { display: grid; gap: 3px; }
+}
