@@ -1,5 +1,8 @@
 """Bind a logical verdict to exact evidence. A text verdict alone cannot price a live pair."""
-from .markets import GAMMA, event_identity, rule_hash, tradable
+from http.client import HTTPException
+from subprocess import TimeoutExpired
+
+from .markets import GAMMA, event_identity, rule_hash, token, tradable
 from .util import Blocked, digest, epoch, utc
 
 SCHEMA = 'relation/2'
@@ -134,3 +137,22 @@ def verify_execution_market(store, client, market, plan, key, *, fixed=False):
                 [m.get(k) for k in ('orderMinSize','orderPriceMinTickSize','feesEnabled','feeSchedule')])
     if terms(current) != terms(market):
         raise Blocked('terms_changed_before_leg')
+
+
+def capture_hedge(store, client, market, plan, cfg, read_books, *, fixed=False, demo=False):
+    """A failed public read must still let the paper ledger account for leg A."""
+    try:
+        if not demo:
+            verify_execution_market(store, client, market, plan, 'b', fixed=fixed)
+        record = read_books().get(token(market, 'yes'), {})
+        if not isinstance(record, dict):
+            raise Blocked('invalid_book_record')
+    except Blocked as exc:
+        return {}, str(exc) or 'hedge_read_blocked'
+    except TimeoutExpired:
+        return {}, 'hedge_transport_timeout'
+    except (OSError, HTTPException, ArithmeticError, LookupError, TypeError,
+            AttributeError, ValueError) as exc:
+        # Do not put arbitrary upstream error bodies in the trade record.
+        return {}, 'hedge_read_failed:' + type(exc).__name__
+    return record, stop_reason(store, cfg, fixed=fixed)

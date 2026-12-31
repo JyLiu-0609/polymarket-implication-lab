@@ -16,7 +16,8 @@ RULE_FIELDS = ('id','question','description','resolutionSource','endDate','start
 def event_identity(m):
     events = m.get('events', [])
     if not isinstance(events, list) or any(
-            not isinstance(e, dict) or not isinstance(e.get('title', ''), str)
+            not isinstance(e, dict) or type(e.get('id')) not in (str, int)
+            or not str(e['id']).strip() or not isinstance(e.get('title', ''), str)
             for e in events):
         raise Blocked('invalid_market_events')
     return [[e.get('id'), e.get('title')] for e in events]
@@ -27,7 +28,12 @@ def rule_hash(m):
     fields={k:m.get(k) for k in RULE_FIELDS if k not in EXCEPTION_FIELDS or m.get(k) is not None}
     if m.get('sportsMarketType')=='totals':
         fields.update({k:m.get(k) for k in ('sportsMarketType','gameStartTime','line','groupItemTitle')})
-        fields['event_identity']=event_identity(m)
+        try:
+            fields['event_identity']=event_identity(m)
+        except Blocked:
+            # The sweep indexes raw rows before eligibility. Keep the bad row
+            # distinct and count it as excluded in tradable(), not as a proof.
+            fields['invalid_events']=m.get('events')
     return digest(fields)
 
 def array(x):

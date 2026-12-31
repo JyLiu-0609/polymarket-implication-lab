@@ -1,7 +1,6 @@
 from __future__ import annotations
 import json
 import time
-from subprocess import TimeoutExpired
 import uuid
 from collections import Counter
 from .util import Blocked,ROOT,dec,digest,utc,epoch,atomic_json
@@ -9,7 +8,7 @@ from .markets import MarketClient,token,tradable,rule_hash
 from .audit import Reviewer,discover
 from .logic import deterministic_review
 from .scopes import revalidate
-from .certificates import checked_market, recertify, stop_reason, verify_execution_market
+from .certificates import capture_hedge, checked_market, recertify, stop_reason, verify_execution_market
 from .pricing import Book,Fee,size_curve,quote
 from .paper import make_plan,execute,mark,settle_demo
 from .history import verify
@@ -300,21 +299,13 @@ def paper_choices(store,client,cfg,run,markets,choices,demo=False,is_diagnostic=
                 verify_execution_market(store,client,a,plan,'a')
             first,_=client.books([token(a,'no')]);t1=client.clock if demo else time.time()
             first_stop=stop_reason(store,cfg)
-            second={}
-            try:
-                if not demo:
-                    time.sleep(cfg['execution_delay_seconds'])
-                    verify_execution_market(store,client,b,plan,'b')
-                second,_=client.books([token(b,'yes')])
-                second_stop=stop_reason(store,cfg)
-            except TimeoutExpired:
-                second_stop='hedge_transport_timeout'
-            except (Blocked, OSError, KeyError, TypeError) as exc:
-                second_stop=str(exc)
+            if not demo:
+                time.sleep(cfg['execution_delay_seconds'])
+            rb,second_stop=capture_hedge(store,client,b,plan,cfg,
+                lambda: client.books([token(b,'yes')])[0],demo=demo)
             t2=client.clock if demo else time.time()
             if token(a,'no') not in first:
                 raise Blocked('first_execution_book_missing')
-            rb=second.get(token(b,'yes'),{})
             for scenario in ('conservative','lenient'):
                 trade=execute(store,plan,scenario,a,b,first[token(a,'no')],rb,t1,t2,cfg,leg_errors=(first_stop,second_stop))
                 trades.append(trade)

@@ -181,7 +181,9 @@ def _review(a,b,known_at,history=None):
            'missingDataPolicy','voidPolicy','cancellationPolicy')):
         return {**base, 'status':'needs_review', 'reason':'exception_policies_differ'}
     # Matching prose may itself discriminate between thresholds or outcomes.
-    if any(m.get(k) is not None for m in (a, b) for k in EXCEPTION_FIELDS):
+    if (a.get('fallbackResolutionType') not in (None, 'none', 'equal_split')
+            or a.get('resolutionMechanism') not in (None, 'oracle')
+            or any(m.get(k) is not None for m in (a, b) for k in EXCEPTION_FIELDS)):
         return {**base, 'status':'needs_review', 'reason':'exception_policy_requires_review'}
     from .scopes import review as scope_review
     scope=scope_review(a,b)

@@ -73,7 +73,9 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
                 require_checked(b,now_second,cfg)
             bb=Book.parse(second_record,b,'yes');fresh([bb],now_second,cfg)
             y=sweep(bb,x['filled'],fb,fraction=fraction,limit=dec(plan['limit_b']),partial=True,step=dec(cfg['quantity_step']))
-        except (Blocked,KeyError,TypeError) as e:
+        except (ArithmeticError, AttributeError, KeyError, TypeError) as exc:
+            second_error='invalid_hedge_book:' + type(exc).__name__
+        except Blocked as e:
             second_error='market_expired' if str(e)=='market_expired_or_unknown_end' and b.get('endDate') else str(e)
     cash_cost=x['notional']+y['notional']+x['fees']+y['fees']
     table=payoff(x['filled'],y['filled'])

@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import math
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
+from decimal import Decimal, DecimalException, ROUND_CEILING, ROUND_FLOOR
 from .util import Blocked, dec, epoch, digest
 from .markets import token, tradable
 from .logic import payoff
@@ -46,6 +46,15 @@ class Book:
 
     @classmethod
     def parse(cls,record,m,side):
+        try:
+            return cls._parse(record, m, side)
+        except DecimalException as exc:
+            raise Blocked('invalid_book_precision') from exc
+        except (AttributeError, KeyError, TypeError, OverflowError) as exc:
+            raise Blocked('invalid_book_record') from exc
+
+    @classmethod
+    def _parse(cls, record, m, side):
         raw=record['raw'];tid=token(m,side)
         if str(raw.get('asset_id'))!=tid:
             raise Blocked('token_id_mismatch')
