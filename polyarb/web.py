@@ -117,7 +117,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
     clock_lock=threading.Lock()
     workbench_last=float('-inf')
     if workbench:
-        from .workbench import History, inputs, public_client, sample
+        from .workbench import History, inputs, public_client, sample, study_view
         workbench_history=History(storage/'workbench.sqlite3')
 
     def dashboard_run(store, mode, run_id=None):
@@ -272,7 +272,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             if q==base:
                                 self.send(200,history(workbench_history))
                             elif ident and rev and q==dict(base,id=[ident],revision=[rev]):
-                                self.send(200,original(workbench_history,ident,rev))
+                                self.send(200,study_view(original(workbench_history,ident,rev)))
                             else:
                                 raise Blocked('invalid_workbench_history_query')
                         elif 'compare' in q:
@@ -300,7 +300,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             self.send(200,workbench_history.browse(q.get('q',[''])[0].strip(),
                                       int(q.get('page',['0'])[0]),priced_only=priced==['1']))
                         else:
-                            self.send(200,workbench_history.read(ident,include_replay=True))
+                            self.send(200,study_view(workbench_history.read(ident,include_replay=True)))
                     elif parsed.path=='/api/forward':
                         self.send(200,self.forward_summary('live'))
                     elif parsed.path=='/api/research/price-paths':
@@ -615,7 +615,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         workbench_history.save(result)
                     finally:
                         workbench_lock.release()
-                    self.send(200,result)
+                    self.send(200,study_view(result))
                 elif self.path=='/api/watch':
                     origin='dashboard' if body.get('source')=='dashboard' else 'local_api'
                     with control_lock:

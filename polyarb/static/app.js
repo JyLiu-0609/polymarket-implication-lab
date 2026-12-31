@@ -1470,6 +1470,41 @@ function benchReceipt(row){
   </section>`;
 }
 
+function sizeNote(issues){
+  return (issues||[]).map(v=>{
+    const side=v.leg==='B'?'B 是':'A 否';
+    if(v.reason==='below_minimum_cash')
+      return side+' · 卖盘金额 '+v.measured+' 美元，最低 '+v.minimum+' 美元，还差 '+v.gap+' 美元（不计费用）。';
+    const label=v.reason==='insufficient_ask_depth'?'可用卖盘':'申请';
+    const limit=v.reason==='insufficient_ask_depth'?'需要':'最低';
+    return side+' · '+label+' '+v.measured+' 份，'+limit+' '+v.minimum+' 份，还差 '+v.gap+' 份。';
+  }).join(' ');
+}
+
+function requestSummary(row){
+  const q=row.requested,grid=row.result?.grid;
+  if(!grid)return '';
+  const outcome=q?'可定价':'未通过';
+  const scope=q?'requested':'other_only';
+  const over=q&&n(q.quantity)>n(row.config.max_unhedged_shares);
+  const headline='原申请 '+row.quantity+' 份'+outcome;
+  const detail=q?'含费成本 '+q.spend+' 美元，风险预留 '+q.buffer+' 美元，条件净下界 '+q.net_floor+' 美元。':
+    sizeNote(row.size_detail?.barriers)||workbenchReason(row.quantity_error);
+  return '<section id="requestSummary" data-size="'+scope+'">'+
+    '<strong>'+esc(headline)+'</strong><p>'+esc(detail)+'</p>'+
+    (over?'<p>该规模超过单腿敞口上限，仅供研究。</p>':'')+
+    '<div><span>按当时卖盘和预算，可定价 '+esc(grid.feasible_min)+' 至 '+esc(grid.feasible_max)+' 份</span>'+
+    '<button type="button" class="link" id="jumpTrial">按原盘口试算 ↓</button></div></section>';
+}
+
+function savedSizeLabel(row){
+  if(row.size_state==='requested')return '原申请 '+row.quantity+' 份可定价';
+  if(row.size_state==='other_only')return '原申请 '+row.quantity+' 份未通过 · 仅其他规模有报价';
+  if(row.size_state==='unverified')return '记录未通过复算 · 申请规模未知';
+  if(['positive_conditional_quote','no_positive_size'].includes(row.status))return '存档有报价 · 申请规模待核';
+  return workbenchReason(row.reason||row.status);
+}
+
 function bindSavedCalculator(box,row,visible){
   const form=box.querySelector('form'), quantity=form.querySelector('input'),
     button=form.querySelector('button'), output=box.querySelector('output');
@@ -1480,6 +1515,12 @@ function bindSavedCalculator(box,row,visible){
     return `<div><dt>${i?'B 是':'A 否'}</dt><dd>${leg.fills.map(level=>
       esc(level.shares)+' × '+esc(level.price)).join(' + ')} · 费用 ${showAmount(leg.fees)}</dd></div>`;
   }).join('');
+  const presets=box.querySelectorAll('[data-trial-size]');
+  presets.forEach(b=>b.onclick=()=>{
+    if(inFlight||!visible())return;
+    quantity.value=b.dataset.trialSize;
+    form.requestSubmit();
+  });
   quantity.oninput=()=>output.replaceChildren();
   form.onsubmit=async event=>{
     event.preventDefault();
@@ -1487,16 +1528,18 @@ function bindSavedCalculator(box,row,visible){
     inFlight=true;
     const size=quantity.value.trim();
     button.disabled=quantity.disabled=true;
+    presets.forEach(b=>b.disabled=true);
     output.textContent='正在按存档盘口复算…';
     try{
       const params=new URLSearchParams({mode:'live',id:row.id,reprice:size});
       const trial=await api('/api/research/workbench?'+params);
       if(!visible()||!box.isConnected)return;
       if(trial.id!==row.id||trial.basis!=='archived_sell_books'||trial.quantity!==size||
-          trial.decided_at!==row.decided_at)throw Error('workbench_price_history_mismatch');
+          trial.decided_at!==row.decided_at||!row.size_detail?.revision||
+          trial.revision!==row.size_detail.revision)throw Error('workbench_price_history_mismatch');
       const q=trial.quote;
       if(!q){
-        output.textContent=size+' 份 · '+workbenchReason(trial.reason);
+        output.textContent=[size+' 份 · '+workbenchReason(trial.reason),sizeNote(trial.barriers)].filter(Boolean).join('。');
         return;
       }
       if(q.snapshot_a!==row.result.best.snapshot_a||q.snapshot_b!==row.result.best.snapshot_b||
@@ -1509,6 +1552,7 @@ function bindSavedCalculator(box,row,visible){
       if(visible()&&box.isConnected)output.textContent=workbenchReason(error.message);
     }finally{
       button.disabled=quantity.disabled=false;
+      presets.forEach(b=>b.disabled=false);
       inFlight=false;
     }
   };
@@ -1730,7 +1774,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
     const benchmarkRule=row.review?.reviewer==='benchmark-selection-v1'?proof:null;
     const offeringPDF='https://polymarket-upload.s3.us-east-2.amazonaws.com/IPO+By+-+Rules.pdf';
     const displayed=q||best;
-    const price=(x)=>`<tr><td>${esc(x.quantity)}</td><td>${money(x.spend)}</td><td>${money(n(x.a?.fees)+n(x.b?.fees))}</td>
+    const price=(x,label)=>`<tr><td>${esc(x.quantity)}<br><small>${label}</small></td><td>${money(x.spend)}</td><td>${money(n(x.a?.fees)+n(x.b?.fees))}</td>
       <td>${money(x.buffer)}</td><td>${money(x.capital)}</td><td>${money(x.conditional_payout_floor)}</td><td>${money(x.net_floor)}</td></tr>`;
     const depth=(i)=>{
       const book=row.records[i]?.raw, levels=book?.asks;
@@ -1740,7 +1784,8 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
     };
     result.innerHTML=`
       <div class="sectionhead"><h3>${historical?'历史研究记录':'本次已保存的研究'}</h3><small>${stamp(row.finished_at)}</small></div>
-      <p id="benchOutcome">${esc(workbenchReason(row.reason||row.status))}</p>
+      ${requestSummary(row)}
+      <p id="benchOutcome">${best?'全部合规规模 · ':''}${esc(workbenchReason(row.reason||row.status))}</p>
       ${historical?benchReceipt(row):''}
       ${row.rules_only?'<p id="benchRuleOnlyScope">只核查规则 · 本次未请求盘口</p>':''}
       ${row.rules_only&&state.deployment?.rule_comparison?'<section id="benchComparison" aria-live="polite">正在比对已保存的规则…</section>':''}
@@ -1814,9 +1859,9 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
             年龄 ${n(t.age_seconds).toFixed(2)} 秒 · 请求 ${n(t.latency_seconds).toFixed(3)} 秒<br>最优五档 ${depth(i)} · 共 ${esc(t.ask_levels)} 档`:'未返回盘口'}</dd></div>`;
         }).join('')}</dl>`:''}
       ${row.book_errors&&Object.keys(row.book_errors).length?`<details><summary>上游取价错误</summary><pre class="rule">${esc(JSON.stringify(row.book_errors,null,2))}</pre></details>`:''}
-      ${row.quantity_error?`<p>选定的份额无法定价 · ${esc(workbenchReason(row.quantity_error))}</p>`:''}
+      ${row.quantity_error&&!best?`<p>选定的份额无法定价 · ${esc(workbenchReason(row.quantity_error))}</p>`:''}
       ${displayed?`<div class="tablewrap"><table><thead><tr><th>份额</th><th>含费成本</th><th>其中费用</th><th>风险预留</th><th>所需资金</th><th>最低支付</th><th>净下界</th></tr></thead>
-        <tbody>${q?price(q):''}${best&&(!q||n(best.quantity)!==n(q.quantity))?price(best):''}</tbody></table></div>
+        <tbody>${q?price(q,n(best.quantity)===n(q.quantity)?'原申请 · 净下界最高':'原申请'):''}${best&&(!q||n(best.quantity)!==n(q.quantity))?price(best,'净下界最高'):''}</tbody></table></div>
         <p>共同盘口深度 ${esc(displayed.common_depth)} 份。净下界以两腿买齐及正常二元结算为条件。
           ${n(displayed.quantity)>n(row.config.max_unhedged_shares)?'该规模超过单腿敞口上限。':'实际成交情况仍需检验。'}</p>
         <details><summary>逐腿费用与最低订单</summary><dl class="fact-list">${displayed.conditions.map((c,i)=>
@@ -1826,14 +1871,25 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
         <div class="sectionhead"><h3>用当时的卖盘试算</h3><small>${historical?'原报价已复算一致':'已保存盘口'}</small></div>
         <p>固定在 ${stamp(row.decided_at)} · 按当时规则和预算可定价 ${esc(row.result.grid.feasible_min)}–${esc(row.result.grid.feasible_max)} 份。只读回放，不会重新取价或写入历史。</p>
         <form><label for="savedQuantity">配对份额</label>
-          <input id="savedQuantity" inputmode="decimal" value="${esc(best.quantity)}" required>
+          <input id="savedQuantity" inputmode="decimal" value="${esc(row.quantity)}" required>
           <button class="primary">复算历史成本</button></form>
+        <div class="size-presets">
+          <button type="button" id="originalTrial" data-trial-size="${esc(row.quantity)}">原申请 ${esc(row.quantity)} 份</button>
+          <button type="button" id="minimumTrial" data-trial-size="${esc(row.result.grid.feasible_min)}">最低可定价 ${esc(row.result.grid.feasible_min)} 份</button>
+        </div>
         <output role="status" aria-live="polite"></output>
       </section>`:''}
       <details><summary>完整证据及参数 · ${esc(row.id)}</summary><pre class="rule">${esc(JSON.stringify(row,(key,value)=>['pdf_base64','trace'].includes(key)?undefined:value,2))}</pre></details>`;
     const comparison=result.querySelector('#benchComparison');
     if(comparison)compareStudy(comparison,row,nomination);
-    if(best)bindSavedCalculator(result.querySelector('#savedCalculator'),row,visible);
+    if(best){
+      const calculator=result.querySelector('#savedCalculator');
+      bindSavedCalculator(calculator,row,visible);
+      result.querySelector('#jumpTrial').onclick=()=>{
+        calculator.scrollIntoView({block:'center'});
+        calculator.querySelector('input').focus({preventScroll:true});
+      };
+    }
   }
   let historyPage=0,historyQuery='',historyRequest=0,historyDetail=0,pricedOnly=false;
   async function openStudy(ident,receipt=null){
@@ -1853,7 +1909,7 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
         saveDraft();
         status.textContent='';
         show(row,true);
-        if(receipt)result.scrollIntoView({block:'start'});
+        if(receipt||row.result)result.scrollIntoView({block:'start'});
       }
     }catch(error){if(visible()&&detail===historyDetail)status.textContent=workbenchReason(error.message);}
   }
@@ -1866,10 +1922,10 @@ function openWorkbench(a=benchA,b=benchB,nomination=null,deadline=null){
       list.innerHTML=`<h3>研究历史</h3><form id="benchHistorySearch" class="actions">
         <label for="benchHistoryQuery">查找已保存的研究</label>
         <input id="benchHistoryQuery" maxlength="32" value="${esc(historyQuery)}" placeholder="市场 ID 或研究记录 ID">
-        <button>查询</button><button type="button" id="pricedOnly" class="link" aria-pressed="${pricedOnly}">${pricedOnly?'显示全部记录':'只看有报价的记录'}</button></form><p id="benchHistoryCount">${displayCount(data.total)} 条记录</p>`+
+        <button>查询</button><button type="button" id="pricedOnly" class="link" aria-pressed="${pricedOnly}">${pricedOnly?'显示全部记录':'筛选有报价存档'}</button></form><p id="benchHistoryCount">${displayCount(data.total)} 条记录</p>`+
         (data.rows.length?data.rows.map(row=>
         `<p><button type="button" class="link" data-study="${esc(row.id)}">${esc(row.a)} → ${esc(row.b)}</button>
-        · ${stamp(row.finished_at)} · ${['positive_conditional_quote','no_positive_size'].includes(row.status)?'有报价 · 打开时复算':esc(workbenchReason(row.reason||row.status))}
+        · ${stamp(row.finished_at)} · ${esc(savedSizeLabel(row))}
         ${row.title_a||row.title_b?`<br><small>${esc(row.title_a||row.a)}${row.b===row.a?' · 同合约':` → ${esc(row.title_b||row.b)}`}</small>`:''}
         ${row.archive_sources?.length?' · 归档 '+esc(row.archive_sources.join('、')):''}</p>`).join('')
         :'<p>没有符合条件的研究记录。</p>')+
