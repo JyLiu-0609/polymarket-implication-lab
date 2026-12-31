@@ -262,6 +262,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 assert evaluate("document.querySelectorAll('#researchResults details[open] summary').length")==2
                 assert '离线探索未请求盘口' in evaluate("document.querySelector('#researchResults').textContent")
                 assert '距提名' in evaluate("document.querySelector('#nominationPool').textContent")
+                assert '不含研究台和其他实验' in evaluate("document.querySelector('#nominationPool').textContent")
             if note:
                 assert evaluate("document.querySelector('#archivedClock').dataset.clockState")==note['state']
                 content=evaluate("document.querySelector('#archivedClock').innerText")

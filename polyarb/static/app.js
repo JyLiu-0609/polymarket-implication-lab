@@ -2312,7 +2312,7 @@ function nominationPanel(record){
       <small>本次读取的池内记录</small>${l.presence==='retained'?when(l.pool_at):esc(presence[l.presence])}
       <small>${l.presence==='retained'?age(l.pool_age)+' · '+clock[l.clock]+' · ':''}${version[l.version]}</small>
     </div>`).join('')}</div>
-    <p>同方向同版本队列 · ${esc(q)}<br>历史取价索引 · ${history}（不分方向和版本）</p>
+    <p>同方向同版本队列 · ${esc(q)}<br>本机采集器取价索引 · ${history}（不分方向和版本，不含研究台和其他实验）</p>
     <small>采集轮次 ${esc(data.run||'未知')} · 目录时限 ${data.ttl==null?'未知':number(data.ttl)+' 秒'}。刷新目录不会请求盘口。规则摘要不覆盖全部例外，仍需核对当前规则。</small>
     <button type="button" class="link" id="poolReload">重读两腿状态</button>
     <details><summary>提名编号与时间</summary>${esc(record.id)}<br>${when(record.last_review)} 台北</details>
