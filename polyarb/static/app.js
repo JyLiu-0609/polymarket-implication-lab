@@ -1110,15 +1110,24 @@ function separatePaperPanels(source) {
   return summaries.map(([scope, id, title, note]) => {
     const group = source[scope];
     if (!group?.trades?.length && !group?.accounts?.length) return "";
-    const balances = group.accounts.map(a =>
-      `<p><b>${esc(a.id)}</b> · ${scope === "held" ? "账面余额 " + money(a.cash) : "可用 " + money(a.available_cash)}
-       · 预留 ${money(a.reserved_buffer)}</p>`).join("");
-    const rows = group.trades.map(t =>
-      `<details><summary>${t.scenario === "lenient" ? "宽松" : "保守"} · ${esc(fmt(t.at))}
-       · 支出 ${money(t.cash_spent)} · 未配对 ${esc(t.unhedged_shares)} 份</summary>
-       <pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details>`).join("");
-    return `<details class="panel padded" id="${id}"><summary>${title} · ${group.trades.length} 笔</summary>
-      <p class="muted smallcopy">${note}</p>${balances}${rows}</details>`;
+    const balances = group.accounts.map(a => {
+      const label = a.id.endsWith(":conservative") ? "保守" : a.id.endsWith(":lenient") ? "宽松" : esc(a.id);
+      return `<span>${label} · ${scope === "held" ? "账面余额 " + money(a.cash) : "可用 " + money(a.available_cash) +
+        " · 预留 " + money(a.reserved_buffer)}</span>`;
+    }).join("");
+    const rows = group.trades.map(t => {
+      const a = t.plan?.a, b = t.plan?.b;
+      const market = a && b ? (a === b ? "同一合约 " + esc(a) : "合约 " + esc(a) + " → " + esc(b)) : "合约编号未知";
+      return `<details class="paper-record"><summary>${t.scenario === "lenient" ? "宽松" : "保守"} · ${esc(fmt(t.at))}
+        · 支出 ${money(t.cash_spent)} · 未配对 ${esc(t.unhedged_shares)} 份</summary>
+        <p>${market} · ${t.plan?.diagnostic === true ? "诊断模拟" : "历史模拟"}</p>
+        <p>NO ${esc(t.fills_a?.filled ?? "未知")} 份 · YES ${esc(t.fills_b?.filled ?? "未知")} 份
+        · 记录中的待结算支付下限 ${money(t.conditional_pending_payout_floor)}</p>
+        <details><summary>查看原始记录</summary><pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details>
+      </details>`;
+    }).join("");
+    return `<details class="panel padded separate-paper" id="${id}"><summary>${title} · ${group.trades.length} 笔</summary>
+      <p class="muted smallcopy">${note}</p><div class="paper-balances">${balances}</div>${rows}</details>`;
   }).join("");
 }
 
@@ -1138,7 +1147,11 @@ function renderPortfolio() {
           pending = ts.filter(
             (t) => !["settled_demo", "canceled_unfilled"].includes(t.status),
           );
-        return `<section class="panel account"><h3>${label}</h3><p class="muted smallcopy">${desc} · ${ts.length} 笔模拟记录</p><div class="numbers"><div><small>可用模拟资金</small><strong>${a ? money(a.available_cash) : held ? "暂停使用" : source.forward && state.forward.paper_initial_capital ? money(state.forward.paper_initial_capital) : "暂无持仓"}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(ts.reduce((a, t) => a + n(t.realized_pnl), 0))}</strong></div><div><small>未结算资金占用</small><strong>${money(pending.reduce((a, t) => a + n(t.cash_spent), 0))}</strong></div><div><small>未配对份额</small><strong>${pending.reduce((a, t) => a + n(t.unhedged_shares), 0)} 份</strong></div></div><p class="smallcopy muted">${!a ? (held ? "原账户待核查，详见历史账本。" : "暂无普通模拟成交。") : "待结算支付和估值不会记成已实现利润。"}</p></section>`;
+        if (held && !a)
+          return `<section class="panel account"><h3>${label}</h3>
+            <p class="muted smallcopy">普通账户 · 0 笔模拟记录可独立核实</p>
+            <p>暂停使用 · 余额与收益待核对</p></section>`;
+        return `<section class="panel account"><h3>${label}</h3><p class="muted smallcopy">${desc} · ${ts.length} 笔模拟记录</p><div class="numbers"><div><small>可用模拟资金</small><strong>${a ? money(a.available_cash) : source.forward && state.forward.paper_initial_capital ? money(state.forward.paper_initial_capital) : "暂无持仓"}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(ts.reduce((a, t) => a + n(t.realized_pnl), 0))}</strong></div><div><small>未结算资金占用</small><strong>${money(pending.reduce((a, t) => a + n(t.cash_spent), 0))}</strong></div><div><small>未配对份额</small><strong>${pending.reduce((a, t) => a + n(t.unhedged_shares), 0)} 份</strong></div></div><p class="smallcopy muted">${!a ? "暂无普通模拟成交。" : "待结算支付和估值不会记成已实现利润。"}</p></section>`;
       })
       .join(
         "",

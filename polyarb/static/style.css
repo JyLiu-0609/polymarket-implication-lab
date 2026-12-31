@@ -241,3 +241,10 @@ summary,.textbutton,.reason-item button{color:var(--blue);font-size:14px}
 .hypothesis summary small{display:inline;color:#1264bd}
 .hypothesis summary b{font-weight:540}
 .hypothesis .translation{display:block;font-size:14px;margin:6px 0 0;color:#48546a;font-weight:400}
+
+.accountgrid > .panel + .panel { margin-top:0 }
+.separate-paper > summary { color:var(--ink);font-size:16px;font-weight:600 }
+.separate-paper p { margin-top:8px;line-height:1.6 }
+.paper-balances { display:flex;gap:6px 24px;flex-wrap:wrap;margin-top:12px;font-size:14px }
+.paper-record { border-top:1px solid var(--line);padding-top:12px;font-size:14px }
+.paper-record summary { line-height:1.6;overflow-wrap:anywhere }
