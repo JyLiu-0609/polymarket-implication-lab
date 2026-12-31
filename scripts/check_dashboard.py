@@ -53,6 +53,7 @@ p.add_argument('--blocked-clock', action='store_true', help='verify a real block
 p.add_argument('--request-day',metavar='YYYY-MM-DD',help='check first/revisit cohorts and offline ordering against the archived receipt')
 p.add_argument('--quote-timestamps',action='store_true',help='verify real observer book receipts and market timestamps')
 p.add_argument('--decision-delay-study',action='store_true',help='compare the historical price timing panel with its JSON receipt')
+p.add_argument('--equity',action='store_true',help='inspect retained US equity leads without submitting a study')
 p.add_argument('--nomination-pool',nargs=2,metavar=('A','B'),help='inspect two saved legs without submitting a study')
 p.add_argument('--frontier-archive',action='store_true',help='verify the actual saved frontier through the coverage and candidate explorers')
 p.add_argument('--workbench-deadline',choices=('shared-start','unresolved-start','creation-start','reverse'),
@@ -119,7 +120,7 @@ if args.read_deadline_rules and not all(re.fullmatch(r'[1-9][0-9]{0,15}',mid) fo
     p.error('two market IDs required')
 if args.reopen_deadline and not re.fullmatch(r'[a-f0-9]{32}',args.reopen_deadline):
     p.error('invalid stored study ID')
-if (args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
+if (args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.follow_replay or args.queue_challenges or args.admission_view or args.pending_cohort or args.workbench_pair or args.workspace_archive or args.clause_bridge_case or args.decision_delay_study or args.frontier_archive or args.workbench_saved_price or args.workbench_saved_clarification or args.workbench_saved_creation or args.workbench_saved_rule_outcome or args.latest_listing) and not args.url:
     p.error('the live checks require a running --url')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
@@ -178,7 +179,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             while True:
                 r=json.loads(ws.recv())
                 if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params'])
-                if (args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
+                if (args.equity or args.nomination_pool or args.admission_cases or args.read_deadline_rules or args.reopen_deadline or args.deadline_windows or args.repeat_books or args.domain_outcomes or args.components or args.pool_thresholds or args.prerequisite_cases or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date) and r.get('method')=='Network.requestWillBeSent':
                     requests.append(r['params']['request'])
                 if r.get('id')==identifier:
                     if r.get('error'):raise RuntimeError(r['error'])
@@ -200,12 +201,69 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 (out/(name+'.png')).write_bytes(base64.b64decode(data))
         command('Runtime.enable');command('Page.enable')
         command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
-        if args.nomination_pool or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
+        if args.equity or args.nomination_pool or args.observer_features or args.portable_cost or args.retained_examples or args.archive_evidence or args.leg_date:command('Network.enable')
         command('Page.navigate',{'url':url})
         until("typeof state !== 'undefined' && state !== null && !!document.querySelector('#decision :is(h1,h2)')")
         assert evaluate('mode')=='live'
         assert '演示' not in evaluate("document.querySelector('#notice').textContent")
         assert evaluate('tab')=='discovery'
+        if args.equity:
+            assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan && !state.actions.watch")
+            route=args.url.rstrip('/')+'/api/research/candidates?mode=live&source=equity'
+            with urllib.request.urlopen(route,timeout=15) as resp:
+                sample=json.load(resp)
+            study=sample['study']
+            assert sample['scope']=='equity' and study['representatives']==sample['total']>0
+            until("!!document.querySelector('#coverageLedger')",checks=250)
+            evaluate("document.querySelector('#coverageLedger').click()")
+            until("!!document.querySelector('#equityView')")
+            evaluate("document.querySelector('#equityView').click()")
+            until("!!document.querySelector('#equitySummary')")
+            assert evaluate("Array.from(document.querySelectorAll('#researchResults [data-record]'),el=>el.dataset.record)")==[r['id'] for r in sample['rows']]
+            assert evaluate("Array.from(document.querySelectorAll('.close-counts b'),b=>Number(b.textContent.replaceAll(',','')))")==[study[x] for x in ['markets','eligible','representatives','symbols']]
+            evaluate("document.querySelector('#equitySummary summary').click()")
+            screenshot('equity-list',False)
+            def search(term):
+                evaluate("document.querySelector('#researchFilters input').value="+json.dumps(term)+
+                         "; document.querySelector('#researchFilters').requestSubmit()")
+                until("!!document.querySelector('#equitySummary')")
+            search('no-symbol-113905')
+            assert evaluate("!document.querySelector('#researchResults [data-record]') && document.querySelector('#researchResults').innerText.includes('没有匹配')")
+            row=next((r for r in sample['rows'] if not r['event_seen'] and not r['past']),sample['rows'][0])
+            key=row['id']
+            with urllib.request.urlopen(route+'&id='+key,timeout=15) as resp:
+                item=json.load(resp)
+            ids=[item[k]['id'] for k in 'ab']
+            assert item['id']==key and item['analysis']['admission'] is False and item['analysis']['priceable'] is None
+            search(ids[0])
+            assert evaluate("document.querySelector('#researchResults [data-record]').dataset.record")==key
+            evaluate("document.querySelector('#researchResults [data-record]').click()")
+            until("!!document.querySelector('#closePair')")
+            assert evaluate("Array.from(document.querySelectorAll('#researchResults pre.rule'),v=>v.textContent)")==[item[k]['description'] for k in 'ab']
+            assert evaluate("Array.from(document.querySelectorAll('#closePair tbody tr'),tr=>Array.from(tr.cells,c=>c.innerText).slice(1))")==[['$1','$1'],['$2','$0']]
+            assert evaluate("document.querySelector('#closePair').textContent.includes('定价未知')")
+            evaluate("document.querySelector('#closePair summary').click()")
+            screenshot('equity-detail',False)
+            evaluate("document.querySelector('#researchBack').click()")
+            until("!!document.querySelector('#equitySummary')")
+            assert evaluate("document.querySelector('#researchFilters input').value")==ids[0]
+            evaluate("document.querySelector('#researchResults [data-record]').click()")
+            until("!!document.querySelector('#closePair')")
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            evaluate("document.querySelector('#closePair').scrollIntoView({block:'start'})")
+            assert evaluate("['#sheet','#closePair','#closePair .pool-grid'].every(sel=>{const el=document.querySelector(sel);return el.scrollWidth<=el.clientWidth+1})")
+            screenshot('equity-mobile',False)
+            evaluate("document.querySelector('#benchCandidate').click()")
+            until("!!document.querySelector('#equityOrigin')")
+            assert evaluate("['A','B'].map(k=>document.querySelector('#bench'+k).value)")==ids
+            assert evaluate("!!document.querySelector('#benchRulesOnly') && !document.querySelector('#benchCompareInfo')?.textContent.includes('已带入冻结提名')")
+            screenshot('equity-workbench',False)
+            sent=[r for r in requests if '/api/' in r['url']]
+            assert len([r for r in sent if '&id='+key in r['url']])==2
+            assert all(r['method']=='GET' for r in sent) and not errors,errors
+            print('PASS: equity coverage, drilldown, reverse zero, both rules, mobile width, workbench IDs, no writes',
+                  study['representatives'],row['ticker'],ids,len(sent))
+            raise SystemExit(0)
         if args.nomination_pool:
             assert evaluate("state.deployment.observer && state.actions.workbench && !state.actions.scan && !state.actions.watch")
             first,second=args.nomination_pool

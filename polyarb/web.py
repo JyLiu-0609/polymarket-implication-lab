@@ -59,7 +59,23 @@ def book_time(value):
         return None
 
 
-def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,observe_dir=None,workbench=False):
+def catalog_path(storage,observe_dir,catalog_dir):
+    from .market_catalog import FILE
+    if catalog_dir is None:
+        return storage/FILE
+    if observe_dir is None or Path(catalog_dir).is_symlink():
+        raise Blocked('external_catalog_requires_observer')
+    base=Path(catalog_dir).resolve()
+    source=Path(observe_dir).resolve()
+    if base.is_relative_to(source) or source.is_relative_to(base):
+        raise Blocked('observer_requires_separate_catalog')
+    index=base/FILE
+    if index.is_symlink() or not index.is_file():
+        raise Blocked('market_index_not_ready')
+    return index
+
+
+def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,observe_dir=None,workbench=False,catalog_dir=None):
     from .__main__ import run_scan
     from .ledger import code_version
     observer = observe_dir is not None
@@ -76,6 +92,8 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
         if not (directory_root/'lab.sqlite3').is_file():
             raise Blocked('collector_database_not_found')
         read_only = True
+    if catalog_dir is not None:
+        catalog_path(storage,observe_dir,catalog_dir)
     if workbench and (not observer or os.environ.get('POLYARB_DEPLOYMENT','local')!='local'):
         raise Blocked('workbench_requires_local_observer')
     if watch and read_only:
@@ -268,7 +286,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             if 'deadline_context' in saved:
                                 result=compare(None,saved,nomination)
                             else:
-                                with connection(storage/FILE,readonly=True) as index:
+                                with connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
                                     result=compare(index,saved,nomination)
                             self.send(200,result)
                         elif 'reprice' in q:
@@ -321,7 +339,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             raise Blocked('research_explorer_requires_live_observer')
                         from .market_catalog import FILE, connection as catalog_connection
                         from .deadline_windows import scan as scan_deadlines
-                        with catalog_connection(storage/FILE,readonly=True) as index:
+                        with catalog_connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
                             result=scan_deadlines(index)
                         self.send(200,result)
                     elif parsed.path=='/api/research/domain-outcomes':
@@ -329,7 +347,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             raise Blocked('research_explorer_requires_live_observer')
                         from .market_catalog import FILE, connection as catalog_connection
                         from .domain_outcomes import study
-                        with catalog_connection(storage/FILE,readonly=True) as index:
+                        with catalog_connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
                             result=study(index)
                         self.send(200,result)
                     elif parsed.path=='/api/research/follow':
@@ -367,6 +385,10 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             if parsed.path=='/api/research/markets' and param('feed')=='pool':
                                 from .research_explorer import pool_list
                                 result=pool_list(db,**query,market_id=param('id') or None,expected=param('version'))
+                            elif parsed.path=='/api/research/candidates' and param('source')=='equity':
+                                from .equity_research import explore
+                                with catalog_connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
+                                    result=explore(index,**query,key=param('id') or None,observer=db)
                             elif parsed.path=='/api/research/candidates' and param('source')=='admission':
                                 from .admission import FILE as audit_file, search
                                 if not (storage/audit_file).is_file() or (storage/audit_file).is_symlink():
@@ -377,7 +399,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                                 result=candidate_list(db,**query,market_id=param('market') or None,
                                                       key=param('id') or None,pending=param('pending'))
                             else:
-                                with catalog_connection(storage/FILE,readonly=True) as index:
+                                with catalog_connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
                                     if parsed.path=='/api/research/candidates':
                                         result=nominations(index,**query,key=param('id') or None,
                                                            challenges=param('source')=='challenges',
@@ -581,7 +603,7 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                         if 'deadline_pin' in body:
                             from .market_catalog import FILE, connection
                             from .deadline_windows import freeze
-                            with connection(storage/FILE,readonly=True) as db:
+                            with connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as db:
                                 ref=freeze(db,a,b,body['deadline_pin'],time.time())
                         workbench_last=now
                         def stopped():

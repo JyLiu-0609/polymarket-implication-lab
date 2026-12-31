@@ -525,3 +525,12 @@ main { padding-top:22px; }
 #archivedClock [data-clock-leg] + [data-clock-leg] { border-top:1px solid var(--line); }
 [data-date-note="order_conflict"], #archivedClock[data-clock-state="order_conflict"] strong,
 #benchOrderWarning { color:#8a4309; font-weight:600; }
+
+.close-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;color:var(--muted);font-size:13px}
+.close-counts b{display:block;font-size:24px;line-height:1.35;color:var(--ink);font-variant-numeric:tabular-nums}
+#equitySummary details,#closePair details{margin:12px 0}
+#equitySummary summary,#closePair summary{font-size:14px;cursor:pointer}
+#closePair .pool-grid small{margin-top:6px;overflow-wrap:anywhere}
+#closePair table{min-width:0;width:100%}
+#closePair th,#closePair td{white-space:normal;font-size:13px;padding:9px}
+@media(max-width:620px){.close-counts{grid-template-columns:repeat(2,1fr)}}

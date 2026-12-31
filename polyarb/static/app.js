@@ -1360,7 +1360,7 @@ function eventExplorer(target, category, run) {
 
 const explorerStatus={...statusLabels,pool_archive:'留存规则 · 未重验',pool_changed:'版本不一致',unreviewed:'待审核',eligible:'入库时合格',excluded:'入库时未入选',unknown:'未知',quote_pending:'已证明 · 无取价记录'};
 const researchNames={existing_retrieval:'既有检索',event_first:'事件优先',core_plus_exploration:'混合探索'};
-const labelTopic=(key)=>key==='mixed'?'标签不同':researchNames[key]||funnelNames[key]||key;
+const labelTopic=(key)=>key==='equity'?'美股与 ETF':key==='mixed'?'标签不同':researchNames[key]||funnelNames[key]||key;
 const workbenchError={...statusLabels,
   workbench_clock_history_mismatch:'原始规则、盘口或时钟不能复现存档中的拦截，已停止展示该条结论',
   workbench_price_history_mismatch:'原始规则、卖盘或成本与存档不符，无法复算这份报价',
@@ -2318,10 +2318,57 @@ function nominationPanel(record){
     <details><summary>提名编号与时间</summary>${esc(record.id)}<br>${when(record.last_review)} 台北</details>
   </section>`;
 }
+const closePeriods={day:'指定日',etf:'ETF 指定日',week:'周末交易日',month:'月末交易日'};
+const seenEvent=v=>v==null?'提名未知':v?'提名中已见':'本地提名未见';
+function equitySummary(r){
+  if(r.scope!=='equity')return '';
+  const t=r.study;
+  const reasons={policy:'规则版本或回退不支持',single:'同组只剩一份',conflicting_group:'分组或份额冲突',
+    identity:'身份不符',event_context:'事件信息不同',rule_text:'正文未识别',extra_context:'附加条款',title_date:'标题日期不符',
+    threshold:'门槛不符',issuer:'未支持的标的',clocks:'时间待核',incomplete:'缺少字段',state:'入库状态待核'};
+  const metrics=[[t.markets,'目录合约'],[t.eligible,'入库时合格'],[t.representatives,'待审代表对'],[t.symbols,'不同标的']];
+  return `<section id="equitySummary" class="pool-summary">
+    <strong>美股与 ETF · 收盘价门槛</strong>
+    <div class="close-counts">${metrics.map(([num,name])=>`<div><b>${number(num)}</b>${name}</div>`).join('')}</div>
+    <p>全样本 · ${number(t.events)} 个目录事件 ID。代表对中 ${displayCount(t.archived_events)} 个事件在离线提名中已见，${number(t.past)} 对已过目录截止。未取新行情。</p>
+    <details><summary>筛选依据与排除原因</summary>
+    <p>只读留存目录中标题含 “above $” 且来源为 Pyth 美股美元报价的市场。原分类未知 ${number(t.old_unknown)} 份。入库标签不代表当前仍合格。</p>
+    <p>${Object.entries(t.exclusions).map(([k,v])=>esc(reasons[k]||gateNames[k]||k)+' '+number(v)).join(' · ')||'无排除'}。另有 ${number(t.other_levels)} 份未选为代表。</p>
+    <p>在同事件、同观察期和同一版完整条款内，选相邻门槛差最小的一对。并列时先取较低门槛。相同标的和美东目录截止日仅留一对。事件 ID、不同期限均不保证经济独立。</p>
+    <small>原记录采集 ${t.first_seen?stamp(t.first_seen,{year:true})+' 至 '+stamp(t.last_seen,{year:true}):'未知'} · 读取 ${stamp(t.checked_at)}（台北）</small></details>
+    </section>`;
+}
+function equityDetail(r){
+  const a=r.analysis;
+  const old=a.collector_pair==null?'未知':a.collector_pair?'本地采集器有请求记录':'本地采集器索引未见';
+  return `<section class="pool-summary" id="closePair">
+    <strong>${esc(a.ticker)} · ${esc(closePeriods[a.kind])}收盘价</strong>
+    <p>美东目录截止日 ${esc(a.day)} · 事件 ${esc(a.event)} · ${esc(seenEvent(a.event_seen))} · ${a.past?'已过目录截止':'尚未到目录截止'}</p>
+    <div class="pool-grid">${[r.a,r.b].map((m,i)=>`<div><b>${i?'B':'A'} · 严格高于 $${esc(i?a.low:a.high)}</b>
+      <small>市场 ${esc(m.id)} · 原分类 ${esc(labelTopic(a.categories[i]))} · ${esc(a.sources[i])}</small></div>`).join('')}</div>
+    <p>假设两份规则取同一个未舍入的收盘价，且拆股调整一致。超过高门槛就一定超过低门槛。等于门槛时该腿判否。</p>
+    <div class="tablewrap"><table aria-label="假设场景下每组结算额"><thead><tr><th>假设收盘价</th><th>NO(A) + YES(B)</th><th>NO(B) + YES(A)</th></tr></thead>
+    <tbody>${[[a.low,a.at_low],[a.high,a.at_high]].map(([price,x])=>`<tr><td>$${esc(price)}</td><td>$${x.forward}</td><td>$${x.reverse}</td></tr>`).join('')}</tbody></table></div>
+    <p>反例 · 收盘恰为 $${esc(a.high)} 时，低门槛成立而高门槛不成立，反向组合支付 $0。</p>
+    <details><summary>什么会破坏推理</summary><p>需核实实际交易日、常规时段最后一分钟、数据缺失时的回退、拆股口径和两腿澄清。若两腿均按 50/50 结算，合计 $1。若只有一腿按 50/50 结算而另一腿买入方向失利，合计仅 $0.50。这是风险情景。</p></details>
+    <small>支付示例按每腿一份，不含买价和费用。该对${esc(old)}。当前规则待审核，定价未知。带入研究台只传市场编号，不授予取价资格。</small>
+  </section>`;
+}
+
 function researchRecord(body, result, type, back, picker) {
   const rules=renderResearchRules;
   const returnButton='<button class="link" id="researchBack">返回列表</button>';
-  if(type==='markets'){
+  if(result.scope==='equity'){
+    body.innerHTML=returnButton+equityDetail(result)+
+      (state.actions?.workbench?'<button class="link" id="benchCandidate">带入双腿研究台</button>':'')+
+      rules(result.a)+rules(result.b);
+    const go=body.querySelector('#benchCandidate');
+    if(go)go.onclick=()=>{
+      for(const m of [result.a,result.b])benchMarketNames.set(String(m.id),m.question);
+      openWorkbench(result.a.id,result.b.id);
+      $('#benchForm')?.insertAdjacentHTML('beforebegin','<p id="equityOrigin">已带入收盘价线索 · 尚未审核。完整规则与市场状态须重新核对。当前模板可能无法出具证明。</p>');
+    };
+  }else if(type==='markets'){
     body.innerHTML=returnButton+`<h3>${esc(result.title)}</h3>
       <p>市场 ID ${esc(result.id)} · 事件 ID ${esc(result.events.join('、')||'未知')} · ${esc(labelTopic(result.category))}</p>
       <p>${esc(explorerStatus[result.status]||gateNames[result.status]||result.status)} · 流动性 ${displayCount(result.liquidity)} ·
@@ -2412,7 +2459,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
          ${statuses.map(x=>`<option value="${x}">${esc(explorerStatus[x]||x)}</option>`).join('')}</select></label>
       ${isMarket?`<label>目录范围 <select name="feed"><option value="retained">独立目录 · 全部留存</option>
         <option value="latest">本次最大编号样本</option>${state.deployment?.components?'<option value="components">组合条件 · 跨事件核查</option>':''}${state.deployment?.pool_search?'<option value="pool">滚动采集池</option>':''}</select></label>`:''}
-      ${isMarket||market?'':`<label>来源 <select name="source"><option value="collector">已归档队列</option><option value="offline">独立探索提名</option><option value="frontier">最近一批离线提名</option>${state.deployment?.admission?'<option value="admission">满队回放 · 历史快照</option>':''}${state.deployment?.prerequisites?'<option value="prerequisites">跨事件前置条件</option>':''}${state.deployment?.queue_challenges?'<option value="challenges">同正文核查</option>':''}</select></label>`}
+      ${isMarket||market?'':`<label>来源 <select name="source"><option value="collector">已归档队列</option><option value="offline">独立探索提名</option><option value="frontier">最近一批离线提名</option><option value="equity">美股与 ETF · 收盘门槛</option>${state.deployment?.admission?'<option value="admission">满队回放 · 历史快照</option>':''}${state.deployment?.prerequisites?'<option value="prerequisites">跨事件前置条件</option>':''}${state.deployment?.queue_challenges?'<option value="challenges">同正文核查</option>':''}</select></label>`}
       <button type="submit">查询</button>
     </form><div id="researchResults" aria-live="polite"></div>`);
   const body=$('#researchResults'),form=$('#researchFilters');
@@ -2433,6 +2480,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
     query.set('mode','live');query.set('page',String(page));
     const audit=query.get('source')==='admission';
     if(!isMarket)for(const opt of form.elements.status.options){
+      if(query.get('source')==='equity'){opt.hidden=!!opt.value&&opt.value!=='unreviewed';continue;}
       opt.hidden=audit&&['unreviewed','quote_pending','needs_human_review'].includes(opt.value);
     }
     if(audit)query.set('stage',stage);
@@ -2443,6 +2491,9 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
     try{
       const result=await api(url);
       if(current!==sequence)return;
+      if(query.get('source')==='equity'&&result.scope!=='equity'){
+        body.textContent='当前版本没有收盘价候选数据。';return;
+      }
       if(query.get('source')==='frontier'&&(!result.frontier?.version||result.scope!=='offline_nominations')){
         body.textContent='当前服务未提供本批提名的核查依据。';return;
       }
@@ -2459,13 +2510,13 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
       }
       const lines=result.rows.map(row=>`<tr><td><button class="link" data-record="${esc(row.id)}" data-rule-version="${esc(row.version||'')}">${esc(isMarket?row.title:row.question_a+' → '+row.question_b)}</button>${compound?`<br><small>${number(row.clauses)} 项条件 · ${number(row.links)} 对线索</small>`:''}</td>
         <td>${esc(labelTopic(row.category))}</td><td>${esc(explorerStatus[row.status]||gateNames[row.status]||row.status)}${row.deadline?`<br><small data-date-note="${esc(row.deadline.state)}">${esc(archivedClockLabel[row.deadline.state]||'日期待查')}</small>`:''}${row.tracking?`<br><small data-pool-state="${esc(row.tracking.state)}">${esc(poolLabels[row.tracking.state])}</small>`:''}${row.pending_state?`<br><small>${esc(queueAge[row.pending_state])}</small>`:''}</td>
-        <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):audit?admissionStages[row.stage]+' · '+stamp(row.at*1000):row.kind==='threshold_review_frontier'?'门槛待核对':row.kind==='prerequisite'?'前置条件':row.challenge?(ruleChallengeNames[row.challenge]||'待核查'):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
+        <td data-kind="${esc(isMarket?'':row.kind)}">${esc(isMarket?stamp(row.seen):audit?admissionStages[row.stage]+' · '+stamp(row.at*1000):result.scope==='equity'?row.ticker+' · '+closePeriods[row.kind]+' · '+seenEvent(row.event_seen)+(row.past?' · 已过目录截止':''):row.kind==='threshold_review_frontier'?'门槛待核对':row.kind==='prerequisite'?'前置条件':row.challenge?(ruleChallengeNames[row.challenge]||'待核查'):['deadline_review_frontier','cross_event_deadline_review_frontier'].includes(row.kind)?'截止日期待核对':row.kind)}</td></tr>`).join('');
       if(compound&&result.scope!=='components'){body.textContent='当前服务无法核对组合条款，请确认后端版本。';return;}
       const scope=compound?`<p id="componentsScope">截至目录读取 ${stamp(result.counts.read_at)} · 入库时合格 ${number(result.counts.scanned)} 份，资料不足 ${number(result.counts.invalid)} 份。<br>
         识别 ${number(result.counts.parents)} 份明确列举条件的合约，${number(result.counts.matched)} 个跨事件标题匹配。支持搜索组合条件、单项标题或市场编号。仅检索全满足或任一否决条款。多期限可重复，未核实独立性。</p>`:rolling?`<p id="poolRead">广域采集池 · ${stamp(result.read_at)} 台北读取<br><small>仅本机滚动留存。翻页期间可能移出或换版，不代表活跃或可定价。此来源仅支持搜索。</small></p>`:
         isMarket&&state.deployment?.pool_search&&query.get('q')?'<button class="link" id="searchPool">在滚动采集池再查一次</button>':'';
       const pre=result.prerequisites?'<p id="prerequisiteScope">前置条件线索 · 检查 A 发生是否必须先满足 B。只读独立研究档案，未取价。</p>':'';
-      body.innerHTML=(audit?admissionSummary(result,stage):'')+pre+scope+nominationSummary(result)+pendingSummary(result.backlog,pendingState)+`${result.challenges?'<p id="challengeScope">冻结样本 · 两份规则正文相同，标题变量和异常结算条款仍需单独核对。仅供复审，未取价。</p>':''}<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
+      body.innerHTML=(audit?admissionSummary(result,stage):'')+pre+scope+equitySummary(result)+nominationSummary(result)+pendingSummary(result.backlog,pendingState)+`${result.challenges?'<p id="challengeScope">冻结样本 · 两份规则正文相同，标题变量和异常结算条款仍需单独核对。仅供复审，未取价。</p>':''}<p>${result.scope==='newest_id_sample'?'本次最大编号样本 · ':''}${displayCount(result.total)} 条 · 第 ${page+1} 页</p>
         ${lines?'<div class="tablewrap"><table><thead><tr><th>记录</th><th>领域</th><th>状态</th><th>'+
           (isMarket?'看到时间':audit?'准入与快照时间':result.challenges?'核查线索':'发现方式或线索')+'</th></tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>没有匹配的记录。</p>'}
         <div class="actions"><button id="researchPrev" ${page===0?'disabled':''}>上一页</button>
@@ -2498,6 +2549,7 @@ function openResearchExplorer(type,market='',picker=null,source='collector',init
           const pin=result.frontier?.version;
           const detail=await api(url+'&id='+encodeURIComponent(b.dataset.record||b.dataset.case)+(version?'&version='+encodeURIComponent(version):'')+(pin?'&batch='+encodeURIComponent(pin):''));
           if(token!==sequence||!body.isConnected)return;
+          if(result.scope==='equity'&&(detail.scope!=='equity'||detail.id!==b.dataset.record||detail.analysis?.admission!==false))throw new Error('equity_pair_changed');
           if(pin&&(pin!==detail.frontier?.version||detail.id!==b.dataset.record||!detail.tracking))throw new Error('nomination_batch_changed');
           researchRecord(body,detail,type,load,picker);
           const again=body.querySelector('#poolReload');
@@ -2811,7 +2863,7 @@ async function openCoverageLedger(){
         ${front.include_retained?`本轮 ${displayCount(front.by_status?.needs_evidence??0)} 个需刷新规则，${displayCount(front.by_status?.unreviewed??0)} 个待做逻辑审核。`:'此步骤只核查规则。'}</p>
         ${front.balanced_portfolio?`<p>本轮按已核对标签分配审核名额。另有 ${displayCount(front.excluded?.existing_portfolio_subject??0)} 个候选使用已经研究的同一收益率曲线。</p>`:''}
         ${coverageTable(Object.entries(front.by_topic).map(([key,count])=>[key,{count}]),[['新增事件组','count']])}
-        <div class="actions"><button id="frontierPoolView" class="link">本批提名 · 核查两腿状态</button>
+        <div class="actions"><button id="equityView" class="link">美股与 ETF · 收盘门槛</button><button id="frontierPoolView" class="link">本批提名 · 核查两腿状态</button>
         <button id="verifiedFrontierView" class="link">查看已保存的离线提名</button></div>`:''}
       ${ex?`<h3>同预算离线筛查</h3><p>冻结 ${stamp(ex.at)} · ${ex.fresh_markets} 份新鲜合格输入 · 每组审核 ${ex.equal_review_budget}。各组均未请求盘口，新组合可定价性未知。</p>
       ${coverageTable(Object.entries(ex.arms).map(([key,row])=>[researchNames[key]||key,{...row,proven:row.by_verdict.proven||0}]),[['候选事件组','event_groups'],['条件证明','proven'],['可安排取价','planned_requests'],['计划首次','planned_first']])}`:''}`;
@@ -2821,6 +2873,8 @@ async function openCoverageLedger(){
     if(sample)sample.onclick=()=>openResearchExplorer('markets','',null,'latest');
     const bridgeList=body.querySelector('#clauseBridgeView');
     if(bridgeList)bridgeList.onclick=()=>openResearchExplorer('candidates','',null,'offline');
+    const stocks=body.querySelector('#equityView');
+    if(stocks)stocks.onclick=()=>openResearchExplorer('candidates','',null,'equity');
     const recent=body.querySelector('#frontierPoolView');
     if(recent)recent.onclick=()=>openResearchExplorer('candidates','',null,'frontier');
     const saved=body.querySelector('#verifiedFrontierView');
@@ -2930,6 +2984,9 @@ function actionMessage(error) {
   if(error.message==='read_timeout')return '连接超时';
   if(error.message==='invalid_research_response')return '研究接口响应无法读取';
   const labels={missing_admission_snapshot:'没有已核对的满队快照。',admission_record_changed:'回放记录与两腿证据不一致。',admission_verdict_changed:'当前复算结果已经变化，请重新核对。',
+    equity_pair_changed:'目录或候选发生变化，请返回列表重新核对。',
+    equity_invalid_catalog:'目录原件无法解码，未生成候选。',
+    equity_slice_limit:'标题命中超过本次读取上限，未截断统计。',
     nomination_batch_changed:'提名批次已经变化，请返回列表重新核对。',
     nomination_batch_inconsistent:'提名与该批次的清单不一致，已停止展示。',
     nomination_batch_unavailable:'没有保存提名批次，数量未知。',
