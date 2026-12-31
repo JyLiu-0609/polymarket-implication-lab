@@ -6,7 +6,7 @@ from collections import defaultdict, deque
 import json
 import time
 from .util import Blocked, digest, utc, dec
-from .markets import GAMMA, rule_hash
+from .markets import GAMMA, catalog_rows, rule_hash
 
 
 def init(store):
@@ -89,8 +89,9 @@ def catalog(client, run):
                 store.put('discovery_cursor',key,{'cursor':None,'cycle':cycle,'reset_reason':cursor_reset,'updated_at':utc()})
                 continue
             errors.append(str(e));break
-        fetched.extend(rows)
-        save(rows,GAMMA+'/markets/keyset')
+        valid = catalog_rows(rows, errors)
+        fetched.extend(valid)
+        save(valid,GAMMA+'/markets/keyset')
         seen_rows+=len(rows)
         pages.append({'cursor':cursor,'next_cursor':nxt,'count':len(rows),'at':utc()})
         complete=not nxt or not rows
@@ -107,12 +108,13 @@ def catalog(client, run):
         # moving the sweep cursor. Duplicates still pass through the ID ledger.
         try:
             latest=http.get(GAMMA+'/markets/keyset',{**params,'order':'createdAt','limit':min(100,cfg['page_size'])})
-            recent=latest.get('markets')
+            recent=latest.get('markets') if isinstance(latest,dict) else None
             if not isinstance(recent,list):
                 raise Blocked('invalid_recent_listings')
             prior=new_ids
-            save(recent,GAMMA+'/markets/keyset?order=createdAt&ascending=false')
-            fetched.extend(recent)
+            valid = catalog_rows(recent, errors)
+            save(valid,GAMMA+'/markets/keyset?order=createdAt&ascending=false')
+            fetched.extend(valid)
             recent_count,recent_new=len(recent),new_ids-prior
         except Blocked as e:
             errors.append('latest_listings:'+str(e))
@@ -129,7 +131,7 @@ def catalog(client, run):
     for offset in range(0,len(seeds),100):
         try:
             response=http.get(GAMMA+'/markets/keyset',{'id':seeds[offset:offset+100],'closed':'any','limit':100,'version':cfg['versions']})
-            rows=response.get('markets',[])
+            rows=catalog_rows(response.get('markets') if isinstance(response,dict) else None, errors)
             if cfg.get('background'):
                 from .frontier import enroll
                 enroll(store,rows,cfg)

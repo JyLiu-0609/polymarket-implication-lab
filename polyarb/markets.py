@@ -7,15 +7,46 @@ from .util import Blocked, dec, digest, epoch, utc
 
 GAMMA = 'https://gamma-api.polymarket.com'
 CLOB = 'https://clob.polymarket.com'
+EXCEPTION_FIELDS = ('missingDataPolicy', 'voidPolicy', 'cancellationPolicy')
 RULE_FIELDS = ('id','question','description','resolutionSource','endDate','startDate','createdAt','conditionId',
                'clobTokenIds','positionIds','outcomes','negRisk','fallbackResolutionType','resolutionMechanism',
-               'version','additionalContext','clarifications','umaResolutionStatuses','questionID','requestId')
+               'version','additionalContext','clarifications','umaResolutionStatuses','questionID','requestId') + EXCEPTION_FIELDS
+
+
+def catalog_rows(rows, errors):
+    # Rows without an identity cannot be deduplicated or stored as markets.
+    if not isinstance(rows, list):
+        raise Blocked('invalid_catalog_envelope')
+    valid = [m for m in rows if isinstance(m, dict) and type(m.get('id')) in (int, str)
+             and str(m['id']).strip()]
+    if len(valid) != len(rows):
+        errors.append('invalid_market_id:' + str(len(rows) - len(valid)))
+    return valid
+
+
+def event_identity(m):
+    events = m.get('events', [])
+    if not isinstance(events, list) or any(
+            not isinstance(e, dict) or type(e.get('id')) not in (str, int)
+            or not str(e['id']).strip() or not isinstance(e.get('title', ''), str)
+            for e in events):
+        raise Blocked('invalid_market_events')
+    return [[e.get('id'), e.get('title')] for e in events]
+
 
 def rule_hash(m):
-    fields={k:m.get(k) for k in RULE_FIELDS}
+    # Preserve existing pins when there is no additional exception policy.
+    fields={k:m.get(k) for k in RULE_FIELDS if k not in EXCEPTION_FIELDS or m.get(k) is not None}
+    if str(m.get('question', '')).endswith(' NBA Playoffs?'):
+        fields.update({k:m[k] for k in ('teamName','teamId','slug') if k in m})
     if m.get('sportsMarketType')=='totals':
         fields.update({k:m.get(k) for k in ('sportsMarketType','gameStartTime','line','groupItemTitle')})
-        fields['event_identity']=[(e.get('id'),e.get('title')) for e in m.get('events') or []]
+        try:
+            fields['event_identity']=event_identity(m)
+        except Blocked:
+            # The sweep indexes raw rows before eligibility. Keep the bad row
+            # distinct and count it as excluded in tradable(), not as a proof.
+            fields['invalid_events']=m.get('events')
     return digest(fields)
 
 def array(x):
@@ -55,9 +86,11 @@ def token(m, side):
     return ids[side.lower()]
 
 def tradable(m, now):
-    token(m, 'yes'); token(m, 'no')
-    if not m.get('description') or not m.get('conditionId'):
+    event_identity(m)
+    if (not isinstance(m.get('description'),str) or not m.get('description')
+            or not isinstance(m.get('question'),str) or not m.get('conditionId')):
         raise Blocked('missing_complete_rules_or_condition_id')
+    token(m, 'yes'); token(m, 'no')
     if m.get('active') is not True or m.get('closed') is not False or m.get('acceptingOrders') is not True:
         raise Blocked('not_accepting_orders')
     if m.get('tradingEligible') is False:
@@ -99,8 +132,11 @@ class MarketClient:
             except Blocked as e:
                 errors.append(str(e)); break
             fetched = time.time()
-            rows = response.get('markets',[])
-            for m in rows:
+            if not isinstance(response, dict) or not isinstance(response.get('markets'), list):
+                errors.append('invalid_catalog_envelope')
+                break
+            rows = response['markets']
+            for m in catalog_rows(rows, errors):
                 markets[str(m['id'])] = {**m, '_fetched_at':utc(fetched), '_source':GAMMA+'/markets/keyset'}
             next_cursor = response.get('next_cursor')
             pages.append({'count':len(rows),'at':utc(fetched),'cursor':cursor,'next_cursor':next_cursor})
@@ -118,12 +154,12 @@ class MarketClient:
         if seeds:
             try:
                 response = self.http.get(GAMMA + '/markets/keyset', {'id':seeds,'closed':'any','limit':100,'version':cfg['versions']})
-                for m in response.get('markets',[]):
+                for m in catalog_rows(response.get('markets') if isinstance(response,dict) else None, errors):
                     markets[str(m['id'])] = {**m,'_fetched_at':utc(),'_source':GAMMA+'/markets/keyset?id='+str(m['id'])}
             except Blocked as e:
                 errors.append('seed_refresh:'+str(e))
         result = {'markets':list(markets.values()),'pages':pages,'filter_key':key,'started_at':utc(started),
-                  'finished_at':utc(),'finished_at_epoch':time.time(),'errors':errors,'whole_market_coverage':complete,
+                  'finished_at':utc(),'finished_at_epoch':time.time(),'errors':errors,'whole_market_coverage':complete and not errors,
                   'scope':'bounded liquidity-ranked public catalog plus explicit seed IDs', 'requested_max':cfg['max_markets']}
         if not markets:
             raise Blocked('catalog_unavailable:'+str(errors))
@@ -135,7 +171,9 @@ class MarketClient:
 
     def refresh(self, market_id):
         r = self.http.get(GAMMA+'/markets/keyset',{'id':market_id,'closed':'any','limit':1,'version':self.cfg['versions']})
-        if len(r.get('markets',[])) != 1:
+        if (not isinstance(r,dict) or not isinstance(r.get('markets'),list)
+                or len(r['markets']) != 1 or not isinstance(r['markets'][0],dict)
+                or str(r['markets'][0].get('id')) != str(market_id)):
             raise Blocked('market_refresh_missing')
         m = r['markets'][0]
         return {**m,'_fetched_at':utc(),'_source':GAMMA+'/markets/keyset?id='+str(market_id)}
@@ -151,6 +189,8 @@ class MarketClient:
             if not isinstance(response,list):
                 raise Blocked('invalid_books_envelope')
             for b in response:
+                if not isinstance(b, dict):
+                    raise Blocked('invalid_book_record')
                 tid = str(b.get('asset_id',''))
                 if tid in tokens:
                     result[tid] = self._book_record(b,start,received,'POST /books')
@@ -187,6 +227,8 @@ class MarketClient:
         return result,errors
 
     def _book_record(self,raw,sent,received,method):
+        if not isinstance(raw, dict):
+            raise Blocked('invalid_book_record')
         record={'raw':raw,'sent_at':sent,'received_at':received,'origin':'live','method':method,'source':CLOB}
         record['snapshot_id'] = self.store.evidence('book',record)
         return record

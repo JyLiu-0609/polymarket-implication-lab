@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import math
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
+from decimal import Decimal, DecimalException, Inexact, ROUND_CEILING, ROUND_FLOOR, localcontext
 from .util import Blocked, dec, epoch, digest
 from .markets import token, tradable
 from .logic import payoff
@@ -18,7 +18,7 @@ class Fee:
         if m.get('feesEnabled') is False:
             return cls(ZERO,'Gamma feesEnabled=false')
         f=m.get('feeSchedule') or {}
-        if m.get('feesEnabled') is not True or f.get('exponent')!=1 or f.get('takerOnly') is not True or 'rate' not in f:
+        if not isinstance(f, dict) or m.get('feesEnabled') is not True or f.get('exponent')!=1 or f.get('takerOnly') is not True or 'rate' not in f:
             raise Blocked('unknown_or_unsupported_fee_schedule')
         rate=dec(f['rate'])
         if not 0<=rate<=1:
@@ -46,6 +46,15 @@ class Book:
 
     @classmethod
     def parse(cls,record,m,side):
+        try:
+            return cls._parse(record, m, side)
+        except DecimalException as exc:
+            raise Blocked('invalid_book_precision') from exc
+        except (AttributeError, KeyError, TypeError, OverflowError) as exc:
+            raise Blocked('invalid_book_record') from exc
+
+    @classmethod
+    def _parse(cls, record, m, side):
         raw=record['raw'];tid=token(m,side)
         if str(raw.get('asset_id'))!=tid:
             raise Blocked('token_id_mismatch')
@@ -121,6 +130,23 @@ def sweep(book,q,fee,*,side='buy',fraction=Decimal(1),limit=None,partial=False,s
     return {'filled':filled,'unfilled':remaining,'notional':cost,'fees':fees,'fills':fills,'vwap':cost/filled if filled else None}
 
 
+def available_depth(book, step, points=None):
+    # Floor each level, never the aggregate. Bound precision independently
+    # of untrusted exponents and reject any inexact accumulation.
+    try:
+        with localcontext() as ctx:
+            ctx.prec = 64
+            ctx.traps[Inexact] = True
+            total = ZERO
+            for _, size in book.asks:
+                total += (size // step) * step
+                if points is not None:
+                    points.add(total)
+            return total
+    except DecimalException as exc:
+        raise Blocked('invalid_book_precision') from exc
+
+
 def quote(a,b,ba,bb,q,now,cfg):
     tradable(a,now);tradable(b,now);fresh((ba,bb),now,cfg)
     fa,fb=Fee.market(a),Fee.market(b)
@@ -133,7 +159,7 @@ def quote(a,b,ba,bb,q,now,cfg):
         raise Blocked('over_budget')
     return {'quantity':q,'a':x,'b':y,'fee_a':{'rate':fa.rate,'source':fa.source},'fee_b':{'rate':fb.rate,'source':fb.source},
             'spend':spend,'buffer':buffer,'capital':capital,'conditional_payout_floor':q,'net_floor':q-capital,
-            'return_on_capital':(q-capital)/capital,'payoff_table':payoff(q,q),'common_depth':min(sum(x[1] for x in ba.asks),sum(x[1] for x in bb.asks)),
+            'return_on_capital':(q-capital)/capital,'payoff_table':payoff(q,q),'common_depth':min(available_depth(ba,step),available_depth(bb,step)),
             'snapshot_a':ba.snapshot_id,'snapshot_b':bb.snapshot_id,'age_a':now-ba.exchange,'age_b':now-bb.exchange,
             'skew_seconds':abs(ba.exchange-bb.exchange),'maturity':max(epoch(a['endDate']),epoch(b['endDate'])),
             'settlement_time_known':False,'maturity_note':'metadata deadline only; duration requirements, disputes and redemption can extend capital lockup',
@@ -144,16 +170,15 @@ def quote(a,b,ba,bb,q,now,cfg):
 
 def size_curve(a,b,ba,bb,now,cfg):
     fresh((ba,bb),now,cfg)
-    cap=min(sum(x[1] for x in ba.asks),sum(x[1] for x in bb.asks),dec(cfg['max_shares']))
+    step=dec(cfg["quantity_step"])
+    points=set()
+    cap=min(available_depth(ba,step,points),available_depth(bb,step,points),dec(cfg['max_shares']))
     if cap<=0:
         raise Blocked('empty_ask_book')
-    step=dec(cfg['quantity_step'])
     minimum=max(ba.minimum_shares,bb.minimum_shares)
-    points={minimum,cap,dec(5),dec(10),dec(25),dec(50),dec(100),dec(250),dec(500)}
-    for book in (ba,bb):
-        total=ZERO
-        for p,q in book.asks:
-            total+=q;points.add(total)
+    if minimum>cap:
+        raise Blocked('below_minimum_shares')
+    points.update((minimum,cap,dec(5),dec(10),dec(25),dec(50),dec(100),dec(250),dec(500)))
     min_units=(minimum/step).to_integral_value(rounding=ROUND_CEILING)
     max_units=(cap/step).to_integral_value(rounding=ROUND_FLOOR)
     lo_min,hi_min=min_units,max_units

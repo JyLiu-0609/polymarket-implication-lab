@@ -45,8 +45,13 @@ class FollowTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.store = Store(tmp.name)
         self.cfg = {**load_config(), 'discovery_stream_seconds': 4}
-        self.a, self.b = fixtures()[-2:]
+        from polyarb.certificates import checked_market
+        from unittest.mock import Mock
         client = DemoClient(self.store)
+        client.http = Mock()
+        client.http.get.return_value = []
+        with patch('polyarb.certificates.utc', return_value=utc(client.clock)):
+            self.a, self.b = [checked_market(client, m['id']) for m in fixtures()[-2:]]
         records, _ = client.books(['demo-150-no', 'demo-100-yes'])
         self.now = client.clock
         for m in (self.a, self.b):

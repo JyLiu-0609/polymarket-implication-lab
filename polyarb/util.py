@@ -37,6 +37,10 @@ def utc(ts=None):
 
 def epoch(s):
     if isinstance(s, (float, int)):
+        try:
+            s = float(s)
+        except OverflowError as exc:
+            raise Blocked('invalid_timestamp') from exc
         if not math.isfinite(s):
             raise Blocked('non_finite_timestamp')
         return s / 1000 if s > 1e11 else float(s)

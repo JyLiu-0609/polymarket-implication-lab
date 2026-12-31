@@ -91,10 +91,16 @@ class ForwardTests(unittest.TestCase):
             def capture(self,constraints):return self.state.capture(constraints)
         with tempfile.TemporaryDirectory() as d:
             s=Store(d);client=DemoClient(s);collector=Collector();collector.state=State(client)
-            a,b=fixtures()[-2:];c={'id':'paper-proof','a':a['id'],'b':b['id'],'review':deterministic_review(a,b,DEMO_NOW)}
+            from unittest.mock import Mock
+            client.http=Mock()
+            client.http.get.return_value=[]
+            client.cfg=load_config()
+            a,b=[dict(m,clarifications=[]) for m in fixtures()[-2:]]
+            c={'id':'paper-proof','a':a['id'],'b':b['id'],'review':deterministic_review(a,b,DEMO_NOW)}
             cfg={**load_config(),'execution_delay_seconds':0}
-            with patch('polyarb.forward.refresh',return_value={a['id']:a,b['id']:b}),patch('polyarb.forward.time.time',return_value=DEMO_NOW+2):
+            with patch('polyarb.forward.time.time',return_value=DEMO_NOW+2):
                 paper_cycle(s,client,collector,{'pairs':[c]}, {},[{'pair':c['id'],'decision':'positive_conditional_quote'}],cfg,'test')
+            self.assertEqual(client.http.get.call_count,4)
             trades=s.trades();self.assertEqual(len(trades),2)
             self.assertEqual({t['scenario'] for t in trades},{'conservative','lenient'})
             self.assertTrue(all(t['paper_only'] and dec(t['realized_pnl'])==0 for t in trades))

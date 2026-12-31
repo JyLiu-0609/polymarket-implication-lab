@@ -11,6 +11,18 @@ from .logic import parse_event
 BASES = ('https://api.binance.com','https://data-api.binance.vision')
 
 def verify(store, certificate):
+    try:
+        return _verify(store, certificate)
+    except (OSError, ValueError, TypeError, IndexError, KeyError, OverflowError):
+        return False
+
+
+def _verify(store, certificate):
+    if 'id' in certificate:
+        original = dict(certificate, verified_local_raw=False)
+        original_id = original.pop('id')
+        if not original_id or digest(original) != original_id:
+            return False
     if not certificate.get('complete'):
         return False
     expected=int(certificate['start']*1000)
@@ -18,7 +30,7 @@ def verify(store, certificate):
     maximum=dec(0)
     for part in sorted(certificate.get('parts',[]),key=lambda p:p['start']):
         p=store.directory/'history'/part['file']
-        if not p.exists():
+        if p.resolve().parent != (store.directory/'history').resolve() or not p.is_file():
             return False
         rows=json.loads(p.read_text())
         if digest(rows)!=part['sha256']:
