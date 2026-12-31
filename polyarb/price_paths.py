@@ -17,12 +17,47 @@ def verify_publication(r, written):
     end = epoch(stream.get('finished_at', at))
     require(at <= end <= written and math.isfinite(written), 'inconsistent_round_order')
     if 'started_at' in stream:
-        require(at <= epoch(stream['started_at']) <= end, 'inconsistent_follow_clock')
+        start = epoch(stream['started_at'])
+        require(at <= start <= end, 'inconsistent_follow_clock')
+        # follow() stores a duration rounded to the nearest millisecond.
+        require(stream.get('covered_seconds',0) <= end-start+.000501, 'impossible_duration')
     if 'published_at' in r:
         require(end <= epoch(r['published_at']) <= written, 'inconsistent_publication')
     if 'revision_id' in r:
         require(r['revision_id'] == digest({k:v for k,v in r.items() if k!='revision_id'}),
                 'inconsistent_revision')
+
+
+def _check_recoveries(st, claims):
+    """Check the disclosed follow counters. Older summaries may omit them."""
+    require(st.get('observation_only',False) is False, 'observation_only_recovery')
+    require(st['requested_seconds']>0 and st['state'] not in (
+        'no_eligible_pairs','websocket_unavailable','no_frames_retry_next_scan'),
+        'impossible_recovery')
+    require(all(why in ('stale_book','asynchronous_books','empty_ask_book')
+                or why.startswith('no_feasible_size:') for why in claims.values()),
+            'impossible_recovery_reason')
+    for field in ('ticks','frames','admitted','synchronized_pairs','valid_pairs','positive_pairs'):
+        if field in st:
+            require(type(st[field]) is int and st[field]>=0,'invalid_follow_count')
+    require(st.get('frames',1)>0 and st.get('ticks',2)>=(2 if st['covered_seconds'] else 1),
+            'impossible_recovery')
+    last=math.inf
+    for name in ('admitted','synchronized_pairs','valid_pairs'):
+        if name in st:
+            require(len(claims)<=st[name]<=last, 'inconsistent_follow_counts')
+            last=st[name]
+    positive=st.get('positive_pairs',0)
+    require(positive<=last,'inconsistent_follow_counts')
+    if 'observations' in st:
+        counts=st['observations']
+        require(isinstance(counts,dict) and all(type(n) is int and n>=0 for n in counts.values()),
+                'invalid_follow_observations')
+        if 'ticks' in st and 'admitted' in st:
+            require(sum(counts.values())==st['ticks']*st['admitted'],'inconsistent_follow_volume')
+        priced=sum(counts.get(k,0) for k in PRICED)
+        require(priced>=st.get('valid_pairs',len(claims)) and counts.get(PRICED[1],0)>=positive,
+                'missing_priced_observation')
 
 
 def _verified(r):
@@ -38,11 +73,7 @@ def _verified(r):
             for k in ('requested_seconds','covered_seconds'))
             and 0<=st['covered_seconds']<=st['requested_seconds'],'bad_observation')
     if claims:
-        require(st.get('observation_only',False) is False, 'observation_only_recovery')
-        for field in ('ticks','admitted','synchronized_pairs','valid_pairs'):
-            if field in st:
-                minimum=1 if field=='ticks' else len(claims)
-                require(type(st[field]) is int and st[field]>=minimum, 'impossible_recovery')
+        _check_recoveries(st,claims)
     if st['state']=='no_eligible_pairs':
         require(not claims and st['covered_seconds']==0 and not st.get('recovered_pairs')
                 and not st.get('recovered_by_reason'),'bad_empty_follow')
@@ -310,7 +341,7 @@ def history(store,through,days):
                 from .leg_history import retained_identities
                 try:
                     issued=epoch(records[0][0]['survey']['started'])
-                    earlier=retained_identities(db,dates[0],issued)
+                    earlier=retained_identities(db,dates[0],start.timestamp(),issued)
                 except (KeyError,IndexError,ValueError,TypeError,AttributeError,OverflowError,OSError):
                     prefix_error='invalid_retained_identity'
             # Earlier examples are display metadata only. Never join a later

@@ -6,7 +6,7 @@ from datetime import date, timedelta
 from .observation_window import require
 from .price_paths import _verified, attribute, verify_publication
 from .survey import TYPES, day as taipei_day
-from .util import epoch
+from .util import epoch, utc
 from .revisit_replay import LIMIT, choose, metrics
 
 TOPICS = TYPES | {'crypto','entertainment','unknown','other'}
@@ -45,28 +45,36 @@ def _encode(records):
     return result, groups, markets
 
 
-def retained_identities(db, before, issued):
-    """Only identities. Older schemas can predate recovery and depth evidence."""
+def retained_identities(db, before, boundary, issued):
+    """Prior identities only. Verify calendar labels against the stored times."""
     pairs, groups = set(), set()
-    rows=db.execute("""SELECT key,body,updated FROM objects
-                       WHERE kind='scout_round' AND json_extract(body,'$.survey.day')<?""",
-                    (before,))
+    rows=db.execute("""SELECT key,body,updated FROM objects WHERE kind='scout_round'
+                       AND (updated<? OR json_extract(body,'$.at')<?
+                            OR json_extract(body,'$.survey.day')<?)""",
+                    (boundary,utc(boundary),before))
     for key,body,published in rows:
         r=json.loads(body)
-        survey=r['survey']
         verify_publication(r,published)
-        require(r['id']==key and taipei_day(r['at'])==survey['day']
-                and epoch(r['at'])<=published<issued, 'invalid_identity_publication')
-        for mark, check in zip(survey['rows'], r['checks'], strict=True):
-            lo,hi,_,group,first,*_=mark
-            a,b,label,new,_=check
+        stamp=taipei_day(r['at'])
+        require(r['id']==key and stamp<before and published<issued,'invalid_identity_publication')
+        # Some early rounds predate the survey table. Their ordered checks
+        # can still disprove novelty. They never supply a price feature.
+        checks=r.get('checks',[])
+        if 'survey' in r:
+            survey=r['survey']
+            require(stamp==survey['day'] and len(survey['rows'])==len(checks),
+                    'invalid_identity_publication')
+        for index,(a,b,label,new,_) in enumerate(checks):
             require(all(isinstance(x,str) and x for x in (a,b)) and a!=b
-                    and [lo,hi]==sorted((a,b)) and group==label
-                    and (group is None or isinstance(group,str))
-                    and type(first) is bool and first is new, 'invalid_retained_identity')
-            pairs.add((lo,hi))
-            if group and group!='unclassified':
-                groups.add(group)
+                    and (label is None or isinstance(label,str))
+                    and type(new) is bool,'invalid_retained_identity')
+            pair=tuple(sorted((a,b)))
+            if 'survey' in r:
+                lo,hi,_,group,first,*_=survey['rows'][index]
+                require((lo,hi)==pair and group==label and first is new,'invalid_retained_identity')
+            pairs.add(pair)
+            if label and label!='unclassified':
+                groups.add(label)
     return pairs, groups
 
 
