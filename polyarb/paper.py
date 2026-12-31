@@ -9,6 +9,7 @@ from .certificates import check_binding, require_checked, stop_reason
 from .pricing import Book, Fee, fresh, sweep
 from .logic import payoff
 from .scopes import revalidate
+from .store import account_scope, paper_decision
 
 
 def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
@@ -24,19 +25,28 @@ def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
             require_checked(market, now, cfg)
     if dec(q)>dec(cfg['max_unhedged_shares']):
         raise Blocked('sequential_first_leg_exposure_cap')
+    if type(diagnostic) is not bool:
+        raise Blocked('invalid_paper_scope')
     if not diagnostic and quote['net_floor']<dec(cfg['min_net_profit']):
         raise Blocked('no_positive_conditional_quote')
     plan={'run':run,'candidate_id':candidate['id'],'a':str(a['id']),'b':str(b['id']),'quantity':str(q),
           'rule_hash_a':rule_hash(a),'rule_hash_b':rule_hash(b),'review':review,'quote':quote,
           'limit_a':quote['a']['fills'][-1]['price'],'limit_b':quote['b']['fills'][-1]['price'],
-          'snapshot_a':ba.snapshot_id,'snapshot_b':bb.snapshot_id,'decision':'diagnostic_negative_edge_paper_only' if diagnostic else 'positive_snapshot_paper_only',
+          'snapshot_a':ba.snapshot_id,'snapshot_b':bb.snapshot_id,'decision':paper_decision(diagnostic),
           'diagnostic':diagnostic,'created_at':utc(),'paper_only':True}
     plan['id']=digest([run,candidate['id'],str(q),ba.snapshot_id,bb.snapshot_id,diagnostic])
     return plan
 
 
 def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_second,cfg,*,leg_errors=None):
-    account=first_record['origin']+':'+scenario
+    diagnostic = plan.get('diagnostic')
+    if (type(diagnostic) is not bool or plan.get('decision') != paper_decision(diagnostic)
+            or first_record['origin'] not in ('live', 'synthetic')):
+        raise Blocked('invalid_paper_scope')
+    # Keep existing primary IDs and their depth claims. A diagnostic balance
+    # has its own capital, reserve, open risk and per-snapshot consumption.
+    scope = 'diagnostic' if diagnostic else 'primary'
+    account = first_record['origin'] + (':diagnostic:' if diagnostic else ':') + scenario
     trade_id=digest([plan['id'],scenario])
     # Rule and fee metadata must have been freshly re-read by the caller.
     if rule_hash(a)!=plan['rule_hash_a'] or rule_hash(b)!=plan['rule_hash_b']:
@@ -80,9 +90,15 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
             second_error='market_expired' if str(e)=='market_expired_or_unknown_end' and b.get('endDate') else str(e)
     with store.connect() as db:
         db.execute('BEGIN IMMEDIATE')
-        existing=db.execute('SELECT body FROM trades WHERE id=?',(trade_id,)).fetchone()
+        prior = store.trades(account, db=db)
+        row = db.execute('SELECT * FROM accounts WHERE id=?', (account,)).fetchone()
+        if account_scope(account, prior) != scope or (prior and not row):
+            raise Blocked('paper_account_scope_conflict')
+        existing = db.execute('SELECT account,body FROM trades WHERE id=?', (trade_id,)).fetchone()
         if existing:
-            return {**json.loads(existing[0]),'duplicate_ignored':True}
+            if existing['account'] != account:
+                raise Blocked('paper_account_scope_conflict')
+            return {**json.loads(existing['body']),'duplicate_ignored':True}
         # The first fill consumes fresh depth independently of hedge availability.
         # Check both keys under the same write lock as the cash and trade entries.
         consumed=[]
@@ -112,9 +128,7 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
                'assumptions':{'depth_fraction':fraction,'limit_price_enforced':True,'execution':'sequential IOC; cancel remainder; no invented hedge',
                               'fee_rounding':'ceil per price level to 0.0001','buffer_is_reserve_not_realized_expense':True},
                'mark_value':None,'mark_pnl':None,'mark_at':None}
-        row=db.execute('SELECT * FROM accounts WHERE id=?',(account,)).fetchone()
         cash=dec(row['cash']) if row else dec(cfg['paper_capital'])
-        prior=[json.loads(r[0]) for r in db.execute('SELECT body FROM trades WHERE account=?',(account,))]
         existing_exposure=sum(dec(t['unhedged_shares']) for t in prior)
         reserved=sum(dec(t['plan']['quote']['buffer']) for t in prior if t['status'] not in ('settled_demo','canceled_unfilled'))
         if existing_exposure+exposure>dec(cfg['max_unhedged_shares']):
@@ -129,8 +143,19 @@ def execute(store,plan,scenario,a,b,first_record,second_record,now_first,now_sec
         db.execute('INSERT INTO trades VALUES(?,?,?,?,?)',(trade_id,account,dumps(trade),str(cash_cost),time.time()))
         for key in consumed:
             db.execute('INSERT INTO objects VALUES(?,?,?,?)',('paper_used_depth',key,dumps({'trade_id':trade_id}),time.time()))
-    store.event(plan['run'],'paper_execution',{'trade_id':trade_id,'scenario':scenario,'filled_a':x['filled'],'filled_b':y['filled'],'exposure':exposure})
+    store.event(plan['run'],'paper_execution',{'trade_id':trade_id,'scenario':scenario,'paper_scope':scope,'filled_a':x['filled'],'filled_b':y['filled'],'exposure':exposure})
     return trade
+
+
+def _owned_trade(db, trade):
+    row = db.execute("SELECT account, body FROM trades WHERE id=?", (trade["id"],)).fetchone()
+    if row is None or row["account"] != trade.get("account"):
+        raise Blocked("paper_account_scope_conflict")
+    current = json.loads(row["body"])
+    if (current.get("id") != trade["id"] or current.get("account") != row["account"]
+            or account_scope(row["account"], [current, trade]) == "held"):
+        raise Blocked("paper_account_scope_conflict")
+    return current
 
 
 def mark(store,trade,a,b,records,now,cfg):
@@ -138,15 +163,20 @@ def mark(store,trade,a,b,records,now,cfg):
         return trade
     ba,bb=Book.parse(records[0],a,'no'),Book.parse(records[1],b,'yes')
     fresh([ba,bb],now,cfg)
-    value=dec(0)
-    for book,key,m in [(ba,'fills_a',a),(bb,'fills_b',b)]:
-        q=dec(trade[key]['filled'])
-        if q:
-            r=sweep(book,q,Fee.market(m),side='sell',partial=True,step=dec(cfg['quantity_step']))
-            value+=r['notional']-r['fees']
-    updated={**trade,'mark_value':value,'mark_pnl':value-dec(trade['cash_spent']),'mark_at':utc(now),
-             'mark_method':'bid-depth liquidation net estimated fees; uncovered depth valued at zero'}
     with store.connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        current = _owned_trade(db, trade)
+        if current['status'] == 'settled_demo':
+            return current
+        value = dec(0)
+        for book, key, market in ((ba, 'fills_a', a), (bb, 'fills_b', b)):
+            q = dec(current[key]['filled'])
+            if q:
+                r = sweep(book, q, Fee.market(market), side='sell', partial=True, step=dec(cfg['quantity_step']))
+                value += r['notional'] - r['fees']
+        updated = dict(current, mark_value=value, mark_pnl=value-dec(current['cash_spent']), mark_at=utc(now),
+                       mark_method='bid-depth liquidation net estimated fees; uncovered depth valued at zero')
+        updated.pop('mark_error', None)
         db.execute('UPDATE trades SET body=? WHERE id=?',(dumps(updated),trade['id']))
     return updated
 
@@ -154,11 +184,13 @@ def mark(store,trade,a,b,records,now,cfg):
 def settle_demo(store,trade,a_yes,b_yes):
     if trade['origin']!='synthetic' or a_yes not in (0,1) or b_yes not in (0,1) or (a_yes==1 and b_yes==0):
         raise Blocked('only_admissible_synthetic_settlement_allowed')
-    payout=dec(trade['fills_a']['filled'])*(1-a_yes)+dec(trade['fills_b']['filled'])*b_yes
     with store.connect() as db:
         db.execute('BEGIN IMMEDIATE')
-        row=db.execute('SELECT body FROM trades WHERE id=?',(trade['id'],)).fetchone()
-        current=json.loads(row[0])
+        current = _owned_trade(db, trade)
+        if current['origin'] != 'synthetic' or account_scope(current['account'],store.trades(current['account'],db=db)) == 'held':
+            raise Blocked('paper_account_scope_conflict')
+        trade = current
+        payout=dec(trade['fills_a']['filled'])*(1-a_yes)+dec(trade['fills_b']['filled'])*b_yes
         if current['status']=='settled_demo':
             return current
         updated={**current,'status':'settled_demo','settlement':{'A':a_yes,'B':b_yes,'payout':payout,'source':'SYNTHETIC SCENARIO ONLY'},

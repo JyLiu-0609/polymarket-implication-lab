@@ -84,7 +84,7 @@ async function refresh() {
         state.forward,
         state.deployment,
         state.trades,
-        state.accounts,
+        state.accounts, state.diagnostic, state.held,
         state.last_failure,
         state.ai_connection,
         state.discovery_live,
@@ -94,7 +94,7 @@ async function refresh() {
           next.forward,
           next.deployment,
           next.trades,
-          next.accounts,
+          next.accounts, next.diagnostic, next.held,
           next.last_failure,
           next.ai_connection,
           next.discovery_live,
@@ -357,6 +357,8 @@ function home() {
   if(!demo && !positive.length && !valid.length && results.length) summary=(first===0?'本轮只复查旧组合。':'')+results.length+' 对组合未通过报价或订单检查，暂时无法判断收益。';
   if(positive.length) summary='报价来自保存的快照，仍需核对下单限制和实际成交。';
   if(!demo && active && worker.stream?.state==='no_frames_retry_next_scan') summary+=' 上轮实时推送断线，已转回逐轮取价。';
+  if (r?.paper_scope === "diagnostic" && state.diagnostic?.trades?.some(t => r.trades_this_run?.includes(t.id)))
+    summary += "本轮另有诊断模拟，未计入普通持仓。";
   if(funded) summary+='本轮有模拟记录，可在持仓查看。';
   if(demo) summary='从一对比特币合约开始，看看价差、费用和只成交一边的风险。';
   const action = demo?'<button class="primary" id="tryExample">查看示例 '+right+'</button>':state.deployment?.read_only?'':
@@ -827,11 +829,13 @@ function portfolioSource() {
     ? {
         trades: state.forward.trades || [],
         accounts: state.forward.accounts || [],
+        diagnostic: state.forward.diagnostic, held: state.forward.held,
         forward: true,
       }
     : {
         trades: state?.trades || [],
         accounts: state?.accounts || [],
+        diagnostic: state?.diagnostic, held: state?.held,
         forward: false,
       };
 }
@@ -1096,6 +1100,37 @@ function renderPairDetail() {
   $("#pairDetail").innerHTML =
     `<div class="panel"><div class="detailhead"><div><small>单个样本的核查 · ${esc(fmt(o.at))}</small><h3>$${n(c.threshold_a).toLocaleString()} ⇒ $${n(c.threshold_b).toLocaleString()}</h3></div><span class="pill">${esc(o.status === "valid" ? "报价检查通过" : reason)}</span></div><div class="detailgrid"><div class="detailcell"><h4>为什么这条关系成立？</h4><p>如果同一个 Binance BTC/USDT 一分钟价格最高值达到 $${n(c.threshold_a).toLocaleString()}，它也达到 $${n(c.threshold_b).toLocaleString()}。程序同时核查 A 的观察区间包含在 B 的区间内。</p><p class="muted smallcopy">该结论以冻结规则、一致正常二元结算、没有尚未收录的实质澄清为前提。</p><details><summary>查看两份完整规则</summary>${["a", "b"].map((k) => `<h4>${k.toUpperCase()} · ${esc(x.frozen_markets[k].question)}</h4><pre class="rule">${esc(x.frozen_markets[k].description)}</pre>`).join("")}</details></div><div class="detailcell"><h4>为什么现在${q ? "能计算报价" : "不能生成交易计划"}？</h4>${q ? `<p>每腿 ${esc(q.quantity)} 份，总资金（含缓冲）${money(q.capital)}；条件净收益 ${money(q.net_floor)}。</p><p>这是保存采样时点的报价，不是当前可成交承诺。</p>` : `<p><b>${esc(reason)}</b></p><p>${esc(description)}</p><p>报价检查未通过，因此净收益与可成交规模保持未知。</p>`}<details><summary>查看最小订单与采样时间</summary><div class="fact-list">${["a", "b"].map((k) => `<p>${k.toUpperCase()} 腿：最低 ${esc(x.books[k]?.raw.min_order_size || "未知")} 份；Gamma 最低金额 ${money(x.frozen_markets[k].orderMinSize)}<br>交易所更新 ${esc(fmt(o.evidence?.["exchange_" + k]))}<br>本地收到 ${esc(fmt(o.evidence?.["received_" + k]))}</p>`).join("")}</div></details></div></div><details class="advanced padded"><summary>原始证据（高级核查）</summary><pre class="rule">${esc(JSON.stringify(x, null, 2))}</pre></details></div>`;
 }
+function separatePaperPanels(source) {
+  const summaries = [
+    ["held", "paperHeld", "历史账本待核对 · 暂停模拟",
+      "旧账户含诊断成交，或记录与账户不一致。可用资金和预留额未知。原始记录已保留，继续测试请使用新的独立数据目录。"],
+    ["diagnostic", "paperDiagnostic", "诊断模拟 · 不计入普通模拟",
+      "无合格正收益时，用独立余额检验成交过程。资金、盘口占用与两腿敞口分别记账。"],
+  ];
+  return summaries.map(([scope, id, title, note]) => {
+    const group = source[scope];
+    if (!group?.trades?.length && !group?.accounts?.length) return "";
+    const balances = group.accounts.map(a => {
+      const label = a.id.endsWith(":conservative") ? "保守" : a.id.endsWith(":lenient") ? "宽松" : esc(a.id);
+      return `<span>${label} · ${scope === "held" ? "账面余额 " + money(a.cash) : "可用 " + money(a.available_cash) +
+        " · 预留 " + money(a.reserved_buffer)}</span>`;
+    }).join("");
+    const rows = group.trades.map(t => {
+      const a = t.plan?.a, b = t.plan?.b;
+      const market = a && b ? (a === b ? "同一合约 " + esc(a) : "合约 " + esc(a) + " → " + esc(b)) : "合约编号未知";
+      return `<details class="paper-record"><summary>${t.scenario === "lenient" ? "宽松" : "保守"} · ${esc(fmt(t.at))}
+        · 支出 ${money(t.cash_spent)} · 未配对 ${esc(t.unhedged_shares)} 份</summary>
+        <p>${market} · ${t.plan?.diagnostic === true ? "诊断模拟" : "历史模拟"}</p>
+        <p>NO ${esc(t.fills_a?.filled ?? "未知")} 份 · YES ${esc(t.fills_b?.filled ?? "未知")} 份
+        · 记录中的待结算支付下限 ${money(t.conditional_pending_payout_floor)}</p>
+        <details><summary>查看原始记录</summary><pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details>
+      </details>`;
+    }).join("");
+    return `<details class="panel padded separate-paper" id="${id}"><summary>${title} · ${group.trades.length} 笔</summary>
+      <p class="muted smallcopy">${note}</p><div class="paper-balances">${balances}</div>${rows}</details>`;
+  }).join("");
+}
+
 function renderPortfolio() {
   const source = portfolioSource(),
     trades = source.trades;
@@ -1104,18 +1139,23 @@ function renderPortfolio() {
     ["lenient", "宽松情景", "允许使用可见深度的 100%"],
   ];
   $("#workspace").innerHTML =
-    `<div class="sectionhead"><h2>${source.forward ? "持续研究的模拟账户" : "模拟账户"}</h2><span class="pill">两个情景分别记账</span></div><div class="accountgrid">${scenarios
+    `<div class="sectionhead"><h2>${source.forward ? "持续研究的模拟账户" : "模拟账户"}</h2><span class="pill">两个情景分别记账</span></div>${separatePaperPanels(source)}<div class="accountgrid">${scenarios
       .map(([key, label, desc]) => {
-        const a = source.accounts.find((a) => a.id.endsWith(key)),
+        const held = source.held?.accounts?.some(a => a.id.endsWith(":" + key)),
+          a = source.accounts.find((a) => a.id.endsWith(":" + key)),
           ts = trades.filter((t) => t.scenario === key),
           pending = ts.filter(
             (t) => !["settled_demo", "canceled_unfilled"].includes(t.status),
           );
-        return `<section class="panel account"><h3>${label}</h3><p class="muted smallcopy">${desc} · ${ts.length} 笔模拟记录</p><div class="numbers"><div><small>可用模拟资金</small><strong>${a ? money(a.available_cash) : source.forward && state.forward.paper_initial_capital ? money(state.forward.paper_initial_capital) : "暂无持仓"}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(ts.reduce((a, t) => a + n(t.realized_pnl), 0))}</strong></div><div><small>未结算资金占用</small><strong>${money(pending.reduce((a, t) => a + n(t.cash_spent), 0))}</strong></div><div><small>未配对份额</small><strong>${pending.reduce((a, t) => a + n(t.unhedged_shares), 0)} 份</strong></div></div><p class="smallcopy muted">${!a ? "显示预设初始资金；尚未因成交创建账户。" : "待结算支付和估值不会记成已实现利润。"}</p></section>`;
+        if (held && !a)
+          return `<section class="panel account"><h3>${label}</h3>
+            <p class="muted smallcopy">普通账户 · 0 笔模拟记录可独立核实</p>
+            <p>暂停使用 · 余额与收益待核对</p></section>`;
+        return `<section class="panel account"><h3>${label}</h3><p class="muted smallcopy">${desc} · ${ts.length} 笔模拟记录</p><div class="numbers"><div><small>可用模拟资金</small><strong>${a ? money(a.available_cash) : source.forward && state.forward.paper_initial_capital ? money(state.forward.paper_initial_capital) : "暂无持仓"}</strong></div><div><small>已实现收益${mode === "demo" ? "（合成结算）" : ""}</small><strong>${money(ts.reduce((a, t) => a + n(t.realized_pnl), 0))}</strong></div><div><small>未结算资金占用</small><strong>${money(pending.reduce((a, t) => a + n(t.cash_spent), 0))}</strong></div><div><small>未配对份额</small><strong>${pending.reduce((a, t) => a + n(t.unhedged_shares), 0)} 份</strong></div></div><p class="smallcopy muted">${!a ? "暂无普通模拟成交。" : "待结算支付和估值不会记成已实现利润。"}</p></section>`;
       })
       .join(
         "",
-      )}</div><div class="callout">没有符合条件的正收益报价时，模拟器不会强行交易。部分成交后，两腿未配对的份额仍承担价格风险；两个情景的收益不能相加当成一个组合。</div>${trades.length ? `<div class="panel tablewrap"><table><thead><tr><th>成交情景</th><th>A / B 成交份额</th><th>买入成本</th><th>待结算最低支付</th><th>已实现</th><th>状态与证据</th></tr></thead><tbody>${trades.map((t) => `<tr><td>${t.scenario === "conservative" ? "保守" : "宽松"}</td><td>${esc(t.fills_a.filled)} / ${esc(t.fills_b.filled)}</td><td>${money(t.cash_spent)}</td><td>${money(t.conditional_pending_payout_floor)}</td><td>${money(t.realized_pnl)}</td><td><details><summary>${esc({ pending_resolution: "等待结算", unhedged_partial: "部分成交，存在敞口", canceled_unfilled: "未成交，已取消", settled_demo: "演示已结算" }[t.status] || t.status)}</summary><p>最近估值 ${money(t.mark_pnl)} · ${esc(fmt(t.mark_at))}</p><pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details></td></tr>`).join("")}</tbody></table></div>` : emptyPanel("还没有生成模拟成交", "这是正常的研究结果：先通过规则和可成交报价检查，才会尝试模拟交易。")}`;
+      )}</div><div class="callout">普通模拟只接受达到收益门槛的报价。部分成交后，两腿未配对的份额仍承担价格风险；两个情景的收益不能相加当成一个组合。</div>${trades.length ? `<div class="panel tablewrap"><table><thead><tr><th>成交情景</th><th>A / B 成交份额</th><th>买入成本</th><th>待结算最低支付</th><th>已实现</th><th>状态与证据</th></tr></thead><tbody>${trades.map((t) => `<tr><td>${t.scenario === "conservative" ? "保守" : "宽松"}</td><td>${esc(t.fills_a.filled)} / ${esc(t.fills_b.filled)}</td><td>${money(t.cash_spent)}</td><td>${money(t.conditional_pending_payout_floor)}</td><td>${money(t.realized_pnl)}</td><td><details><summary>${esc({ pending_resolution: "等待结算", unhedged_partial: "部分成交，存在敞口", canceled_unfilled: "未成交，已取消", settled_demo: "演示已结算" }[t.status] || t.status)}</summary><p>最近估值 ${money(t.mark_pnl)} · ${esc(fmt(t.mark_at))}</p><pre class="rule">${esc(JSON.stringify(t, null, 2))}</pre></details></td></tr>`).join("")}</tbody></table></div>` : (source.held?.trades?.length || source.diagnostic?.trades?.length ? "" : emptyPanel("暂无普通模拟成交", "达到规则和报价要求后才会尝试模拟。"))}`;
 }
 function showExplanation() {
   const explanation =

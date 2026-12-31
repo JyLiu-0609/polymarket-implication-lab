@@ -7,6 +7,24 @@ from contextlib import nullcontext
 from pathlib import Path
 from .util import dumps, digest, dec
 
+def account_scope(account, trades):
+    """Classify the whole balance. Never apportion a pre-isolation ledger."""
+    diagnostic = ":diagnostic:" in account
+    for trade in trades:
+        plan = trade["plan"]
+        if (trade.get("account", account) != account or
+                ("account" in trade and (not account.startswith(str(trade.get("origin")) + ":")
+                                         or not account.endswith(":" + str(trade.get("scenario"))))) or
+                plan.get("diagnostic", False) is not diagnostic or
+                ("decision" in plan and plan["decision"] != paper_decision(diagnostic))):
+            return "held"
+    return "diagnostic" if diagnostic else "primary"
+
+
+def paper_decision(diagnostic):
+    return "diagnostic_negative_edge_paper_only" if diagnostic else "positive_snapshot_paper_only"
+
+
 class Store:
     """WAL SQLite: immutable evidence and atomic, idempotent paper transactions."""
     def __init__(self, directory='runtime'):
@@ -68,12 +86,35 @@ class Store:
             rows = db.execute('SELECT body FROM trades' + (' WHERE account=?' if account else '') + ' ORDER BY at DESC', (account,) if account else ()).fetchall()
         return [json.loads(zlib.decompress(r[0]) if isinstance(r[0],bytes) else r[0]) for r in rows]
 
+    def paper_snapshot(self, db=None):
+        """One read snapshot. Only primary balances belong in ordinary totals."""
+        with (nullcontext(db) if db is not None else self.connect()) as conn:
+            if db is None:
+                conn.execute("BEGIN")
+            accounts = [dict(r) for r in conn.execute("SELECT * FROM accounts")]
+            rows = [(r["account"], json.loads(r["body"])) for r in
+                    conn.execute("SELECT account, body FROM trades ORDER BY at DESC")]
+        grouped = {a["id"]: [] for a in accounts}
+        for key, trade in rows:
+            grouped.setdefault(key, []).append(trade)
+        groups = {name: {"accounts": [], "trades": []} for name in ("primary", "diagnostic", "held")}
+        scopes = {}
+        for a in accounts:
+            key = a["id"]
+            trades = grouped[key]
+            scope = scopes[key] = account_scope(key, trades)
+            # Held balances may be a partial historical export. Do not infer
+            # spendable cash or reserves from the visible subset of trades.
+            row = dict(a, scope=scope, reserved_buffer=None, available_cash=None)
+            if scope != "held":
+                reserve = sum((dec(t["plan"]["quote"]["buffer"]) for t in trades
+                               if t["status"] not in ("settled_demo", "canceled_unfilled")), dec(0))
+                row.update(reserved_buffer=str(reserve), available_cash=str(dec(a["cash"]) - reserve))
+            groups[scope]["accounts"].append(row)
+        for key, trade in rows:
+            groups[scopes.get(key, "held")]["trades"].append(trade)
+        return groups
+
     def accounts(self, db=None):
-        with (nullcontext(db) if db is not None else self.connect()) as db:
-            result=[]
-            for r in db.execute('SELECT * FROM accounts').fetchall():
-                row=dict(r)
-                trades=[json.loads(t[0]) for t in db.execute('SELECT body FROM trades WHERE account=?',(row['id'],))]
-                reserved=sum((dec(t['plan']['quote']['buffer']) for t in trades if t['status'] not in ('settled_demo','canceled_unfilled')),dec(0))
-                result.append({**row,'reserved_buffer':str(reserved),'available_cash':str(dec(row['cash'])-reserved)})
-            return result
+        """Raw export includes all scopes, with distinct identifiers."""
+        return [a for group in self.paper_snapshot(db).values() for a in group["accounts"]]

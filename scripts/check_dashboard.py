@@ -15,7 +15,11 @@ import urllib.request
 from pathlib import Path
 
 root=Path(__file__).resolve().parent.parent
-p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--url');p.add_argument('--screenshots')
+p.add_argument('--paper-history', action='store_true', help='Read the public partial diagnostic example in a new temporary store')
+args=p.parse_args()
+if args.paper_history and args.url:
+    p.error('--paper-history is restricted to a disposable local store')
 chrome=shutil.which('google-chrome') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if not Path(chrome).is_file():
     raise SystemExit('Install Chrome for this optional isolated frontend check.')
@@ -26,6 +30,11 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
     try:
         url=args.url
         if not url:
+            if args.paper_history:
+                sys.path[:0] = [str(root), str(root / 'tests')]
+                from polyarb.store import Store
+                from test_paper_isolation import load_partial_history
+                load_partial_history(Store(tmp / 'data'))
             with socket.socket() as sock:
                 sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
             server=subprocess.Popen([sys.executable,'-m','polyarb','--data-dir',str(tmp/'data'),'serve','--port',str(port)],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -195,6 +204,51 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             screenshot('relation-evidence')
         evaluate("document.querySelector('[data-tab=portfolio]').click()")
         assert evaluate("document.querySelectorAll('.account').length")==2
+        if args.paper_history:
+            assert evaluate("state.trades.length===0 && state.accounts.length===0")
+            assert evaluate("state.held.trades.length===4 && state.held.accounts.length===2")
+            assert evaluate("state.held.accounts.every(a=>a.available_cash===null && a.reserved_buffer===null)")
+            evaluate("document.querySelector('#paperHeld summary').click()")
+            assert '还没有生成模拟成交' not in evaluate("document.querySelector('#workspace').innerText")
+            assert '954.8615' in evaluate("document.querySelector('#paperHeld').innerText")
+            assert evaluate("document.querySelectorAll('#paperHeld > details').length===4")
+            assert evaluate("Array.from(document.querySelectorAll('.account')).every(a=>a.textContent.includes('暂停使用'))")
+            evaluate("document.querySelector('#paperHeld details summary').click()")
+            assert evaluate("Array.from(document.querySelectorAll('.account')).every(a=>!a.innerText.includes('$0.00'))")
+            assert evaluate("document.querySelectorAll('#paperHeld .paper-record').length===4")
+            assert evaluate("document.querySelector('#paperHeld .paper-record').innerText.includes('NO 20 份')")
+            assert evaluate("document.querySelector('#paperHeld .paper-record').innerText.includes('YES 0 份')")
+            assert evaluate("document.querySelector('#paperHeld .paper-record').innerText.includes('1339769')")
+            evaluate("document.querySelector('#paperHeld .paper-record details summary').click()")
+            assert 'diagnostic_negative_edge_paper_only' in evaluate("document.querySelector('#paperHeld pre').innerText")
+            evaluate("document.querySelector('#paperHeld .paper-record details summary').click()")
+            evaluate('refresh()')
+            until("document.querySelector('#paperHeld[open] details[open]')!==null")
+            screenshot('held-history',False)
+            command('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+            assert evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth")
+            screenshot('held-mobile',False)
+            command('Emulation.setDeviceMetricsOverride',{'width':1440,'height':1080,'deviceScaleFactor':1,'mobile':False})
+            print('PASS archived diagnostic example, 4 held entries, 0 ordinary entries, separate balances, refresh and mobile.')
+        if evaluate("!!portfolioSource().diagnostic?.trades?.length"):
+            evaluate("document.querySelector('#paperDiagnostic summary').click()")
+            until("document.querySelector('#paperDiagnostic').open")
+            assert '不计入普通模拟' in evaluate("document.querySelector('#paperDiagnostic').textContent")
+            screenshot('separate-paper',False)
+        # Off-screen fixture data must not leak into ordinary balances or totals.
+        evaluate("""window._paperState=state; refreshing=true;
+          const extra={accounts:[{id:'live:diagnostic:lenient',available_cash:'9.91'}],
+            trades:[{id:'isolated',scenario:'lenient',cash_spent:'1.23',unhedged_shares:'9',
+                     plan:{diagnostic:true},status:'unhedged_partial'}]};
+          state={...state,forward:null,accounts:[],trades:[],diagnostic:extra,held:extra};
+          renderPortfolio();""")
+        assert evaluate("document.querySelectorAll('.account').length===2")
+        assert evaluate("Array.from(document.querySelectorAll('.account')).every(a=>a.textContent.includes('0 笔模拟记录'))")
+        assert evaluate("!!document.querySelector('#paperDiagnostic') && !!document.querySelector('#paperHeld')")
+        evaluate("document.querySelector('#paperDiagnostic summary').click()")
+        assert '9.91' in evaluate("document.querySelector('#paperDiagnostic').innerText")
+        assert '暂停' in evaluate("document.querySelector('#paperHeld summary').textContent")
+        evaluate("state=window._paperState;delete window._paperState;refreshing=false;render()")
         evaluate("document.querySelector('#demoMode').click()")
         until("mode === 'demo' && state?.mode === 'demo'")
         assert '合成' in evaluate("document.querySelector('#notice').textContent")

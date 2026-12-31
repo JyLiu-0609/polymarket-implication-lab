@@ -202,7 +202,9 @@ def report(store):
         bests=[r['best'] for r in by_pair if r['best']]
         best=max(bests,key=lambda x:dec(x['net_floor'])) if bests else None
         coverage=audit_coverage(db.execute('SELECT at,session,covered,body FROM forward_ticks ORDER BY seq'),store.get('forward','schedule',{}).get('interval',10))
-        trades=store.trades(db=db);accounts=store.accounts(db=db)
+        portfolios=store.paper_snapshot(db)
+        trades=portfolios['primary']['trades']
+        accounts=portfolios['primary']['accounts']
     running=status.get('running',False) and time.time()-epoch(status.get('heartbeat_at',0))<30
     result={'schema':1,'origin':'live_public_forward_paper','as_of':utc(),'status':{**status,'responsive':running},
         'cohort_id':cohort.get('id'),'latest_tick':latest,'market_count':len(cohort.get('markets',{})),
@@ -219,6 +221,7 @@ def report(store):
         'sampling_interval_seconds':store.get('forward','schedule',{}).get('interval'),
         'shares_only_shadow_positive_observations':shadow_positive,'shadow_eligible_for_paper':False,
         'latest_rows':rows,'accounts':accounts,'trades':trades,
+        'diagnostic':portfolios['diagnostic'],'held':portfolios['held'],
         'paper_trades':len(trades),'realized_pnl':str(sum((dec(t['realized_pnl']) for t in trades),dec(0))),
         'realized_pnl_by_scenario':{s:str(sum((dec(t['realized_pnl']) for t in trades if t['scenario']==s),dec(0))) for s in ('conservative','lenient')},
         'scenario_note':'Two independent hypothetical accounts; sums are not a single investable portfolio.',
@@ -320,7 +323,7 @@ def run(store,cfg,hours=72,interval=10,paper=True):
                 if paper and collector and not store.get('control','emergency_stop',False):
                     paper_cycle(store,client,collector,cohort,markets,rows,cfg,session)
                 if collector:
-                    for trade in store.trades():
+                    for trade in store.paper_snapshot()['primary']['trades']:
                         p=trade['plan']
                         try:
                             a,b=markets[p['a']],markets[p['b']]

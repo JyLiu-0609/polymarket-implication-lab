@@ -109,7 +109,8 @@ python3 -m polyarb scan --paper
 # Continuous, restartable research worker; Ctrl-C preserves SQLite state.
 python3 -m polyarb run --paper
 
-# Explicitly permit a NEGATIVE-edge diagnostic paper cycle if no positive quote exists.
+# With no qualifying quote, allow a diagnostic fill in separate paper accounts.
+# A qualifying quote still goes to the ordinary simulator.
 python3 -m polyarb scan --paper --diagnostic
 
 # Regression tests, status, emergency stop, and evidence export.
