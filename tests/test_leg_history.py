@@ -143,3 +143,65 @@ class EqualBudget(unittest.TestCase):
         day[-2][2][0][5]='follow'
         day[-1][2][0][5]='snapshot'
         self.assertEqual(analyze(day,'2026-12-26')['comparison']['explore']['priced'],2)
+
+
+class Delivery(unittest.TestCase):
+    def test_revisit_alone_cannot_certify_debut(self):
+        from polyarb.leg_history import analyze
+        with self.assertRaisesRegex(Blocked, 'unmatched_debut'):
+            analyze(sessions([[request(1, 2, 7)]], [7]), '2026-12-26')
+
+    def test_gain_in_priced_requests_cannot_hide_coverage_loss(self):
+        from polyarb.leg_history import decision
+        row = dict(requests=20, priced=10, day_priced_pairs=11,
+                   day_priced_groups=5, other_classified_priced=1)
+        days = [dict(comparison=dict(recorded=row, recent=dict(row, priced=11),
+                    explore=dict(row, priced=13, day_priced_pairs=10)))] * 2
+        verdict = decision(days)
+        self.assertTrue(verdict['recent']['meets_rule'])
+        self.assertFalse(verdict['explore']['meets_rule'])
+        self.assertEqual(verdict['explore']['delta']['day_priced_pairs'], -2)
+        with self.assertRaises(Blocked):
+            decision([dict(comparison=dict(recorded=row, recent=row, explore=dict(row, requests=19)))])
+
+    def test_publication_window_matches_drilldown(self):
+        from polyarb.leg_history import day_report
+        from polyarb.util import utc
+        from datetime import datetime, timezone
+        records = []
+        for i in range(5):
+            same_day = i >= 3
+            r, _ = fact(i, (str(i), str(i+1), 'events:13' if same_day else 'events:1',
+                            'push' if i == 4 else 'miss'))
+            t = datetime(2026,12,min(23+i,26),1,i,tzinfo=timezone.utc).timestamp()
+            r['survey'].update(day=utc(t)[:10], started=utc(t))
+            r['at'] = utc(t+1)
+            r['stream']['finished_at'] = utc(t+61)
+            if same_day:
+                r['survey']['rows'][0][4] = r['checks'][0][3] = True
+                r.update(first=1, repeat=0)
+            if i == 3:
+                r['survey']['new_events'] = [['events:13','politics','New group']]
+                r['first_groups'] = 1
+            records.append((r, t+63))
+        report = day_report(records, '2026-12-26')
+        self.assertEqual(report['arrival_groups'], {'events:13': 'later_pair'})
+        self.assertEqual(report['arrival']['later_pair'], 1)
+        self.assertEqual(report['lanes']['debut']['prior'], [1,0,0])
+        self.assertIsNone(report['version_matched_updates'])
+        self.assertEqual(report['comparison']['recorded']['including_first'], 2)
+        with self.assertRaises(Blocked):
+            day_report(records[1:], '2026-12-26')
+        with self.assertRaises(Blocked):
+            day_report(records[:-2] + [(records[-2][0],records[-1][1])] + records[-1:], '2026-12-26')
+
+    def test_no_same_day_or_other_arm_leakage(self):
+        from polyarb.leg_history import analyze
+        # #7 has a price on the previous date. On this date all choices are ties.
+        rows = sessions([[request(i, i+10, i, stage='snapshot' if i == 7 else 'miss')
+                          for i in range(1,8)]])
+        rows[2][2] = [request(7,17,7,stage='snapshot')]
+        result = analyze(rows,'2026-12-26')
+        for lane in result['comparison'].values():
+            self.assertEqual(lane['priced'],0)
+        self.assertEqual(result['lanes']['revisit']['prior_priced'], [6,0,1])
