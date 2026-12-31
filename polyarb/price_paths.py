@@ -292,6 +292,12 @@ def history(store,through,days):
         if not records:
             return dict(meta,state='empty')
         report=attribute(records)
+        if days == 4:
+            from .leg_history import day_report
+            try:
+                report['leg_history'] = day_report(records, through)
+            except Blocked as exc:
+                report['leg_history'] = dict(state='unknown', reason=str(exc))
         _annotate(report,records,paired,available)
         for item in report['items']:
             if not item['new_group'] and item['group'] in examples:

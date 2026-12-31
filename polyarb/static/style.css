@@ -491,3 +491,13 @@ main { padding-top:22px; }
   .pair-stats button{grid-template-columns:1fr auto;gap:4px}
   .pair-stats button small{grid-column:1/-1;text-align:left}
 }
+
+#legReview{margin:20px 0;padding:16px 0;border-block:1px solid var(--line)}
+#legReview h3{margin:7px 0 0;font-size:19px;letter-spacing:-.02em}
+#legReview>small{display:block;line-height:1.6}
+#legComparison{margin:12px 0}
+.pathChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px}
+.pathChoices button{display:grid;gap:5px;border:1px solid var(--line);background:#f7f9fb;color:inherit;border-radius:10px;padding:10px 4px;font:inherit;font-size:12px}
+.pathChoices strong{font-size:20px;font-variant-numeric:tabular-nums}
+.pathChoices button:is(:hover:not(:disabled),[aria-pressed=true]){border-color:#4377d1;color:#125bc8;background:#eef5ff}
+#pathEntries{scroll-margin-top:12px}

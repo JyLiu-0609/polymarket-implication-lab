@@ -366,17 +366,38 @@ function revisitStudy(study){
       <p>首次请求已定价 ${number(b.first_priced_pairs)} 对。计入回访后，同一市场对当天只算一次。候选排序比原顺序多覆盖 <b>${number(b.gained)}</b> 对，少覆盖 <b>${number(b.lost)}</b> 对。可定价事件组 ${number(b.baseline_groups)} → ${number(b.policy_groups)}，排除未知组。</p></div>`:''}
     <p>其他领域仅计已分类且排除体育与加密的请求。回放限于已记录的组合，实际采集继续使用原排序。</p></details>`;
 }
+const arrivals={debut:'首轮有价',later_pair:'后来新对',revisit:'回访',tied:'同轮两类',never:'尚未有价'};
+function legReview(r){
+  if(!r)return '';
+  if(r.state!=='recorded')return `<p class="recovery">首次有价路径未知 · 无法核对所选日和前三天的记录（${esc(r.reason)}）。</p>`;
+  const first=r.lanes.debut, c=r.comparison;
+  const rows=[['原顺序',c.recorded],['近期有价优先',c.recent],['覆盖优先',c.explore]];
+  return `<section id="legReview">
+    <small>仅 ${esc(r.through)} · 台北时间 · ${number(r.rounds)} 轮</small>
+    <h3>${number(r.new_groups)} 个新组，第一次有价靠什么？</h3>
+    <p>当天首次取价 ${number(r.first)} 对，其中 ${number(first.requests)} 对出现在新组首轮。点选下方路径查看原始方向和轮次。</p>
+    <div class="pathChoices">${Object.entries(arrivals).map(([key,name])=>`<button data-arrival="${key}" aria-pressed="false" ${r.arrival[key]?'':'disabled'}>${name}<strong>${number(r.arrival[key])}</strong></button>`).join('')}</div>
+    <details id="legComparison"><summary>同样的回访名额，换顺序能多覆盖吗？</summary>
+      ${coverageTable(rows,[['回访','requests'],['回访有价','priced'],['有价对','day_priced_pairs'],['有价组','day_priced_groups'],['其他领域有价','other_classified_priced']],'顺序')}
+      <p>逐轮回放留存请求，每轮最多 6 次回访。计入全部首次请求后，按当天去重统计有价对及有价组。其他领域只计已分类且排除体育和加密的有价回访。历史回放不能预测实际成交。</p>
+      <p>新组首轮有 ${number(first.prior[0])} 对在前三天和当天更早轮次里两条买腿都未见同方向请求。未见记录不能证明市场没有更新，也不能推断规则版本相同。</p>
+    </details>
+    <small>“后来新对”指同组后来的首次请求。“同轮两类”指新对和回访在同一轮首次有价。事件组按归档标签划分，可能共享标的。</small>
+  </section>`;
+}
 function openPricePaths(date){
   if(mode!=='live'||!state.deployment?.price_paths)return;
   sheet(`<small>广域采集器 · 台北时间</small><div class="reporthead"><h2>补价覆盖了哪些事件？</h2>
-    <select id="pathDays" aria-label="统计天数"><option value="4">截至所选日的四天</option><option value="1">仅所选日</option></select></div>
+    <input type="date" id="pathDate" value="${esc(date)}" aria-label="台北日期"><select id="pathDays" aria-label="统计天数"><option value="4">截至所选日的四天</option><option value="1">仅所选日</option></select></div>
     <div id="pathReport" aria-live="polite"></div>`);
-  const host=$('#pathReport'),period=$('#pathDays');
+  const host=$('#pathReport'),period=$('#pathDays'),calendar=$('#pathDate');
   let active;
   async function load(){
     active?.abort();
     const token=active=new AbortController();
     const valid=()=>active===token&&host.isConnected&&mode==='live'&&$('#sheet').open;
+    date=calendar.value;
+    if(!date){host.textContent='请选择日期。';return;}
     host.innerHTML='<p>正在核对逐对记录、补价归因及归档顺序…</p>';
     try{
       const q=new URLSearchParams({date,mode:'live',days:period.value});
@@ -429,6 +450,7 @@ function openPricePaths(date){
       ${d.missing_days.length?'<p class="recovery">缺少日期记录 · '+esc(d.missing_days.join('、'))+'。以下只统计已留存部分。</p>':''}
       <div class="reportnums" id="pathTotals">${[['初始快照有价组',rest],['计入补价后',rest+g.only_follow],['仅靠补价的组',g.only_follow]].map(([k,n])=>`<div><small>${k}</small><strong>${number(n)}</strong></div>`).join('')}</div>
       <p>只看初始快照也能覆盖 ${number(rest)} 组，其中 ${number(g.earlier)} 组靠推送更早得到价格。另有 ${number(g.only_follow)} 组只在推送补价时有价，其中 ${number(d.new.only_follow)} 组在本窗口首次发起取价。</p>
+      ${legReview(d.leg_history)}
       ${d.retention?`<div class="researchnote" id="pathRetention">
         <b>首次有价的轮次仍有索引 · ${number(d.retention.first_indexed)} / ${number(d.retention.first_priced)} 组</b>
         <p>有轮次和市场表索引的 ${number(d.retention.indexed_rounds)} 轮，涉及 ${number(d.retention.indexed_prices)} / ${number(d.initial+d.recovered)} 次历史定价。索引存在不保证原始盘口齐全。</p>
@@ -456,7 +478,7 @@ function openPricePaths(date){
       </div><div id="pathEntries"></div>`;
     if(!g.only_follow)$('#pathKind').value='';
     const list=$('#pathEntries');
-    let page=0;
+    let page=0,arrival="";
     const showWitness=(w,title)=>`<p>${title} · 第 ${number(w.index)} 轮 · NO(${esc(w.a)}) + YES(${esc(w.b)})<br>
       <small>初始快照 ${stamp(w.at)} · 归档 ${stamp(w.published)} · ${esc(w.run)}${w.indexed==null?'':w.indexed?' · 有轮次和市场表索引':' · 缺轮次或市场表索引'}</small><br>
       ${w.reason?'初始受阻 · '+esc(followStatus(w.reason))+' · ':''}${esc(w.stream_state)} · 有效观察 ${number(w.seconds)} 秒</p>`;
@@ -465,10 +487,11 @@ function openPricePaths(date){
       const inspectOnly=$('#pathInspect')?.getAttribute('aria-pressed')==='true';
       const which=$('#pathSubject')?.value||'';
       const accepts=x=>!which||(x.new_group&&(which==='unknown'?!byGroup.has(x.group):byGroup.get(x.group)===Number(which)));
-      const all=d.items.filter(x=>accepts(x)&&(!inspectOnly||x.inspect)&&(!k||x.kind===k)&&(!t||x.topic===t)&&(!only||x.new_group));
+      host.querySelectorAll('[data-arrival]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.arrival===arrival)));
+      const all=d.items.filter(x=>(!arrival||d.leg_history.arrival_groups[x.group]===arrival)&&accepts(x)&&(!inspectOnly||x.inspect)&&(!k||x.kind===k)&&(!t||x.topic===t)&&(!only||x.new_group));
       if(inspectOnly)all.sort((x,y)=>Date.parse(y.inspect.at)-Date.parse(x.inspect.at));
       const shown=all.slice(page*6,page*6+6);
-      list.innerHTML=`<div class="sectionhead"><small id="pathCount">${number(all.length)} 个事件组 · 第 ${page+1} 页</small>
+      list.innerHTML=`${arrival?`<button class="link" id="clearArrival">${esc(date)} · ${arrivals[arrival]} × 清除路径</button>`:''}<div class="sectionhead"><small id="pathCount">${number(all.length)} 个事件组 · 第 ${page+1} 页</small>
         <div><button id="pathPrev" class="link" ${page?'':'disabled'}>上一页</button>
         <button id="pathNext" class="link" ${page*6+6<all.length?'':'disabled'}>下一页</button></div></div>
         ${shown.map((x,i)=>`<details class="pathRow"><summary>${esc(name(x.topic))} · ${esc(x.title||x.group)} · ${esc(kinds[x.kind])}${x.new_group?' · 新组':''}</summary>
@@ -482,6 +505,7 @@ function openPricePaths(date){
             <button class="link" data-inspect="${i}" data-round="${esc(x.inspect.run)}" data-a="${esc(x.inspect.a)}" data-b="${esc(x.inspect.b)}">核查这次补价 ${right}</button></div>`:''}
           <small>展示首个匹配样本。组内多对可能同时有价，归档时间不是成交时间。</small>
           ${state.actions?.workbench?`<button class="link" data-path="${i}">带入原方向核查规则 ${right}</button>`:''}</details>`).join('')||'<p>没有符合筛选条件的事件组。</p>'}`;
+      if(arrival)$('#clearArrival').onclick=()=>{arrival='';page=0;draw();};
       $('#pathPrev').onclick=()=>{page--;draw();};
       $('#pathNext').onclick=()=>{page++;draw();};
       list.querySelectorAll('[data-inspect]').forEach(btn=>btn.onclick=()=>{
@@ -495,14 +519,23 @@ function openPricePaths(date){
     }
     const inspect=$('#pathInspect');
     const subjectFilter=$('#pathSubject');
+    host.querySelectorAll('[data-arrival]').forEach(btn=>btn.onclick=()=>{
+      if(inspect?.getAttribute('aria-pressed')==='true')inspect.click();
+      if(subjectFilter)subjectFilter.value='';
+      for(const id of ['#pathKind','#pathTopic','#pathNew'])$(id).value='';
+      arrival=arrival===btn.dataset.arrival?'':btn.dataset.arrival;
+      page=0;draw();list.scrollIntoView({block:'start'});
+    });
     if(subjectFilter)subjectFilter.onchange=()=>{page=0;draw();};
     host.querySelectorAll('[data-subject]').forEach(btn=>btn.onclick=()=>{
       if(inspect?.getAttribute('aria-pressed')==='true')inspect.click();
       for(const id of ['#pathKind','#pathTopic','#pathNew'])$(id).value='';
+      arrival='';
       subjectFilter.value=String(subjects.indexOf(duplicates[Number(btn.dataset.subject)]));
       page=0;draw();subjectFilter.scrollIntoView({block:'center'});
     });
     if(inspect)inspect.onclick=()=>{
+      arrival='';
       if(subjectFilter)subjectFilter.value='';
       const active=inspect.getAttribute('aria-pressed')!=='true';
       inspect.setAttribute('aria-pressed',String(active));
@@ -513,7 +546,7 @@ function openPricePaths(date){
     for(const id of ['#pathKind','#pathTopic','#pathNew'])$(id).onchange=()=>{page=0;draw();};
     draw();
   }
-  period.onchange=load;
+  calendar.onchange=period.onchange=load;
   load();
 }
 
