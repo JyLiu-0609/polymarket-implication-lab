@@ -225,3 +225,14 @@ class PublicationConsistency(unittest.TestCase):
                 r['checks'][0][:2]=['b','a']
                 with self.assertRaises(Blocked):
                     p.attribute([(r,t)])
+
+    def test_same_round_has_witnesses_for_both_first_and_revisit(self):
+        r,t=fact(0,('b','a','events:2','rest'),('d','c','events:2','rest'))
+        r['survey']['rows'][1][4]=r['checks'][1][3]=True
+        r.update(first=1,repeat=1)
+        item=p.attribute([(r,t)])['items'][0]
+        self.assertEqual(item['witness']['a'],'b')
+        self.assertEqual(item['other_source']['a'],'d')
+        self.assertTrue(item['other_source']['first_request'])
+        later=fact(1,('d','c','events:2','rest'))
+        self.assertNotIn('other_source',p.attribute([fact(0,('b','a','events:2','rest')),later])['items'][0])
