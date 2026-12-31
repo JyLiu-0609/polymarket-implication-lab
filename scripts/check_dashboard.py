@@ -802,6 +802,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             until("!!document.querySelector('#waitFilter')")
             expected=(14,13,1,0,1,12) if args.wait_history=='mixed' else (1,1,0,1,0,0)
             coverage=evaluate("document.querySelector('#waitHistory').textContent")
+            breakdown=evaluate("document.querySelector('#waitBreakdown').innerText")
+            assert breakdown==f'可逐帧复算 {expected[3]} 次 · 仅有逐腿汇总 {expected[4]} 次 · 逐腿未知 {expected[5]} 次'
             for label,count in zip(['时效拒绝 ','等待超时 ','其他或未记录 ','可逐帧复算 · ','仅有逐腿汇总 · ','逐腿未知 · '],expected,strict=True):
                 assert label+str(count) in coverage,coverage
             if args.wait_history=='mixed':

@@ -1667,13 +1667,16 @@ function waitHistory(box,waits,openRecord){
   if(!waits?.timing_failures)return;
   const rows=waits.rows, rest=waits.timing_failures-rows.length;
   const types={replayed:'可逐帧复算',summary_only:'仅有逐腿汇总',unknown:'逐腿未知'};
+  const counts=[];
   const choices=Object.entries(types).map(([key,label])=>{
     const count=rows.filter(r=>r.state===key).length;
+    counts.push(label+' '+number(count)+' 次');
     return '<option value="'+key+'" '+(count?'':'disabled')+'>'+label+' · '+number(count)+'</option>';
   });
   box.innerHTML=`<b>时效拒绝 ${number(waits.timing_failures)} 次</b>
     <p>等待超时 ${number(waits.timeouts)} 次 · 触及帧数上限 ${number(waits.frame_limits)} 次 · 其他或未记录 ${number(rest)} 次</p>
-    ${rows.length?`<label>等待记录 · 按证据筛选
+    ${rows.length?`<p id="waitBreakdown">${counts.join(' · ')}</p>
+      <label>等待记录 · 按证据筛选
       <select id="waitFilter"><option value="">全部 · ${number(rows.length)}</option>${choices.join('')}</select></label>
       <div class="actions"><select id="waitStudy" aria-label="选择等待记录"></select>
       <button id="openWait" type="button" class="link">查看原记录</button></div>`:''}
