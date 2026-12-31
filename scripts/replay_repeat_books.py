@@ -14,7 +14,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts.assemble_orbit_workspace import WORKBENCH
 from polyarb.store import Store
 from polyarb.repeat_books import history
-from polyarb.util import digest, dumps
+from polyarb.util import digest, dumps, epoch
 from polyarb.workbench import ARCHIVE_SCHEMA, SAMPLES_SCHEMA, History, history_summary, verify_history_row
 
 PINS={'w1':'afccfeef392b99c2d0f2230931e9c8f37cb19619fad070157909aeabee5b62f6',
@@ -68,7 +68,41 @@ def audit(rows,links):
                 clocks={k:metrics[k] for k in ('legs','advanced','advanced_same_asks')})
 
 
-def replay(path):
+def clock_counts(rows):
+    """Count pairs, not legs. Exchange skew may coexist with a stale first gate."""
+    totals=dict.fromkeys(('visits','same_rest_batch','blocked','already_old_at_send',
+                          'first_old_on_receipt','first_old_after_receipt','exchange_gap',
+                          'receipt_gap','request_too_slow','future','overlap','age_or_exchange'),0)
+    for row in rows:
+        r=verify_history_row(row,include_replay=True)['archive_replay']
+        require(r and r['state'] in ('price','timing_failure'))
+        a,b=row['records']
+        totals['visits']+=1
+        totals['same_rest_batch']+=int(a['method']==b['method']=='POST /books'
+            and a['sent_at']==b['sent_at'] and a['received_at']==b['received_at'])
+        if r['state']=='price':
+            continue
+        totals['blocked']+=1
+        sent=any(l['old_at_send'] for l in r['legs'])
+        arrival=any(x['received_at']-min(x['sent_at'],epoch(x['raw']['timestamp']))>r['age_limit']
+                    for x in (a,b))
+        old=any(l['old'] for l in r['legs'])
+        if sent:
+            totals['already_old_at_send']+=1
+        elif arrival:
+            totals['first_old_on_receipt']+=1
+        elif old:
+            totals['first_old_after_receipt']+=1
+        totals['exchange_gap']+=int(r['exchange_block'])
+        totals['receipt_gap']+=int(r['receipt_block'])
+        totals['request_too_slow']+=int(any(l['slow'] for l in r['legs']))
+        totals['future']+=int(any(l['future'] for l in r['legs']))
+        totals['overlap']+=int(sent and r['exchange_block'])
+        totals['age_or_exchange']+=int(sent or r['exchange_block'])
+    return totals
+
+
+def replay(path,*,clocks=False):
     replay=history(History(path))
     links={(t['before']['id'],t['after']['id']):t for t in replay['links']}
     result={}
@@ -80,6 +114,8 @@ def replay(path):
                 WHERE label=? ORDER BY json_extract(body,'$.started_at')""",(label,))]
             require(digest(rows)==pin)
             result[label]=audit(rows,links)
+            if clocks:
+                result[label]['clock_audit']=clock_counts(rows)
     return result
 
 
@@ -132,15 +168,18 @@ def prepare_history(source,folder):
     return result
 
 
-def main(path,prepare=None):
-    result=prepare_history(path,prepare) if prepare is not None else replay(path.resolve(strict=True))
+def main(path,prepare=None,*,clocks=False):
+    result=prepare_history(path,prepare) if prepare is not None else replay(path.resolve(strict=True),clocks=clocks)
     print(json.dumps(result,sort_keys=True,indent=2))
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('workbench',type=Path,help='Local Workbench SQLite file with the two original W1 and W2 selections')
-    parser.add_argument('--prepare-history',type=Path,metavar='PREVIEW',
+    option=parser.add_mutually_exclusive_group()
+    option.add_argument('--clock-audit',action='store_true',
+                        help='count overlapping timing failures on the same verified REST books')
+    option.add_argument('--prepare-history',type=Path,metavar='PREVIEW',
                         help='seed only W1 and W2 in a separate private preview with no Workbench yet')
     args=parser.parse_args()
-    main(args.workbench,args.prepare_history)
+    main(args.workbench,args.prepare_history,clocks=args.clock_audit)

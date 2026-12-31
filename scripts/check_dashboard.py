@@ -831,7 +831,7 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
                 select_repeat('gain',2,'7590471-7590470')
                 original('after','price','7590471','7590470')
                 for size in ('12','15.62'):
-                    trial(size,'未达到单腿最低金额')
+                    trial(size,'未满足最低订单金额')
                 assert '条件净下界 -2.91155' in trial('15.63','含费成本 18.4434')
                 evaluate("document.querySelector('#savedCalculator details summary').click()")
                 evaluate("document.querySelector('#savedCalculator').scrollIntoView({block:'center'})")

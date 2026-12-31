@@ -111,3 +111,31 @@ class HistorySeed(TestCase):
             self.prepare()
         self.assertEqual(self.path.read_bytes(),b'created by the Workbench')
         self.assertEqual(list(self.dest.iterdir()),[self.path])
+
+    def test_batch_receipt_together_does_not_override_exchange_age_or_gap(self):
+        d=study.clock_counts([History(self.source).read(r['id']) for r in (self.a,self.b)])
+        self.assertEqual((d['visits'],d['same_rest_batch'],d['blocked']),(2,2,1))
+        self.assertEqual((d['already_old_at_send'],d['exchange_gap'],d['overlap']),(1,1,1))
+        self.assertEqual((d['receipt_gap'],d['request_too_slow'],d['age_or_exchange']),(0,0,1))
+
+    def test_strict_limits_and_arrival_vs_decision(self):
+        from types import SimpleNamespace
+        # Keep clock checks separate from the archived evidence verification.
+        def measured(before,received,decision):
+            leg=dict(old_at_send=before>30,old=decision>30,slow=False,future=False)
+            return SimpleNamespace(clock=dict(state='timing_failure' if leg['old'] else 'price',
+                legs=[leg,leg],age_limit=30,exchange_block=False,receipt_block=False),
+                records=[dict(method='POST /books',sent_at=before,received_at=received,
+                    raw=dict(timestamp='0'))]*2)
+        items=[measured(29,30,30),measured(30,30.1,31),measured(29,30,30.1)]
+        rows=[dict(records=i.records) for i in items]
+        with patch.object(study,'verify_history_row',side_effect=[dict(archive_replay=i.clock) for i in items]):
+            d=study.clock_counts(rows)
+        self.assertEqual((d['blocked'],d['already_old_at_send'],d['age_or_exchange']),(2,0,0))
+        self.assertEqual((d['first_old_on_receipt'],d['first_old_after_receipt']),(1,1))
+
+    def test_bad_clock_evidence_must_never_count(self):
+        saved=History(self.source).read(self.a['id'])
+        saved['timing'][0]['age_seconds']=0
+        with self.assertRaises(ValueError):
+            study.clock_counts([saved])
