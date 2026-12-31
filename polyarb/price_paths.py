@@ -275,6 +275,15 @@ def history(store,through,days):
                 r=json.loads(body)
                 require(r['id']==key and r.get('survey',{}).get('day') in dates,'missing_survey')
                 records.append((r,written))
+            earlier=None
+            prefix_error=None
+            if records and days==4:
+                from .leg_history import retained_identities
+                try:
+                    issued=epoch(records[0][0]['survey']['started'])
+                    earlier=retained_identities(db,dates[0],issued)
+                except (KeyError,IndexError,ValueError,TypeError,AttributeError,OverflowError,OSError,Blocked):
+                    prefix_error='invalid_retained_identity'
             # Earlier examples are display metadata only. Never join a later
             # market description into an earlier sample or change a group flag.
             paired,available=_indices(db,records)
@@ -295,7 +304,9 @@ def history(store,through,days):
         if days == 4:
             from .leg_history import day_report
             try:
-                report['leg_history'] = day_report(records, through)
+                if prefix_error:
+                    raise Blocked(prefix_error)
+                report['leg_history'] = day_report(records, through, earlier=earlier)
             except Blocked as exc:
                 report['leg_history'] = dict(state='unknown', reason=str(exc))
         _annotate(report,records,paired,available)

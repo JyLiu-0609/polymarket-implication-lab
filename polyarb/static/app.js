@@ -371,7 +371,7 @@ function legReview(r){
   if(!r)return '';
   if(r.state!=='recorded')return `<p class="recovery">首次有价路径未知 · 无法核对所选日和前三天的记录（${esc(r.reason)}）。</p>`;
   const first=r.lanes.debut, c=r.comparison;
-  const rows=[['原顺序',c.recorded],['近期有价优先',c.recent],['覆盖优先',c.explore]];
+  const rows=[['归档前六',c.recorded],['近期有价优先',c.recent],['覆盖优先',c.explore]];
   return `<section id="legReview">
     <small>仅 ${esc(r.through)} · 台北时间 · ${number(r.rounds)} 轮</small>
     <h3>${number(r.new_groups)} 个新组，第一次有价靠什么？</h3>
@@ -379,10 +379,10 @@ function legReview(r){
     <div class="pathChoices">${Object.entries(arrivals).map(([key,name])=>`<button data-arrival="${key}" aria-pressed="false" ${r.arrival[key]?'':'disabled'}>${name}<strong>${number(r.arrival[key])}</strong></button>`).join('')}</div>
     <details id="legComparison"><summary>同样的回访名额，换顺序能多覆盖吗？</summary>
       ${coverageTable(rows,[['回访','requests'],['回访有价','priced'],['有价对','day_priced_pairs'],['有价组','day_priced_groups'],['其他领域有价','other_classified_priced']],'顺序')}
-      <p>逐轮回放留存请求，每轮最多 6 次回访。计入全部首次请求后，按当天去重统计有价对及有价组。其他领域只计已分类且排除体育和加密的有价回访。历史回放不能预测实际成交。</p>
+      <p>按归档行序回放，每轮最多 6 次回访，不代表网络发包先后。计入全部首次请求后，按当天去重统计有价对及有价组。其他领域只计已分类且排除体育和加密的有价回访。历史回放不能预测实际成交。</p>
       <p>新组首轮有 ${number(first.prior[0])} 对在前三天和当天更早轮次里两条买腿都未见同方向请求。未见记录不能证明市场没有更新，也不能推断规则版本相同。</p>
     </details>
-    <small>“后来新对”指同组后来的首次请求。“同轮两类”指新对和回访在同一轮首次有价。回访也可能发生在组标签首轮。事件组按归档标签划分，可能共享标的。</small>
+    <small>“后来新对”指同组后来的首次请求。“同轮两类”指新对和回访在同一轮首次有价。回访也可能发生在组标签首轮。事件组按归档标签划分，可能共享标的。首次标记核对保留的历史请求，旧记录不计入四天的报价。</small>
   </section>`;
 }
 function openPricePaths(date){

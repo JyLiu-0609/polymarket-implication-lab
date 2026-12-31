@@ -1,10 +1,12 @@
 """Read-only research on retained quote requests, never a live ranking signal."""
+import json
 from collections import Counter
 from datetime import date, timedelta
 
 from .observation_window import require
 from .price_paths import _verified, attribute
-from .survey import TYPES
+from .survey import TYPES, day as taipei_day
+from .util import epoch
 from .revisit_replay import LIMIT, choose, metrics
 
 TOPICS = TYPES | {'crypto','entertainment','unknown','other'}
@@ -40,18 +42,41 @@ def _encode(records):
                          x['first_request'],x['stage'],x['stage']!='miss' and
                          record['checks'][len(rows)][4]=='positive_conditional_quote'])
         result.append([survey['day'],[group_id(g) for g,_,_ in survey['new_events']],rows])
-    return result, groups
+    return result, groups, markets
 
 
-def _window(data, through):
+def retained_identities(db, before, issued):
+    """Only identities. Older schemas can predate recovery and depth evidence."""
+    pairs, groups = set(), set()
+    rows=db.execute("""SELECT key,body,updated FROM objects
+                       WHERE kind='scout_round' AND json_extract(body,'$.survey.day')<?""",
+                    (before,))
+    for key,body,published in rows:
+        r=json.loads(body)
+        survey=r['survey']
+        require(r['id']==key and taipei_day(r['at'])==survey['day']
+                and epoch(r['at'])<=published<issued, 'invalid_identity_publication')
+        for mark, check in zip(survey['rows'], r['checks'], strict=True):
+            lo,hi,_,group,first,*_=mark
+            a,b,label,new,_=check
+            require(all(isinstance(x,str) and x for x in (a,b)) and a!=b
+                    and [lo,hi]==sorted((a,b)) and group==label
+                    and (group is None or isinstance(group,str))
+                    and type(first) is bool and first is new, 'invalid_retained_identity')
+            pairs.add((lo,hi))
+            if group and group!='unclassified':
+                groups.add(group)
+    return pairs, groups
+
+
+def _window(data, through, prior=None):
     end=date.fromisoformat(through)
     days=[(end-timedelta(days=i)).isoformat() for i in (3,2,1,0)]
     require(days[-1]==through,'noncanonical_date')
     rows=[r for r in data if days[0]<=r[0]<=through]
     require(sorted({r[0] for r in rows})==days,'missing_history_days')
     previous=''
-    pairs=set()
-    groups=set()
+    pairs, groups = (set(),set()) if prior is None else (set(prior[0]),set(prior[1]))
     # Historical firsts must agree across the supplied prefix, even outside
     # the feature window. Neither choices nor validation use tomorrow's rows.
     for day,new,requests in data:
@@ -72,7 +97,11 @@ def _window(data, through):
             current.add(pair)
             if g:
                 introduced.add(g)
-        require(set(new)<={r[2] for r in requests if r[4]},'unmatched_debut')
+        # Group and pair receipts are independent. A revisit can introduce
+        # a fresh group label only when the old pair has a retained witness.
+        witnessed={g for a,b,g,_,first,_,_ in requests
+                   if first or tuple(sorted((a,b))) in pairs}
+        require(set(new)<=witnessed,'unmatched_debut')
         pairs.update(current)
         groups.update(introduced)
     return rows
@@ -92,9 +121,9 @@ def _add(bucket,seen,supported,stage,positive):
     bucket['qualified']+=int(positive)
 
 
-def analyze(data, through, *, labels=None):
+def analyze(data, through, *, labels=None, prior=None):
     """Three prior calendar dates plus strictly earlier publications on the target date."""
-    rows=_window(data,through)
+    rows=_window(data,through,prior)
     lanes={key:_bucket() for key in ('debut','other_first','unknown_first','revisit')}
     topics={}
     seen,priced=set(),set()
@@ -225,11 +254,17 @@ def compare_day(rounds):
     return comparison
 
 
-def day_report(records, through):
+def day_report(records, through, *, earlier=None):
     """Map only validated debut labels to the date's first pricing paths."""
     attribute(records)
-    data, labels = _encode(records)
-    result = analyze(data, through, labels=labels)
+    data, labels, markets = _encode(records)
+    prior=None
+    if earlier is not None:
+        pairs, groups = earlier
+        prior=({tuple(sorted((markets[a],markets[b]))) for a,b in pairs
+                if a in markets and b in markets},
+               {labels[g] for g in groups if g in labels})
+    result = analyze(data, through, labels=labels, prior=prior)
     return dict(state='recorded', **result)
 
 
