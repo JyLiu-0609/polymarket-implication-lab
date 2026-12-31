@@ -114,8 +114,33 @@ def browser(chrome, path, expected, output):
                 js("document.querySelector('.case:not([hidden]) > summary').click()")
                 assert js("document.querySelector('.case[open]:not([hidden]) .body').textContent.includes('共同份额上限')")
                 screenshot('constraints')
+            comparisons={}
+            for key in ('same','changed','offset','unknown'):
+                wanted=sum(r['recovery_cost'].get(key,0) for r in records)
+                if not js(f"!!document.querySelector('[data-key={key}]')"):
+                    assert not wanted
+                    continue
+                filters(key)
+                assert count_rows()==wanted
+                comparisons[key]=wanted
+                if not wanted:
+                    continue
+                assert js(f"[...document.querySelectorAll('.case:not([hidden])')].every(row=>"
+                          f"row.dataset.cost==='{key}' && row.querySelector('.comparison')"
+                          ".textContent.includes('旧卖盘不可用于定价'))")
+                js("document.querySelector('.case:not([hidden]) > summary').click()")
+                if key=='unknown':
+                    assert js("!document.querySelector('.case:not([hidden]) .levels')")
+                else:
+                    js("document.querySelector('.case:not([hidden]) .levels summary').click()")
+                    assert js("document.querySelectorAll('.case[open]:not([hidden]) .levels[open] div').length===2")
+                    assert js("document.querySelector('.case[open]:not([hidden]) .levels').textContent.includes('× $')")
+                js("document.querySelector('.case:not([hidden])').scrollIntoView({block:'start'})")
+                screenshot('compare-'+key)
+                js("document.querySelector('.case:not([hidden]) > summary').click()")
             filters('priced')
             priced=count_rows()
+            assert sum(comparisons.values())==priced
             assert priced==sum(r['priced'] for r in records)
             if priced:
                 js("document.querySelector('.case:not([hidden]) > summary').click()")
@@ -137,7 +162,7 @@ def browser(chrome, path, expected, output):
             assert count_rows()==total
             assert js("performance.getEntriesByType('resource').length===0")
             print(json.dumps(dict(rows=total,recovered=priced,barriers=limits,slow=slow,external_assets=0,
-                                  units=overall,sectors=breakdown),ensure_ascii=False))
+                                  units=overall,comparisons=comparisons,sectors=breakdown),ensure_ascii=False))
         finally:
             channel.close()
             if proc.poll() is None:

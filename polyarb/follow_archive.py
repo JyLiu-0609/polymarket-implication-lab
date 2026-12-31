@@ -13,7 +13,7 @@ from .continuous import DepthState
 from .follow_clocks import inputs, measure, receipts
 from .markets import rule_hash, tradable
 from .observation_window import PRICED, cost_fields, require
-from .pricing import Book, quote
+from .pricing import Book, Fee, quote, sweep
 from .receipt import POLICY, public_book, subset, terms
 from .util import Blocked, dec, digest, epoch
 
@@ -225,7 +225,56 @@ class AskActivity:
         return counts
 
 
-def _prices(source, directory, pairs, scenarios=None, activity=None):
+def recovery_cost(originals, markets, books, actual, at, cfg):
+    """Historical ask arithmetic only. 'actual' is the verified later quote, never a fill."""
+    qty = actual['quantity']
+    try:
+        old = []
+        for rec,m,side,b in zip(originals,markets,('no','yes'),books,strict=True):
+            require(rec['origin']=='live' and 'tape_ref' not in rec
+                    and rec.get('request_latency_measured',True) is True, 'invalid_rest_source')
+            raw = public_book(rec)['raw']
+            require(isinstance(raw.get('asks'),list) and raw.get('market')==m['conditionId'],
+                    'invalid_rest_source')
+            prev = Book.parse(rec,m,side)
+            require(prev.token_id==b.token_id and prev.tick==b.tick and
+                    prev.minimum_shares==b.minimum_shares, 'changed_constraints')
+            require(0 < prev.exchange <= prev.received+2 and
+                    0 <= prev.received-prev.sent <= cfg['max_request_latency_seconds'],
+                    'invalid_book_timestamps')
+            require(prev.exchange <= b.exchange, 'exchange_regressed')
+            require(prev.exchange < b.exchange or prev.asks==b.asks, 'ambiguous_exchange_time')
+            require(prev.asks, 'empty_ask_book')
+            old.append(prev)
+        received = max(b.received for b in old)
+        require(all(received <= b.received <= at for b in books), 'overlapping_receipts')
+        fills = []
+        for leg,b,m in zip('ab',old,markets,strict=True):
+            try:
+                fills.append(sweep(b,qty,Fee.market(m),step=dec(cfg['quantity_step'])))
+            except Blocked as exc:
+                return dict(state='unknown',reason=str(exc),leg=leg)
+        before = sum(f['notional']+f['fees'] for f in fills)
+        require(before+actual['buffer'] <= dec(cfg['budget_per_trade']), 'over_budget')
+    except Blocked as exc:
+        return dict(state='unknown',reason=str(exc))
+    except (TypeError,ValueError,KeyError,ArithmeticError,AttributeError,OverflowError):
+        return dict(state='unknown',reason='invalid_rest_source')
+    legs = [actual[k]['notional']+actual[k]['fees']-f['notional']-f['fees']
+            for k,f in zip('ab',fills,strict=True)]
+    delta = actual['spend']-before
+    require(sum(legs)==delta, 'recovery_cost_mismatch')
+    return dict(state='changed' if delta else ('offset' if any(legs) else 'same'),
+                elapsed=at-received,before=before,after=actual['spend'],
+                before_fees=sum(f['fees'] for f in fills),
+                after_fees=actual['a']['fees']+actual['b']['fees'],delta=delta,legs=legs,
+                old_levels=[f['fills'] for f in fills],new_levels=[actual[k]['fills'] for k in 'ab'],
+                advanced=[x.exchange<y.exchange for x,y in zip(old,books)],
+                top_changed=[x.asks[0][0]!=y.asks[0][0] for x,y in zip(old,books)],
+                depth_changed=[x.asks!=y.asks for x,y in zip(old,books)])
+
+
+def _prices(source, directory, pairs, comparisons, scenarios=None, activity=None):
     """Recompute each observed timed-pair price at its saved size, including later ticks."""
     candidates = {c['id']:c for c in source['run']['candidates']}
     cfg = source['run']['config']
@@ -278,6 +327,15 @@ def _prices(source, directory, pairs, scenarios=None, activity=None):
                 'wrong_tick_cost')
         if n==c.get('stream_tick'):
             require([b.snapshot_id for b in books]==c['book_ids'],'wrong_upgrade_books')
+        if c['id'] not in comparisons:
+            # Never pick a cheaper later point, or skip a first point that lacks evidence.
+            require(row['constraints']==c['constraint_ids'], 'wrong_constraint_sources')
+            if n==c.get('stream_tick'):
+                old = [source['books'][key] for key in c['constraint_ids']]
+                result = recovery_cost(old,markets,books,actual,at,cfg)
+            else:
+                result = dict(state='unknown',reason='different_published_tick')
+            comparisons[c['id']] = dict(result,tick=n,quantity=actual['quantity'])
         if scenarios is not None:
             scenarios[c['id'],n] = list(_scenarios(markets,books,at,cfg))
         prices.append(dict(id=c['id'],tick=n,quantity=actual['quantity'],spend=actual['spend'],
@@ -342,13 +400,14 @@ def reproduce(source, details=None):
                 'unverified_barriers')
         scenarios = {} if details is not None else None
         activity = AskActivity(pairs) if details is not None else None
-        prices = _prices(source,directory,pairs,scenarios,activity)
+        comparisons = {}
+        prices = _prices(source,directory,pairs,comparisons,scenarios,activity)
     rest, clocks = rest_evidence(source)
     if details is not None:
         moves = {row['id']:activity.summary(row['id'],ticks,row['checks'])
                  for row in measured['between']['rows']}
         details.append(dict(source=source,entries=report['entries'],clocks=clocks,scenarios=scenarios,moves=moves,
-                            prices=prices,barriers=measured['barriers'],pairs=pairs))
+                            comparisons=comparisons,prices=prices,barriers=measured['barriers'],pairs=pairs))
     return dict(at=summary['at'],state='replayed',requests=report['requests'],
                 rest=rest,initial=dict(Counter(e['initial'] for e in report['entries'])),
                 first=summary['first'],repeat=summary['repeat'],recorded_valid=summary['valid'],
@@ -357,4 +416,5 @@ def reproduce(source, details=None):
                 barriers=dict(Counter(x['cause'] for x in measured['barriers'])),
                 intervals=measured['between']['intervals'],excluded=measured['between']['excluded'],
                 clock_pin=report['clock_pin'],measurement=source['measurement'],
+                recovery_cost=dict(Counter(v['state'] for v in comparisons.values())),
                 price_pin=digest(prices))

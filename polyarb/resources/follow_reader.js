@@ -10,13 +10,14 @@ function filter() {
   const counts = Object.fromEntries(filters.map(b => [b.dataset.key, 0]));
   let visible = 0, cross = 0, unknown = 0;
   cases.forEach((row, i) => {
-    const match = stage === 'all' || row.dataset.stage === stage ||
+    const match = stage === 'all' || row.dataset.stage === stage || row.dataset.cost === stage ||
       (stage === 'slow' && row.dataset.slow === 'yes');
     const inSector = sector.value === 'all' || row.dataset.sector === sector.value;
     const eligible = inSector && labels[i].includes(q);
     if (eligible) {
       counts.all++;
       counts[row.dataset.stage]++;
+      if (row.dataset.cost) counts[row.dataset.cost]++;
       if (row.dataset.slow === 'yes') counts.slow++;
     }
     row.hidden = !(eligible && match);
