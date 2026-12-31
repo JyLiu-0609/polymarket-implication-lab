@@ -111,3 +111,35 @@ class History(unittest.TestCase):
         result=analyze(rows,'2026-12-26')
         self.assertEqual(result['arrival']['never'],1)
         self.assertEqual(result['arrival']['revisit'],0)
+
+class EqualBudget(unittest.TestCase):
+    def test_firsts_fixed_daily_reset_and_original_recent_reference(self):
+        from polyarb.leg_history import analyze
+        from polyarb.revisit_replay import compare
+        r=[request(i,i+10,i,i==8,'snapshot' if i in (6,7) else 'miss') for i in range(1,9)]
+        days=sessions([r,r[:-1]])
+        d=analyze(days,'2026-12-26')['comparison']
+        prior=compare([[dict(pair=(a,b),group=g,first=f,topic=t,priced=s!='miss',positive=q)
+                        for a,b,g,t,f,s,q in batch] for batch in [r,r[:-1]]])
+        for k,ref in [('recorded','baseline'),('recent','policy')]:
+            self.assertEqual(d[k]['priced'],prior[ref]['priced'])
+        self.assertEqual(d['recorded']['priced'],2)
+        self.assertEqual(d['explore']['priced'],2)
+        for k in ('recorded','recent','explore'):
+            self.assertEqual(d[k]['requests'],12)
+            self.assertEqual(d[k]['including_first'],13)
+        self.assertEqual(d['explore']['gain'],1)
+        self.assertEqual(d['explore']['loss'],0)
+
+    def test_unselected_or_future_outcome_cannot_leak(self):
+        from polyarb.leg_history import analyze
+        base=[request(i,i+10,i) for i in range(1,8)]
+        day=sessions([base,copy.deepcopy(base)])
+        day[-1][2][-1][5]='snapshot'
+        day[-2][2][-1][5]='snapshot'
+        report=analyze(day,'2026-12-26')['comparison']
+        for k in ('recent','recorded','explore'):
+            self.assertEqual(report[k]['priced'],0)
+        day[-2][2][0][5]='follow'
+        day[-1][2][0][5]='snapshot'
+        self.assertEqual(analyze(day,'2026-12-26')['comparison']['explore']['priced'],2)
