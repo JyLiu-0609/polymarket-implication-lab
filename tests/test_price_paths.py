@@ -146,7 +146,7 @@ class PricePaths(unittest.TestCase):
 class RetainedNovelty(unittest.TestCase):
     """Archived request identity outlives the three-day pricing feature window."""
 
-    def read(self, old, current, *, first, old_day=22, corrupt=False):
+    def read(self, old, current, *, first, old_day=22, corrupt=False, wrong_day=False):
         with tempfile.TemporaryDirectory() as d:
             store=Store(d)
             samples=[(old_day,old,True),(23,('h','i','events:1'),False),
@@ -163,6 +163,11 @@ class RetainedNovelty(unittest.TestCase):
                     r['first_groups']=1
                 if n==0 and corrupt:
                     r['checks'][0][0]='other'
+                if n==0 and wrong_day:
+                    if wrong_day=='missing':
+                        r['survey'].pop('day')
+                    else:
+                        r['survey']['day']=wrong_day
                 store.put('scout_round',r['id'],r)
                 with store.connect() as db:
                     db.execute("UPDATE objects SET updated=? WHERE key=?",(t,r['id']))
@@ -189,6 +194,12 @@ class RetainedNovelty(unittest.TestCase):
         data=self.read(('a','b','unclassified'),('a','b','events:7'),first=False,corrupt=True)
         self.assertEqual(data['state'],'recorded')
         self.assertEqual(data['leg_history']['state'],'unknown')
+
+    def test_prior_timestamp_prevents_hiding_a_repeated_first_with_a_changed_day(self):
+        for wrong in ('missing','2026-12-27'):
+            with self.subTest(day=wrong):
+                data=self.read(('b','a','events:7'),('a','b','events:7'),first=True,wrong_day=wrong)
+                self.assertEqual(data['leg_history']['state'],'unknown')
 
     def test_next_day_cannot_affect_this_date(self):
         data=self.read(('b','a','events:7'),('a','b','events:7'),first=True,old_day=27)
@@ -236,3 +247,26 @@ class PublicationConsistency(unittest.TestCase):
         self.assertTrue(item['other_source']['first_request'])
         later=fact(1,('d','c','events:2','rest'))
         self.assertNotIn('other_source',p.attribute([fact(0,('b','a','events:2','rest')),later])['items'][0])
+
+    def test_resealed_stream_counts_and_covered_duration_must_agree(self):
+        from polyarb.util import digest
+        original,t=fact(0,('a','b','events:7','push'))
+        original['stream'].update(started_at=utc(t-61),ticks=30,admitted=1,frames=42,
+            synchronized_pairs=1,valid_pairs=1,positive_pairs=0,observation_only=False,
+            observations={'no_positive_size':1,'waiting_for_depth':29})
+        for patch in [dict(started_at=utc(t-1)), dict(observations={'waiting_for_depth':30}),
+                      dict(observations={'no_positive_size':1}), dict(valid_pairs=2),
+                      dict(positive_pairs=1), dict(frames=0), dict(state='no_frames_retry_next_scan'),
+                      dict(state='websocket_unavailable'), dict(requested_seconds=0,covered_seconds=0),
+                      dict(ticks=1,observations={'no_positive_size':1}),dict(synchronized_pairs=2),
+                      dict(ticks=0), dict(recovered_by_reason={'changed_rules':1})]:
+            with self.subTest(patch=patch):
+                r=copy.deepcopy(original)
+                r['stream'].update(patch)
+                if 'recovered_by_reason' in patch:
+                    r['survey']['recovered'][0][-1]='changed_rules'
+                r['published_at']=utc(t)
+                r['revision_id']=digest(r)
+                with self.assertRaises(Blocked):
+                    p.attribute([(r,t)])
+        self.assertEqual(p.attribute([(original,t)])['recovered'],1)
