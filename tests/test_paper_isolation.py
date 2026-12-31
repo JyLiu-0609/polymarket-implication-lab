@@ -215,3 +215,27 @@ class PaperIsolation(unittest.TestCase):
         self.assertIn("paper_account_scope_conflict", str(partial["execution_errors"]))
         self.assertEqual(len(partial["trades_this_run"]), 1)
         self.assertEqual([t["scenario"] for t in self.positions(False)], ["lenient"])
+
+    def test_demo_payout_cannot_be_redirected_to_a_different_paper_account(self):
+        from polyarb.paper import settle_demo
+        scan(self.s, None, self.cfg, demo=True, paper=True)
+        trade = self.s.trades("synthetic:conservative")[0]
+        other = "synthetic:diagnostic:conservative"
+        with self.s.connect() as db:
+            db.execute("INSERT INTO accounts VALUES(?,?,?)", (other, "25", "25"))
+        before = self.s.accounts(), self.s.trades()
+        with self.assertRaisesRegex(Blocked, "paper_account_scope_conflict"):
+            settle_demo(self.s, dict(trade, account=other), 0, 0)
+        self.assertEqual(before, (self.s.accounts(), self.s.trades()))
+        self.assertEqual(settle_demo(self.s, trade, 0, 0)["status"], "settled_demo")
+
+    def test_mark_cannot_change_the_owning_paper_account(self):
+        from polyarb.paper import mark
+        self.run_pair(edge=False, allow=True)
+        t = self.positions(True)[0]
+        a, b = (self.s.get("market", t["plan"]["metadata_snapshot_" + k]) for k in "ab")
+        books = [self.s.get("book", t["execution_snapshot_" + k]) for k in "ab"]
+        before = self.s.trades()
+        with self.assertRaisesRegex(Blocked, "paper_account_scope_conflict"):
+            mark(self.s, dict(t, account="live:conservative"), a, b, books, self.now, self.cfg)
+        self.assertEqual(before, self.s.trades())
