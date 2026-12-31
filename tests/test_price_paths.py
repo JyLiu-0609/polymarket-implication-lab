@@ -193,3 +193,35 @@ class RetainedNovelty(unittest.TestCase):
     def test_next_day_cannot_affect_this_date(self):
         data=self.read(('b','a','events:7'),('a','b','events:7'),first=True,old_day=27)
         self.assertEqual(data['leg_history']['arrival_groups'],{'events:7':'debut'})
+
+
+class PublicationConsistency(unittest.TestCase):
+    def test_optional_stream_fields_cannot_contradict_a_recovery(self):
+        original,t=fact(0,('b','a','events:7','push'))
+        for key,value in [('started_at',utc(t+2)),('started_at',utc(t-90)),
+                          ('ticks',0),('ticks',True),('admitted',0),
+                          ('observation_only',True),('valid_pairs',0),('synchronized_pairs',0)]:
+            with self.subTest(key=key,value=value):
+                r=copy.deepcopy(original)
+                r['stream'][key]=value
+                with self.assertRaises(Blocked):
+                    p.attribute([(r,t)])
+        original['stream'].update(started_at=utc(t-60),ticks=30,admitted=1,
+                                  observation_only=False,valid_pairs=1,synchronized_pairs=1)
+        self.assertEqual(p.attribute([(original,t)])['recovered'],1)
+
+    def test_revision_and_publication_bound_when_present(self):
+        from polyarb.util import digest
+        original,t=fact(0,('a','b','events:7','push'))
+        for offset in (-2,1,0):
+            r=copy.deepcopy(original)
+            r['published_at']=utc(t+offset)
+            r['revision_id']=digest(r)
+            if offset:
+                with self.subTest(offset=offset),self.assertRaises(Blocked):
+                    p.attribute([(r,t)])
+            else:
+                self.assertEqual(p.attribute([(r,t)])['recovered'],1)
+                r['checks'][0][:2]=['b','a']
+                with self.assertRaises(Blocked):
+                    p.attribute([(r,t)])
