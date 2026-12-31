@@ -132,3 +132,22 @@ class PromotionSafety(unittest.TestCase):
         q = quote(self.a, self.b, ba, bb, 20, now, self.cfg)
         with self.assertRaisesRegex(Blocked, 'clarification'):
             make_plan('trial', {'id': 'case'}, review, 20, self.a, self.b, ba, bb, q, self.cfg)
+
+    def test_refresh_process_timeout_on_hedge(self):
+        def change(m, n):
+            if n == 3 and m['id'] == self.b['id']:
+                raise subprocess.TimeoutExpired('fixture-only', 18)
+        self.run_pair(change)
+        self.assert_exposed('hedge_transport_timeout')
+
+    def test_malformed_batch_and_single_book_do_not_count_as_success(self):
+        from polyarb.markets import MarketClient
+        http = Mock()
+        http.request.return_value = [None]
+        http.get.return_value = None
+        client = MarketClient(http, self.s, dict(self.cfg, book_transport='rest'))
+        records, errors = client.books(['demo-100-yes'])
+        self.assertFalse(records)
+        self.assertEqual(errors['batch'], 'invalid_book_record')
+        self.assertEqual(errors['demo-100-yes'], 'invalid_book_record')
+        self.assertFalse(self.s.get('connection', 'last_book_success'))
