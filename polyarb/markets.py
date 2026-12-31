@@ -7,15 +7,27 @@ from .util import Blocked, dec, digest, epoch, utc
 
 GAMMA = 'https://gamma-api.polymarket.com'
 CLOB = 'https://clob.polymarket.com'
+EXCEPTION_FIELDS = ('missingDataPolicy', 'voidPolicy', 'cancellationPolicy')
 RULE_FIELDS = ('id','question','description','resolutionSource','endDate','startDate','createdAt','conditionId',
                'clobTokenIds','positionIds','outcomes','negRisk','fallbackResolutionType','resolutionMechanism',
-               'version','additionalContext','clarifications','umaResolutionStatuses','questionID','requestId')
+               'version','additionalContext','clarifications','umaResolutionStatuses','questionID','requestId') + EXCEPTION_FIELDS
+
+
+def event_identity(m):
+    events = m.get('events', [])
+    if not isinstance(events, list) or any(
+            not isinstance(e, dict) or not isinstance(e.get('title', ''), str)
+            for e in events):
+        raise Blocked('invalid_market_events')
+    return [[e.get('id'), e.get('title')] for e in events]
+
 
 def rule_hash(m):
-    fields={k:m.get(k) for k in RULE_FIELDS}
+    # Preserve existing pins when there is no additional exception policy.
+    fields={k:m.get(k) for k in RULE_FIELDS if k not in EXCEPTION_FIELDS or m.get(k) is not None}
     if m.get('sportsMarketType')=='totals':
         fields.update({k:m.get(k) for k in ('sportsMarketType','gameStartTime','line','groupItemTitle')})
-        fields['event_identity']=[(e.get('id'),e.get('title')) for e in m.get('events') or []]
+        fields['event_identity']=event_identity(m)
     return digest(fields)
 
 def array(x):
@@ -55,10 +67,11 @@ def token(m, side):
     return ids[side.lower()]
 
 def tradable(m, now):
-    token(m, 'yes'); token(m, 'no')
+    event_identity(m)
     if (not isinstance(m.get('description'),str) or not m.get('description')
             or not isinstance(m.get('question'),str) or not m.get('conditionId')):
         raise Blocked('missing_complete_rules_or_condition_id')
+    token(m, 'yes'); token(m, 'no')
     if m.get('active') is not True or m.get('closed') is not False or m.get('acceptingOrders') is not True:
         raise Blocked('not_accepting_orders')
     if m.get('tradingEligible') is False:
@@ -154,6 +167,8 @@ class MarketClient:
             if not isinstance(response,list):
                 raise Blocked('invalid_books_envelope')
             for b in response:
+                if not isinstance(b, dict):
+                    raise Blocked('invalid_book_record')
                 tid = str(b.get('asset_id',''))
                 if tid in tokens:
                     result[tid] = self._book_record(b,start,received,'POST /books')
@@ -190,6 +205,8 @@ class MarketClient:
         return result,errors
 
     def _book_record(self,raw,sent,received,method):
+        if not isinstance(raw, dict):
+            raise Blocked('invalid_book_record')
         record={'raw':raw,'sent_at':sent,'received_at':received,'origin':'live','method':method,'source':CLOB}
         record['snapshot_id'] = self.store.evidence('book',record)
         return record

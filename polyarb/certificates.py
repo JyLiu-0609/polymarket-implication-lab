@@ -1,5 +1,5 @@
 """Bind a logical verdict to exact evidence. A text verdict alone cannot price a live pair."""
-from .markets import GAMMA, rule_hash, tradable
+from .markets import GAMMA, event_identity, rule_hash, tradable
 from .util import Blocked, digest, epoch, utc
 
 SCHEMA = 'relation/2'
@@ -50,7 +50,7 @@ def checked_market(client, mid, *, fixed=False, expected=None):
 def leg(m):
     return {
         'market': str(m['id']), 'rule': rule_hash(m),
-        'events': [[e.get('id'), e.get('title')] for e in m.get('events') or []],
+        'events': event_identity(m),
         'context': {k: m.get(k) for k in ('question', 'groupItemTitle', 'gameStartTime',
                     'createdAt', 'startDate', 'endDate', 'resolutionSource', 'fallbackResolutionType',
                     'resolutionMechanism', 'negRisk', 'missingDataPolicy', 'voidPolicy', 'cancellationPolicy')},
@@ -108,9 +108,11 @@ def recertify(store, review, a, b, now, cfg, *, public=True):
     return current
 
 
-def stop_reason(store, cfg):
+def stop_reason(store, cfg, *, fixed=False):
     if store.get('control', 'emergency_stop', False):
         return 'emergency_stop'
+    if fixed and store.get('control', 'forward_stop', False):
+        return 'forward_stop'
     if cfg.get('background') and not store.get('control', 'watch', False):
         return 'watch_paused'
     return None

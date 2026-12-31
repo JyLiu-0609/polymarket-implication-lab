@@ -18,6 +18,10 @@ def make_plan(run,candidate,review,q,a,b,ba,bb,quote,cfg,diagnostic=False):
     if quote.get('minimum_policy','both_share_and_cash')!='both_share_and_cash':
         raise Blocked('sensitivity_quote_not_eligible_for_paper')
     check_binding(review,a,b)
+    if a['id'] != b['id'] and 'live' in (ba.origin, bb.origin):
+        now = time.time()
+        for market in (a, b):
+            require_checked(market, now, cfg)
     if dec(q)>dec(cfg['max_unhedged_shares']):
         raise Blocked('sequential_first_leg_exposure_cap')
     if not diagnostic and quote['net_floor']<dec(cfg['min_net_profit']):

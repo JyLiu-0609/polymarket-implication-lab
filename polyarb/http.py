@@ -66,6 +66,8 @@ class Http:
             lines += ['request = "POST"', 'data-binary = "' + q(body.decode()) + '"']
         try:
             r = subprocess.run(['curl', '--config', '-'], input='\n'.join(lines), capture_output=True, text=True, timeout=self.cfg['request_timeout_seconds']+3)
+        except subprocess.TimeoutExpired as e:
+            raise Blocked('curl_process_timeout') from e
         except FileNotFoundError as e:
             raise Blocked('TLS_trust_error: configure SSL_CERT_FILE or install curl') from e
         if r.returncode:

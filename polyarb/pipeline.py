@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import time
+from subprocess import TimeoutExpired
 import uuid
 from collections import Counter
 from .util import Blocked,ROOT,dec,digest,utc,epoch,atomic_json
@@ -306,6 +307,8 @@ def paper_choices(store,client,cfg,run,markets,choices,demo=False,is_diagnostic=
                     verify_execution_market(store,client,b,plan,'b')
                 second,_=client.books([token(b,'yes')])
                 second_stop=stop_reason(store,cfg)
+            except TimeoutExpired:
+                second_stop='hedge_transport_timeout'
             except (Blocked, OSError, KeyError, TypeError) as exc:
                 second_stop=str(exc)
             t2=client.clock if demo else time.time()

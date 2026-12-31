@@ -7,7 +7,7 @@ from dataclasses import dataclass, asdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from .util import Blocked, dec, epoch, digest
-from .markets import rule_hash
+from .markets import EXCEPTION_FIELDS, rule_hash
 from .thresholds import common_threshold
 
 TAIL = '''The resolution source for this market is Binance, specifically the BTC/USDT "High" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on "1m" for one-minute candles selected on the top bar.
@@ -180,6 +180,9 @@ def _review(a,b,known_at,history=None):
     if any(a.get(k) != b.get(k) for k in ('fallbackResolutionType','resolutionMechanism',
            'missingDataPolicy','voidPolicy','cancellationPolicy')):
         return {**base, 'status':'needs_review', 'reason':'exception_policies_differ'}
+    # Matching prose may itself discriminate between thresholds or outcomes.
+    if any(m.get(k) is not None for m in (a, b) for k in EXCEPTION_FIELDS):
+        return {**base, 'status':'needs_review', 'reason':'exception_policy_requires_review'}
     from .scopes import review as scope_review
     scope=scope_review(a,b)
     if scope:

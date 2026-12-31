@@ -4,6 +4,7 @@ import json
 import math
 import os
 import time
+from subprocess import TimeoutExpired
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -165,14 +166,16 @@ def paper_cycle(store,client,collector,cohort,markets,rows,cfg,session):
             time.sleep(cfg['execution_delay_seconds'])
             verify_execution_market(store,client,a,plan,'a',fixed=True)
             first=collector.capture(collector.constraints)[token(a,'no')];t1=time.time()
-            first_stop=stop_reason(store,cfg)
+            first_stop=stop_reason(store,cfg,fixed=True)
             first['snapshot_id']=store.evidence('book',first)
             time.sleep(cfg['execution_delay_seconds'])
             second={}
             try:
                 verify_execution_market(store,client,b,plan,'b',fixed=True)
                 second=collector.capture(collector.constraints).get(token(b,'yes'),{})
-                second_stop=stop_reason(store,cfg)
+                second_stop=stop_reason(store,cfg,fixed=True)
+            except TimeoutExpired:
+                second_stop='hedge_transport_timeout'
             except (Blocked,OSError,KeyError,TypeError) as exc:
                 second_stop=str(exc)
             t2=time.time()
