@@ -141,3 +141,55 @@ class PricePaths(unittest.TestCase):
         data['rounds'].pop()
         with self.assertRaisesRegex(ValueError,'different projection'):
             replay(data)
+
+
+class RetainedNovelty(unittest.TestCase):
+    """Archived request identity outlives the three-day pricing feature window."""
+
+    def read(self, old, current, *, first, old_day=22, corrupt=False):
+        with tempfile.TemporaryDirectory() as d:
+            store=Store(d)
+            samples=[(old_day,old,True),(23,('h','i','events:1'),False),
+                     (24,('j','k','events:2'),False),(25,('l','m','events:3'),False),
+                     (26,current,first)]
+            for n,(day,legs,is_first) in enumerate(samples):
+                r,t=fact((day-23)*864+n,(*legs,'rest'))
+                r['survey']['day']=f'2026-12-{day:02d}'
+                if is_first:
+                    r['survey']['rows'][0][4]=r['checks'][0][3]=True
+                    r.update(first=1,repeat=0)
+                if day==26:
+                    r['survey']['new_events']=[[legs[2],'politics','Debut']]
+                    r['first_groups']=1
+                if n==0 and corrupt:
+                    r['checks'][0][0]='other'
+                store.put('scout_round',r['id'],r)
+                with store.connect() as db:
+                    db.execute("UPDATE objects SET updated=? WHERE key=?",(t,r['id']))
+            return p.history(store,'2026-12-26',4)
+
+    def test_older_retained_identity_blocks_duplicate_firsts(self):
+        for old in [('b','a','events:6'),('x','y','events:7')]:
+            with self.subTest(old=old):
+                data=self.read(old,('a','b','events:7'),first=True)
+                self.assertEqual(data['leg_history']['state'],'unknown')
+                self.assertNotIn('arrival',data['leg_history'])
+
+    def test_retained_revisit_can_debut_under_new_group(self):
+        for old_day in (22,23):
+            with self.subTest(old_day=old_day):
+                data=self.read(('a','b','unclassified'),('a','b','events:7'),first=False,old_day=old_day)
+                leg=data['leg_history']
+                self.assertEqual(leg['state'],'recorded')
+                self.assertEqual(leg['first'],0)
+                self.assertEqual(leg['arrival_groups'],{'events:7':'revisit'})
+                self.assertEqual(leg['lanes']['revisit']['prior'],[1,0,0] if old_day==22 else [0,0,1])
+
+    def test_old_contradiction_cannot_certify_revisit(self):
+        data=self.read(('a','b','unclassified'),('a','b','events:7'),first=False,corrupt=True)
+        self.assertEqual(data['state'],'recorded')
+        self.assertEqual(data['leg_history']['state'],'unknown')
+
+    def test_next_day_cannot_affect_this_date(self):
+        data=self.read(('b','a','events:7'),('a','b','events:7'),first=True,old_day=27)
+        self.assertEqual(data['leg_history']['arrival_groups'],{'events:7':'debut'})
