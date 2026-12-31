@@ -38,6 +38,8 @@ def run_scan(store,cfg,**kwargs):
 
 def compact(r):
     fields=['id','mode','duration_seconds','catalog_count','eligible_count','review_counts','quote_attempts','valid_quotes','positive_snapshot_quotes','quote_reasons','trades_this_run','execution_errors','ai']
+    if 'paper_scope' in r:
+        fields.append('paper_scope')
     if 'stream_observation' in r:
         fields.append('stream_observation')
     return {k:r[k] for k in fields}
@@ -236,8 +238,11 @@ def main():
             from .replay import replay
             print(dumps(replay(),indent=2))
         elif args.command=='status':
+            portfolios=store.paper_snapshot()
             print(dumps({'scan':store.get('status','scan'),'latest':compact(latest(store)) if latest(store) else None,
-                         'accounts':store.accounts(),'paper_trades':len(store.trades()),'emergency_stop':store.get('control','emergency_stop',False)},indent=2))
+                         'accounts':portfolios['primary']['accounts'],'paper_trades':len(portfolios['primary']['trades']),
+                         'separate_paper':{k:dict(accounts=portfolios[k]['accounts'],paper_trades=len(portfolios[k]['trades']))
+                                           for k in ('diagnostic','held')},'emergency_stop':store.get('control','emergency_stop',False)},indent=2))
         elif args.command=='stop':
             store.put('control','emergency_stop',not args.resume)
             print('paper emergency stop '+('cleared' if args.resume else 'enabled'))

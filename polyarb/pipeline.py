@@ -145,17 +145,20 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
             if c['id'] not in selected_ids:
                 c.update(status='deferred_by_book_budget',quote_error='not_sampled_in_this_round')
         trades=[];execution_errors=[]
+        is_diagnostic=False
         if paper and (not cfg.get('background') or store.get('control','watch',False)):
             choices=sorted(profitable,key=lambda c:dec(c['curve']['best']['net_floor']),reverse=True)
-            is_diagnostic=False
             if not choices and diagnostic:
                 choices=sorted([c for c in selected if c.get('curve')],key=lambda c:dec(c['curve']['best']['net_floor']),reverse=True)
                 is_diagnostic=True
             trades,execution_errors=paper_choices(store,client,cfg,run,markets,choices,demo,is_diagnostic)
-        # Revalue pre-existing holdings on every scan, including restarted runs.
+        # A fallback scan must not revalue regular positions or consume their
+        # book budget. Held historical balances stay untouched.
+        paper_scope = 'diagnostic' if is_diagnostic else 'primary'
         if not demo:
+            holdings = store.paper_snapshot()[paper_scope]['trades']
             missing_tokens=[]
-            for t in store.trades():
+            for t in holdings:
                 if t['status'].startswith('settled'):
                     continue
                 for key,side in [('a','no'),('b','yes')]:
@@ -164,7 +167,7 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                         missing_tokens.append(token(m,side))
             if missing_tokens:
                 extra,errors=client.books(missing_tokens);records.update(extra);book_errors.update(errors)
-            for t in store.trades():
+            for t in holdings:
                 if t['status'].startswith('settled'):
                     continue
                 try:
@@ -202,11 +205,11 @@ def scan(store,http,cfg,*,demo=False,paper=False,diagnostic=False,force=False):
                 'quote_reasons':dict(Counter(c.get('quote_error',c['status']) for c in reviewed)),
                 'book_errors':book_errors,'last_book_success':store.get('connection','last_book_success'),
                 'latest_valid_pair_at':utc(max(c['quote_sample_received_at'] for c in selected if c.get('curve'))) if quoted else None,
-                'ai':reviewer.status(),'trades_this_run':[t['id'] for t in trades],'execution_errors':execution_errors,
+                'ai':reviewer.status(),'paper_scope':paper_scope if paper else None,'trades_this_run':[t['id'] for t in trades],'execution_errors':execution_errors,
                 'live_orders_enabled':False,'config':cfg,
                 'qualification':'Quotes are conditional on correct frozen rules and normal binary settlement. Paper fills are assumptions, never real trades.'}
         store.put('run',run,result);store.put('latest','run',{'id':run})
-        store.event(run,'finished',{'valid_quotes':quoted,'positive_quotes':len(profitable),'paper_trades':len(trades)})
+        store.event(run,'finished',{'valid_quotes':quoted,'positive_quotes':len(profitable),'paper_trades':len(trades),'paper_scope':result['paper_scope']})
         atomic_json(store.directory/'latest.json',result)
         return result
     except Exception as e:
