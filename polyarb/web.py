@@ -385,10 +385,11 @@ def serve(directory,cfg,port,host="127.0.0.1",read_only=False,watch=False,*,obse
                             if parsed.path=='/api/research/markets' and param('feed')=='pool':
                                 from .research_explorer import pool_list
                                 result=pool_list(db,**query,market_id=param('id') or None,expected=param('version'))
-                            elif parsed.path=='/api/research/candidates' and param('source')=='equity':
+                            elif parsed.path=='/api/research/candidates' and param('source') in ('equity','equity_periods'):
                                 from .equity_research import explore
                                 with catalog_connection(catalog_path(storage,observe_dir,catalog_dir),readonly=True) as index:
-                                    result=explore(index,**query,key=param('id') or None,observer=db)
+                                    result=explore(index,**query,key=param('id') or None,observer=db,
+                                                   periods=param('source')=='equity_periods')
                             elif parsed.path=='/api/research/candidates' and param('source')=='admission':
                                 from .admission import FILE as audit_file, search
                                 if not (storage/audit_file).is_file() or (storage/audit_file).is_symlink():
