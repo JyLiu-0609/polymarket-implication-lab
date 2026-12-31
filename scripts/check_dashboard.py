@@ -857,7 +857,8 @@ with tempfile.TemporaryDirectory(prefix='polyarb-ui-',ignore_cleanup_errors=True
             assert len([r for r in requests if 'repeats=1&revision=' in r['url']])==(3 if args.heldout_history else 2)
             if args.heldout_history:
                 assert len([r for r in requests if 'reprice=' in r['url']])==4
-            print('PASS: adjacent comparisons, size constraints, lag switch, two original receipts, mobile, GET only',summary)
+            print('PASS: adjacent comparisons, size constraints, lag switch, mobile, GET only',
+                  'original receipts',3 if args.heldout_history else 2,summary)
             raise SystemExit(0)
         if args.domain_outcomes:
             command('Network.enable')
