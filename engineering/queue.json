@@ -1594,5 +1594,28 @@
       "新候选须重新独立复核。两项替代排序均未达标，保持线上原序。"
     ],
     "next_action": "先复审 81ca765。再对 12 个超出模板的离线提名做标的去重和规则差异核查。无前瞻准入前不请求这些组合的盘口。"
+  },
+  {
+    "id": "orbit-nomination-status-review",
+    "branch": "codex/orbit-nomination-status-review",
+    "priority": 0,
+    "baseline": "1d0038c4db3fe7295bab083f46a58e1761d636d1",
+    "implementation": "f57ef7874579e78707e2d0dec5bbfb3638dc8cbe",
+    "stage": "independent_review_pending",
+    "goal": "准确定位离线批次，逐腿核查元数据和日期冲突，区分采集器与其他实验。",
+    "evidence": [
+      "STATUS.md",
+      "tests/test_nomination_tracking.py",
+      "tests/test_nomination_dates.py",
+      "scripts/check_dashboard.py",
+      "docs/acceptance/orbit-v1-shadow-S1-plan.json",
+      "docs/acceptance/orbit-v1-shadow-S1-result.json"
+    ],
+    "acceptance": [
+      "排除其他同刻记录。原件、时间或分组发生变化时拒绝旧批次引用。",
+      "日期相反、未知和起点空档各有可复算反例。不得凭目录顺序颠倒原件或授予交易资格。",
+      "Chrome 验证近期批次、页内筛选、空查询、详情重读、移动宽度和同序带入。核对只读请求。"
+    ],
+    "next_action": "独立复核指定 SHA。对 8 条历史空档先查可用来源，未知保留。按双方版本核对历史研究，排除重计。"
   }
 ]
