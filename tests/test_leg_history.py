@@ -173,7 +173,7 @@ class Delivery(unittest.TestCase):
             same_day = i >= 3
             r, _ = fact(i, (str(i), str(i+1), 'events:13' if same_day else 'events:1',
                             'push' if i == 4 else 'miss'))
-            t = datetime(2026,12,min(23+i,26),1,i,tzinfo=timezone.utc).timestamp()
+            t = datetime(2026,12,min(23+i,26),1,2*i,tzinfo=timezone.utc).timestamp()
             r['survey'].update(day=utc(t)[:10], started=utc(t))
             r['at'] = utc(t+1)
             r['stream']['finished_at'] = utc(t+61)

@@ -1,0 +1,498 @@
+{
+  "archive_rounds": 2385,
+  "cohort": "original",
+  "comparison": {
+    "explore": {
+      "delta": {
+        "day_priced_groups": 10,
+        "day_priced_pairs": -58,
+        "other_classified_priced": -49,
+        "priced": -185,
+        "requests": 0
+      },
+      "meets_rule": false,
+      "totals": {
+        "day_priced_groups": 165,
+        "day_priced_pairs": 2224,
+        "other_classified_priced": 267,
+        "priced": 1604,
+        "requests": 6565
+      }
+    },
+    "recent": {
+      "delta": {
+        "day_priced_groups": 0,
+        "day_priced_pairs": -81,
+        "other_classified_priced": 9,
+        "priced": 30,
+        "requests": 0
+      },
+      "meets_rule": false,
+      "totals": {
+        "day_priced_groups": 155,
+        "day_priced_pairs": 2201,
+        "other_classified_priced": 325,
+        "priced": 1819,
+        "requests": 6565
+      }
+    },
+    "recorded": {
+      "delta": {
+        "day_priced_groups": 0,
+        "day_priced_pairs": 0,
+        "other_classified_priced": 0,
+        "priced": 0,
+        "requests": 0
+      },
+      "meets_rule": null,
+      "totals": {
+        "day_priced_groups": 155,
+        "day_priced_pairs": 2282,
+        "other_classified_priced": 316,
+        "priced": 1789,
+        "requests": 6565
+      }
+    }
+  },
+  "days": [
+    {
+      "arrival": {
+        "debut": 0,
+        "later_pair": 4,
+        "never": 0,
+        "revisit": 0,
+        "tied": 0
+      },
+      "comparison": {
+        "explore": {
+          "day_priced_groups": 80,
+          "day_priced_pairs": 751,
+          "follow": 518,
+          "gain": 141,
+          "groups": 96,
+          "groups_gained": 4,
+          "groups_lost": 0,
+          "including_first": 3284,
+          "loss": 153,
+          "other_classified_priced": 132,
+          "pairs": 2301,
+          "positive": 0,
+          "priced": 747,
+          "priced_by_topic": {
+            "crypto": 207,
+            "earnings": 34,
+            "energy": 2,
+            "entertainment": 15,
+            "legislation": 1,
+            "rates": 12,
+            "science": 1,
+            "sports": 408,
+            "stocks": 67
+          },
+          "priced_groups": 72,
+          "requests": 3060,
+          "snapshot": 229
+        },
+        "recent": {
+          "day_priced_groups": 76,
+          "day_priced_pairs": 740,
+          "follow": 571,
+          "gain": 0,
+          "groups": 91,
+          "groups_gained": 0,
+          "groups_lost": 0,
+          "including_first": 3284,
+          "loss": 23,
+          "other_classified_priced": 158,
+          "pairs": 2251,
+          "positive": 0,
+          "priced": 820,
+          "priced_by_topic": {
+            "crypto": 222,
+            "earnings": 40,
+            "energy": 6,
+            "entertainment": 17,
+            "legislation": 1,
+            "rates": 13,
+            "science": 1,
+            "sports": 440,
+            "stocks": 80
+          },
+          "priced_groups": 67,
+          "requests": 3060,
+          "snapshot": 249
+        },
+        "recorded": {
+          "day_priced_groups": 76,
+          "day_priced_pairs": 763,
+          "follow": 568,
+          "gain": 0,
+          "groups": 90,
+          "groups_gained": 0,
+          "groups_lost": 0,
+          "including_first": 3284,
+          "loss": 0,
+          "other_classified_priced": 152,
+          "pairs": 2300,
+          "positive": 0,
+          "priced": 807,
+          "priced_by_topic": {
+            "crypto": 217,
+            "earnings": 39,
+            "energy": 4,
+            "entertainment": 15,
+            "legislation": 1,
+            "rates": 14,
+            "science": 1,
+            "sports": 438,
+            "stocks": 78
+          },
+          "priced_groups": 66,
+          "requests": 3060,
+          "snapshot": 239
+        }
+      },
+      "earlier_group_first": 121,
+      "first": 224,
+      "first_groups_touched": 21,
+      "lanes": {
+        "debut": {
+          "follow": 0,
+          "miss": 12,
+          "priced_by_prior": [
+            0,
+            0,
+            0
+          ],
+          "prior": [
+            12,
+            0,
+            0
+          ],
+          "prior_priced": [
+            12,
+            0,
+            0
+          ],
+          "qualified": 0,
+          "requests": 12,
+          "snapshot": 0
+        },
+        "other_first": {
+          "follow": 29,
+          "miss": 167,
+          "priced_by_prior": [
+            10,
+            9,
+            26
+          ],
+          "prior": [
+            29,
+            91,
+            92
+          ],
+          "prior_priced": [
+            149,
+            35,
+            28
+          ],
+          "qualified": 0,
+          "requests": 212,
+          "snapshot": 16
+        },
+        "revisit": {
+          "follow": 1052,
+          "miss": 4622,
+          "priced_by_prior": [
+            0,
+            0,
+            1498
+          ],
+          "prior": [
+            0,
+            0,
+            6120
+          ],
+          "prior_priced": [
+            891,
+            919,
+            4310
+          ],
+          "qualified": 0,
+          "requests": 6120,
+          "snapshot": 446
+        },
+        "unknown_first": {
+          "follow": 0,
+          "miss": 0,
+          "priced_by_prior": [
+            0,
+            0,
+            0
+          ],
+          "prior": [
+            0,
+            0,
+            0
+          ],
+          "prior_priced": [
+            0,
+            0,
+            0
+          ],
+          "qualified": 0,
+          "requests": 0,
+          "snapshot": 0
+        }
+      },
+      "later_first": 91,
+      "maximum_first_in_group": 45,
+      "new_groups": 4,
+      "new_groups_priced": 4,
+      "observation": {
+        "crossed_midnight": 2,
+        "first_start": "2026-12-25T15:59:54.171713+00:00",
+        "initial": 462,
+        "last_publication": "2026-12-26T16:00:56.773782+00:00",
+        "observed_seconds": 27712.684,
+        "recovered": 1081,
+        "requested_seconds": 30600,
+        "requests": 6344,
+        "span_seconds": 86462.602,
+        "states": {
+          "completed": 495,
+          "no_eligible_pairs": 2,
+          "no_frames_retry_next_scan": 5,
+          "observation_gap": 8
+        }
+      },
+      "prefix_from": "2026-12-23",
+      "prior_rounds": 1289,
+      "rounds": 510,
+      "through": "2026-12-26",
+      "version_matched_updates": null
+    },
+    {
+      "arrival": {
+        "debut": 5,
+        "later_pair": 11,
+        "never": 2,
+        "revisit": 0,
+        "tied": 0
+      },
+      "comparison": {
+        "explore": {
+          "day_priced_groups": 85,
+          "day_priced_pairs": 1473,
+          "follow": 623,
+          "gain": 158,
+          "groups": 96,
+          "groups_gained": 6,
+          "groups_lost": 0,
+          "including_first": 7334,
+          "loss": 204,
+          "other_classified_priced": 135,
+          "pairs": 2460,
+          "positive": 0,
+          "priced": 857,
+          "priced_by_topic": {
+            "crypto": 202,
+            "earnings": 26,
+            "energy": 4,
+            "entertainment": 19,
+            "institutions": 1,
+            "legislation": 2,
+            "rates": 21,
+            "science": 1,
+            "sports": 520,
+            "stocks": 61
+          },
+          "priced_groups": 65,
+          "requests": 3505,
+          "snapshot": 234
+        },
+        "recent": {
+          "day_priced_groups": 79,
+          "day_priced_pairs": 1461,
+          "follow": 724,
+          "gain": 0,
+          "groups": 90,
+          "groups_gained": 0,
+          "groups_lost": 0,
+          "including_first": 7334,
+          "loss": 58,
+          "other_classified_priced": 167,
+          "pairs": 2339,
+          "positive": 0,
+          "priced": 999,
+          "priced_by_topic": {
+            "crypto": 234,
+            "earnings": 36,
+            "energy": 4,
+            "entertainment": 20,
+            "institutions": 1,
+            "legislation": 2,
+            "rates": 22,
+            "science": 2,
+            "sports": 598,
+            "stocks": 80
+          },
+          "priced_groups": 60,
+          "requests": 3505,
+          "snapshot": 275
+        },
+        "recorded": {
+          "day_priced_groups": 79,
+          "day_priced_pairs": 1519,
+          "follow": 712,
+          "gain": 0,
+          "groups": 86,
+          "groups_gained": 0,
+          "groups_lost": 0,
+          "including_first": 7334,
+          "loss": 0,
+          "other_classified_priced": 164,
+          "pairs": 2423,
+          "positive": 0,
+          "priced": 982,
+          "priced_by_topic": {
+            "crypto": 216,
+            "earnings": 35,
+            "energy": 4,
+            "entertainment": 20,
+            "institutions": 1,
+            "legislation": 2,
+            "rates": 23,
+            "science": 2,
+            "sports": 602,
+            "stocks": 77
+          },
+          "priced_groups": 57,
+          "requests": 3505,
+          "snapshot": 270
+        }
+      },
+      "earlier_group_first": 91,
+      "first": 3829,
+      "first_groups_touched": 34,
+      "lanes": {
+        "debut": {
+          "follow": 7,
+          "miss": 79,
+          "priced_by_prior": [
+            7,
+            0,
+            0
+          ],
+          "prior": [
+            86,
+            0,
+            0
+          ],
+          "prior_priced": [
+            86,
+            0,
+            0
+          ],
+          "qualified": 0,
+          "requests": 86,
+          "snapshot": 0
+        },
+        "other_first": {
+          "follow": 457,
+          "miss": 3079,
+          "priced_by_prior": [
+            25,
+            332,
+            307
+          ],
+          "prior": [
+            131,
+            1338,
+            2274
+          ],
+          "prior_priced": [
+            1335,
+            1837,
+            571
+          ],
+          "qualified": 0,
+          "requests": 3743,
+          "snapshot": 207
+        },
+        "revisit": {
+          "follow": 1352,
+          "miss": 5119,
+          "priced_by_prior": [
+            0,
+            0,
+            1881
+          ],
+          "prior": [
+            0,
+            0,
+            7000
+          ],
+          "prior_priced": [
+            936,
+            877,
+            5187
+          ],
+          "qualified": 0,
+          "requests": 7000,
+          "snapshot": 529
+        },
+        "unknown_first": {
+          "follow": 0,
+          "miss": 0,
+          "priced_by_prior": [
+            0,
+            0,
+            0
+          ],
+          "prior": [
+            0,
+            0,
+            0
+          ],
+          "prior_priced": [
+            0,
+            0,
+            0
+          ],
+          "qualified": 0,
+          "requests": 0,
+          "snapshot": 0
+        }
+      },
+      "later_first": 3652,
+      "maximum_first_in_group": 378,
+      "new_groups": 18,
+      "new_groups_priced": 16,
+      "observation": {
+        "crossed_midnight": 1,
+        "first_start": "2026-12-26T16:01:01.828811+00:00",
+        "initial": 736,
+        "last_publication": "2026-12-27T16:00:54.987473+00:00",
+        "observed_seconds": 31741.727,
+        "recovered": 1816,
+        "requested_seconds": 35160,
+        "requests": 10829,
+        "span_seconds": 86393.159,
+        "states": {
+          "completed": 555,
+          "no_eligible_pairs": 6,
+          "no_frames_retry_next_scan": 8,
+          "observation_gap": 17
+        }
+      },
+      "prefix_from": "2026-12-24",
+      "prior_rounds": 1344,
+      "rounds": 586,
+      "through": "2026-12-27",
+      "version_matched_updates": null
+    }
+  ],
+  "projection_pin": "b8c6e2c778bf5dffe769053112d503aa7dc88b04072d94a48276365c5d80e852",
+  "source_pin": "74440c41fbf43e8a5e40b22412fafde31560d5d20c2551950dbbfe347b15c057"
+}

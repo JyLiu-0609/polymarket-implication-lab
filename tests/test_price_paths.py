@@ -78,6 +78,9 @@ class PricePaths(unittest.TestCase):
             data=p.history(s,'2026-12-24',4)
             self.assertEqual(data['groups']['only_follow'],1)
             self.assertEqual(len(data['missing_days']),3)
+            self.assertEqual(data['leg_history']['state'], 'unknown')
+            self.assertNotIn('comparison', data['leg_history'])
+            self.assertNotIn('leg_history', p.history(s,'2026-12-23',1))
             s.put('scout_round','legacy',dict(id='legacy',at=r['at']))
             self.assertEqual(p.history(s,'2026-12-23',1)['state'],'unknown')
             for day,count in [('2026-02-29',1),('2026-12-24',2)]:

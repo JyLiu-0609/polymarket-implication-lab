@@ -18,6 +18,10 @@ def project(records):
     was NO. No title, real identifier, clock, account or order book is exported.
     """
     attribute(records)
+    return _encode(records)[0]
+
+
+def _encode(records):
     markets, groups = {}, {}
 
     def index(table, key):
@@ -36,7 +40,7 @@ def project(records):
                          x['first_request'],x['stage'],x['stage']!='miss' and
                          record['checks'][len(rows)][4]=='positive_conditional_quote'])
         result.append([survey['day'],[group_id(g) for g,_,_ in survey['new_events']],rows])
-    return result
+    return result, groups
 
 
 def _window(data, through):
@@ -64,7 +68,7 @@ def _window(data, through):
             current.add(pair)
             if g:
                 introduced.add(g)
-        require(set(new)<=introduced,'unmatched_debut')
+        require(set(new)<={r[2] for r in requests if r[4]},'unmatched_debut')
         pairs.update(current)
         groups.update(introduced)
     return rows
@@ -84,7 +88,7 @@ def _add(bucket,seen,supported,stage,positive):
     bucket['qualified']+=int(positive)
 
 
-def analyze(data, through):
+def analyze(data, through, *, labels=None):
     """Three prior calendar dates plus strictly earlier publications on the target date."""
     rows=_window(data,through)
     lanes={key:_bucket() for key in ('debut','other_first','unknown_first','revisit')}
@@ -126,6 +130,11 @@ def analyze(data, through):
             if stage!='miss':
                 priced.update(((a,'no'),(b,'yes')))
     outcomes=Counter(arrival.get(g,'never') for g in new_groups)
+    detail = {}
+    if labels is not None:
+        detail['arrival_groups'] = {name: arrival.get(g,'never')
+                                    for name,g in labels.items() if g in new_groups}
+        require(len(detail['arrival_groups'])==len(new_groups),'unmatched_debut_label')
     return dict(through=through,prefix_from=rows[0][0],prior_rounds=prior_rounds,rounds=len(rounds),
                 first=sum(r['requests'] for k,r in lanes.items() if k!='revisit'),
                 new_groups=len(new_groups),new_groups_priced=len(arrival),
@@ -133,7 +142,7 @@ def analyze(data, through):
                 first_groups_touched=len(per_group),maximum_first_in_group=max(per_group.values(),default=0),
                 arrival={k:outcomes[k] for k in ('debut','later_pair','revisit','tied','never')},
                 lanes=lanes,topics=topics,version_matched_updates=None,
-                comparison=compare_day(rounds))
+                comparison=compare_day(rounds),**detail)
 
 
 def _explore(rows, groups, pairs, sides):
@@ -209,3 +218,30 @@ def compare_day(rounds):
                                   snapshot=sum(x['stage'] == 'snapshot' for x in chosen),
                                   follow=sum(x['stage'] == 'follow' for x in chosen))
     return comparison
+
+
+def day_report(records, through):
+    """Map only validated debut labels to the date's first pricing paths."""
+    attribute(records)
+    data, labels = _encode(records)
+    result = analyze(data, through, labels=labels)
+    return dict(state='recorded', **result)
+
+
+def decision(days):
+    """Each day's unique memberships count once per day. This cannot enable a policy."""
+    require(bool(days), 'missing_comparison')
+    fields = ('requests','priced','day_priced_pairs','day_priced_groups','other_classified_priced')
+    totals = {}
+    for policy in ('recorded','recent','explore'):
+        rows = [day['comparison'][policy] for day in days]
+        require(all(r['requests'] == day['comparison']['recorded']['requests']
+                    for r, day in zip(rows,days)), 'unequal_revisit_budget')
+        totals[policy] = {key:sum(r[key] for r in rows) for key in fields}
+    result = {}
+    for policy, summary in totals.items():
+        delta = {key:summary[key]-totals['recorded'][key] for key in fields}
+        result[policy] = dict(totals=summary, delta=delta,
+            meets_rule=None if policy=='recorded' else
+            delta['priced']>0 and all(delta[key]>=0 for key in fields[2:]))
+    return result
